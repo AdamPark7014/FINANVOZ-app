@@ -1,28 +1,30 @@
 # RELEVO
 
-- **Último turno:** cursor
-- **Fecha:** 2026-11-22
+- **Último turno:** claude (proyecto Finanvoz, cuenta nueva, en la nube)
+- **Fecha:** 2026-12-10 22:28 (hora de México)
 - **Rama:** main
-- **Tarea:** Noche CONTINUAR admin Prospectos (hoja perdido + tests). SIN git write / SIN push / SIN deploy.
+- **Tarea:** Traspaso de contexto entre proyectos de Claude y creación de la bitácora.
 
 ## Hecho
 
-- Prospectos: hoja «Marcar perdido» (motivo opcional) + `etiquetaSiguientePaso` en `prospectosFecha.ts`.
-- Pruebas: `prospectosFecha.test.ts`, `Prospectos.test.tsx`.
-- Verificado: `pnpm exec vitest run src/admin` **30/30**; `pnpm typecheck` web OK.
-- Reporte: `C:\dev\apps\PRODUCTOS-apps\.ai\noche-2026-11-21\reportes\FINANVOZ.md`.
-- Este turno **no** hizo add/commit/push (pedido: coordinador rescata).
+- Nueva `docs/BITACORA.md` con la primera entrada (resumen del traspaso). Regla: una entrada por sesión o tarea, solo se agrega al final, se sube junto con el trabajo.
+- Sin cambios de código. PR #33 sin tocar.
 
-## A medias
+## Antes de empezar cualquier tarea
 
-- `HojaPerdido.tsx` suelto duplica la hoja inline de `Prospectos.tsx` (coordinador: importar o borrar).
-- Sin commit local de los archivos `??` / `M` de este turno.
+1. Lee las últimas entradas de `docs/BITACORA.md`, `docs/ESTADO.md` y este archivo.
+2. Al cerrar, agrega tu entrada al final de `docs/BITACORA.md` y actualiza este archivo.
+
+## A medias (del turno anterior, 22 nov)
+
+- PR #33 abierto (rama `claude/project-thread-d2uq2y`): Tú en subpantallas; espera revisión de Adam.
+- `HojaPerdido.tsx` suelto en la PC duplica la hoja inline de `Prospectos.tsx` (importar o borrar). No está en `main`.
 
 ## Siguiente
 
-1. Coordinador: commit pathspecs admin web + reporte; sin push hasta cierre global.
-2. Adam: precios/comisión, dominio venta, OK migración admin + Edge `prospecto` + publicar.
-3. Builds móvil TestFlight/AAB con plática (fuera de este turno).
+1. Adam decide: fusionar PR #33 y qué pulido sigue (admin módulo por módulo, Inicio, plática, Registrar).
+2. Adam: precios/comisión, dominio, OK migración admin + Edge `prospecto` + publicar web.
+3. Builds móvil TestFlight/AAB con plática.
 
 ## No tocar
 

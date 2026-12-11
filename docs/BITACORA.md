@@ -1,0 +1,55 @@
+# Bitácora de Finanvoz
+
+Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perder contexto.
+
+**Reglas**
+
+- Una entrada por sesión o tarea, con fecha y hora (hora de México), desde qué proyecto se trabajó, qué se hizo, commits y PRs, decisiones y su motivo, pendientes y siguiente paso.
+- Nunca se borran ni se editan entradas: solo se agregan al final.
+- La bitácora se sube junto con el trabajo que describe.
+- Antes de empezar cualquier tarea, lee las últimas entradas de este archivo, de `docs/ESTADO.md` y de `.ai/RELEVO.md`.
+- El repositorio es público: nada privado aquí (sin llaves, correos, datos de clientes ni de cuentas).
+
+---
+
+## 2026-12-10 22:28 (hora de México) · Traspaso de contexto
+
+**Desde:** proyecto de Claude «Finanvoz» (cuenta nueva), en la nube. El trabajo anterior (PRs #1 a #33) se hizo desde el otro proyecto de Claude, también llamado Finanvoz.
+
+**Qué se hizo**
+
+- Se recibió el traspaso de contexto de Adam y se creó esta bitácora.
+- Se revisó el estado: `main` en `01cb8cc` (22 nov 2026, «fix(admin): tests hoja perdido y fechas de prospectos»), sin cambios locales. `.ai/RELEVO.md` y `docs/ESTADO.md` coinciden con el traspaso.
+- No se tocó código ni el PR #33.
+
+**Resumen del traspaso**
+
+- Producto: app de finanzas personales por voz para México con la API de Claude. Marca Finanvoz (dominio finanvoz.com aún sin comprar; se compra en Cloudflare). Responsable del aviso de privacidad: NEXARA.
+- Repo: monorepo pnpm con `apps/movil` (Expo), `apps/web` (página de venta y `/admin`), `apps/calculadora`, `packages/core` (motores puros) y `services/proxy` (Supabase). Guía: `CLAUDE.md`. Memoria: `docs/ESTADO.md`, `.ai/RELEVO.md` y ahora esta bitácora.
+- Hecho: PRs #1 a #32 fusionados. M0 a M10, M12, M13 (código), M15 (PDF) y M16 (pareja) en `main`. M11 (negocio) saltado por decisión de Adam. M14 (iPhone nativo) necesita Mac. APK de prueba en GitHub Actions (artefacto `finanvoz-apk`). 22 oct: versión 1.0.0 en prueba interna de Play y en TestFlight. Octubre: voz en todo el dinero (micrófono en cada monto, «O dímelo», Finanvoz contesta en voz).
+- 15 y 16 nov: rediseño tipo Apple, panel admin/ERP (Adam más 2 vendedores, permisos por rol en Supabase; precios $99, $990 y $20 y comisión 15 % son valores iniciales editables) y página de venta en `apps/web`. Del sitio viejo solo se conserva el DNS «admin».
+- 21 y 22 nov: pulido por módulo. Onboarding y voz con orbe, movimiento y vibración; página de venta con teléfono que muestra la pantalla real, preguntas frecuentes y cierre; pase premium en pantallas móviles (PR #32); admin con módulo Actividad y Prospectos (hoja «Marcar perdido» con pruebas).
+
+**PRs**
+
+- PR #33 abierto (rama `claude/project-thread-d2uq2y`, 3 commits, 28 archivos, sin conflictos con `main`): segunda tanda de pulido, sección Tú en subpantallas (Voz, Avisos y captura, Bloqueo), 935 pruebas verdes. Sigue esperando revisión y fusión de Adam.
+
+**Decisiones**
+
+- La bitácora vive en `docs/BITACORA.md` y solo crece al final. Motivo: pedido de Adam para pasar entre proyectos sin perder contexto.
+
+**Pendientes**
+
+- Pulido que faltaba al cortarse las sesiones del 22 nov por límite de uso: panel admin módulo por módulo (revisado a 1536 y 390 px); más pasadas móviles (Inicio, plática y Registrar); `HojaPerdido.tsx` duplicado en el admin (importarlo o borrarlo; no está en `main`, era un archivo suelto en la PC de Adam); nuevas builds de TestFlight y Play con la plática.
+- De Adam: cuentas de Play, RevenueCat, PostHog y Supabase; llaves de Anthropic, OpenAI y Google; llave Ed25519 de plantillas; contador fiscal; revisión legal; dominio; su OK para la migración del admin, la Edge Function «prospecto» y publicar la web; respaldar la carpeta de llaves de Android fuera de la PC.
+
+**Reglas de Adam vigentes**
+
+- Español sencillo; avanzar solo con lo reversible y preguntar lo mínimo; nada a producción ni borrar sin su OK.
+- No abrir el emulador Android en su PC (revisar diseños con capturas internas).
+- Flujo en su PC: Cursor Agent codifica, Codex pule y deja las pruebas verdes, Claude revisa el diff, corrige y verifica (si falta alguno, se sigue y se avisa).
+- Al terminar: resumir qué cambió, qué se probó y qué necesita decisión.
+
+**Siguiente paso**
+
+- Esperar la siguiente indicación de Adam. Candidatos: revisar y fusionar el PR #33, y seguir el pulido pendiente (admin, Inicio, plática, Registrar).
