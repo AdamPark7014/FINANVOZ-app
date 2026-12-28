@@ -213,6 +213,9 @@ Para cuentas de débito, billetera, ahorro y tarjetas. Se deduce el separador y 
 reconocen, las elige la persona. Lo que no se entiende se cuenta y no se adivina: fechas que sirven como día/mes y mes/día se
 toman como día/mes y se avisa; una sola columna de monto sin negativos se toma toda como gasto y se avisa (regla 12).
 
+- Excel (.xlsx) también: `textoDeArchivoBanco` lo pasa a CSV en el teléfono (fechas y montos según su formato, la hoja donde se
+  reconoce el encabezado) y lo demás es igual. El .xls viejo, un PDF o una página guardada se rechazan y se dice. Topes: 10 MB, 40 MB
+  ya abierto.
 - Pasa por E9.3 igual que un estado de cuenta: ya lo tenías, dudoso (se pregunta) o nuevo.
 - Lo anterior al alta de la cuenta ya está en su saldo inicial y no se agrega; una entrada del mismo día del alta, tampoco.
 - La huella es cuenta, día, monto y número de repetición ese día: archivos que se enciman no duplican, y dos compras iguales

@@ -77,4 +77,5 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - La prueba de velocidad `rendimiento.test.ts` falla por poco con la PC saturada (61 ms contra 50; 100.3 contra 100) y se queda sin tocar: hay que verla pasar en GitHub.
 - Paridad: Web no aplica; API sin cambios; Android e iOS comparten el código. Referencias: ninguna aplica (formatos PDF y OOXML escritos a mano, sin dependencia nueva).
 - Fase 1: dependencias con aviso de seguridad al día sin salto de versión mayor (de 47 avisos a 15). Los 15 que quedan piden saltos mayores en `domutils`, `css-what`, `decode-uri-component`, `minimatch`, `glob` y `uuid`, todas traídas por Expo o React Native.
-- Sigue: importar Excel y fotos de tickets, y las fases 10, 11 y 13.
+- Fase 9: el archivo del banco también puede ser Excel (`servicios/archivo-banco.ts`), sin dependencia nueva.
+- Sigue: fotos de tickets, y las fases 10, 11 y 13.

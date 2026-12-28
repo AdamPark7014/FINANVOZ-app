@@ -692,6 +692,7 @@ export {
   type LecturaImportacion,
   type RenglonImportado,
 } from './importar';
+export { textoDeArchivoBanco } from './archivo-banco';
 export {
   cambiarEstadoAutomatizacion,
   cambiarEstadoRecordatorio,

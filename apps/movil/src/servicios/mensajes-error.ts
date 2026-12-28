@@ -36,7 +36,11 @@ const POR_CODIGO: ReadonlyMap<string, string> = new Map([
   ['correccion_no_soportada', MENSAJE_CORRECCION_NO_SOPORTADA],
   ['reparto_no_cuadra', 'Las partes tienen que sumar lo que pagaste. Revisa los montos.'],
   ['archivo_muy_grande', 'Ese archivo trae más de 5,000 movimientos. Descárgalo por partes.'],
-  ['archivo_no_reconocido', 'No pude leer ese archivo. Descárgalo de tu banco en formato CSV.'],
+  [
+    'archivo_no_reconocido',
+    'No pude leer ese archivo. Descárgalo de tu banco en formato CSV o Excel (.xlsx).',
+  ],
+  ['archivo_pesado', 'Ese archivo es muy grande. Descárgalo por partes.'],
   ['cuenta_no_importable', 'Elige una cuenta de banco o una tarjeta para importar.'],
   ['recordatorio_invalido', 'Dime qué te recuerdo en una frase corta, de hasta 120 letras.'],
   ['recordatorio_pasado', 'Puedo recordártelo desde mañana. Dime otro día.'],

@@ -82,8 +82,8 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 15 | Suscripciones y aumentos | Probada | E14 |
 | 17 | Calendario con saldo proyectado | Probada; falta pantalla | `calendario` (E20) |
 | 18 | Importar estados de cuenta en PDF y CFDI | Probada | `estados-cuenta.ts`, `packages/fiscal` |
-| 18 | Importar CSV del banco sin duplicar | Probada en Node; falta la pantalla y archivos reales de cada banco | `core/captura/csv.ts`, `servicios/importar.ts` |
-| 18 | Importar Excel y foto de ticket | Pendiente | Fase 9 |
+| 18 | Importar CSV o Excel del banco sin duplicar | Probada en Node; falta la pantalla y archivos reales de cada banco | `core/captura/csv.ts`, `servicios/importar.ts` |
+| 18 | Foto de ticket | Pendiente | Fase 9 |
 | 19 | Observaciones con explicación | Probada | `observaciones.ts`: ocho tipos, con el dinero que no alcanza en 30 días y la suscripción que subió |
 | 24 | Respuestas con tarjetas dentro de la plática | Implementada | `asistente/tipos.ts`; faltan las de lo nuevo |
 | 26 | Bienvenida conversada | Probada | `onboarding.ts` |
@@ -109,7 +109,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 5, 6, 12 | Diseño, pantallas y auditoría visual | Hilo de diseño |
 | 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Listo salvo adjuntos y monedas, que piden decisión |
 | 8 | Simulador amplio y más observaciones | Servicios y voz listos; falta la pantalla del simulador |
-| 9 | Automatizaciones completas e importaciones | CSV y automatizaciones listos sin pantalla; faltan Excel y tickets |
+| 9 | Automatizaciones completas e importaciones | CSV y automatizaciones listos sin pantalla; falta la foto del ticket |
 | 10 | Rendimiento, accesibilidad, observabilidad | Pendiente |
 | 11 | Pruebas de punta a punta y auditoría de seguridad | Pendiente |
 | 13 | Documentación y preparación de salida | Pendiente; nada se publica sin el sí de Adam |
