@@ -45,6 +45,26 @@ describe('MASVS L1 verificable en código', () => {
     expect(appJson.expo.android.allowBackup).toBe(false);
   });
 
+  it('STORAGE: en iPhone la carpeta de la base se marca fuera del respaldo de iCloud al abrirla', () => {
+    const paquete = JSON.parse(readFileSync(join(APP, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+    expect(paquete.dependencies).toHaveProperty('@cartera/proteccion-ios');
+    const swift = readFileSync(
+      join(APP, '../../modules/proteccion-ios/ios/ProteccionIosModule.swift'),
+      'utf8',
+    );
+    expect(swift).toMatch(/isExcludedFromBackup = true/);
+    const expo = readFileSync(join(APP, 'src/db/expo.ts'), 'utf8');
+    expect(expo).toMatch(/excluirDeRespaldo\(String\(defaultDatabaseDirectory\)\)/);
+  });
+
+  it('STORAGE: las copias sin cifrar de la caché se borran al arrancar y en «Borrar todo»', () => {
+    for (const ruta of ['app/_layout.tsx', 'src/servicios/sesion.ts']) {
+      expect(readFileSync(join(APP, ruta), 'utf8'), ruta).toMatch(/limpiarTemporalesApp\(\);/);
+    }
+  });
+
   it('STORAGE/CRYPTO: SQLCipher activo y la llave en el almacén seguro, solo de este dispositivo', () => {
     const sqlite = appJson.expo.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-sqlite');
     expect(sqlite).toEqual(['expo-sqlite', { useSQLCipher: true }]);

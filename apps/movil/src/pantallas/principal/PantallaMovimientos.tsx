@@ -7,6 +7,7 @@ import {
   etiquetaDiaMes,
   historialMovimiento,
   listarMovimientos,
+  listarParteMovimientos,
   listarPorInterpretar,
   listarTarjetas,
   marcarExtraordinaria,
@@ -112,6 +113,9 @@ const INSIGNIA: Record<MovimientoVista['insignias'][number], string> = {
   corregido: 'corregido',
 };
 
+/** Cuántos movimientos se leen de entrada y cada vez que se llega al final de la lista. */
+const MOVIMIENTOS_POR_PARTE = 100;
+
 /** Movimientos (02-UX §10): por revisar arriba, luego agrupados por día; tocar uno muestra el detalle. */
 export function PantallaMovimientos({
   alRegistrar,
@@ -160,12 +164,16 @@ export function PantallaMovimientos({
     ...(texto !== '' ? { texto } : {}),
   };
   const claveFiltro = JSON.stringify(filtroEfectivo);
-  const dias = useMemo(
-    () => listarMovimientos(ctx, filtroEfectivo),
+  // Se lee por partes y crece al bajar: con años de movimientos, leerlos todos trababa la pantalla (RNF-01).
+  const [parte, setParte] = useState({ clave: claveFiltro, cuantos: MOVIMIENTOS_POR_PARTE });
+  const cuantos = parte.clave === claveFiltro ? parte.cuantos : MOVIMIENTOS_POR_PARTE;
+  const { dias, hayMas } = useMemo(
+    () => listarParteMovimientos(ctx, filtroEfectivo, cuantos, detalleInicial),
     // `claveFiltro` resume el filtro; `version` relee tras cada escritura.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ctx, version, claveFiltro],
+    [ctx, version, claveFiltro, cuantos, detalleInicial],
   );
+  const masViejo = dias.at(-1)?.fecha;
   const hayMovimientos = useVista((c) => listarMovimientos(c, { limite: 1 }).length > 0);
   const porRevisar = useVista(listarPorInterpretar);
   // Compras cargadas a una tarjeta de crédito: las únicas que se pueden pasar a meses (02-UX §10).
@@ -173,7 +181,7 @@ export function PantallaMovimientos({
     (ctx) =>
       new Set(
         listarTarjetas(ctx).flatMap((t) =>
-          listarMovimientos(ctx, { cuentaId: t.id })
+          listarMovimientos(ctx, { cuentaId: t.id, ...(masViejo ? { desde: masViejo } : {}) })
             .flatMap((d) => d.movimientos)
             .filter((m) => m.tipo === 'gasto')
             .map((m) => m.id),
@@ -466,6 +474,10 @@ export function PantallaMovimientos({
         testID="movimientos-section-list"
         accessibilityRole="list"
         sections={secciones}
+        onEndReachedThreshold={1}
+        onEndReached={() => {
+          if (hayMas) setParte({ clave: claveFiltro, cuantos: cuantos + MOVIMIENTOS_POR_PARTE });
+        }}
         keyExtractor={(m) => m.id}
         // A sangre, para que la placa llegue a las orillas.
         style={{ flex: 1, marginHorizontal: -margenPantalla }}

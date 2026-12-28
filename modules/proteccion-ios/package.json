@@ -1,0 +1,6 @@
+{
+  "name": "@cartera/proteccion-ios",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Expo Module (Swift): deja la base cifrada fuera del respaldo de iCloud y de la computadora."
+}

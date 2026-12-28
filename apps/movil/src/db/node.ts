@@ -4,7 +4,7 @@
  * No lo importes desde la app.
  */
 import { randomBytes } from 'node:crypto';
-import { rmSync } from 'node:fs';
+import { existsSync, rmSync, statSync } from 'node:fs';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import type { BaseDatos } from '@cartera/datos';
@@ -25,6 +25,7 @@ export function puertoNode(archivo = ':memory:'): PuertoSqlite {
         cerrar: () => cliente.close(),
       };
     },
+    existe: () => archivo !== ':memory:' && existsSync(archivo) && statSync(archivo).size > 0,
     eliminarArchivo() {
       if (archivo === ':memory:') return;
       for (const sufijo of ['', '-wal', '-shm', '-journal']) rmSync(`${archivo}${sufijo}`, { force: true });

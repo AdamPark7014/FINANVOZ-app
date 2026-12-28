@@ -20,6 +20,9 @@ hallazgos por corregir no se escriben aquí, porque este repositorio es público
 |---|---|---|
 | Teléfono perdido o prestado | Base con SQLCipher, llave en el almacén seguro de ese dispositivo, bloqueo con biometría tras un minuto fuera | `seguridad/masvs.test.ts`, `seguridad/bloqueo.test.ts` |
 | Copia del sistema o permisos de más | Respaldo automático apagado y sin acceso al almacenamiento compartido | `seguridad/masvs.test.ts` |
+| Restaurar en otro teléfono (la base llega sin llave) | No se genera otra llave; se explica y se borra solo tras confirmar | `db/migraciones.test.ts`, `ajustes/ajustes.test.tsx` |
+| La base en el respaldo de iCloud | Carpeta marcada fuera del respaldo (`modules/proteccion-ios`); falta verlo en un iPhone | `seguridad/masvs.test.ts` |
+| Reportes y archivos sin cifrar en la caché | Se borran al arrancar y en «Borrar todo» | `privacidad/temporales.test.ts` |
 | Red interceptada | Solo https | `seguridad/masvs.test.ts` |
 | Un usuario lee lo de otro en el servidor | Seguridad por fila en todas las tablas | `_shared/**/rls.test.ts` |
 | Abuso del intérprete (costo) | Sesión obligatoria, límites por día, por mes y globales | `_shared/nlu/limites.test.ts`, `_shared/llm/manejador.test.ts` |

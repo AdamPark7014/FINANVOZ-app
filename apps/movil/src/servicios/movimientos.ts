@@ -1,5 +1,12 @@
-import { and, desc, eq, gte, inArray, lte, ne, type SQL } from 'drizzle-orm';
-import { partes, type Centavos, type Origen, type PlainDate, type TipoTransaccion } from '@cartera/core';
+import { and, desc, eq, gte, inArray, lte, ne, sql, type SQL } from 'drizzle-orm';
+import {
+  partes,
+  sumarDias,
+  type Centavos,
+  type Origen,
+  type PlainDate,
+  type TipoTransaccion,
+} from '@cartera/core';
 import { CUENTAS_SISTEMA, esquema } from '@cartera/datos';
 import type { Contexto } from './contexto';
 import { etiquetaDiaMes, mesLargo } from './formato';
@@ -72,12 +79,21 @@ export interface FiltroMovimientos {
   readonly limite?: number;
 }
 
+/** Solo letras, números y signos básicos. */
+const SIN_ACENTOS = /^[ -~]*$/;
+
 /** Texto comparable para la búsqueda: minúsculas, sin acentos ni espacios repetidos. */
 export function normalizarBusqueda(texto: string): string {
+  // Lo más común (letras sin acentos) no necesita descomponerse: es lo caro al buscar en todo el historial.
+  if (SIN_ACENTOS.test(texto)) return texto.toLowerCase().replace(/\s+/g, ' ').trim();
   return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-function coincideBusqueda(m: MovimientoVista, buscado: string): boolean {
+function coincideBusqueda(
+  m: MovimientoVista,
+  buscado: string,
+  normalizar: (texto: string) => string,
+): boolean {
   const campos = [
     m.descripcion,
     m.comercio,
@@ -86,7 +102,7 @@ function coincideBusqueda(m: MovimientoVista, buscado: string): boolean {
     ...m.llegaA,
     ...m.personas.map((p) => p.nombre),
   ];
-  if (campos.some((c) => c !== null && normalizarBusqueda(c).includes(buscado))) return true;
+  if (campos.some((c) => c !== null && normalizar(c).includes(buscado))) return true;
   return /^\d+$/.test(buscado) && String(Math.floor(m.monto / 100)).includes(buscado);
 }
 
@@ -116,8 +132,106 @@ export function hayMovimientos(ctx: Contexto): boolean {
 }
 
 /**
+ * Los únicos movimientos donde puede estar `buscado`: por su descripción o comercio, por una cuenta, categoría o persona
+ * con ese nombre, o por el monto. Trae de más si hace falta (`coincideBusqueda` decide), nunca de menos; así no se arma
+ * cada movimiento del historial en cada letra que se escribe.
+ */
+function candidatosDeBusqueda(ctx: Contexto, condicion: SQL | undefined, buscado: string): SQL {
+  const contiene = (texto: string | null) => texto !== null && normalizarBusqueda(texto).includes(buscado);
+  const porTexto = ctx.db
+    .select({ id: tv.id, descripcion: tv.descripcion, comercio: tv.comercio })
+    .from(tv)
+    .where(condicion)
+    .all()
+    .filter((t) => contiene(t.descripcion) || contiene(t.comercio))
+    .map((t) => t.id);
+  const cuentas = ctx.db
+    .select({ id: cuenta.id, nombre: cuenta.nombre })
+    .from(cuenta)
+    .all()
+    .filter((c) => contiene(c.nombre))
+    .map((c) => c.id);
+  // Listas como un solo parámetro: el historial puede tener más movimientos que los `?` que admite SQLite.
+  const opciones = [sql`${tv.id} IN (SELECT value FROM json_each(${JSON.stringify(porTexto)}))`];
+  if (cuentas.length > 0) {
+    opciones.push(
+      sql`${tv.id} IN (SELECT ${asiento.transaccionId} FROM ${asiento} WHERE ${asiento.cuentaId} IN (SELECT value FROM json_each(${JSON.stringify(cuentas)})))`,
+    );
+  }
+  if (/^\d+$/.test(buscado)) {
+    opciones.push(
+      sql`(SELECT CAST(SUM(MAX(${asiento.monto}, 0)) / 100 AS TEXT) FROM ${asiento} WHERE ${asiento.transaccionId} = ${tv.id}) LIKE ${`%${buscado}%`}`,
+    );
+  }
+  return sql`(${sql.join(opciones, sql` OR `)})`;
+}
+
+type FilaCuenta = typeof cuenta.$inferSelect;
+interface AsientoLeido {
+  readonly monto: number;
+  readonly c: FilaCuenta;
+}
+
+/** Hasta aquí los asientos se piden por id; con más movimientos se piden con la misma condición (sin miles de `?`). */
+const MAX_IDS_POR_CONSULTA = 500;
+/** Primer lote al pedir «los últimos N»: casi siempre alcanza y evita leer años de historial. */
+const PRIMER_LOTE = 64;
+
+/** Movimientos que cumplen `condicion`, del más reciente al más antiguo, con sus asientos. */
+function leerTransacciones(ctx: Contexto, condicion: SQL | undefined, lote: number | null) {
+  const consulta = ctx.db
+    .select({
+      id: tv.id,
+      fecha: tv.fecha,
+      registradaEn: tv.registradaEn,
+      tipo: tv.tipo,
+      descripcion: tv.descripcion,
+      comercio: tv.comercio,
+      origen: tv.origen,
+      estimada: tv.estimada,
+      extraordinaria: tv.extraordinaria,
+      porRevisar: tv.porRevisar,
+      reemplazaA: tv.reemplazaA,
+    })
+    .from(tv)
+    .where(condicion)
+    .orderBy(desc(tv.fecha), desc(tv.registradaEn))
+    .$dynamic();
+  const transacciones = (lote === null ? consulta : consulta.limit(lote)).all();
+  const porTransaccion = new Map<string, AsientoLeido[]>();
+  if (transacciones.length === 0) return { transacciones, porTransaccion };
+
+  const asientos = ctx.db
+    .select({ transaccionId: asiento.transaccionId, cuentaId: asiento.cuentaId, monto: asiento.monto })
+    .from(asiento)
+    .where(
+      inArray(
+        asiento.transaccionId,
+        transacciones.length <= MAX_IDS_POR_CONSULTA
+          ? transacciones.map((t) => t.id)
+          : ctx.db.select({ id: tv.id }).from(tv).where(condicion),
+      ),
+    )
+    .all();
+  const cuentas = new Map(
+    ctx.db
+      .select()
+      .from(cuenta)
+      .all()
+      .map((c) => [c.id, c] as const),
+  );
+  for (const a of asientos) {
+    const leido = { monto: a.monto, c: cuentas.get(a.cuentaId) as FilaCuenta };
+    const suyos = porTransaccion.get(a.transaccionId);
+    if (suyos) suyos.push(leido);
+    else porTransaccion.set(a.transaccionId, [leido]);
+  }
+  return { transacciones, porTransaccion };
+}
+
+/**
  * Movimientos vigentes (sin anulados ni reversas, ni saldos de apertura) agrupados por día, del más reciente al
- * más antiguo, con los filtros de `02 §10`.
+ * más antiguo, con los filtros de `02 §10`. Con `limite` lee por lotes: «los últimos 4» no recorre todo el historial (RNF-01).
  */
 export function listarMovimientos(ctx: Contexto, filtro: FiltroMovimientos = {}): DiaMovimientos[] {
   const condiciones: SQL[] = [ne(tv.tipo, 'saldo_inicial')];
@@ -126,34 +240,47 @@ export function listarMovimientos(ctx: Contexto, filtro: FiltroMovimientos = {})
   if (filtro.origen) condiciones.push(eq(tv.origen, filtro.origen));
   if (filtro.porRevisar !== undefined) condiciones.push(eq(tv.porRevisar, filtro.porRevisar ? 1 : 0));
   if (filtro.estimados !== undefined) condiciones.push(eq(tv.estimada, filtro.estimados ? 1 : 0));
-  const transacciones = ctx.db
-    .select()
-    .from(tv)
-    .where(and(...condiciones))
-    .orderBy(desc(tv.fecha), desc(tv.registradaEn))
-    .all();
-  if (transacciones.length === 0) return [];
+  if (filtro.sentido) {
+    condiciones.push(inArray(tv.tipo, [...(filtro.sentido === 'salida' ? SALIDA : ENTRADA)]));
+  }
+  if (filtro.cuentaId) {
+    condiciones.push(
+      sql`EXISTS (SELECT 1 FROM ${asiento} WHERE ${asiento.transaccionId} = ${tv.id} AND ${asiento.cuentaId} = ${filtro.cuentaId})`,
+    );
+  }
+  const buscado = filtro.texto ? normalizarBusqueda(filtro.texto) : '';
+  if (buscado) condiciones.push(candidatosDeBusqueda(ctx, and(...condiciones), buscado));
+  const condicion = and(...condiciones);
+  if (filtro.limite === undefined) return agruparPorDia(vistasDe(ctx, condicion, filtro, null).vistas);
+  let lote = Math.max(PRIMER_LOTE, filtro.limite);
+  for (;;) {
+    const { vistas, leidas } = vistasDe(ctx, condicion, filtro, lote);
+    if (vistas.length >= filtro.limite || leidas < lote) return agruparPorDia(vistas);
+    lote *= 8;
+  }
+}
 
-  const asientos = ctx.db
-    .select({ transaccionId: asiento.transaccionId, monto: asiento.monto, c: cuenta })
-    .from(asiento)
-    .innerJoin(cuenta, eq(cuenta.id, asiento.cuentaId))
-    .where(
-      inArray(
-        asiento.transaccionId,
-        transacciones.map((t) => t.id),
-      ),
-    )
-    .all();
-  const porTransaccion = new Map<string, typeof asientos>();
-  for (const a of asientos)
-    porTransaccion.set(a.transaccionId, [...(porTransaccion.get(a.transaccionId) ?? []), a]);
-
+/** Los movimientos del lote que pasan los filtros que no se resuelven en la base, ya en lenguaje llano. */
+function vistasDe(
+  ctx: Contexto,
+  condicion: SQL | undefined,
+  filtro: FiltroMovimientos,
+  lote: number | null,
+): { vistas: MovimientoVista[]; leidas: number } {
+  const { transacciones, porTransaccion } = leerTransacciones(ctx, condicion, lote);
   const vistas: MovimientoVista[] = [];
   const buscado = filtro.texto ? normalizarBusqueda(filtro.texto) : '';
+  // Cuentas y categorías se repiten en cada movimiento: cada texto se normaliza una sola vez.
+  const normalizados = new Map<string, string>();
+  const normalizar = (texto: string): string => {
+    const previo = normalizados.get(texto);
+    if (previo !== undefined) return previo;
+    const n = normalizarBusqueda(texto);
+    normalizados.set(texto, n);
+    return n;
+  };
   for (const t of transacciones) {
     const suyos = porTransaccion.get(t.id) ?? [];
-    if (filtro.cuentaId && !suyos.some((a) => a.c.id === filtro.cuentaId)) continue;
     const categoria = suyos.find((a) => a.c.naturaleza === 'gasto' || a.c.naturaleza === 'ingreso')?.c;
     if (filtro.categoria && categoria?.categoriaSlug !== filtro.categoria) continue;
     const gastos = suyos.filter((a) => a.c.naturaleza === 'gasto');
@@ -166,7 +293,6 @@ export function listarMovimientos(ctx: Contexto, filtro: FiltroMovimientos = {})
       continue;
     const propias = suyos.filter((a) => a.c.naturaleza !== 'gasto' && a.c.naturaleza !== 'ingreso');
     const sentido = SALIDA.has(t.tipo) ? 'salida' : ENTRADA.has(t.tipo) ? 'entrada' : 'neutro';
-    if (filtro.sentido && sentido !== filtro.sentido) continue;
     if (
       filtro.medio &&
       !suyos.some((a) =>
@@ -208,11 +334,14 @@ export function listarMovimientos(ctx: Contexto, filtro: FiltroMovimientos = {})
       insignias,
       reemplazaA: t.reemplazaA,
     };
-    if (buscado && !coincideBusqueda(vista, buscado)) continue;
+    if (buscado && !coincideBusqueda(vista, buscado, normalizar)) continue;
     vistas.push(vista);
     if (filtro.limite !== undefined && vistas.length >= filtro.limite) break;
   }
+  return { vistas, leidas: transacciones.length };
+}
 
+function agruparPorDia(vistas: readonly MovimientoVista[]): DiaMovimientos[] {
   type DiaEnArmado = { -readonly [K in keyof DiaMovimientos]: DiaMovimientos[K] } & {
     movimientos: MovimientoVista[];
   };
@@ -237,6 +366,38 @@ export function listarMovimientos(ctx: Contexto, filtro: FiltroMovimientos = {})
     else if (m.sentido === 'entrada') dia.entraron = (dia.entraron + m.monto) as Centavos;
   }
   return dias;
+}
+
+export interface ParteMovimientos {
+  readonly dias: readonly DiaMovimientos[];
+  /** Hay movimientos más viejos que los que vienen aquí. */
+  readonly hayMas: boolean;
+}
+
+/**
+ * La lista de Movimientos por partes: al menos `minimo` movimientos y siempre días completos, para que el total de cada
+ * día sea el de verdad. `incluir` alarga la parte hasta ese movimiento (al abrir uno viejo desde un aviso).
+ */
+export function listarParteMovimientos(
+  ctx: Contexto,
+  filtro: Omit<FiltroMovimientos, 'limite'>,
+  minimo: number,
+  incluir: string | null = null,
+): ParteMovimientos {
+  const primeros = listarMovimientos(ctx, { ...filtro, limite: minimo });
+  const cuantos = primeros.reduce((s, d) => s + d.movimientos.length, 0);
+  const ultimo = primeros.at(-1);
+  if (!ultimo || cuantos < minimo) return { dias: primeros, hayMas: false };
+  const pedida = incluir
+    ? (ctx.db.select({ fecha: tv.fecha }).from(tv).where(eq(tv.id, incluir)).get()?.fecha ?? null)
+    : null;
+  const corte = pedida !== null && pedida < ultimo.fecha ? pedida : ultimo.fecha;
+  const desde = filtro.desde !== undefined && filtro.desde > corte ? filtro.desde : corte;
+  const vispera = sumarDias(desde, -1);
+  return {
+    dias: listarMovimientos(ctx, { ...filtro, desde }),
+    hayMas: listarMovimientos(ctx, { ...filtro, hasta: vispera, limite: 1 }).length > 0,
+  };
 }
 
 /** Lo que salió y entró en el mes en curso (dirección B, tablero B4: «En octubre salieron … y entraron …»). */

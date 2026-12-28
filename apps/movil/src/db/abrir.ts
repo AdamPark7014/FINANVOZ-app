@@ -1,3 +1,4 @@
+import { ErrorDominio } from '@cartera/core';
 import type { BaseDatos } from '@cartera/datos';
 import { conTransaccionesAnidables } from './anidar';
 import { obtenerOCrearLlave, pragmaLlave, type AlmacenSeguro } from './llave';
@@ -19,6 +20,8 @@ export interface ClienteSqlite {
  */
 export interface PuertoSqlite {
   abrir(): ClienteSqlite;
+  /** Ya hay una base guardada con contenido (en memoria, nunca). */
+  existe(): boolean;
   /** Elimina el archivo (la base ya está cerrada). No falla si no existe. */
   eliminarArchivo(): void;
 }
@@ -26,6 +29,17 @@ export interface PuertoSqlite {
 export interface BaseAbierta {
   readonly db: BaseDatos;
   cerrar(): void;
+}
+
+/** La llave guardada no abre la base: es de otro teléfono o el archivo está dañado. */
+export const CODIGO_BASE_ILEGIBLE = 'base_ilegible';
+
+/** SQLCipher contesta así (SQLITE_NOTADB) cuando la llave no corresponde. Drizzle lo envuelve en `cause`. */
+function noAbreConEsaLlave(error: unknown): boolean {
+  for (let e = error; e instanceof Error; e = e.cause) {
+    if (/file is not a database|SQLITE_NOTADB/i.test(e.message)) return true;
+  }
+  return false;
 }
 
 /**
@@ -38,7 +52,7 @@ export function abrirBaseCifrada(opciones: {
   aleatorio: (n: number) => Uint8Array;
   migraciones?: readonly MigracionEmbebida[];
 }): BaseAbierta {
-  const llave = obtenerOCrearLlave(opciones.almacen, opciones.aleatorio);
+  const llave = obtenerOCrearLlave(opciones.almacen, opciones.aleatorio, opciones.puerto.existe());
   const cliente = opciones.puerto.abrir();
   try {
     cliente.ejecutar(pragmaLlave(llave));
@@ -48,6 +62,7 @@ export function abrirBaseCifrada(opciones: {
     return { db, cerrar: () => cliente.cerrar() };
   } catch (error) {
     cliente.cerrar();
+    if (noAbreConEsaLlave(error)) throw new ErrorDominio(CODIGO_BASE_ILEGIBLE, 'la llave no abre la base');
     throw error;
   }
 }

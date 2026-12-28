@@ -26,15 +26,27 @@ function aHex(bytes: Uint8Array): string {
 }
 
 /**
- * Devuelve la llave en hexadecimal; si no existe la genera una sola vez con `aleatorio` y la guarda. Una llave
- * guardada con otro formato es un error (no se reemplaza: la base existente quedaría ilegible sin aviso).
+ * Hay una base guardada pero su llave no está. Pasa al pasar los datos a otro teléfono (la llave no sale del original) o
+ * si el almacén seguro no responde un momento.
  */
-export function obtenerOCrearLlave(almacen: AlmacenSeguro, aleatorio: (n: number) => Uint8Array): string {
+export const CODIGO_LLAVE_PERDIDA = 'llave_perdida';
+
+/**
+ * Devuelve la llave en hexadecimal; si no existe la genera una sola vez con `aleatorio` y la guarda. Una llave
+ * guardada con otro formato es un error (no se reemplaza: la base existente quedaría ilegible sin aviso). Con
+ * `hayBase` tampoco se inventa otra: no abriría esa base y taparía la buena si solo tardó en responder.
+ */
+export function obtenerOCrearLlave(
+  almacen: AlmacenSeguro,
+  aleatorio: (n: number) => Uint8Array,
+  hayBase = false,
+): string {
   const guardada = almacen.obtener(CLAVE_LLAVE_BASE);
   if (guardada !== null) {
     if (!HEX.test(guardada)) throw new ErrorDominio('llave_invalida', 'la llave guardada no es válida');
     return guardada;
   }
+  if (hayBase) throw new ErrorDominio(CODIGO_LLAVE_PERDIDA, 'la base existe y su llave no');
   const bytes = aleatorio(BYTES_LLAVE);
   if (bytes.length !== BYTES_LLAVE)
     throw new ErrorDominio('llave_invalida', 'aleatorio devolvió otro tamaño');

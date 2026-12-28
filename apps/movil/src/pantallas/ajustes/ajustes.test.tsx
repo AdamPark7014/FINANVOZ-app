@@ -1,3 +1,4 @@
+import { ErrorDominio } from '@cartera/core';
 import { router, useLocalSearchParams } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Appearance, Linking, Platform, Text } from 'react-native';
@@ -21,7 +22,7 @@ import {
   obtenerPreferenciasAvisos,
   type Contexto,
 } from '../../servicios';
-import { abrirSesion } from '../../servicios/sesion';
+import { abrirSesion, borrarTodoApp } from '../../servicios/sesion';
 import { notificacionesEnMemoria } from '../avisos/notificaciones';
 import { crearSesionPrueba } from '../onboarding/__pruebas__/sesion';
 import { ETIQUETA_ATRAS } from '../../ui/navegacion';
@@ -137,6 +138,21 @@ describe('raíz', () => {
     expect(screen.getByText('No pude abrir tus datos')).toBeTruthy();
     fireEvent.press(screen.getByLabelText('Intentar de nuevo'));
     expect(screen.getByTestId('onb-bienvenida')).toBeTruthy();
+  });
+
+  it('en un teléfono nuevo sin la llave explica qué pasa y deja empezar, solo tras confirmar', async () => {
+    jest.mocked(abrirSesion).mockImplementationOnce(() => {
+      throw new ErrorDominio('llave_perdida', 'sin llave');
+    });
+    renderRouter(RUTAS, { initialUrl: '/' });
+    expect(screen.getByText('Tus datos no se abren en este teléfono')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('sin-llave-empezar'));
+    fireEvent.press(screen.getByLabelText('Todavía no'));
+    expect(borrarTodoApp).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId('sin-llave-empezar'));
+    fireEvent.press(screen.getByTestId('sin-llave-confirmar'));
+    await waitFor(() => expect(screen.getByTestId('onb-bienvenida')).toBeTruthy());
+    expect(borrarTodoApp).toHaveBeenCalledTimes(1);
   });
 });
 

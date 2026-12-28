@@ -344,6 +344,7 @@ export {
   agruparPorCategoria,
   enQueSeFue,
   listarMovimientos,
+  listarParteMovimientos,
   MAX_CATEGORIAS_MES,
   NOMBRE_OTROS,
   totalesDelMes,
@@ -714,3 +715,4 @@ export {
   type RecordatorioVista,
 } from './recordatorios';
 export { recordarPorVoz } from './recordatorios-voz';
+export { faltaLaLlave } from './llave-perdida';

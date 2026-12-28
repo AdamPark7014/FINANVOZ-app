@@ -3,9 +3,11 @@
  * expo-crypto. Es lo único de `db/` que importa módulos nativos; se valida en el dispositivo (CA-M2-04: el
  * archivo no abre con `sqlite3` sin llave). Las pruebas en Node usan `node.ts`.
  */
+import { requireOptionalNativeModule } from 'expo';
 import { getRandomBytes } from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
-import { deleteDatabaseSync, openDatabaseSync } from 'expo-sqlite';
+import { File } from 'expo-file-system';
+import { defaultDatabaseDirectory, deleteDatabaseSync, openDatabaseSync } from 'expo-sqlite';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import type { BaseDatos } from '@cartera/datos';
 import { abrirBaseCifrada, type BaseAbierta, type PuertoSqlite } from './abrir';
@@ -38,6 +40,15 @@ export const puertoExpo: PuertoSqlite = {
       cerrar: () => cliente.closeSync(),
     };
   },
+  existe() {
+    try {
+      const archivo = new File(`file://${encodeURI(String(defaultDatabaseDirectory))}`, ARCHIVO_BASE);
+      return archivo.exists && archivo.size > 0;
+    } catch {
+      // Sin poder mirar, se abre como siempre.
+      return false;
+    }
+  },
   eliminarArchivo() {
     try {
       deleteDatabaseSync(ARCHIVO_BASE);
@@ -58,13 +69,27 @@ export function puertoMemoriaExpo(): PuertoSqlite {
         cerrar: () => cliente.closeSync(),
       };
     },
+    existe: () => false,
     eliminarArchivo() {},
   };
 }
 
 /** Abre la base de la app (llave en el almacén seguro, `PRAGMA key`, migraciones). */
 export function abrirBaseApp(): BaseAbierta {
-  return abrirBaseCifrada({ puerto: puertoExpo, almacen: almacenExpo, aleatorio: getRandomBytes });
+  const base = abrirBaseCifrada({ puerto: puertoExpo, almacen: almacenExpo, aleatorio: getRandomBytes });
+  excluirBaseDelRespaldo();
+  return base;
+}
+
+/** iPhone: la carpeta de la base queda fuera del respaldo de iCloud. En Android lo hace `allowBackup = false`. */
+function excluirBaseDelRespaldo(): void {
+  try {
+    requireOptionalNativeModule<{ excluirDeRespaldo(ruta: string): boolean }>(
+      'ProteccionIos',
+    )?.excluirDeRespaldo(String(defaultDatabaseDirectory));
+  } catch {
+    // No impide abrir la app; se intenta en cada arranque.
+  }
 }
 
 /** Bytes aleatorios del sistema (para ids UUIDv7). */

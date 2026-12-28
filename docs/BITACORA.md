@@ -124,3 +124,16 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Capataz, ronda 2 (36 pantallas, claro y oscuro, 360 y 430 px): **0/10**, 98 señalamientos (antes 120). Se corrió antes de estos cambios. Buena parte viene de la galería web (roles ARIA, varios `h1`, hora fija, salto al cargar, texto sobre el lienzo de la Esfera); para calificar la app hace falta auditar capturas de un teléfono o emulador. Ninguna excepción está aprobada.
 - Se dejaron a propósito: etiquetas de voz que dicen las cifras en palabras y listas agrupadas largas en Privacidad y Ayuda.
 - Falta: matriz completa de tamaños, letra grande, cámara y archivos en teléfono, Maestro Android.
+
+## 2026-12-28 17:30 UTC · Rapidez con años de datos y seguridad del teléfono (claude-code)
+
+- Pedido de Adam: «Continúa mejorando y perfeccionando cada aspecto de la app, por favor.» Fases 10 y 11 del plan.
+- **Rapidez.** «Los últimos 4 movimientos» leía todo el historial. Con 25,000 movimientos, en Node: Inicio de 2,169 a 6 ms, últimos de una cuenta de 2,993 a 6, búsqueda de 2,000–2,800 a 220–380, lista completa de 2,804 a unos 1,000. La lista de Movimientos ahora se lee por partes de 100, con días completos, y crece al bajar. 875 combinaciones de filtros dieron lo mismo que la versión anterior.
+- **Teléfono nuevo.** Restaurado desde el anterior, la base llega sin su llave: la app decía «reinicia el teléfono» para siempre y además guardaba una llave nueva encima. Ahora no inventa otra, explica qué pasa y deja empezar tras confirmar; de ahí se restaura el respaldo.
+- **Copias sin cifrar.** Reportes, exportaciones, archivos elegidos y fotos se borran de la caché al siguiente arranque y en «Borrar todo».
+- **iCloud.** En iPhone la base (cifrada) sí entraba al respaldo del sistema, contra lo que dice el aviso de privacidad. El módulo `modules/proteccion-ios` marca su carpeta para que no entre. Falta verlo en un iPhone.
+- `ios-maestro.yml`: una compilación cancelada disparaba una prueba vacía que tumbaba a la buena; ya no comparten grupo y la que empezó termina.
+- `dos-telefonos.test.ts` fallaba por azar al buscar «Ana» en el base64. Ahora revisa los bytes decodificados y exige base64: detecta más, no menos.
+- Pruebas: pantallas tocadas 75/75 y 23/23, servicios 612 de 615 (las 3, por tiempo con la PC cargada; dos pasan solas y `rendimiento` da 62 ms contra 50 aquí y pasa en GitHub).
+- Sigue detenido por el límite de gasto de la cuenta de Claude: medir la nube y desplegar la IA.
+- Paridad: Web y API no aplican; Android e iOS hechos en código, sin probar en teléfono. Referencias: ninguna aplica (arreglos propios).

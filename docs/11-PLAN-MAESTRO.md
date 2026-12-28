@@ -110,8 +110,8 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Servicios listos; faltan pantallas y el tipo de cambio automático |
 | 8 | Simulador amplio y más observaciones | Servicios y voz listos; falta la pantalla del simulador |
 | 9 | Automatizaciones completas e importaciones | CSV y automatizaciones listos sin pantalla; falta la foto del ticket |
-| 10 | Rendimiento, accesibilidad, observabilidad | Pendiente |
-| 11 | Pruebas de punta a punta y auditoría de seguridad | Pendiente |
+| 10 | Rendimiento, accesibilidad, observabilidad | En desarrollo: Movimientos y búsqueda con 25,000 movimientos, listos; falta medir en teléfono |
+| 11 | Pruebas de punta a punta y auditoría de seguridad | En desarrollo: almacenamiento del teléfono revisado; faltan servidor y controles restantes |
 | 13 | Documentación y preparación de salida | Pendiente; nada se publica sin el sí de Adam |
 
 ## 4. Decisiones de arquitectura

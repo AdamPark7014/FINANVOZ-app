@@ -144,7 +144,13 @@ describe('CA-M16-04 · inspección del servidor', () => {
       await s.db.query<Record<string, unknown>>('select grupo_id, id, autor, blob from eventos_compartidos')
     ).rows;
     expect(filas).toHaveLength(1);
-    const crudo = JSON.stringify(filas);
+    const { blob: codificado, ...resto } = filas[0] as Record<string, unknown>;
+    // El blob tiene que ser base64 (un JSON sin cifrar no lo es) y se revisa ya decodificado: buscar «Ana» en el base64
+    // fallaba por azar y no veía un texto claro que solo estuviera codificado.
+    expect(String(codificado)).toMatch(/^[A-Za-z0-9+/]+={0,2}$/);
+    const columnas = JSON.stringify(resto);
+    const bytes = Buffer.from(String(codificado), 'base64');
+    expect(bytes.length).toBeGreaterThan(40);
     for (const claro of [
       '123456',
       '1,234.56',
@@ -156,9 +162,10 @@ describe('CA-M16-04 · inspección del servidor', () => {
       'Ana',
       '2026-10-11',
     ]) {
-      expect(crudo).not.toContain(claro);
+      expect(columnas).not.toContain(claro);
+      expect(bytes.includes(Buffer.from(claro, 'utf8')), claro).toBe(false);
     }
-    const blob = Buffer.from(String(filas[0]?.blob), 'base64').toString('latin1');
+    const blob = bytes.toString('latin1');
     // Un byte suelto como '{' aparece al azar en texto cifrado; se buscan claves JSON completas.
     expect(blob).not.toContain('"tipo"');
     expect(blob).not.toContain('cuerpo');

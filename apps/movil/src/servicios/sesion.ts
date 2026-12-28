@@ -6,6 +6,7 @@
 import type { BaseAbierta } from '../db/abrir';
 import { abrirBaseApp, aleatorioExpo, almacenExpo, puertoExpo } from '../db/expo';
 import { borrarTodo } from '../privacidad/borrar';
+import { limpiarTemporalesApp } from '../privacidad/temporales-expo';
 import { dependenciasRespaldoExpo } from '../respaldo/expo';
 import { crearContexto, type Contexto, type Reloj } from './contexto';
 import { apagarCapturaTrasRestaurar } from './estado-captura';
@@ -61,6 +62,7 @@ export async function borrarTodoApp(
   sesion: Sesion | null,
   opciones: { readonly conservarSesionNube?: boolean } = {},
 ): Promise<void> {
+  limpiarTemporalesApp();
   await borrarTodo({
     base: sesion?.base ?? null,
     puerto: puertoExpo,

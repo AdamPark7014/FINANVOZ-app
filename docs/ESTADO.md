@@ -410,6 +410,10 @@ Detalle en [`docs/PROGRESO-70.md`](PROGRESO-70.md). HEAD: `b852b4a`.
 | 2026-12-28 | Plan maestro · 7 | **Foto del ticket** en la base cifrada (ADR-021) y **otras monedas** como patrimonio en pesos (ADR-022). Al quitar una foto se borra de verdad; su copia para Deshacer vive solo en memoria | Una sola llave y un solo borrado. El dinero libre no depende del tipo de cambio | `servicios/fotos.ts`, `servicios/jpeg.ts` |
 | 2026-12-28 | Plan maestro · 7 | **Notas y etiquetas** cuelgan de la primera versión del movimiento; se pueden editar y borrar de verdad, y el estado anterior viaja solo en el token de Deshacer | No son del libro: son texto personal, y si la persona lo borra no debe quedar guardado en otra tabla | `04 §3.2`, `06 §9.10` |
 | 2026-12-28 | Plan maestro · 4 | El proxy rechaza una interpretación con más movimientos que cifras dichas (`06 §9.13`) | Una instrucción en el prompt no basta: el modelo inventó un precio en 1 de 3 corridas |
+| 2026-12-28 | Plan maestro · 10 | Movimientos se lee por partes de 100 con días completos; `limite` lee por lotes y la búsqueda primero elige candidatos | Con años de datos, leer todo trababa Inicio, cuentas y búsqueda (RNF-01) |
+| 2026-12-28 | Plan maestro · 11 | Si hay base y falta su llave no se genera otra (`llave_perdida`); la base ilegible se borra solo con doble confirmación | Una llave nueva no abre esos datos y taparía la buena si el almacén solo tardó |
+| 2026-12-28 | Plan maestro · 11 | Las copias sin cifrar de la caché se borran al arrancar, no al cerrar la hoja de compartir | La otra app puede seguir leyéndolas |
+| 2026-12-28 | Plan maestro · 11 | Módulo propio `proteccion-ios` para sacar la base del respaldo de iCloud | Expo no expone esa marca y el aviso de privacidad lo promete |
 
 ## Pendientes
 

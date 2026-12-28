@@ -14,6 +14,8 @@ import { conectividadExpo } from '../src/nube/conectividad';
 import { crearNivelNubeExpo, crearNubeRespaldoExpo, crearPuertoEvidenciaExpo } from '../src/nube/expo';
 import { useEvidenciaConsentimiento } from '../src/nube/useEvidenciaConsentimiento';
 import { useProcesarCola } from '../src/nube/useProcesarCola';
+import { DatosSinLlave } from '../src/pantallas/error/DatosSinLlave';
+import { limpiarTemporalesApp } from '../src/privacidad/temporales-expo';
 import { iniciarSentry } from '../src/observabilidad';
 import { crearNotificacionesExpo } from '../src/pantallas/avisos/expo';
 import { ProveedorNotificaciones, SincronizarAvisosTarjetas } from '../src/pantallas/avisos/notificaciones';
@@ -29,6 +31,7 @@ import { mensajeBloqueoApagadoSinSeguridad } from '../src/pantallas/ajustes/text
 import {
   APARIENCIA_POR_OMISION,
   cargarEscenario,
+  faltaLaLlave,
   fijarBloqueo,
   leerMontoDictado,
   mensajeRestaurado,
@@ -67,7 +70,8 @@ export { PantallaError as ErrorBoundary } from '../src/pantallas/error/PantallaE
 type Estado =
   | { tipo: 'lista'; sesion: Sesion; generacion: number; aviso?: string }
   | { tipo: 'trabajando'; generacion: number }
-  | { tipo: 'error'; generacion: number };
+  /** `sinLlave`: la base está, pero su llave no la abre (teléfono nuevo restaurado desde el anterior). */
+  | { tipo: 'error'; generacion: number; sinLlave?: boolean };
 
 /**
  * Abre la base cifrada y aplica la apariencia guardada antes de pintar nada; si la base falla, la raíz muestra una
@@ -78,9 +82,13 @@ function intentarAbrir(generacion: number, preparar?: () => Sesion, aviso?: stri
     const sesion = preparar ? preparar() : abrirSesion();
     aplicarAparienciaGuardada(sesion.ctx);
     return { tipo: 'lista', sesion, generacion, ...(aviso ? { aviso } : {}) };
-  } catch {
+  } catch (error) {
     // El error no se muestra ni se registra con detalle: podría llevar rutas o datos (regla 9).
-    return { tipo: 'error', generacion };
+    return {
+      tipo: 'error',
+      generacion,
+      sinLlave: faltaLaLlave(error),
+    };
   }
 }
 
@@ -97,7 +105,11 @@ function aplicarAparienciaGuardada(ctx: Contexto) {
 
 export default function Raiz() {
   // Primero la sesión: al abrirla se aplica la apariencia guardada, así `useTema` ya la lee en este render.
-  const [estado, setEstado] = useState<Estado>(() => intentarAbrir(0));
+  const [estado, setEstado] = useState<Estado>(() => {
+    // Antes de que otra pantalla lea archivos: se van las copias sin cifrar que dejó la vez anterior.
+    limpiarTemporalesApp();
+    return intentarAbrir(0);
+  });
   const { esquema } = useTema();
   const sesion = estado.tipo === 'lista' ? estado.sesion : null;
   // Nivel 2 del intérprete; `null` si la build no trae `supabaseUrl` y `supabaseAnonKey` en `extra`.
@@ -172,6 +184,11 @@ export default function Raiz() {
           <Texto variante="cuerpo" tono="secundario">
             Un momento…
           </Texto>
+        ) : estado.sinLlave ? (
+          <DatosSinLlave
+            alReintentar={() => setEstado(intentarAbrir(estado.generacion + 1))}
+            alEmpezar={() => void reemplazarSesion(undefined, undefined, true)}
+          />
         ) : (
           <>
             <Texto variante="titulo">No pude abrir tus datos</Texto>

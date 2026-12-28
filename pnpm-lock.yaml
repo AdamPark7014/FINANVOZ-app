@@ -105,6 +105,9 @@ importers:
       '@cartera/nlu':
         specifier: workspace:*
         version: link:../../packages/nlu
+      '@cartera/proteccion-ios':
+        specifier: workspace:*
+        version: link:../../modules/proteccion-ios
       '@cartera/respaldo':
         specifier: workspace:*
         version: link:../../packages/respaldo
@@ -323,6 +326,8 @@ importers:
       '@expo/config-plugins':
         specifier: ~57.0.10
         version: 57.0.10(typescript@5.9.3)
+
+  modules/proteccion-ios: {}
 
   packages/core: {}
 
