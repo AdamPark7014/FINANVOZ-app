@@ -18,6 +18,7 @@ export default function DetalleCuentaRuta() {
           router.navigate({ pathname: '/movimientos', params: paramsDeFiltro({ cuentaId }) })
         }
         alVerMovimiento={(m) => router.navigate({ pathname: '/movimientos', params: paramsDeDetalle(m) })}
+        alImportar={(cuentaId) => router.push({ pathname: '/importar', params: { cuenta: cuentaId } })}
         alContarEfectivo={(cuentaId) => abrirArqueo(router, { cuentaId })}
       />
     </>

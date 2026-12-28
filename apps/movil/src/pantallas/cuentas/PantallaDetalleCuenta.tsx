@@ -5,6 +5,7 @@ import { corregirSaldoCuenta, detalleCuentaPropia, listarMovimientos } from '../
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
 import { Boton, CampoMonto, Cifra, espacio, EstadoVacio, heroeDia, Pantalla, Texto, useTema } from '../../ui';
 import { etiquetaContarEnCuenta, TITULO as TITULO_CONTAR_EFECTIVO } from '../arqueo/textos';
+import { TITULO as TITULO_IMPORTAR } from '../importar/textos';
 import { UltimosMovimientos } from '../asistente/UltimosMovimientos';
 import { CONTENIDO_CON_PLACA, MarcaPlaca } from '../navegacion/PlacaDetalle';
 import { conAnuncio, Encabezado, MensajeEnLinea } from './Encabezado';
@@ -42,6 +43,7 @@ export function PantallaDetalleCuenta({
   cuentaId,
   alVolver,
   alVerMovimientos,
+  alImportar,
   alVerMovimiento,
   alContarEfectivo,
 }: {
@@ -49,6 +51,8 @@ export function PantallaDetalleCuenta({
   /** Si no se pasa, la ruta usa la barra nativa (`PLAN-UX` 3.3). */
   alVolver?: () => void;
   alVerMovimientos: (cuentaId: string) => void;
+  /** Traer sus movimientos de un archivo del banco; no aplica al efectivo. */
+  alImportar?: (cuentaId: string) => void;
   /** Abre un movimiento; sin él no se enseñan los últimos. */
   alVerMovimiento?: (transaccionId: string) => void;
   alContarEfectivo?: (cuentaId: string) => void;
@@ -228,6 +232,14 @@ export function PantallaDetalleCuenta({
         pista={PISTA_VER_MOVIMIENTOS_CUENTA}
         alPresionar={() => alVerMovimientos(c.id)}
       />
+      {alImportar && c.subtipo !== 'efectivo' ? (
+        <Boton
+          testID="cuenta-detalle-importar"
+          variante="texto"
+          etiqueta={TITULO_IMPORTAR}
+          alPresionar={() => alImportar(c.id)}
+        />
+      ) : null}
     </Pantalla>
   );
 }

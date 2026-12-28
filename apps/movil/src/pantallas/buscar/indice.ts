@@ -77,6 +77,13 @@ const PANTALLAS: readonly Pantalla[] = [
   }),
   p('/suscripciones', 'Suscripciones', 'repetir', 'salidas', 'streaming cargos cada mes', { comun: true }),
   p('/personas', 'Personas', 'personas', 'transporte', 'me deben les debo prestamos deudas', { comun: true }),
+  p(
+    '/importar',
+    'Importar del banco',
+    'descargar',
+    'transporte',
+    'csv excel archivo movimientos subir banco',
+  ),
   p('/reporte', 'Reporte', 'documento', 'transporte', 'pdf excel exportar compartir resumen mes periodo'),
   p(
     '/memoria',

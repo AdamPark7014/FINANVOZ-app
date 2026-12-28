@@ -42,6 +42,7 @@ import { leerEntero } from '../onboarding/ingreso';
 import { capitalizar } from '../onboarding/pagos-fijos';
 import { mensajeCompraMsi } from '../tarjetas/textos';
 import { PlacaAnalisis } from '../analisis/PlacaAnalisis';
+import { APOYO_FILA as APOYO_IMPORTAR, TITULO as TITULO_IMPORTAR } from '../importar/textos';
 import { CamaraTicket } from '../movimiento/CamaraTicket';
 import { DatosAgregados } from '../movimiento/DatosAgregados';
 import { FormularioNota } from '../movimiento/FormularioNota';
@@ -119,6 +120,7 @@ export function PantallaMovimientos({
   alQuitarFiltro,
   alAbrirPersona,
   alAbrirReporte,
+  alImportar,
   detalleInicial = null,
   buscando = false,
 }: {
@@ -134,6 +136,8 @@ export function PantallaMovimientos({
   alAbrirPersona?: (personaId: string) => void;
   /** Reporte de un periodo, para guardar o compartir. */
   alAbrirReporte?: () => void;
+  /** Importar el archivo del banco. */
+  alImportar?: () => void;
   /** Id de transacción a expandir al entrar (p. ej. desde el aviso "Registré…"). */
   detalleInicial?: string | null;
 }) {
@@ -213,16 +217,28 @@ export function PantallaMovimientos({
       {/* B+ (D5): en qué se fue lo que salió este mes, por categoría. */}
       {porCategoria.total > 0 ? <EnQueSeFue datos={porCategoria} /> : null}
 
-      {alAbrirReporte && hayMovimientos ? (
+      {alImportar || (alAbrirReporte && hayMovimientos) ? (
         <Grupo>
-          <FilaLista
-            testID="boton-reporte"
-            icono="documento"
-            familia="transporte"
-            titulo={TITULO_REPORTE}
-            apoyo={APOYO_REPORTE}
-            alPresionar={alAbrirReporte}
-          />
+          {alAbrirReporte && hayMovimientos ? (
+            <FilaLista
+              testID="boton-reporte"
+              icono="documento"
+              familia="transporte"
+              titulo={TITULO_REPORTE}
+              apoyo={APOYO_REPORTE}
+              alPresionar={alAbrirReporte}
+            />
+          ) : null}
+          {alImportar ? (
+            <FilaLista
+              testID="boton-importar"
+              icono="descargar"
+              familia="super"
+              titulo={TITULO_IMPORTAR}
+              apoyo={APOYO_IMPORTAR}
+              alPresionar={alImportar}
+            />
+          ) : null}
         </Grupo>
       ) : null}
 
