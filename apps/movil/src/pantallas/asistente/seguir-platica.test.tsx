@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import * as Speech from 'expo-speech';
 import { fijarVozRespuesta } from '../../servicios';
 import { fijarAjustesVoz } from '../../servicios/preferencias';
 import { crearMotorFalso, navegacionFalsa, renderConSesion } from '../principal/__pruebas__/arnes';
@@ -60,6 +61,21 @@ describe('Seguir la plática', () => {
     const { p, motor, decir, tocar } = montar(false);
     await tocar();
     await decir('tacos 80 en efectivo');
+    expect(motor.iniciar).toHaveBeenCalledTimes(1);
+    p.cerrar();
+  });
+
+  it('si la pantalla se cierra mientras contesta, no vuelve a abrir el micrófono', async () => {
+    const { p, motor, decir, tocar } = montar(true);
+    await tocar();
+    let terminar: (() => void) | undefined;
+    jest.mocked(Speech.speak).mockImplementationOnce((_texto, o) => {
+      terminar = () => (o?.onDone as (() => void) | undefined)?.();
+    });
+    await decir('tacos 80 en efectivo');
+    await waitFor(() => expect(terminar).toBeDefined());
+    screen.unmount();
+    await act(async () => terminar?.());
     expect(motor.iniciar).toHaveBeenCalledTimes(1);
     p.cerrar();
   });

@@ -19,12 +19,21 @@ export function useSeguirPlatica({
   const navegacion = useContext(NavigationContext);
   const [automatico, setAutomatico] = useState(false);
   const autoRef = useRef(false);
+  // La voz puede terminar de contestar cuando la pantalla ya no existe: entonces no se abre el micrófono.
+  const montada = useRef(false);
+  useEffect(() => {
+    montada.current = true;
+    return () => {
+      montada.current = false;
+    };
+  }, []);
   const fijar = useCallback((v: boolean) => {
     autoRef.current = v;
     setAutomatico(v);
   }, []);
 
   const seguir = useCallback(() => {
+    if (!montada.current) return;
     const app = AppState.currentState;
     if (!activa || app === 'background' || app === 'inactive') return;
     if (navegacion?.isFocused() === false) return;
