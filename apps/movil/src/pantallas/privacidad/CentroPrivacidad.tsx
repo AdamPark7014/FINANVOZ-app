@@ -308,25 +308,6 @@ export function CentroPrivacidad({
             deshabilitado={exportando !== null}
             alPresionar={() => void exportar('csv')}
           />
-          <Boton
-            testID="privacidad-aviso"
-            variante="texto"
-            ancho="contenido"
-            etiqueta={BTN_LEER_AVISO}
-            pista={PISTA_LEER_AVISO}
-            alPresionar={alLeerAviso}
-          />
-          <Boton
-            testID="privacidad-terminos"
-            variante="texto"
-            ancho="contenido"
-            etiqueta={BTN_LEER_TERMINOS}
-            pista={PISTA_LEER_TERMINOS}
-            alPresionar={alLeerTerminos}
-          />
-          <Texto variante="secundario" tono="secundario" accessibilityLabel={etiquetaAccesibleDerechosArco()}>
-            {textoDerechosArco()}
-          </Texto>
           {mensaje ? (
             <Texto
               testID="privacidad-mensaje"
@@ -338,6 +319,23 @@ export function CentroPrivacidad({
               {mensaje}
             </Texto>
           ) : null}
+        </CeldaGrupo>
+        <FilaLista
+          testID="privacidad-aviso"
+          titulo={BTN_LEER_AVISO}
+          pista={PISTA_LEER_AVISO}
+          alPresionar={alLeerAviso}
+        />
+        <FilaLista
+          testID="privacidad-terminos"
+          titulo={BTN_LEER_TERMINOS}
+          pista={PISTA_LEER_TERMINOS}
+          alPresionar={alLeerTerminos}
+        />
+        <CeldaGrupo>
+          <Texto variante="secundario" tono="secundario" accessibilityLabel={etiquetaAccesibleDerechosArco()}>
+            {textoDerechosArco()}
+          </Texto>
         </CeldaGrupo>
       </Grupo>
 

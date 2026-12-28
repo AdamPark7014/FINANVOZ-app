@@ -19,7 +19,7 @@ export default function MeAlcanza() {
   const cerrar = () => (router.canGoBack() ? router.back() : router.navigate('/hoy'));
   return (
     <>
-      <BarraNativa salida="/hoy" />
+      <BarraNativa salida="/hoy" placa />
       <ProveedorAvisos>
         {/* Plus (`02 §9`): en Gratis, qué hace y, solo si hay tienda, cómo probarlo. */}
         <PuertaPlus

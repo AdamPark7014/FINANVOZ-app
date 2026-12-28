@@ -117,3 +117,10 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Parte de lo señalado sale de la galería web y no del teléfono (estados de accesibilidad que `react-native-web` no pasa, niveles de título, textos sobre la Esfera a propósito). La galería ya pasa los estados; ninguna excepción se dio por aprobada.
 - Pruebas: pantallas 991 de 992 y la restante pasó sola (la PC iba saturada); vitest de la app en verde salvo `rendimiento.test.ts` (105.6 ms contra 100), la que ya fallaba por la carga de la PC.
 - Sigue: segunda ronda del capataz y probar en un teléfono.
+
+## 2026-12-28 · «¿Me alcanza?», aviso de Plus y segunda auditoría (hilo de diseño, claude-code)
+
+- «¿Me alcanza?»: la respuesta va en la placa y cada opción lleva su barra de probabilidad (la misma cifra de servicios, sin cálculo nuevo). El aviso de Plus a pantalla completa usa la placa. «Entendí» deja la caja dentro de caja. En Privacidad, el aviso y los términos son renglones de lista.
+- Capataz, ronda 2 (36 pantallas, claro y oscuro, 360 y 430 px): **0/10**, 98 señalamientos (antes 120). Se corrió antes de estos cambios. Buena parte viene de la galería web (roles ARIA, varios `h1`, hora fija, salto al cargar, texto sobre el lienzo de la Esfera); para calificar la app hace falta auditar capturas de un teléfono o emulador. Ninguna excepción está aprobada.
+- Se dejaron a propósito: etiquetas de voz que dicen las cifras en palabras y listas agrupadas largas en Privacidad y Ayuda.
+- Falta: matriz completa de tamaños, letra grande, cámara y archivos en teléfono, Maestro Android.

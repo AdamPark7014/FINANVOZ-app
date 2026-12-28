@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import type { FilaEntendi, PropuestaEntendi } from '../entendi';
-import { espacio, OBJETIVO_TACTIL_MIN, radio } from '../tokens';
+import { espacio, OBJETIVO_TACTIL_MIN } from '../tokens';
 import { useTema } from '../tema';
 import { Boton } from './Boton';
 import { Chip } from './Chip';
 import { Cifra } from './Cifra';
+import { Icono } from './Iconos';
 import { Tarjeta } from './Tarjeta';
 import { Texto } from './Texto';
 
@@ -62,15 +63,7 @@ export function TarjetaEntendi({
       {propuesta.monto !== undefined ? (
         <Cifra centavos={propuesta.monto} tamano="grande" testID={`${testID}-monto`} />
       ) : null}
-      <View
-        style={{
-          gap: espacio.xs,
-          backgroundColor: c.superficieAlterna,
-          borderRadius: radio.l,
-          paddingHorizontal: espacio.m,
-          paddingVertical: espacio.xs,
-        }}
-      >
+      <View>
         {propuesta.filas.map((fila, i) => (
           <Fila
             key={fila.clave}
@@ -154,20 +147,23 @@ function Fila({
         alignItems: 'center',
         gap: espacio.s,
         minHeight: OBJETIVO_TACTIL_MIN,
-        borderBottomWidth: ultima && !abierta ? 0 : 1,
+        borderBottomWidth: ultima && !abierta ? 0 : StyleSheet.hairlineWidth,
         borderBottomColor: c.borde,
       }}
     >
       <Texto variante="secundario" tono="secundario">
         {fila.etiqueta}
       </Texto>
-      <Texto
-        variante="cuerpoFuerte"
-        tono={editable ? 'acento' : 'normal'}
-        style={{ flexShrink: 1, textAlign: 'right' }}
-      >
-        {editable ? `${fila.valor}  ›` : fila.valor}
-      </Texto>
+      <View style={{ flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: espacio.xs }}>
+        <Texto
+          variante="cuerpoFuerte"
+          tono={editable ? 'acento' : 'normal'}
+          style={{ flexShrink: 1, textAlign: 'right' }}
+        >
+          {fila.valor}
+        </Texto>
+        {editable ? <Icono nombre="chevronAbajo" color={c.acentoTexto} tamano={16} grosor={1.9} /> : null}
+      </View>
     </View>
   );
   return (

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import {
   ConsultaMeAlcanza,
   deshacer,
@@ -14,8 +14,25 @@ import {
 import { useAnalitica } from '../../sesion/ProveedorAnalitica';
 import { TEXTO_NO_ASESORIA } from '../privacidad/legales';
 import { useSesion } from '../../sesion/ProveedorSesion';
-import { Barra, Boton, CampoMonto, CampoTexto, espacio, Pantalla, Tarjeta, Texto, useTema } from '../../ui';
+import {
+  Barra,
+  Boton,
+  CampoMonto,
+  CampoTexto,
+  espacio,
+  FUENTE,
+  heroeDia,
+  Icono,
+  oro,
+  Pantalla,
+  radio,
+  Tarjeta,
+  Texto,
+  useTema,
+} from '../../ui';
 import { useNotificaciones } from '../avisos/notificaciones';
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
+import { SeccionAbierta } from '../navegacion/TituloSeccion';
 import { MensajeError } from '../onboarding/componentes';
 import { leerEntero } from '../onboarding/ingreso';
 import { GrupoChips, OCULTAR_ETIQUETA_VISIBLE } from '../principal/Chip';
@@ -24,6 +41,9 @@ import { mensajeError } from '../principal/textos';
 import { mensajeCompraMsi } from '../tarjetas/textos';
 import { avisoRecordatorio } from './recordatorio';
 import {
+  APOYO_OPCIONES,
+  BAJADA,
+  TITULO_OPCIONES,
   ACCESIBILIDAD_CERRAR,
   ACCESIBILIDAD_LISTO,
   AYUDA_DATOS_INSUFICIENTES,
@@ -250,35 +270,24 @@ export function PantallaMeAlcanza({
   };
 
   return (
-    <Pantalla testID="pantalla-me-alcanza" contenidoStyle={{ gap: espacio.xl }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: espacio.m,
-          paddingBottom: espacio.xs,
-        }}
+    <Pantalla testID="pantalla-me-alcanza" contenidoStyle={CONTENIDO_CON_PLACA}>
+      <PlacaDetalle
+        titulo={TITULO}
+        testIDTitulo="me-alcanza-encabezado"
+        bajada={estado.tipo === 'listo' ? null : BAJADA}
       >
-        <Texto
-          variante="titulo"
-          testID="me-alcanza-encabezado"
-          accessibilityRole="header"
-          style={{ flex: 1 }}
-        >
-          {TITULO}
-        </Texto>
-        {mostrarCerrar ? (
-          <Boton
-            etiqueta={BTN_CERRAR}
-            variante="texto"
-            ancho="contenido"
-            alPresionar={alCerrar}
-            etiquetaAccesible={ACCESIBILIDAD_CERRAR}
-            testID="boton-cerrar-me-alcanza"
-          />
-        ) : null}
-      </View>
+        {estado.tipo === 'listo' && estado.vista.estado === 'ok' ? <Respuesta vista={estado.vista} /> : null}
+      </PlacaDetalle>
+      {mostrarCerrar ? (
+        <Boton
+          etiqueta={BTN_CERRAR}
+          variante="texto"
+          ancho="contenido"
+          alPresionar={alCerrar}
+          etiquetaAccesible={ACCESIBILIDAD_CERRAR}
+          testID="boton-cerrar-me-alcanza"
+        />
+      ) : null}
 
       {estado.tipo === 'formulario' ? (
         <View style={{ gap: espacio.l }} testID="me-alcanza-formulario">
@@ -449,6 +458,51 @@ export function PantallaMeAlcanza({
   );
 }
 
+/** La respuesta, en la placa: qué quieres comprar y qué conviene. */
+function Respuesta({ vista }: { vista: Extract<VistaMeAlcanza, { estado: 'ok' }> }) {
+  const h = heroeDia[useTema().esquema];
+  return (
+    <View
+      accessible
+      accessibilityLiveRegion="polite"
+      accessibilityLabel={anuncioResultadoOk(vista.titulo, vista.frase, vista.etiqueta ?? null)}
+      testID="me-alcanza-anuncio"
+      style={{ gap: espacio.s }}
+    >
+      <Text
+        testID="me-alcanza-titulo"
+        importantForAccessibility="no"
+        style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 24, color: h.textoSecundario }}
+      >
+        {vista.titulo}
+      </Text>
+      <Text
+        testID="me-alcanza-frase"
+        importantForAccessibility="no"
+        style={{
+          fontFamily: FUENTE,
+          fontSize: 26,
+          lineHeight: 34,
+          fontWeight: '500',
+          letterSpacing: -0.6,
+          color: h.texto,
+        }}
+      >
+        {vista.frase}
+      </Text>
+      {vista.etiqueta ? (
+        <Text
+          testID="me-alcanza-etiqueta"
+          importantForAccessibility="no"
+          style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 21, color: oro.sobreOscuro }}
+        >
+          {vista.etiqueta}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 function Resultado({
   vista,
   alVerMovimientos,
@@ -512,34 +566,22 @@ function Resultado({
 
   return (
     <View style={{ gap: espacio.l }} testID="me-alcanza-resultado">
-      <View
-        accessible
-        accessibilityLiveRegion="polite"
-        accessibilityLabel={anuncioResultadoOk(vista.titulo, vista.frase, vista.etiqueta ?? null)}
-        testID="me-alcanza-anuncio"
-        style={{ gap: espacio.s }}
-      >
-        <Texto variante="subtitulo" testID="me-alcanza-titulo" importantForAccessibility="no">
-          {vista.titulo}
+      <SeccionAbierta titulo={TITULO_OPCIONES} testID="me-alcanza-opciones">
+        <Texto variante="secundario" tono="secundario" style={{ marginBottom: espacio.m }}>
+          {APOYO_OPCIONES}
         </Texto>
-        <Texto variante="cuerpoFuerte" testID="me-alcanza-frase" importantForAccessibility="no">
-          {vista.frase}
-        </Texto>
-        {vista.etiqueta ? (
-          <Texto
-            variante="secundario"
-            tono="secundario"
-            testID="me-alcanza-etiqueta"
-            importantForAccessibility="no"
-          >
-            {vista.etiqueta}
-          </Texto>
-        ) : null}
-      </View>
-
-      {vista.escenarios.map((e) => (
-        <FilaEscenario key={e.clave} e={e} comprado={comprado} alComprar={() => comprar(e)} />
-      ))}
+        <View style={{ gap: espacio.l }}>
+          {vista.escenarios.map((e, i) => (
+            <FilaEscenario
+              key={e.clave}
+              e={e}
+              separada={i > 0 && !e.recomendado && vista.escenarios[i - 1]?.recomendado !== true}
+              comprado={comprado}
+              alComprar={() => comprar(e)}
+            />
+          ))}
+        </View>
+      </SeccionAbierta>
 
       {vista.notas.map((n) => (
         <Texto key={n.tipo} variante="secundario" tono="secundario" testID={`nota-${n.tipo}`}>
@@ -623,19 +665,46 @@ function Resultado({
 
 function FilaEscenario({
   e,
+  separada,
   comprado,
   alComprar,
 }: {
   e: VistaEscenarioMeAlcanza;
+  /** Con línea arriba; la recomendada ya se separa sola. */
+  separada: boolean;
   comprado: string | null;
   alComprar: () => void;
 }) {
   const { c } = useTema();
   return (
-    <Tarjeta
+    <View
       testID={`escenario-${e.tipo}`}
-      style={e.recomendado ? { borderColor: c.acentoTexto, borderWidth: 2 } : null}
+      style={[
+        { gap: espacio.s },
+        e.recomendado
+          ? { backgroundColor: c.iconoFondo, borderRadius: radio.l, padding: espacio.l }
+          : separada
+            ? {
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderTopColor: c.borde,
+                paddingTop: espacio.l,
+              }
+            : null,
+      ]}
     >
+      {e.recomendado ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.xs }}>
+          <Icono nombre="palomita" color={c.acentoTexto} tamano={16} grosor={2.2} />
+          <Texto
+            variante="etiqueta"
+            tono="acento"
+            testID={`recomendado-${e.tipo}`}
+            importantForAccessibility="no"
+          >
+            {ETIQUETA_OPCION_RECOMENDADA}
+          </Texto>
+        </View>
+      ) : null}
       <View
         accessible
         accessibilityLabel={etiquetaEscenarioAccesible({
@@ -645,7 +714,12 @@ function FilaEscenario({
           ...(e.detalle ? { detalle: e.detalle } : {}),
           ...(e.parcial ? { parcial: true } : {}),
         })}
-        style={{ flexDirection: 'row', justifyContent: 'space-between', gap: espacio.s }}
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'baseline',
+          gap: espacio.s,
+        }}
       >
         <Texto
           variante="cuerpoFuerte"
@@ -655,53 +729,73 @@ function FilaEscenario({
         >
           {e.etiqueta}
         </Texto>
-        <Texto variante="cuerpoFuerte" testID={`porcentaje-${e.tipo}`} importantForAccessibility="no">
+        <Texto
+          variante="subtitulo"
+          testID={`porcentaje-${e.tipo}`}
+          importantForAccessibility="no"
+          style={{ fontVariant: ['tabular-nums'] }}
+        >
           {e.porcentaje}
         </Texto>
       </View>
-      {e.recomendado ? (
-        <Texto
-          variante="etiqueta"
-          tono="acento"
-          testID={`recomendado-${e.tipo}`}
-          importantForAccessibility="no"
-        >
-          {ETIQUETA_OPCION_RECOMENDADA}
-        </Texto>
-      ) : null}
-      {e.detalle ? (
-        <Texto variante="secundario" tono="secundario" importantForAccessibility="no">
-          {e.detalle}
-        </Texto>
-      ) : null}
-      {e.parcial ? (
-        <Texto variante="secundario" tono="secundario" importantForAccessibility="no">
-          {TEXTO_PARCIAL_HORIZONTE}
-        </Texto>
-      ) : null}
-      {e.tipo !== 'base' ? (
-        comprado === e.clave ? (
-          <Texto
-            variante="secundario"
-            tono="acento"
-            testID={`comprado-${e.tipo}`}
-            accessibilityRole="text"
-            accessibilityLiveRegion="polite"
-            accessibilityLabel={TEXTO_YA_LO_REGISTRE}
-          >
-            {TEXTO_YA_LO_REGISTRE}
-          </Texto>
-        ) : comprado === null ? (
-          <Boton
-            etiqueta={BTN_LO_COMPRE}
-            variante="secundario"
-            ancho="contenido"
-            pista={pistaLoCompre(e.etiqueta)}
-            alPresionar={alComprar}
-            testID={`lo-compre-${e.tipo}`}
-          />
-        ) : null
-      ) : null}
-    </Tarjeta>
+      {/* La cifra ya se dijo arriba; la barra solo la dibuja. */}
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Barra
+          llenoBp={Math.round(e.probabilidad * 10000)}
+          alto={6}
+          etiquetaAccesible={e.porcentaje}
+          colores={{
+            riel: e.recomendado ? c.superficie : c.superficieAlterna,
+            lleno: e.recomendado ? c.acento : c.bordeControl,
+            marca: c.borde,
+          }}
+        />
+      </View>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: espacio.m,
+        }}
+      >
+        <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: espacio.xs }}>
+          {e.detalle ? (
+            <Texto variante="secundario" tono="secundario" importantForAccessibility="no">
+              {e.detalle}
+            </Texto>
+          ) : null}
+          {e.parcial ? (
+            <Texto variante="secundario" tono="secundario" importantForAccessibility="no">
+              {TEXTO_PARCIAL_HORIZONTE}
+            </Texto>
+          ) : null}
+        </View>
+        {e.tipo !== 'base' ? (
+          comprado === e.clave ? (
+            <Texto
+              variante="secundario"
+              tono="acento"
+              testID={`comprado-${e.tipo}`}
+              accessibilityRole="text"
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={TEXTO_YA_LO_REGISTRE}
+            >
+              {TEXTO_YA_LO_REGISTRE}
+            </Texto>
+          ) : comprado === null ? (
+            <Boton
+              etiqueta={BTN_LO_COMPRE}
+              variante="secundario"
+              ancho="contenido"
+              pista={pistaLoCompre(e.etiqueta)}
+              alPresionar={alComprar}
+              testID={`lo-compre-${e.tipo}`}
+            />
+          ) : null
+        ) : null}
+      </View>
+    </View>
   );
 }

@@ -4,6 +4,9 @@ import { DIAS_PRUEBA } from '../../servicios/plan';
 export { MENSAJE_DATOS_INSUFICIENTES } from '../../servicios/probabilidad';
 
 export const TITULO = '¿Me alcanza?';
+export const BAJADA = 'Dime cuánto cuesta y comparo pagarlo hoy, a meses o esperar.';
+export const TITULO_OPCIONES = 'Tus opciones';
+export const APOYO_OPCIONES = 'Qué tan probable es que no toques tu colchón con cada una.';
 
 /** Puerta de Plus en Gratis (`02 §12`): qué hace y, solo si hay tienda, la invitación a probarlo. */
 export const TITULO_PUERTA_PLUS = '¿Me alcanza? es de Plus';

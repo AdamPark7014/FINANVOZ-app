@@ -3,7 +3,8 @@ import { Pressable, View } from 'react-native';
 import { funcionesPlan, type FuncionesPlan } from '../../servicios';
 import { useVista } from '../../sesion/ProveedorSesion';
 import { usePlanTienda } from '../../suscripciones/ProveedorPlan';
-import { Boton, espacio, OBJETIVO_TACTIL_MIN, Tarjeta, Texto } from '../../ui';
+import { Boton, espacio, OBJETIVO_TACTIL_MIN, Pantalla, Tarjeta, Texto } from '../../ui';
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
 import {
   ETIQUETA_CONOCER_PLUS,
   ETIQUETA_VOLVER,
@@ -90,14 +91,8 @@ export function PuertaPlus({
   const { abrirPlan, compras } = usePlanTienda();
   if (funciones[funcion]) return <>{children}</>;
   const texto = compras && invitacion ? `${descripcion} ${invitacion}` : descripcion;
-  const tarjeta = (
-    <Tarjeta {...(enLinea ? { testID: ID.puertaPlus } : {})}>
-      <Texto variante="subtitulo" accessibilityRole="header">
-        {titulo}
-      </Texto>
-      <Texto variante="cuerpo" tono="secundario" accessibilityLabel={etiquetaAccesibleBeneficioPlus(texto)}>
-        {texto}
-      </Texto>
+  const acciones = (
+    <>
       {!compras ? (
         <Texto variante="secundario" tono="secundario" testID={ID.puertaPlusPronto}>
           {PUERTA_PLUS_SIN_TIENDA}
@@ -119,15 +114,25 @@ export function PuertaPlus({
           testID={ID.volver}
         />
       ) : null}
-    </Tarjeta>
+    </>
   );
-  if (enLinea) return tarjeta;
+  if (enLinea) {
+    return (
+      <Tarjeta testID={ID.puertaPlus}>
+        <Texto variante="subtitulo" accessibilityRole="header">
+          {titulo}
+        </Texto>
+        <Texto variante="cuerpo" tono="secundario" accessibilityLabel={etiquetaAccesibleBeneficioPlus(texto)}>
+          {texto}
+        </Texto>
+        {acciones}
+      </Tarjeta>
+    );
+  }
   return (
-    <View
-      style={{ flex: 1, padding: espacio.l, gap: espacio.l, justifyContent: 'center' }}
-      testID={ID.puertaPlus}
-    >
-      {tarjeta}
-    </View>
+    <Pantalla testID={ID.puertaPlus} contenidoStyle={CONTENIDO_CON_PLACA}>
+      <PlacaDetalle titulo={titulo} bajada={texto} bajadaHablada={etiquetaAccesibleBeneficioPlus(texto)} />
+      <View style={{ gap: espacio.m }}>{acciones}</View>
+    </Pantalla>
   );
 }
