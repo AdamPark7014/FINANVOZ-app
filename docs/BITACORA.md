@@ -164,3 +164,11 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Verificado: `iconos-tienda.py --verificar`, tipos, lint y 40 pruebas de la calculadora; máscara redonda, cuadrada y una tinta a ojo. Falta: verlo en un teléfono con una compilación nueva y rehacer las capturas de tienda, que llevan el fondo de marca.
 - IMPI (MARCia, 28-12): sin resultados para «finan voz»; «finanvoz» no trae ninguna igual. La más cercana es FINANZO (registro 2523513, clase 42, software financiero, vigente a 2033). Falta la búsqueda por imagen y la opinión de un abogado de marcas.
 - Paridad: Web (calculadora) hecho, sin publicar; API no aplica; Android e iOS hechos, sin compilar.
+
+## 2026-12-28 14:20 (hora de México) · Prueba en Android antes de la tienda
+
+**Desde:** hilo del rediseño, en la PC. Adam pidió probar la app en el emulador y después mandarla a TestFlight y a Google Play (el envío lo lleva otro hilo).
+
+- Compilar para el emulador en esta PC no sale: las rutas de `node_modules/.pnpm` pasan del largo que aguanta `ninja` en Windows («manifest build.ninja still dirty»). Se prueba en el emulador de GitHub («Android · Capturas de tienda»).
+- La corrida sobre `0b82ce6` abrió la app, completó la bienvenida y llegó a Inicio. Se detuvo en «Cómo lo calculé»: el desglose abría debajo de la placa, fuera de la pantalla. Ahora la página baja sola hasta él y regresa al cerrarlo (`Reposo.tsx`, con prueba).
+- Sigue: repetir el recorrido con el ícono nuevo y ampliarlo a las demás pantallas.

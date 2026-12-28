@@ -1,4 +1,4 @@
-import { useContext, useState, type ReactElement } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactElement } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import {
@@ -23,6 +23,7 @@ import {
   Texto,
   useTema,
 } from '../../ui';
+import { useReducirMovimiento } from '../../ui/movimiento';
 import { RecordatoriosDeHoy } from '../automatizaciones/RecordatoriosDeHoy';
 import { BotonTu } from '../navegacion/BotonTu';
 import { SeccionAbierta, TituloSeccion } from '../navegacion/TituloSeccion';
@@ -51,6 +52,9 @@ import type { Asistente } from './useAsistente';
 
 /** Intenciones de «Puedes decirme»; «gasté» va en la pastilla de la placa cuando la hay. */
 const EJEMPLOS: readonly ChipIntencion['clave'][] = ['gaste', 'puedo_gastar', 'me_pagaron'];
+
+/** Lo que se queda de la placa al abrir el desglose: el botón, la pastilla de voz y el aire de abajo. */
+const PLACA_A_LA_VISTA = 200;
 
 /** A dónde llevan las secciones de Inicio. */
 export interface NavegacionInicio {
@@ -93,6 +97,17 @@ export function Reposo({
   const [corrida, setCorrida] = useState(false);
   const [hayPendientes, setHayPendientes] = useState(true);
   useHeroeEnNavegacion(conPlaca && !pasada);
+  // «Cómo lo calculé» abre bajo la placa, que casi llena la pantalla: la página baja hasta el desglose y deja a la vista
+  // el botón que lo cierra. Al cerrarlo, regresa a la Esfera.
+  const pagina = useRef<ScrollView>(null);
+  const reducir = useReducirMovimiento();
+  const desgloseVisto = useRef(a.verDesglose);
+  useEffect(() => {
+    if (desgloseVisto.current === a.verDesglose) return;
+    desgloseVisto.current = a.verDesglose;
+    const y = a.verDesglose ? Math.max(0, altoPlaca - arriba - PLACA_A_LA_VISTA) : 0;
+    pagina.current?.scrollTo?.({ y, animated: !reducir });
+  }, [a.verDesglose, altoPlaca, arriba, reducir]);
   const abrirRuta = nav.alAbrirRuta;
   const alAbrirTu = abrirRuta ? () => abrirRuta('/tu') : null;
   const alBuscar = abrirRuta ? () => abrirRuta('/buscar') : null;
@@ -114,6 +129,7 @@ export function Reposo({
   return (
     <View style={{ flex: 1 }}>
       <ScrollView
+        ref={pagina}
         testID="reposo"
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: espacio.xxl }}
@@ -128,7 +144,7 @@ export function Reposo({
         }}
       >
         {conPlaca ? (
-          <View onLayout={(e) => setAltoPlaca(e.nativeEvent.layout.height)}>
+          <View testID="hoy-placa" onLayout={(e) => setAltoPlaca(e.nativeEvent.layout.height)}>
             <HeroeEsfera
               a={a}
               arriba={arriba}

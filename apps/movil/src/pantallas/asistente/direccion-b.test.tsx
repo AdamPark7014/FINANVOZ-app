@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, ScrollView } from 'react-native';
 import { listarMovimientos } from '../../servicios';
 import { DURACION_AVISO_MS } from '../../ui';
 import { auditar } from '../__pruebas__/accesibilidad';
@@ -101,6 +101,18 @@ describe('Dirección B · textos (02 §4)', () => {
 });
 
 describe('Dirección B · Asistente (B1–B3)', () => {
+  it('«Cómo lo calculé» baja la página hasta el desglose y al cerrarlo regresa a la Esfera', () => {
+    montar();
+    const pagina = screen.UNSAFE_getAllByType(ScrollView).find((s) => s.props.testID === 'reposo');
+    const scrollTo = jest.spyOn(pagina?.instance as ScrollView, 'scrollTo').mockImplementation(() => {});
+    fireEvent(screen.getByTestId('hoy-placa'), 'layout', { nativeEvent: { layout: { height: 700 } } });
+    fireEvent.press(screen.getByTestId('boton-desglose'));
+    expect(screen.getByTestId('desglose')).toBeTruthy();
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ y: 500 }));
+    fireEvent.press(screen.getByTestId('boton-desglose'));
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ y: 0 }));
+  });
+
   it('B2: tras registrar, la píldora con la cifra del día sustituye al reposo y abre «Cómo lo calculé»', async () => {
     const p = montar();
     expect(screen.getByTestId('reposo')).toBeTruthy();
