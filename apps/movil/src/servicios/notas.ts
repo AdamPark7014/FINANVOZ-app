@@ -21,7 +21,7 @@ export interface Anotaciones {
 const RESTAURA = 'restaura:';
 
 /** La primera versión del movimiento: de ahí cuelgan sus notas, aunque se corrija o se borre y se deshaga. */
-function raizDe(ctx: Contexto, transaccionId: string): string {
+export function raizDe(ctx: Contexto, transaccionId: string): string {
   const vistos = new Set<string>();
   let id = transaccionId;
   while (!vistos.has(id)) {

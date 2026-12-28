@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, sqliteView, text } from 'drizzle-orm/sqlite-core';
+import { index, integer, primaryKey, sqliteTable, sqliteView, text } from 'drizzle-orm/sqlite-core';
 
 /**
  * Esquema Drizzle de `0001_inicial` (`docs/04-DATOS.md §3`). La fuente de verdad es el SQL de
@@ -502,6 +502,23 @@ export const recordatorio = sqliteTable('recordatorio', {
 
 /** Tablas de `0008_recordatorios`, por nombre SQL. */
 export const TABLAS_0008 = { recordatorio } as const;
+
+/** Fotos de un movimiento (`0009_fotos`, ADR-021): JPEG en base64, con el id de la versión original. */
+export const fotoMovimiento = sqliteTable(
+  'foto_movimiento',
+  {
+    id: text('id').primaryKey(),
+    raizId: text('raiz_id')
+      .notNull()
+      .references(() => transaccion.id),
+    jpeg: text('jpeg').notNull(),
+    creadaEn: integer('creada_en').notNull(),
+  },
+  (t) => [index('foto_movimiento_raiz').on(t.raizId)],
+);
+
+/** Tablas de `0009_fotos`, por nombre SQL. */
+export const TABLAS_0009 = { foto_movimiento: fotoMovimiento } as const;
 
 /** Tablas de `0001_inicial`, por nombre SQL. */
 export const TABLAS_0001 = {

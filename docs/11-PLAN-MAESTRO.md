@@ -65,10 +65,10 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 9 | Movimientos, búsqueda, corrección, duplicados | Probada | `servicios/movimientos.ts`, E9 |
 | 9 | Un gasto en varias categorías | Probada en Node, también por voz; falta la pantalla | `servicios/repartir.ts` |
 | 9 | Etiquetas y notas | Probada en Node, también por voz; falta la pantalla | `servicios/notas.ts`, migración 0007 |
-| 9 | Adjuntos (foto del ticket) | Pendiente | Fase 7: exige decidir dónde viven los archivos cifrados |
+| 9 | Adjuntos (foto del ticket) | Probada en Node; faltan cámara y pantalla | `servicios/fotos.ts`, migración 0009, ADR-021 |
 | 10 | Cuentas, efectivo, tarjetas, personas | Probada | `servicios/cuentas.ts` |
 | 10 | Patrimonio con bienes e inversiones | Probada; falta pantalla | `servicios/planeacion.ts` (E21) |
-| 10 | Varias monedas | Pendiente | Fase 7; requiere decisión de modelo (ADR) |
+| 10 | Varias monedas | Decidido (ADR-022): se guarda su valor en pesos como patrimonio | Falta convertir solo con un tipo de cambio oficial |
 | 11 | Dinero libre explicable | Probada | E4 |
 | 11 | Presupuestos por periodo | Probada; falta pantalla | `servicios/presupuestos.ts` (E19) |
 | 11, 16 | Sobres y metas de ahorro (apartados virtuales) | Probada; falta pantalla | `servicios/apartados.ts` (E18) |
@@ -83,7 +83,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 17 | Calendario con saldo proyectado | Probada; falta pantalla | `calendario` (E20) |
 | 18 | Importar estados de cuenta en PDF y CFDI | Probada | `estados-cuenta.ts`, `packages/fiscal` |
 | 18 | Importar CSV o Excel del banco sin duplicar | Probada en Node; falta la pantalla y archivos reales de cada banco | `core/captura/csv.ts`, `servicios/importar.ts` |
-| 18 | Foto de ticket | Pendiente | Fase 9 |
+| 18 | Leer los datos de una foto de ticket | Pendiente | Fase 9: mandaría la foto a la IA; espera el sí de Adam |
 | 19 | Observaciones con explicación | Probada | `observaciones.ts`: ocho tipos, con el dinero que no alcanza en 30 días y la suscripción que subió |
 | 24 | Respuestas con tarjetas dentro de la plática | Implementada | `asistente/tipos.ts`; faltan las de lo nuevo |
 | 26 | Bienvenida conversada | Probada | `onboarding.ts` |
@@ -107,7 +107,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 3 | Frases nuevas (`06 §9.6`) hechas: 174/174 en el teléfono, 169/176 en la nube con Haiku 5.5. Abrir pantallas, catálogo de acciones y memoria, en servicios. Falta la pantalla de memoria | Probada |
 | 4 | Conversación y voz: interrumpir, turnos continuos, estados completos | Interrumpir y seguir la plática, listos; falta probar en un teléfono |
 | 5, 6, 12 | Diseño, pantallas y auditoría visual | Hilo de diseño |
-| 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Listo salvo adjuntos y monedas, que piden decisión |
+| 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Servicios listos; faltan pantallas y el tipo de cambio automático |
 | 8 | Simulador amplio y más observaciones | Servicios y voz listos; falta la pantalla del simulador |
 | 9 | Automatizaciones completas e importaciones | CSV y automatizaciones listos sin pantalla; falta la foto del ticket |
 | 10 | Rendimiento, accesibilidad, observabilidad | Pendiente |

@@ -13,6 +13,7 @@ import {
   TABLAS_0006,
   TABLAS_0007,
   TABLAS_0008,
+  TABLAS_0009,
 } from './esquema';
 import {
   CATEGORIAS_GASTO_FIJO,
@@ -32,6 +33,7 @@ const TODAS = {
   ...TABLAS_0006,
   ...TABLAS_0007,
   ...TABLAS_0008,
+  ...TABLAS_0009,
 };
 const TABLAS = Object.keys(TODAS).sort();
 
@@ -523,5 +525,17 @@ describe('Plan maestro · migración 0008_recordatorios', () => {
     expect(() => correr('r2', '')).toThrow(/CHECK/);
     expect(() => correr('r3', 'x'.repeat(121))).toThrow(/CHECK/);
     expect(() => correr('r4', 'algo', 'otra')).toThrow(/CHECK/);
+  });
+});
+
+describe('Plan maestro · migración 0009_fotos', () => {
+  it('una foto cuelga de un movimiento que existe y no pasa del tope', () => {
+    const { cliente, tx } = conGasto();
+    const correr = (id: string, raiz: string, jpeg: string) =>
+      cliente.prepare('INSERT INTO foto_movimiento VALUES (?, ?, ?, 0)').run(id, raiz, jpeg);
+    correr('f1', tx.id, '/9j/');
+    expect(() => correr('f2', 'nadie', '/9j/')).toThrow(/FOREIGN KEY/);
+    expect(() => correr('f3', tx.id, '')).toThrow(/CHECK/);
+    expect(() => correr('f4', tx.id, 'A'.repeat(400_001))).toThrow(/CHECK/);
   });
 });

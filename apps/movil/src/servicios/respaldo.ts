@@ -83,10 +83,11 @@ export function nombreArchivoRespaldo(ctx: Contexto): string {
 export async function generarRespaldo(
   deps: Pick<DependenciasRespaldo, 'cripto' | 'almacen'>,
   ctx: Contexto,
+  opciones: { readonly sinFotos?: boolean } = {},
 ): Promise<Uint8Array> {
   const llave = leerLlaveRespaldo(deps.almacen);
   if (!llave) throw new ErrorDominio('respaldo_sin_contrasena', 'primero crea la contraseña de respaldo');
-  const datos = datosExportacion(ctx);
+  const datos = datosExportacion(ctx, opciones);
   // Las llaves de los grupos compartidos viajan solo aquí, dentro del archivo cifrado (E16, E17).
   const llaves = llavesParaRespaldo(deps.almacen);
   const contenido = Object.keys(llaves).length > 0 ? { ...datos, llaves_compartidas: llaves } : datos;

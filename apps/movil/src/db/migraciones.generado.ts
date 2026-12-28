@@ -67,4 +67,12 @@ export const MIGRACIONES: readonly MigracionEmbebida[] = [
     hash: '565a5fb508a17c889802718632f831cbfa5245156aebc10b543aefb1760d0288',
     sql: "-- 0008_recordatorios · «recuérdame el 15 pagar el seguro» (plan maestro, docs/04-DATOS.md §3.2). No tocan el libro.\n-- Nunca se edita: los cambios van en una migración nueva.\nCREATE TABLE recordatorio (\n  id        TEXT PRIMARY KEY,\n  texto     TEXT NOT NULL CHECK (length(texto) BETWEEN 1 AND 120),\n  regla     TEXT NOT NULL,                              -- JSON de E3.1; una sola vez = {\"tipo\":\"unica\",\"fecha\":…}\n  estado    TEXT NOT NULL DEFAULT 'activa' CHECK (estado IN ('activa','pausada','borrada')),\n  creado_en INTEGER NOT NULL\n);\n",
   },
+  {
+    idx: 8,
+    etiqueta: '0009_fotos',
+    cuando: 1792454400000,
+    puntosDeCorte: true,
+    hash: '4928cc23613391662491eebbd7920c09d680446b4dedd7705fd7dec5aec9b6e6',
+    sql: '-- 0009_fotos · foto del ticket de un movimiento (ADR-021, docs/04-DATOS.md §3.2). Va dentro de la base cifrada, en\n-- base64, y cuelga del movimiento original (`raiz_id`) como las notas. No toca el libro.\n-- Nunca se edita: los cambios van en una migración nueva.\nCREATE TABLE foto_movimiento (\n  id        TEXT PRIMARY KEY,\n  raiz_id   TEXT NOT NULL REFERENCES transaccion(id),\n  jpeg      TEXT NOT NULL CHECK (length(jpeg) BETWEEN 4 AND 400000),   -- 300 KB en base64\n  creada_en INTEGER NOT NULL\n);\n--> statement-breakpoint\nCREATE INDEX foto_movimiento_raiz ON foto_movimiento(raiz_id);\n',
+  },
 ];

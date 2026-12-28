@@ -57,6 +57,13 @@
       "when": 1792368000000,
       "tag": "0008_recordatorios",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1792454400000,
+      "tag": "0009_fotos",
+      "breakpoints": true
     }
   ]
 }

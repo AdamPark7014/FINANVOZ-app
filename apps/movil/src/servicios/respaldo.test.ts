@@ -273,7 +273,7 @@ describe('respaldo cifrado (M9)', () => {
   it('un respaldo de un esquema anterior (sin la tabla tanda de 0002) se importa y se migra a la versión actual', async () => {
     const p = abrirPrueba('2026-10-11');
     cargarEscenario(p.ctx, escenario('e4-01'));
-    // Lo que exportaba una app con solo 0001_inicial: sin las tablas de 0002 a 0008 y con version_esquema 1.
+    // Lo que exportaba una app con solo 0001_inicial: sin las tablas de 0002 a 0009 y con version_esquema 1.
     const posteriores = new Set([
       'tanda',
       'suscripcion',
@@ -284,6 +284,7 @@ describe('respaldo cifrado (M9)', () => {
       ...Object.keys(esquema.TABLAS_0006),
       ...Object.keys(esquema.TABLAS_0007),
       ...Object.keys(esquema.TABLAS_0008),
+      ...Object.keys(esquema.TABLAS_0009),
     ]);
     const tablas = Object.fromEntries(
       Object.entries(datosExportacion(p.ctx).tablas).filter(([t]) => !posteriores.has(t)),

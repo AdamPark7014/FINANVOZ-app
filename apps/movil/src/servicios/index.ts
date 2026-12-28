@@ -685,6 +685,15 @@ export {
 } from './notas';
 export { anotarPorVoz } from './notas-voz';
 export {
+  agregarFoto,
+  fotosDe,
+  quitarFoto,
+  MAX_FOTOS,
+  PESO_FOTO,
+  type CambioFoto,
+  type FotoVista,
+} from './fotos';
+export {
   analizarCsv,
   guardarCsv,
   type AnalisisCsv,

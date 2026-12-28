@@ -5,6 +5,7 @@ import { deshacerCicloTarjeta } from './config-tarjetas';
 import { enTransaccion, type Contexto } from './contexto';
 import { deshacerCompromiso, deshacerCorreccion, restaurarAnulado } from './correcciones';
 import { anularMovimiento } from './formulario';
+import { deshacerAgregarFoto, deshacerQuitarFoto } from './fotos';
 import { deshacerLiquidacion, deshacerPasarAMeses } from './msi';
 import { deshacerAnotacion } from './notas';
 import { archivarPartida, deshacerValuacion } from './planeacion';
@@ -29,6 +30,7 @@ import { deshacerRecordatorio } from './recordatorios';
  * - `v:<partida>:<valor>`: valor declarado → vuelve el anterior. `w:<partida>:<0|1>`: partida quitada o agregada.
  * - `o:<movimiento original>:<estado>`: nota o etiquetas → vuelven como estaban.
  * - `q:<recordatorio>:<estado>`: recordatorio creado, pausado o borrado → vuelve a ese estado.
+ * - `f:<foto>`: foto agregada → se borra. `g:<movimiento original>:<foto>`: foto quitada → vuelve.
  * Una compra a meses se deshace con su id (anularla anula también el plan y sus cuotas facturadas).
  * El libro nunca se edita: deshacer siempre escribe transacciones nuevas (regla 2).
  */
@@ -56,6 +58,8 @@ export function deshacer(ctx: Contexto, token: string): void {
       else if (prefijo === 'w' && a) archivarPartida(ctx, a, b === '1');
       else if (prefijo === 'o' && a && b) deshacerAnotacion(ctx, a, b);
       else if (prefijo === 'q' && a && b) deshacerRecordatorio(ctx, a, b);
+      else if (prefijo === 'f' && a) deshacerAgregarFoto(ctx, a);
+      else if (prefijo === 'g' && a && b) deshacerQuitarFoto(ctx, a, b);
       else anularMovimiento(ctx, parte);
     }
   });

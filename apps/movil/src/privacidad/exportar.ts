@@ -38,6 +38,7 @@ const TABLAS = [
   'nota_movimiento',
   'etiqueta_movimiento',
   'recordatorio',
+  'foto_movimiento',
 ] as const;
 
 export const FORMATO_EXPORTACION = 'finanvoz-exportacion';
@@ -70,12 +71,19 @@ export interface DatosExportados {
 
 /**
  * Exportación completa: todas las filas de todas las tablas tal como están en la base (dinero en centavos,
- * fechas civiles). Es también el contenido del respaldo cifrado (`05 §E16`).
+ * fechas civiles). Es también el contenido del respaldo cifrado (`05 §E16`). Sin fotos en el de la nube, que tiene
+ * tope de tamaño (ADR-021).
  */
-export function datosExportacion(ctx: Contexto): DatosExportados {
+export function datosExportacion(
+  ctx: Contexto,
+  opciones: { readonly sinFotos?: boolean } = {},
+): DatosExportados {
   const tablas: Record<string, FilaExportada[]> = {};
   for (const t of TABLAS) {
-    tablas[t] = ctx.db.all<FilaExportada>(sql.raw(`SELECT * FROM "${t}" ORDER BY rowid`));
+    tablas[t] =
+      opciones.sinFotos && t === 'foto_movimiento'
+        ? []
+        : ctx.db.all<FilaExportada>(sql.raw(`SELECT * FROM "${t}" ORDER BY rowid`));
   }
   return {
     formato: FORMATO_EXPORTACION,

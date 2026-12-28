@@ -379,6 +379,7 @@ Cada una es un archivo nuevo en `packages/datos/migraciones/` y llega con su hit
 | `0006_planeacion` | Plan maestro | Metas y sobres: `apartado`, `movimiento_apartado` (solo se agrega). Presupuestos: `presupuesto` (uno activo por categoría), `ajuste_presupuesto` (solo se agrega). Reglas: `regla_ingreso`, `ejecucion_regla` (una vez por ingreso). Fuera de las cuentas: `partida_patrimonio` y `valuacion`. Nada toca el libro |
 | `0007_notas` | Plan maestro | `nota_movimiento (raiz_id PK → transaccion, nota 1–500, actualizada_en)` y `etiqueta_movimiento (raiz_id, etiqueta 1–30 en minúsculas, creada_en, PK (raiz_id, etiqueta))`. `raiz_id` es la primera versión del movimiento: sobreviven a corregir y a borrar y deshacer. No tocan el libro |
 | `0008_recordatorios` | Plan maestro | `recordatorio (id, texto 1–120, regla JSON de E3.1, estado activa/pausada/borrada, creado_en)`. No toca el libro |
+| `0009_fotos` | Plan maestro | `foto_movimiento (id, raiz_id → transaccion, jpeg en base64 hasta 300 KB, creada_en)` (ADR-021). Hasta 3 por movimiento y 20 MB en total. Quitarla la borra de verdad. No toca el libro |
 
 Los archivos reales se numeran seguido: CFDI quedó en `0004_cfdi` y pareja en `0005_compartido` (M11 se saltó).
 

@@ -193,7 +193,7 @@ export async function respaldarEnNube(
 ): Promise<ResultadoRespaldar> {
   let bytes: Uint8Array;
   try {
-    bytes = await generarRespaldo(deps.cifrado, ctx);
+    bytes = await generarRespaldo(deps.cifrado, ctx, { sinFotos: true });
   } catch (e) {
     const sinContrasena = e instanceof ErrorDominio && e.codigo === 'respaldo_sin_contrasena';
     return { ok: false, error: sinContrasena ? 'sin_contrasena' : 'local' };
