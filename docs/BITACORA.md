@@ -172,3 +172,9 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Compilar para el emulador en esta PC no sale: las rutas de `node_modules/.pnpm` pasan del largo que aguanta `ninja` en Windows («manifest build.ninja still dirty»). Se prueba en el emulador de GitHub («Android · Capturas de tienda»).
 - La corrida sobre `0b82ce6` abrió la app, completó la bienvenida y llegó a Inicio. Se detuvo en «Cómo lo calculé»: el desglose abría debajo de la placa, fuera de la pantalla. Ahora la página baja sola hasta él y regresa al cerrarlo (`Reposo.tsx`, con prueba).
 - Sigue: repetir el recorrido con el ícono nuevo y ampliarlo a las demás pantallas.
+
+## 2026-12-28 21:30 UTC · Observaciones de Inicio en la mitad de tiempo (claude-code)
+
+- `obtenerObservaciones` con 25,000 movimientos, versión vieja y nueva alternadas en la misma corrida de Node: de 690–1,270 ms a 300–350. Lo caro no era SQLite, sino pasar cada celda por el mapeo del ORM; ahora la lectura es directa.
+- Probado y descartado: quitarle a SQLite el índice por cuenta en gasto, reportes, suscripciones e historial. Daba lo mismo o peor; no repetirlo.
+- Paridad: Android e iOS (código común); Web y API no aplican. Referencias: ninguna aplica.

@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, lte, ne } from 'drizzle-orm';
+import { inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   conDia,
@@ -198,47 +198,32 @@ interface FilaGasto {
  * una corrección, solo la nueva) con fecha en `[desde, hasta]`, como los cuenta `consultas.ts`.
  */
 function filasGasto(ctx: Contexto, desde: PlainDate, hasta: PlainDate): FilaGasto[] {
+  // Consulta directa: con años de datos, pasar cada celda por el mapeo del ORM tardaba más que leerla.
   return ctx.db
-    .select({
-      id: tv.id,
-      fecha: tv.fecha,
-      tipo: tv.tipo,
-      comercio: tv.comercio,
-      descripcion: tv.descripcion,
-      registradaEn: tv.registradaEn,
-      extraordinaria: tv.extraordinaria,
-      porRevisar: tv.porRevisar,
-      estimada: tv.estimada,
-      slug: cuenta.categoriaSlug,
-      nombre: cuenta.nombre,
-      monto: asiento.monto,
-    })
-    .from(asiento)
-    .innerJoin(tv, eq(tv.id, asiento.transaccionId))
-    .innerJoin(cuenta, eq(cuenta.id, asiento.cuentaId))
-    .where(
-      and(
-        eq(cuenta.naturaleza, 'gasto'),
-        eq(cuenta.espacio, 'personal'),
-        ne(tv.tipo, 'saldo_inicial'),
-        gte(tv.fecha, desde),
-        lte(tv.fecha, hasta),
-      ),
+    .all<
+      Omit<FilaGasto, 'extraordinaria' | 'porRevisar' | 'estimada'> & {
+        extraordinaria: number;
+        porRevisar: number;
+        estimada: number;
+      }
+    >(
+      sql`
+        SELECT ${tv.id} AS "id", ${tv.fecha} AS "fecha", ${tv.tipo} AS "tipo", ${tv.comercio} AS "comercio",
+          ${tv.descripcion} AS "descripcion", ${tv.registradaEn} AS "registradaEn",
+          ${tv.extraordinaria} AS "extraordinaria", ${tv.porRevisar} AS "porRevisar", ${tv.estimada} AS "estimada",
+          ${cuenta.categoriaSlug} AS "slug", ${cuenta.nombre} AS "nombre", ${asiento.monto} AS "monto"
+        FROM ${tv}
+        JOIN ${asiento} ON ${asiento.transaccionId} = ${tv.id}
+        JOIN ${cuenta} ON ${cuenta.id} = ${asiento.cuentaId}
+        WHERE ${cuenta.naturaleza} = 'gasto' AND ${cuenta.espacio} = 'personal'
+          AND ${tv.tipo} <> 'saldo_inicial' AND ${tv.fecha} >= ${desde} AND ${tv.fecha} <= ${hasta}
+      `,
     )
-    .all()
     .map((f) => ({
-      id: f.id,
-      fecha: f.fecha,
-      tipo: f.tipo,
-      comercio: f.comercio,
-      descripcion: f.descripcion,
-      registradaEn: f.registradaEn,
+      ...f,
       extraordinaria: f.extraordinaria === 1,
       porRevisar: f.porRevisar === 1,
       estimada: f.estimada === 1,
-      slug: f.slug,
-      nombre: f.nombre,
-      monto: f.monto,
     }));
 }
 
