@@ -137,7 +137,7 @@ function Muestra({ ancho, conIcono = true }: { ancho: number; conIcono?: boolean
       >
         {EJEMPLO_FRASE_BIENVENIDA}
       </Text>
-      <Text accessible={false} style={{ ...letra, fontSize: 14, lineHeight: 20, color: h.entra }}>
+      <Text accessible={false} style={{ ...letra, fontSize: 15, lineHeight: 20, color: h.entra }}>
         {EJEMPLO_RESPUESTA_BIENVENIDA}
       </Text>
     </View>

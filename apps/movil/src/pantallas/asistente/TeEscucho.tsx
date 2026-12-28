@@ -210,7 +210,7 @@ export function TeEscucho({
         testID="pista-escucha"
         style={{
           fontFamily: FUENTE,
-          fontSize: 14,
+          fontSize: 15,
           lineHeight: 20,
           textAlign: 'center',
           paddingTop: espacio.m,

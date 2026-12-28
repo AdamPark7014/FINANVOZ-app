@@ -83,7 +83,7 @@ export function Boton({
         style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}
       >
         {cargando ? <ActivityIndicator color={colorTexto} /> : null}
-        <Text style={[tipo.etiqueta, { fontSize: 16, color: colorTexto, textAlign: 'center' }]}>
+        <Text style={[tipo.etiqueta, { fontSize: 17, color: colorTexto, textAlign: 'center' }]}>
           {etiqueta}
         </Text>
       </View>

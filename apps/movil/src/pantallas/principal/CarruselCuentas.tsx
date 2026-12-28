@@ -166,8 +166,8 @@ function Cuerpo({
           style={{
             fontFamily: FUENTE,
             flexShrink: 1,
-            fontSize: 16,
-            lineHeight: 21,
+            fontSize: 17,
+            lineHeight: 22,
             fontWeight: '500',
             color: t.texto,
           }}
@@ -182,8 +182,8 @@ function Cuerpo({
           <Text
             style={{
               fontFamily: FUENTE,
-              fontSize: 14,
-              lineHeight: 19,
+              fontSize: 15,
+              lineHeight: 20,
               color: t.textoSecundario,
             }}
           >
@@ -296,18 +296,18 @@ function TarjetaTienes({
           hitSlop={8}
           style={({ pressed }) => ({
             position: 'absolute',
-            top: espacio.s,
-            right: espacio.s,
-            width: 40,
-            height: 40,
-            borderRadius: 20,
+            top: espacio.xs,
+            right: espacio.xs,
+            width: OBJETIVO_TACTIL_MIN,
+            height: OBJETIVO_TACTIL_MIN,
+            borderRadius: OBJETIVO_TACTIL_MIN / 2,
             alignItems: 'center',
             justifyContent: 'center',
             opacity: pressed ? 0.7 : 1,
           })}
         >
           <Text
-            style={{ fontFamily: FUENTE, fontSize: 20, lineHeight: 22, fontWeight: '800', color: t.texto }}
+            style={{ fontFamily: FUENTE, fontSize: 20, lineHeight: 22, fontWeight: '700', color: t.texto }}
           >
             ⋯
           </Text>

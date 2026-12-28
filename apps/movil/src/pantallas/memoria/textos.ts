@@ -19,7 +19,7 @@ export const BTN_NO_OLVIDAR = 'No, conservarlo';
 export const MENSAJE_OLVIDADO = 'Listo, ya no uso eso. Tus movimientos no cambian.';
 export const MENSAJE_OLVIDE_TODO = 'Listo, olvidé todo lo que había aprendido.';
 export const SECCION_HICE = 'Lo último que hice';
-export const VACIO_HICE = 'Aquí verás lo que registre o cambie cuando me lo pidas.';
+export const VACIO_HICE = 'Todavía no registro ni cambio nada por ti. Dime «tacos 80» y queda anotado.';
 export const NOTA_HICE = 'No guardo lo que dijiste ni los montos: solo qué hice y cuándo.';
 
 /** «Cuando dices «la morada», es Nu.» */

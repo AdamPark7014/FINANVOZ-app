@@ -43,7 +43,7 @@ export function TurnoPersona({
         style={{
           fontFamily: FUENTE,
           flexShrink: 1,
-          fontSize: 16,
+          fontSize: 17,
           lineHeight: 22,
           color: c.texto,
         }}

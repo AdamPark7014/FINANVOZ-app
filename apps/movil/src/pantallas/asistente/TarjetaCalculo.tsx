@@ -43,7 +43,7 @@ export function TarjetaCalculo({
         accessibilityRole="header"
         style={{
           fontFamily: FUENTE,
-          fontSize: 14,
+          fontSize: 15,
           lineHeight: 20,
           fontWeight: '700',
           color: c.textoSecundario,

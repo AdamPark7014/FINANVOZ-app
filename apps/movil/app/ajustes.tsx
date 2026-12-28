@@ -44,7 +44,7 @@ import { TEXTO_NO_ASESORIA } from '../src/pantallas/privacidad/legales';
 import { obtenerRespaldoNube } from '../src/servicios';
 import { useControlApp } from '../src/sesion/ControlApp';
 import { useVista } from '../src/sesion/ProveedorSesion';
-import { Boton, espacio, FilaAjuste, Pantalla, Tarjeta, Texto } from '../src/ui';
+import { Boton, espacio, FilaAjuste, OBJETIVO_TACTIL_MIN, Pantalla, Tarjeta, Texto } from '../src/ui';
 import { Grupo } from '../src/ui/componentes/Lista';
 import { BarraNativa } from '../src/ui/navegacion';
 
@@ -189,7 +189,7 @@ export function PantallaAjustes({ enPestana = false }: { enPestana?: boolean }) 
           onPress={tocarVersion}
           accessibilityRole="text"
           accessibilityLabel={etiquetaAccesibilidadVersion(version)}
-          style={{ paddingVertical: espacio.s }}
+          style={{ minHeight: OBJETIVO_TACTIL_MIN, justifyContent: 'center' }}
         >
           <Texto
             variante="secundario"

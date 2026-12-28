@@ -28,15 +28,15 @@ export function CuadroFecha({ fecha }: { fecha: string }) {
       <Text
         style={{
           fontFamily: FUENTE,
-          fontSize: 10,
-          lineHeight: 13,
-          fontWeight: '700',
+          fontSize: 12,
+          lineHeight: 15,
+          fontWeight: '600',
           color: c.textoSecundario,
         }}
       >
         {DIAS[diaSemana(f) - 1]}
       </Text>
-      <Text style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 20, fontWeight: '800', color: c.texto }}>
+      <Text style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 20, fontWeight: '600', color: c.texto }}>
         {partes(f).dia}
       </Text>
     </View>

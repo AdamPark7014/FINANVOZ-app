@@ -259,7 +259,7 @@ function TarjetaRegistro({
                 {m.montoTexto}
               </Text>
               {subtitulo ? (
-                <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: c.textoSecundario }}>
+                <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: c.textoSecundario }}>
                   {subtitulo}
                 </Text>
               ) : null}
@@ -317,7 +317,7 @@ function TarjetaRegistro({
                   <Text
                     style={{
                       fontFamily: FUENTE,
-                      fontSize: 14,
+                      fontSize: 15,
                       lineHeight: 20,
                       fontWeight: '500',
                       color: c.texto,
@@ -524,11 +524,11 @@ function RenglonVarios({ movimiento: m, conLinea }: { movimiento: MovimientoRegi
       >
         <View style={{ flexShrink: 1 }}>
           <Text
-            style={{ fontFamily: FUENTE, fontSize: 16, lineHeight: 22, fontWeight: '600', color: c.texto }}
+            style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 22, fontWeight: '600', color: c.texto }}
           >
             {m.descripcion}
           </Text>
-          <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: c.textoSecundario }}>
+          <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: c.textoSecundario }}>
             {detalle}
           </Text>
         </View>
@@ -569,7 +569,7 @@ function Racha({ dias, testID }: { dias: number; testID: string }) {
       }}
     >
       <Icono nombre="llama" color={fuego} tamano={16} grosor={2.2} />
-      <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, fontWeight: '600', color: p.icono }}>
+      <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, fontWeight: '600', color: p.icono }}>
         {textoRacha(dias)}
       </Text>
     </View>

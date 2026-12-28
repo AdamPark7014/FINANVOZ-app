@@ -94,7 +94,7 @@ export function BotonMicrofono({
       )}
       {enIcono ? null : (
         <Texto
-          style={[tipo.etiqueta, { fontSize: 16, color: tinta }]}
+          style={[tipo.etiqueta, { fontSize: 17, color: tinta }]}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >

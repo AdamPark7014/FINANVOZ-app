@@ -456,7 +456,7 @@ export function HeroeEsfera({
               >
                 {TITULO_PASTILLA_VOZ}
               </Text>
-              <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 19, color: h.textoSecundario }}>
+              <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: h.textoSecundario }}>
                 {EJEMPLO_PASTILLA_VOZ}
               </Text>
             </View>

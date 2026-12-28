@@ -479,9 +479,9 @@ export function AccionPildora({
       accessibilityRole="button"
       accessibilityLabel={etiquetaAccesible ?? etiquetaHablada(etiqueta)}
       accessibilityHint={pista}
-      hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
+      hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
       style={({ pressed }) => ({
-        minHeight: 40,
+        minHeight: 44,
         flexDirection: 'row',
         alignItems: 'center',
         gap: espacio.xs + 2,

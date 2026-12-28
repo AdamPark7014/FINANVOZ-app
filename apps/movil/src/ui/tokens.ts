@@ -639,7 +639,7 @@ export const barraInferior = {
 } as const;
 
 /** Cabecera de cada pestaña: título, acción y el círculo de Tú. */
-export const cabeceraSeccion = { alto: 56, circulo: 44 } as const;
+export const cabeceraSeccion = { alto: 56, circulo: 48 } as const;
 
 /** Medidas del dock de voz (B1: 84 de alto, radio 32, botones de 118 × 52 y micrófono de 68). */
 export const dockVoz = {

@@ -193,8 +193,8 @@ export function TurnoPuedoGastar({
             <Text
               style={{
                 fontFamily: FUENTE,
-                fontSize: 14,
-                lineHeight: 19,
+                fontSize: 15,
+                lineHeight: 20,
                 fontWeight: '700',
                 color: c.textoSecundario,
               }}

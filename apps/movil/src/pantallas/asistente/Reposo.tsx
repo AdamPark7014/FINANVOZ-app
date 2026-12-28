@@ -16,6 +16,7 @@ import {
   espacio,
   formatearCentavos,
   FUENTE,
+  heroeDia,
   Icono,
   margenPantalla,
   OBJETIVO_TACTIL_MIN,
@@ -79,7 +80,7 @@ export function Reposo({
   /** Lo que el asistente dice primero: avisos de una vez, invitación a los avisos y los turnos del día. */
   pendientes: ReactElement | null;
 }) {
-  const { c } = useTema();
+  const { c, esquema } = useTema();
   const { ctx } = useSesion();
   const arriba = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const vista = a.vista;
@@ -88,6 +89,8 @@ export function Reposo({
   // Al pasar la placa, la barra de estado cambia de tono y lo de abajo no se encima con la hora.
   const [altoPlaca, setAltoPlaca] = useState(0);
   const [pasada, setPasada] = useState(false);
+  // En cuanto la placa se mueve, una franja de su color tapa lo que sube hasta la hora y la batería.
+  const [corrida, setCorrida] = useState(false);
   const [hayPendientes, setHayPendientes] = useState(true);
   useHeroeEnNavegacion(conPlaca && !pasada);
   const abrirRuta = nav.alAbrirRuta;
@@ -120,6 +123,8 @@ export function Reposo({
         onScroll={(e) => {
           const ya = altoPlaca > 0 && e.nativeEvent.contentOffset.y > altoPlaca - arriba;
           if (ya !== pasada) setPasada(ya);
+          const movida = e.nativeEvent.contentOffset.y > espacio.xs;
+          if (movida !== corrida) setCorrida(movida);
         }}
       >
         {conPlaca ? (
@@ -281,8 +286,9 @@ export function Reposo({
           ) : null}
         </View>
       </ScrollView>
-      {pasada && arriba > 0 ? (
+      {(pasada || corrida) && arriba > 0 ? (
         <View
+          testID="hoy-franja-estado"
           pointerEvents="none"
           style={{
             position: 'absolute',
@@ -290,7 +296,7 @@ export function Reposo({
             left: 0,
             right: 0,
             height: arriba,
-            backgroundColor: c.fondo,
+            backgroundColor: conPlaca && !pasada ? heroeDia[esquema].fondo : c.fondo,
           }}
         />
       ) : null}

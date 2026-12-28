@@ -4,6 +4,7 @@ import {
   cifraEnPalabras,
   coloresCategoria,
   espacio,
+  OBJETIVO_TACTIL_MIN,
   etiquetaHablada,
   familiaDeCategoria,
   formatearCentavos,
@@ -24,7 +25,7 @@ export function EnQueSeFue({ datos }: { datos: DatosEnQueSeFue }) {
   const mayor = Math.max(1, ...datos.categorias.map((g) => g.monto));
   return (
     <SeccionAbierta titulo={TITULO_EN_QUE_SE_FUE} testID="en-que-se-fue">
-      <View accessibilityRole="list" style={{ gap: espacio.l }}>
+      <View accessibilityRole="list" style={{ gap: espacio.m }}>
         {datos.categorias.map((g) => {
           const clave = g.slug ?? 'otros';
           const familia = g.slug === null ? 'otros' : familiaDeCategoria(g.slug);
@@ -35,7 +36,12 @@ export function EnQueSeFue({ datos }: { datos: DatosEnQueSeFue }) {
               accessible
               accessibilityLabel={`${etiquetaHablada(g.nombre)}: ${cifraEnPalabras(g.monto, 'pesos')}`}
               testID={`en-que-se-fue-${clave}`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: espacio.m,
+                minHeight: OBJETIVO_TACTIL_MIN,
+              }}
             >
               <Mosaico slug={g.slug} />
               <View style={{ flex: 1, gap: 6 }}>
@@ -44,7 +50,7 @@ export function EnQueSeFue({ datos }: { datos: DatosEnQueSeFue }) {
                     style={{
                       fontFamily: FUENTE,
                       flexShrink: 1,
-                      fontSize: 16,
+                      fontSize: 17,
                       lineHeight: 22,
                       color: c.texto,
                     }}
@@ -54,7 +60,7 @@ export function EnQueSeFue({ datos }: { datos: DatosEnQueSeFue }) {
                   <Text
                     style={{
                       fontFamily: FUENTE,
-                      fontSize: 16,
+                      fontSize: 17,
                       lineHeight: 22,
                       fontWeight: '600',
                       color: c.texto,

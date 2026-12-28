@@ -137,7 +137,7 @@ export function MenuAgregar({
             </View>
             <Text
               importantForAccessibility="no"
-              style={{ fontFamily: FUENTE, fontSize: 16, lineHeight: 22, fontWeight: '600', color: c.texto }}
+              style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 22, fontWeight: '600', color: c.texto }}
             >
               {o.etiqueta}
             </Text>

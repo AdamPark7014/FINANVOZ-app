@@ -109,3 +109,11 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - `origin/main` en `aba6a29` con lo de voz y lo de diseño: CI en verde.
 - Maestro de iPhone falló en 2 de 7 recorridos sobre `0007727`. No era la app: el 02 buscaba la fecha con el teclado abierto y el 04 buscaba Tandas en Cuentas, que ahora vive en Plan. Corregidos; falta verlos pasar en GitHub.
 - Sigue detenido por el límite de gasto de la cuenta de Claude: medir la nube y desplegar la IA.
+
+## 2026-12-28 · Primera auditoría del rediseño (hilo de diseño, claude-code)
+
+- Capataz sobre la galería web: 36 pantallas, claro y oscuro, a 360 y 430 px. **0/10**, 120 señalamientos; es ronda parcial (faltan tablet, laptop y teléfono horizontal).
+- Corregido: letra de 10 a 12 en los cuadros de fecha; «⋯» de Efectivo, círculo de Tú y acciones en pastilla más grandes; 14 y 16 pasan a 15 y 17 para usar una sola escala; cifras del mosaico que se partían a 360; texto de «Lo último que hice»; al bajar Inicio, una franja tapa lo que se encimaba con la hora.
+- Parte de lo señalado sale de la galería web y no del teléfono (estados de accesibilidad que `react-native-web` no pasa, niveles de título, textos sobre la Esfera a propósito). La galería ya pasa los estados; ninguna excepción se dio por aprobada.
+- Pruebas: pantallas 991 de 992 y la restante pasó sola (la PC iba saturada); vitest de la app en verde salvo `rendimiento.test.ts` (105.6 ms contra 100), la que ya fallaba por la carga de la PC.
+- Sigue: segunda ronda del capataz y probar en un teléfono.

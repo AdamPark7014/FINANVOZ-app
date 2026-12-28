@@ -17,7 +17,7 @@ import {
 const HUECO = 6;
 const ALTO = 264;
 /** Una parte muy chica se dibuja con este mínimo para que su nombre se lea; la cifra siempre va escrita. */
-const MINIMO = 0.42;
+const MINIMO = 0.48;
 
 type Parte = EnQueSeFue['categorias'][number];
 const suma = (p: readonly Parte[]) => p.reduce((s, x) => s + x.monto, 0);
@@ -41,7 +41,7 @@ export function MosaicoGastos({ datos }: { datos: EnQueSeFue }) {
       </View>
     );
   }
-  const izquierda = entre(primera.monto / datos.total, 0.38, 0.58);
+  const izquierda = entre(primera.monto / datos.total, 0.38, 0.5);
   const arriba = resto.length > 2 ? resto.slice(0, Math.floor(resto.length / 2)) : resto.slice(0, 1);
   const abajo = resto.slice(arriba.length);
   const altoArriba = abajo.length === 0 ? 1 : entre(suma(arriba) / Math.max(1, suma(resto)), 0.42, 0.58);
@@ -94,7 +94,7 @@ function Pieza({
         ...(flex === undefined ? { minHeight: alto } : { flex }),
         borderRadius: radio.l,
         backgroundColor: t.mosaico,
-        padding: espacio.m,
+        padding: grande ? espacio.m : espacio.s,
         justifyContent: 'space-between',
         gap: espacio.xs,
         overflow: 'hidden',
@@ -102,12 +102,12 @@ function Pieza({
     >
       <Icono nombre={iconoDeCategoria(p.slug)} color={t.icono} tamano={grande ? 28 : 20} grosor={1.7} />
       <View>
-        <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 18, color: t.icono }}>{p.nombre}</Text>
+        <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: t.icono }}>{p.nombre}</Text>
         <Text
           style={{
             fontFamily: FUENTE,
-            fontSize: grande ? 26 : 17,
-            lineHeight: grande ? 32 : 22,
+            fontSize: grande ? 26 : 15,
+            lineHeight: grande ? 32 : 20,
             fontWeight: '600',
             letterSpacing: grande ? -0.8 : -0.2,
             color: t.icono,

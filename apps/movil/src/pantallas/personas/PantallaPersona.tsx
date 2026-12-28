@@ -352,7 +352,7 @@ function BotonYaMePago({ expandido, alPresionar }: { expandido: boolean; alPresi
       <Text
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[tipo.etiqueta, { fontSize: 16, color: c.acentoTexto, textAlign: 'center' }]}
+        style={[tipo.etiqueta, { fontSize: 17, color: c.acentoTexto, textAlign: 'center' }]}
       >
         {ETIQUETA_YA_ME_PAGO}
       </Text>

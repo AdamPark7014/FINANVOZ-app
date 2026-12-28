@@ -81,7 +81,7 @@ function Invitacion({ texto, testID }: { texto: string; testID: string }) {
   return (
     <Text
       testID={testID}
-      style={{ fontFamily: FUENTE, fontSize: 16, lineHeight: 24, color: c.textoSecundario }}
+      style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 24, color: c.textoSecundario }}
     >
       {texto}
     </Text>
@@ -112,7 +112,7 @@ function Meta({ a, apoyo, alAbrir }: { a: ApartadoVista; apoyo: string; alAbrir:
         {a.avance !== null ? (
           <AnilloUso
             fraccion={a.avance / 100}
-            texto={`${a.avance}%`}
+            texto={`${a.avance} %`}
             color={verde.barra}
             riel={verde.mosaico}
             tinta={c.texto}
@@ -144,7 +144,7 @@ function Meta({ a, apoyo, alAbrir }: { a: ApartadoVista; apoyo: string; alAbrir:
               <Text style={{ color: c.textoSecundario }}>{` de ${formatearCentavos(a.meta)}`}</Text>
             ) : null}
           </Text>
-          <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: c.textoSecundario }}>
+          <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: c.textoSecundario }}>
             {apoyo}
           </Text>
         </View>
@@ -225,7 +225,7 @@ function Presupuesto({ p, alAbrir }: { p: PresupuestoVista; alAbrir: () => void 
         <Text
           style={{
             fontFamily: FUENTE,
-            fontSize: 14,
+            fontSize: 15,
             lineHeight: 20,
             color: alerta ? c.faltante : c.textoSecundario,
           }}

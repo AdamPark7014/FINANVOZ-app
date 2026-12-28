@@ -137,8 +137,8 @@ export function TarjetaCreditoLista({
             <Text
               style={{
                 fontFamily: FUENTE,
-                fontSize: 14,
-                lineHeight: 19,
+                fontSize: 15,
+                lineHeight: 20,
                 fontWeight: '600',
                 color: c.textoSecundario,
               }}

@@ -282,7 +282,7 @@ export function PantallaMovimientos({
               <Text
                 style={{
                   fontFamily: FUENTE,
-                  fontSize: 16,
+                  fontSize: 17,
                   lineHeight: 22,
                   fontWeight: '700',
                   color: c.texto,
@@ -290,7 +290,7 @@ export function PantallaMovimientos({
               >
                 {textoPorRevisarResumen(porRevisar.length)}
               </Text>
-              <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: c.textoSecundario }}>
+              <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: c.textoSecundario }}>
                 {`«${porRevisar[0]?.texto ?? ''}»`}
               </Text>
             </View>

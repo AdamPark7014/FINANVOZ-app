@@ -59,7 +59,7 @@ export function PistaQuincena({ pista }: { pista: DatosPista }) {
           <Text
             style={{
               fontFamily: FUENTE,
-              fontSize: 14,
+              fontSize: 15,
               lineHeight: 20,
               fontWeight: '700',
               color: insignia.icono,
@@ -142,8 +142,8 @@ function Columna({ d, primera, ultima }: { d: DiaPista; primera: boolean; ultima
           <Text
             style={{
               fontFamily: FUENTE,
-              fontSize: 16,
-              lineHeight: 20,
+              fontSize: 17,
+              lineHeight: 22,
               fontWeight: '800',
               color: numero,
               fontVariant: ['tabular-nums'],

@@ -123,7 +123,7 @@ export function PildoraDia({
                 importantForAccessibility="no"
                 style={{
                   fontFamily: FUENTE,
-                  fontSize: 14,
+                  fontSize: 15,
                   lineHeight: 20,
                   fontWeight: '600',
                   color: tonoDelta.icono,

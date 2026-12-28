@@ -69,7 +69,7 @@ export function BarraDinero({ vista }: { vista: VistaHoy }) {
               <Text
                 style={{
                   fontFamily: FUENTE,
-                  fontSize: 14,
+                  fontSize: 15,
                   lineHeight: 20,
                   fontWeight: p.clave === 'faltante' ? '700' : '400',
                   color: p.clave === 'faltante' ? c.faltante : c.textoSecundario,

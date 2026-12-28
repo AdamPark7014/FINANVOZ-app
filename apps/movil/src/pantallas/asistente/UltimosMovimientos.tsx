@@ -74,7 +74,7 @@ function Fila({
           >
             {titulo}
           </Text>
-          <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 19, color: c.textoSecundario }}>
+          <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: c.textoSecundario }}>
             {apoyo}
           </Text>
         </View>

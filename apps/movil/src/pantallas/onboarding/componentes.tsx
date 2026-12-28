@@ -285,7 +285,7 @@ export function PasoOnboarding({
         accessibilityRole="text"
         accessibilityLabel={etiquetaProgresoOnboarding(paso, PASOS_VISIBLES_ONB)}
         accessibilityHint={PISTA_PROGRESO_ONB}
-        style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: h.textoSecundario }}
+        style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: h.textoSecundario }}
       >
         {textoProgresoOnboarding(paso, PASOS_VISIBLES_ONB)}
       </Text>

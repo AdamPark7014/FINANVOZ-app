@@ -385,8 +385,8 @@ function Movimiento({ m }: { m: MovimientoApartadoVista }) {
       }}
     >
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: FUENTE, fontSize: 16, lineHeight: 22, color: c.texto }}>{texto}</Text>
-        <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: c.textoSecundario }}>
+        <Text style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 22, color: c.texto }}>{texto}</Text>
+        <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: c.textoSecundario }}>
           {fechaLarga(m.fecha)}
         </Text>
       </View>
