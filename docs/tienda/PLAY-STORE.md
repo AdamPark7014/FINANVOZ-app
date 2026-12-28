@@ -19,11 +19,11 @@ legal del aviso (pendientes 4, 26, 103). En el repositorio están además los te
 
 ## 0. Qué lleva la build de tienda (1.0.0)
 
-- **Sin cuenta ni inicio de sesión.** Todo corre en el teléfono, con la base cifrada (SQLCipher) y
+- **Sin cuenta obligatoria.** El libro vive en el teléfono, con la base cifrada (SQLCipher) y
   `allowBackup: false`.
-- **Modo nube apagado** en estas primeras builds (sin `EXPO_PUBLIC_SUPABASE_*` ni proveedor de IA): el
-  intérprete de voz y texto trabaja con las reglas locales (nivel 0) y lo que no entiende queda en «Por
-  revisar». Sentry y PostHog solo si sus variables entran a la build; hoy no.
+- **Modo nube encendido** desde el 23-10-2026 (`EXPO_PUBLIC_SUPABASE_*` en las variables del repositorio): las frases
+  que el nivel 0 no entiende van al servidor y al proveedor de IA; hay respaldo en la nube (correo y código) y gastos
+  compartidos. Sentry y PostHog siguen fuera.
 - **Sin compras.** RevenueCat llega después; sin llave, la app queda en Gratis y Ajustes → Plan dice «Las
   suscripciones todavía no están disponibles en esta versión».
 - **Captura automática** de avisos bancarios: existe, pero solo si la persona activa el acceso a notificaciones
@@ -162,12 +162,9 @@ ninguno.
 
 Pregunta por pregunta, tal cual las hace la consola: [`play/data-safety.md`](play/data-safety.md).
 
-Para la build 1.0.0 **sin nube, Sentry ni PostHog**: ¿Recopila o comparte datos? **Recopila: No · Comparte:
-No**. Nada sale del teléfono: movimientos, saldos y cuentas se procesan en el dispositivo; el texto de las
-notificaciones bancarias se procesa en el teléfono y no se envía; la voz la convierte en texto el reconocimiento
-del sistema (no se graba ni se guarda audio); el respaldo `.cartera` lo exporta la persona a donde quiera; la
-cámara solo lee un QR (sin fotos). Eliminación: la persona borra todo desde Ajustes › Privacidad («Borrar todos
-mis datos») sin pedirlo a nadie.
+Para la build actual, **con nube y sin Sentry, PostHog ni RevenueCat**: **Recopila: Sí · Comparte: No**. Se marcan otra
+información financiera, correo (opcional) e ID de usuario anónimo. Movimientos, avisos del banco, voz y fotos de
+tickets se quedan en el teléfono. Eliminación: Ajustes › Privacidad («Borrar todos mis datos»).
 
 Cuando se active cada servicio, entran estas filas (el formulario final es el pendiente 111 de Adam):
 

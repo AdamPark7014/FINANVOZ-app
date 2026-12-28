@@ -15,11 +15,9 @@ la consola, y el envío a revisión. Quién hace cada cosa: §8.
 
 Lo que se escribe en la consola tiene que describir **esta** build, no la especificación completa:
 
-- **Sin cuenta ni inicio de sesión.** Todo corre en el iPhone, con la base cifrada (SQLCipher).
-- **Modo nube apagado**: el flujo de TestFlight no recibe llaves de proveedores (`EXPO_PUBLIC_*` vacías →
-  `leerConfigNube` → `null`), así que no hay Supabase ni proveedor de IA. El intérprete de voz y texto trabaja
-  solo con las reglas locales (nivel 0) y lo que no entiende queda en «Por revisar». Tampoco hay Sentry ni
-  PostHog mientras esas variables no entren al flujo.
+- **Sin cuenta obligatoria.** El libro vive en el iPhone, con la base cifrada (SQLCipher).
+- **Modo nube encendido** desde el 23-10-2026: las frases que el nivel 0 no entiende van al servidor y al proveedor de
+  IA; hay respaldo en la nube (correo y código) y gastos compartidos. Sin Sentry ni PostHog.
 - **Sin compras.** RevenueCat llega después; sin llave, `crearCompras` devuelve `null` y la app queda en Gratis.
   La pantalla Ajustes → Plan sigue existiendo: describe Plus y dice «Las suscripciones todavía no están
   disponibles en esta versión» (ver el pendiente de §8 sobre esa pantalla en iPhone).
@@ -126,10 +124,10 @@ La etiqueta describe lo que **esta build** manda fuera del teléfono, con la tab
 con las API de motivo obligatorio; hoy no declara tipos de datos recopilados, lo que es coherente con la fila
 de abajo).
 
-**Build 1.0.0 sin nube, sin Sentry y sin PostHog:** «¿Recopilas datos de esta app?» → **No**. Nada sale del
-iPhone: los movimientos se guardan cifrados en el dispositivo, el respaldo `.cartera` lo exporta la persona a
-donde quiera, y el reconocimiento de voz lo hace el sistema de Apple con su propio permiso (no es recopilación
-nuestra). Rastreo: No.
+**Build actual, con nube y sin Sentry ni PostHog:** «¿Recopilas datos de esta app?» → **Sí**: Información financiera →
+Otros datos financieros; Identificadores → ID de usuario; Información de contacto → Correo electrónico (respaldo en la
+nube, opcional). Las tres vinculadas a la identidad (posición conservadora), propósito Funcionalidad de la app, rastreo
+No. `ios.privacyManifests` de `app.json` declara las mismas tres.
 
 **Qué cambia cuando se activen los servicios** (cada fila entra con su llave; todas con *rastreo: No* y
 *propósito: Funcionalidad de la app*, salvo donde se indica):

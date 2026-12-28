@@ -1,7 +1,7 @@
 # Contenido de la app — declaraciones de Play Console (`PLAY-STORE.md` §5)
 
 Play Console → Política → **Contenido de la app**. Cada bloque, con la respuesta que se marca. Fuente:
-`docs/08-CUMPLIMIENTO.md` §3 y `PLAY-STORE.md` §5. Describe la build 1.0.0 (sin nube, sin compras, sin Sentry ni
+`docs/08-CUMPLIMIENTO.md` §3 y `PLAY-STORE.md` §5. Describe la build actual (con nube; sin compras, Sentry ni
 PostHog); lo que cambia al activar servicios está al final.
 
 ## Política de privacidad
@@ -17,7 +17,7 @@ sigue siendo de Adam y el abogado (pendientes 4, 26 y 103); la URL no la bloquea
 
 ## Acceso a la app
 
-**Toda la funcionalidad está disponible sin restricciones de acceso.** No hay inicio de sesión ni cuenta. La
+**Toda la funcionalidad está disponible sin restricciones de acceso.** No hace falta cuenta (la del respaldo en la nube, correo y código, es opcional). La
 captura automática depende de un permiso del sistema que la persona activa desde la app (divulgación destacada
 `08 §3.1`); si la revisión pide verla, el video de `PLAY-STORE.md` §5.9 (pendiente 25 de Adam).
 
@@ -29,7 +29,7 @@ captura automática depende de un permiso del sistema que la persona activa desd
 | Categoría | **Utilidad, productividad, comunicación u otros** |
 | Violencia, sexo o desnudez, lenguaje, sustancias controladas (drogas, alcohol, tabaco), apuestas (simuladas o reales), humor crudo, horror, contenido descargado o generado por usuarios sujeto a clasificación | **No** a todo |
 | ¿La app comparte la ubicación del usuario con otros? | **No** |
-| ¿Los usuarios pueden interactuar o intercambiar contenido con otros? | **No** (gastos compartidos necesita la nube, apagada; cuando se active, revisar: solo entre dos personas que se aceptan con un QR) |
+| ¿Los usuarios pueden interactuar o intercambiar contenido con otros? | **Sí**, solo gastos compartidos entre dos personas que se aceptan con un QR; sin perfiles, chat ni contenido público |
 | ¿Permite compras digitales (bienes o suscripciones)? | **No** en la 1.0.0 (sin productos configurados aunque el SDK de RevenueCat venga en el paquete). **Sí** cuando Plus esté activo: rehacer el cuestionario |
 | ¿Incluye navegador web sin restricciones? | **No** (los enlaces abren el navegador del sistema) |
 | ¿Recompensa o promueve apuestas? | **No** |
@@ -53,8 +53,8 @@ Resultado esperado: **Para todos** (ESRB Everyone / PEGI 3 / 3+).
 
 ## Seguridad de los datos
 
-Pregunta por pregunta en [`data-safety.md`](data-safety.md). Resumen de la 1.0.0: **no recopila ni comparte datos**;
-eliminación desde la app; sin cuenta.
+Pregunta por pregunta en [`data-safety.md`](data-safety.md). Resumen: **recopila** (frases para la IA, correo del
+respaldo opcional e identificador anónimo) y **no comparte**; eliminación desde la app; cuenta opcional.
 
 ## Apps gubernamentales
 

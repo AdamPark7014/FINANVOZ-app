@@ -19,12 +19,12 @@ TAMBIÉN
 • Pagos fijos del mes y suscripciones que se cobran cada mes.
 • Respaldo cifrado en un archivo con una contraseña que solo tú conoces, para cambiar de teléfono.
 • Bloqueo con Face ID o Touch ID si lo activas.
-• Funciona sin internet.
+• Funciona sin internet para anotar y ver tu día.
 
 TU PRIVACIDAD
 • No necesitas cuenta ni iniciar sesión.
-• Tus cuentas, saldos y movimientos se guardan cifrados en tu iPhone. No salen de ahí, salvo dentro del respaldo cifrado si lo exportas.
-• Lo que dictas lo convierte en texto el reconocimiento de voz de tu iPhone y Finanvoz lo interpreta ahí mismo. No se envía a nuestros servidores.
+• Tus cuentas, saldos y movimientos se guardan cifrados en tu iPhone. No salen de ahí, salvo dentro del respaldo cifrado si lo activas.
+• Lo que dictas lo convierte en texto el reconocimiento de voz de tu iPhone y las frases comunes se entienden ahí mismo. Las que la app no entiende sola se envían a nuestro servidor y a un proveedor de inteligencia artificial para interpretarlas, y no se guardan.
 • Si la app falla, el reporte de error no lleva montos, comercios, nombres ni lo que dictas. Las estadísticas de uso son opcionales y están apagadas si no las aceptas.
 • Sin anuncios y sin venta de datos. Descarga tus datos o bórralos todos cuando quieras desde Ajustes › Privacidad.
 

@@ -137,3 +137,12 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Pruebas: pantallas tocadas 75/75 y 23/23, servicios 612 de 615 (las 3, por tiempo con la PC cargada; dos pasan solas y `rendimiento` da 62 ms contra 50 aquí y pasa en GitHub).
 - Sigue detenido por el límite de gasto de la cuenta de Claude: medir la nube y desplegar la IA.
 - Paridad: Web y API no aplican; Android e iOS hechos en código, sin probar en teléfono. Referencias: ninguna aplica (arreglos propios).
+
+## 2026-12-28 18:20 UTC · Preparar TestFlight y prueba cerrada de Google Play (hilo de envío, claude-code)
+
+- Pedido de Adam: probar en el emulador y después mandar a TestFlight y a revisión de Android. No se envía nada hasta que la prueba en el emulador salga bien. Lectura: en Google Play es una pista de prueba con revisión, no producción.
+- Estado real leído por API: TestFlight 1.0.0 (18), sigue el build **19**; Google Play solo tiene el código 1 en prueba interna, sigue el **9** (el 8 se compiló y no se subió). La ficha de Play está vacía salvo el título.
+- La nube va encendida en las builds de tienda desde el 23-10 y los textos decían «no se envía nada». Corregidos: descripción y notas de revisión de iOS, descripción y novedades de Play (sin el párrafo PLUS mientras no haya cobro), respuestas de Seguridad de los datos, contenido de la app y `ios.privacyManifests` (otra información financiera, ID de usuario, correo).
+- Pruebas: `tienda.test.ts` 21/21; las que leen `app.json`, 33/33.
+- Falta: resultado del emulador, logo aprobado (ícono, gráfico y capturas nuevas), ficha y declaraciones en Play Console (inicio de sesión de Adam) y repasar los pasos de `ios/notas-revision.txt` contra las pantallas nuevas.
+- Paridad: Web y API no aplican; Android e iOS, textos y manifiesto listos, sin enviar.

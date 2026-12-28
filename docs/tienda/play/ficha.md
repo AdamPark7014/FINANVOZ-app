@@ -15,7 +15,7 @@ predeterminado y es-419 la cubre).
 | --- | --- | --- |
 | Nombre de la app | archivo [`../titulo.txt`](../titulo.txt): `Finanvoz: gastos y tarjetas` | 30 |
 | Descripción breve | archivo [`../descripcion-corta.txt`](../descripcion-corta.txt) | 80 |
-| Descripción completa | archivo [`../descripcion-completa.txt`](../descripcion-completa.txt). **Antes de pegar**: la build 1.0.0 no tiene compras ni nube; la decisión de `PLAY-STORE.md` §4 es quitar el párrafo «PLUS» entero (desde «PLUS» hasta «…sin perder ningún dato.») hasta que RevenueCat esté activo. Lo demás se queda | 4,000 |
+| Descripción completa | archivo [`../descripcion-completa.txt`](../descripcion-completa.txt). Se pega completa: el párrafo «PLUS» salió el 28-12-2026 y vuelve cuando RevenueCat esté activo | 4,000 |
 | Ícono de la app | `assets/marca/icono-512.png` (512 × 512, PNG de 32 bits, fondo a sangre sin transparencia, 41 KB; lo genera `scripts/tienda/iconos-tienda.py`) | 1 MB |
 | Gráfico de funciones | `assets/marca/grafico-funciones-1024x500.png` (1024 × 500, «Cuánto puedes gastar hoy», sin capturas ni precios; `scripts/tienda/grafico-funciones.py`) | 15 MB |
 | Capturas de pantalla del teléfono | `docs/tienda/capturas/android-telefono/*.png` en orden de nombre (`01-hoy` … `06-hoy-oscuro`), 1080 × 1920 PNG, enmarcadas por `scripts/tienda/enmarcar.py`. Entre 2 y 8; si el lote trae menos de 2, se sube el crudo de `maestro-capturas-android` sin marco | 2–8, ≤ 8 MB c/u |
@@ -45,14 +45,13 @@ datos, pregunta por pregunta, en [`data-safety.md`](data-safety.md).
 | Acceso a la app | Toda la funcionalidad está disponible sin restricciones |
 | Clasificación del contenido | Cuestionario IARC: todo «No»; resultado esperado «Para todos» |
 | Público objetivo | 18 años o más |
-| Seguridad de los datos | Build 1.0.0: no recopila ni comparte datos |
+| Seguridad de los datos | Recopila (IA, respaldo opcional, ID anónimo); no comparte |
 | Funciones financieras | Sí: gestión de finanzas personales (presupuesto y registro de gastos); nada más |
 | ID de publicidad | No usa el ID de publicidad |
 
 ## Notas de la versión (producción o prueba cerrada)
 
-Archivo [`../notas-version-1.0.0.txt`](../notas-version-1.0.0.txt) (≤ 500). Misma decisión que la descripción:
-quitar la viñeta «Plus: …» hasta que RevenueCat esté activo. Idioma: es-419 (la consola pide la etiqueta
+Archivo [`../notas-version-1.0.0.txt`](../notas-version-1.0.0.txt) (≤ 500). Idioma: es-419 (la consola pide la etiqueta
 `<es-419>` si se pegan varias; con un solo idioma no hace falta).
 
 ## Cómo se regenera lo gráfico

@@ -122,17 +122,17 @@ describe('reglas del texto', () => {
     expect(completa).toMatch(/estadísticas de uso son opcionales/);
   });
 
-  it('la descripción de iOS lleva el texto fijo de Acerca de y el correo, y describe la build sin nube ni compras', () => {
+  it('la descripción de iOS lleva el texto fijo de Acerca de y el correo, y describe la build con nube y sin compras', () => {
     expect(descripcionIos).toContain(TEXTO_NO_ASESORIA);
     expect(descripcionIos).toContain(RESPONSABLE.correo);
     expect(descripcionIos).toMatch(/No necesitas cuenta ni iniciar sesión/);
     expect(descripcionIos).toMatch(/movimientos se guardan cifrados en tu iPhone/);
-    expect(descripcionIos).toMatch(/No se envía a nuestros servidores/);
+    expect(descripcionIos).toMatch(/proveedor de inteligencia artificial para interpretarlas, y no se guardan/);
     expect(descripcionIos).toMatch(/reporte de error no lleva montos/);
     expect(descripcionIos).toMatch(/estadísticas de uso son opcionales/);
-    // La build de tienda de iOS no tiene nube ni compras (`IOS-APP-STORE.md` §0): cuando se activen, cambian el
+    // La build de tienda de iOS tiene nube y no compras (`IOS-APP-STORE.md` §0): si eso cambia, cambian el
     // texto, la etiqueta de privacidad y esta prueba en el mismo commit.
-    expect(descripcionIos).not.toMatch(/\bPlus\b|inteligencia artificial|prueba gratis|suscr[ií]bete/i);
+    expect(descripcionIos).not.toMatch(/\bPlus\b|prueba gratis|suscr[ií]bete/i);
   });
 
   it('usa la marca Finanvoz, no el nombre de trabajo "Cartera"', () => {

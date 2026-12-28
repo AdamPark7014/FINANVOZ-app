@@ -21,13 +21,10 @@ TAMBIÉN
 • Respaldo cifrado con una contraseña que solo tú conoces, para cambiar de teléfono.
 • Funciona sin internet para anotar y ver tu día.
 
-PLUS
-Con Plus agregas la probabilidad de llegar a tu próximo pago, «¿Me alcanza?» para comparar pagar de contado, a meses o esperar, la tarjeta del día, tus meses de los próximos 12 meses, respuestas a tus preguntas sobre tu dinero, deducciones personales con tus facturas y más frases interpretadas en internet. Prueba gratis de 14 días. El cobro lo hace Google Play y lo cancelas ahí; si no sigues con Plus, vuelves a Gratis sin perder ningún dato.
-
 TU PRIVACIDAD
 • Tus cuentas, saldos y movimientos se guardan cifrados en tu teléfono. No salen de ahí, salvo dentro del respaldo cifrado si lo activas.
 • Los avisos de tu banco se procesan en tu teléfono y no se envían a nuestros servidores.
-• Las frases que la app no entiende sola se envían a nuestro servidor y a un proveedor de inteligencia artificial para interpretarlas, y no se guardan. Con Plus, cuando haces una pregunta libre también van los resultados que hacen falta para responderte, como totales y nombres cortos de tus cuentas.
+• Las frases que la app no entiende sola se envían a nuestro servidor y a un proveedor de inteligencia artificial para interpretarlas, y no se guardan. Cuando haces una pregunta libre también van los resultados que hacen falta para responderte, como totales y nombres cortos de tus cuentas.
 • Los reportes de errores no llevan montos, comercios, nombres ni lo que dictas. Las estadísticas de uso son opcionales.
 • Descarga tus datos o bórralos todos cuando quieras desde Ajustes › Privacidad.
 
