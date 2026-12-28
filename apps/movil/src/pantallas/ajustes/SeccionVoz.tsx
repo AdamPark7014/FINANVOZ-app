@@ -39,9 +39,11 @@ import { MENSAJE_NO_GUARDAR } from './textos';
 import {
   CARGANDO_VOCES,
   DESC_CONTESTAR_EN_VOZ,
+  DESC_SEGUIR_PLATICA,
   DESC_SILENCIO_IOS,
   descVoz,
   ETIQUETA_CONTESTAR_EN_VOZ,
+  ETIQUETA_SEGUIR_PLATICA,
   ETIQUETA_ENTENDIDO,
   ETIQUETA_ESCUCHAR,
   ETIQUETA_SILENCIO_IOS,
@@ -138,6 +140,15 @@ export function SeccionVoz({ fuentes = FUENTES_TELEFONO }: { fuentes?: FuentesVo
                 // Sin el aviso de privacidad aceptado no se guarda: la guía vuelve a salir la próxima vez.
               }
             }}
+          />
+        ) : null}
+        {activa ? (
+          <FilaInterruptor
+            testID="ajustes-voz-seguir"
+            titulo={ETIQUETA_SEGUIR_PLATICA}
+            apoyo={DESC_SEGUIR_PLATICA}
+            valor={ajustes.seguirPlatica}
+            alCambiar={(seguirPlatica) => guardar(() => fijarAjustesVoz(ctx, { seguirPlatica }))}
           />
         ) : null}
         <FilaInterruptor

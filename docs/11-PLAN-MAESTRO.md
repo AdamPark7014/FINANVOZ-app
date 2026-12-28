@@ -56,7 +56,8 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 4, 8 | Catálogo de herramientas de escritura (riesgo, confirmación, bitácora) | Probada | `servicios/acciones.ts` |
 | 4 | Memoria del agente que la persona ve y borra | Probada; falta pantalla | `servicios/memoria.ts` |
 | 5 | Dictado parcial, nivel real, voz de respuesta | Probada | `apps/movil/src/voz`; sin validar en teléfono |
-| 5 | Interrumpir a Finanvoz al hablar; conversación continua | Pendiente | Fase 4 |
+| 5 | Conversación continua | Probada con micrófono simulado; sin validar en teléfono | `voz/useSeguirPlatica.ts`, Ajustes › Voz |
+| 5 | Interrumpir a Finanvoz | Un toque o el micrófono la callan; hablarle encima, pendiente: exige cancelar el eco y probarlo en teléfono | `voz/respuesta.ts` |
 | 6 | Registrar, corregir, deshacer, consultar por voz | Probada | `fixtures/nlu` |
 | 6 | «Aparta 5 mil para ahorrar», «cada que me paguen…» | Probada | `reglas/planear.ts`, `planear-voz.test.ts` |
 | 6 | Abrir pantallas y filtrar por voz | Probada | `nlu/src/abrir.ts`, `asistente/abrir.ts` |
@@ -74,7 +75,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 12 | Pronóstico de 7 a 365 días con tres escenarios | Probada; falta pantalla | `servicios/planeacion.ts` (E20) |
 | 12 | Cuánto tiempo podrías vivir sin ingresos | Probada | `planear-voz.test.ts` (E21) |
 | 13 | Simular una compra | Probada | E8, `me-alcanza.ts` |
-| 13 | Simular ingreso, renta, crédito o gasto que cambia | Pendiente | Fase 8, sobre E20 |
+| 13 | Simular ingreso, renta, crédito o gasto que cambia | Probada en Node, también por voz; falta la pantalla | `servicios/simular-cambios.ts` |
 | 14 | Tarjetas, cortes, meses, pago para no generar intereses | Probada | E5, E6 |
 | 14 | Préstamos: amortización, avalancha y bola de nieve | Probada; falta pantalla | `servicios/planeacion.ts` (E22) |
 | 15 | Suscripciones y aumentos | Probada | E14 |

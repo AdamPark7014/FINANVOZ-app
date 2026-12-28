@@ -658,6 +658,9 @@ Un pago mensual fijo entre todas. Cada mes: interés `medio(saldo × tasa_bp / 1
 pagan los mínimos y lo que sobra va a la deuda prioritaria y cae a la siguiente. **Avalancha**: tasa mayor primero.
 **Bola de nieve**: saldo inicial menor primero. `no_alcanza` si no cubre los mínimos; `no_termina` a los 600 meses.
 
+**Mensualidad de un crédito** (`mensualidadCredito`): el pago fijo más chico, en centavos, que lo liquida en `n` meses con
+ese mismo interés. Sin comisiones ni seguros, y así se dice.
+
 ## E23 · Reglas de ingreso (plan maestro, fase 2)
 
 «Cada que me paguen, aparta el 20 %». En orden de alta: `pedido = piso(ingreso × bp / 10000)` o el monto fijo, sin pasar

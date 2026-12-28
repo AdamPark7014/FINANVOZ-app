@@ -98,3 +98,48 @@ export function planDeudas(e: EntradaPlanDeudas): ResultadoPlanDeudas {
   }
   return { estado: 'termina', meses: mes, intereses, total_pagado: pagado, liquidadas };
 }
+
+export interface Mensualidad {
+  /** El pago fijo; el último mes puede ser menor. */
+  readonly mensualidad: Centavos;
+  readonly intereses: Centavos;
+  readonly total: Centavos;
+}
+
+/**
+ * Pago fijo más chico que liquida un crédito en `meses`, con el mismo interés mensual de E22 (IVA incluido). Se busca
+ * sobre centavos enteros: ninguna potencia con decimales. No incluye comisiones ni seguros.
+ */
+export function mensualidadCredito(e: {
+  readonly monto: Centavos;
+  readonly tasa_anual_bp: PuntosBase;
+  readonly meses: number;
+  readonly iva_interes_bp: PuntosBase;
+}): Mensualidad {
+  const monto = exigirCentavos(e.monto, 'monto');
+  if (monto === 0 || monto > SALDO_MAXIMO) throw new ErrorDominio('monto_invalido', 'monto fuera de rango');
+  if (!Number.isSafeInteger(e.meses) || e.meses < 1 || e.meses > MESES_MAXIMOS) {
+    throw new ErrorDominio('meses_invalidos', `el crédito va de 1 a ${MESES_MAXIMOS} meses`);
+  }
+  const correr = (pago: Centavos) => {
+    let saldo: number = monto;
+    let intereses = 0;
+    for (let i = 0; i < e.meses && saldo > 0; i++) {
+      const interes = interesDelMes(saldo, e.tasa_anual_bp, e.iva_interes_bp);
+      // El pago no cubre ni el interés: nunca termina.
+      if (pago <= interes && i < e.meses - 1) return null;
+      intereses += interes;
+      saldo = Math.max(0, saldo + interes - pago);
+    }
+    return saldo === 0 ? intereses : null;
+  };
+  let bajo = Math.ceil(monto / e.meses);
+  let alto = monto + interesDelMes(monto, e.tasa_anual_bp, e.iva_interes_bp);
+  while (bajo < alto) {
+    const medio = Math.floor((bajo + alto) / 2);
+    if (correr(medio) === null) bajo = medio + 1;
+    else alto = medio;
+  }
+  const intereses = correr(bajo) ?? 0;
+  return { mensualidad: bajo, intereses, total: monto + intereses };
+}

@@ -45,9 +45,11 @@ export {
 // E22 · Plan de deudas
 export {
   interesDelMes,
+  mensualidadCredito,
   planDeudas,
   type DeudaPlan,
   type EntradaPlanDeudas,
   type EstrategiaDeudas,
   type ResultadoPlanDeudas,
+  type Mensualidad,
 } from './plan-deudas';

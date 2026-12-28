@@ -638,6 +638,13 @@ teléfono cuando el nivel 0 dio `null`. Busca el gasto más reciente de ese mont
 menciona se queda en la categoría original; una categoría que no se reconoce se pregunta. Si las partes se pasan del total no cambia nada y lo dice. Se deshace.
 Dividir con personas sigue siendo «cuenta dividida» (§5).
 
+### 9.9 «¿Qué pasa si…?» (28-12-2026, `packages/nlu/src/simular-cambios.ts`)
+
+Sueldo («me suben el sueldo 10 %», «gano 20 mil»), un pago que ya existe («la renta sube a 9,000», «cancelo Netflix»), el
+gasto diario («gasto 10 % menos») y un crédito («pido 50,000 a 12 meses al 30 %»). Corre en el teléfono cuando el nivel 0
+dio `null`; las compras siguen en `simular`. Compara E20 a 90 días con y sin el cambio y no escribe nada. «Sube 500» no
+dice si es el total o la diferencia: no se adivina. A un crédito sin plazo o tasa se le piden.
+
 ## 10. Prompt del nivel nube (plantilla)
 
 ```

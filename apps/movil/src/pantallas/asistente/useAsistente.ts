@@ -4,7 +4,7 @@ import type { Interpretacion, TurnoAnterior } from '@cartera/nlu';
 import { abrirDestino, destinoVoz, RESPUESTA_ABRIR } from '../../asistente/abrir';
 import { compartirReporte } from '../../reportes/compartir';
 import { obtenerReporte, textoReporte } from '../../reportes/datos';
-import { respuestaCharla } from '../../asistente/charla';
+import { RESPUESTA_DESPEDIDA, RESPUESTA_GRACIAS, respuestaCharla } from '../../asistente/charla';
 import { chipsIntencion, unirPrefijo, type ChipIntencion } from '../../asistente/chips';
 import { useConfirmacionPorVoz } from '../../asistente/confirmacion-voz';
 import { leerPuedoGastar, turnoPuedoGastar, turnosPuedoGastar } from '../../asistente/puedo-gastar';
@@ -49,6 +49,7 @@ import {
   registrarTexto,
   registrarTextoLocal,
   repartirPorVoz,
+  simularPorVoz,
   revisarPorInterpretar,
   type ConsultaMeAlcanza,
   type FiltroMovimientos,
@@ -62,7 +63,15 @@ import { contextoInterprete } from '../../servicios/registrar';
 import { useAnalitica } from '../../sesion/ProveedorAnalitica';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
 import { usePlanTienda } from '../../suscripciones/ProveedorPlan';
-import { useMicrofono, useVozAsistente, type FinHabla, type Microfono, type MotorDictado } from '../../voz';
+import {
+  MENSAJES_DICTADO,
+  useMicrofono,
+  useSeguirPlatica,
+  useVozAsistente,
+  type FinHabla,
+  type Microfono,
+  type MotorDictado,
+} from '../../voz';
 import { lineaCambioDia } from '../principal/textos';
 import { cifraHoyMostrada, useRecordarHoyVisto } from '../principal/useAvisoRegistro';
 import {
@@ -309,6 +318,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
    * qué pasa con tu día y, tras un registro, cuánto puedes gastar hoy. Resuelve al terminar de hablar.
    */
   const decirTurno = voz.decirTurno;
+  const seguirRef = useRef<() => void>(() => {});
   const contestarEnVoz = useCallback(
     (turno: TurnoConversacion): Promise<FinHabla> => {
       if (turno.de !== 'asistente' || turno.clase === 'tarjeta') return Promise.resolve('omitida');
@@ -320,7 +330,16 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           hoyPuedes = null;
         }
       }
-      return decirTurno(turno, { hoyPuedes });
+      return decirTurno(turno, { hoyPuedes }).then((fin) => {
+        // «Seguir la plática»: no tras «gracias», ni si no se entendió (podría ser ruido), ni antes del «sí» de una tarjeta.
+        const cierra =
+          turno.clase === 'entendi' ||
+          turno.clase === 'no_entendi' ||
+          (turno.clase === 'texto' &&
+            (turno.texto === RESPUESTA_GRACIAS || turno.texto === RESPUESTA_DESPEDIDA));
+        if (fin === 'dicha' && !cierra) seguirRef.current();
+        return fin;
+      });
     },
     [ctx, decirTurno],
   );
@@ -494,7 +513,10 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       };
       let local: ResultadoTexto | null;
       try {
-        local = registrarTextoLocal(ctx, limpio, origen, conversacion) ?? repartirPorVoz(ctx, limpio, origen);
+        local =
+          registrarTextoLocal(ctx, limpio, origen, conversacion) ??
+          repartirPorVoz(ctx, limpio, origen) ??
+          simularPorVoz(ctx, limpio);
       } catch (e) {
         agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) });
         return;
@@ -589,7 +611,15 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       enviarRef.current(p ? unirPrefijo(p, t) : t, 'voz');
     },
   });
-  const { iniciar: iniciarMicrofono } = microfonoBase;
+  const { iniciar: iniciarMicrofono, cancelar: cancelarMicrofono } = microfonoBase;
+  const { seguir, automatico, soltar } = useSeguirPlatica({
+    activa: voz.seguirPlatica,
+    iniciar: iniciarMicrofono,
+    cancelar: cancelarMicrofono,
+  });
+  useEffect(() => {
+    seguirRef.current = seguir;
+  }, [seguir]);
 
   // Tras un «Entendí» que vino por voz: escucha un turno de hasta 6 s (`useConfirmacionPorVoz`, A-2). «Sí» confirma,
   // «no» abre «Cambiar», «no, fue con la Nu» / «eran 40» cambia la fila y vuelve a escuchar; si no oye nada, la
@@ -660,15 +690,18 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
   const microfono: Microfono = useMemo(
     () => ({
       ...microfonoBase,
+      // Se abrió solo y nadie habló: la plática termina sin reclamo.
+      aviso: automatico && microfonoBase.aviso === MENSAJES_DICTADO.sin_voz ? null : microfonoBase.aviso,
       boton: {
         ...microfonoBase.boton,
         alPresionarDentro: () => {
           if (confirmacionRef.current) cancelarConfirmacion.current();
+          soltar();
           microfonoBase.boton.alPresionarDentro();
         },
       },
     }),
-    [microfonoBase],
+    [automatico, microfonoBase, soltar],
   );
 
   /** «Revisar» desde «Por revisar»: se interpreta de nuevo con la fecha en que se dijo. */

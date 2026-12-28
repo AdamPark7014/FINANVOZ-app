@@ -29,6 +29,7 @@ export {
   type BotonHablar,
   type ControlHablar,
 } from './useBotonHablar';
+export { useSeguirPlatica } from './useSeguirPlatica';
 export * from './textos';
 export {
   callarVoz,

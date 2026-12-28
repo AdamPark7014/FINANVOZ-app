@@ -149,7 +149,12 @@ export interface Pronostico {
   readonly estado: 'llega_bien' | 'justo' | 'se_queda_corto';
 }
 
-export function pronosticar(ctx: Contexto, dias = 90): Pronostico {
+/** Cambia lo que viene antes de proyectar (`simular-cambios`); sin él, es lo que hay. */
+export type AjustePronostico = (
+  p: Readonly<{ eventos: readonly EventoPronostico[]; gastoDiario: GastoDiario }>,
+) => { eventos: readonly EventoPronostico[]; gastoDiario: GastoDiario };
+
+export function pronosticar(ctx: Contexto, dias = 90, ajustar: AjustePronostico = (p) => p): Pronostico {
   if (!Number.isSafeInteger(dias) || dias < 1 || dias > DIAS_MAXIMOS_FLUJO) {
     throw new ErrorDominio('dias_invalidos', `el pronóstico va de 1 a ${DIAS_MAXIMOS_FLUJO} días`);
   }
@@ -157,8 +162,8 @@ export function pronosticar(ctx: Contexto, dias = 90): Pronostico {
   procesarCortes(ctx);
   const hoy = ctx.reloj.hoy();
   const hasta = sumarDias(hoy, dias);
-  const eventos = eventosPorVenir(ctx, hasta);
-  const { suficiente, ...gastoDiario } = gastoDiarioEscenarios(semanasDeGasto(ctx));
+  const { suficiente, ...habitual } = gastoDiarioEscenarios(semanasDeGasto(ctx));
+  const { eventos, gastoDiario } = ajustar({ eventos: eventosPorVenir(ctx, hasta), gastoDiario: habitual });
   const saldo = liquidez(ctx);
   const colchon = obtenerColchon(ctx);
   const escenarios = proyectarFlujo({ hoy, dias, saldo, colchon, gasto_diario: gastoDiario, eventos });

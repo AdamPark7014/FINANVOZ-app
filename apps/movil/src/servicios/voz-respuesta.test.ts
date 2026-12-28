@@ -43,6 +43,7 @@ describe('Ajustes › Voz: cómo suena (preferencias)', () => {
       voz: null,
       velocidad: 'normal',
       enSilencio: false,
+      seguirPlatica: false,
       guiaMejoradaVista: false,
     });
   });
@@ -57,6 +58,7 @@ describe('Ajustes › Voz: cómo suena (preferencias)', () => {
       voz: 'com.apple.voice.enhanced.es-MX.Paulina',
       velocidad: 'pausada',
       enSilencio: true,
+      seguirPlatica: false,
       guiaMejoradaVista: false,
     });
     fijarAjustesVoz(p.ctx, { voz: null });

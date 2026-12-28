@@ -19,6 +19,10 @@ export function pistaContestarEnVoz(os?: string): string {
   return segunPlataforma({ ios: PISTA_CONTESTAR_EN_VOZ_IOS, android: PISTA_CONTESTAR_EN_VOZ }, os);
 }
 
+export const ETIQUETA_SEGUIR_PLATICA = 'Seguir la plática';
+export const DESC_SEGUIR_PLATICA =
+  'Al terminar de contestarte vuelvo a escuchar, sin que toques nada. Si no dices nada o me das las gracias, me detengo.';
+
 // ——— Cómo suena ———
 
 export const ETIQUETA_VOZ = 'Mi voz';

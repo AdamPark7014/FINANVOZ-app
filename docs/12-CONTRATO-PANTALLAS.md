@@ -23,6 +23,7 @@ datos, error recuperable, sin conexión y «menos preciso» cuando faltan datos.
 | Lo que Finanvoz recuerda | `listarMemoria`; escribe con `olvidar`, `olvidarTodo` | Lista | `tipo` alias o categoría, `dicho`, `cuenta` o `categoria`, `usos` | nada aprendido; pedir confirmación antes de olvidar todo (no se deshace) |
 | Lo que hizo el asistente | `listarAccionesAsistente` | Lista | `accion`, `en`, `origen` voz o texto | sin acciones |
 | Un gasto en varias categorías | `partesDelGasto(ctx, id)`; escribe con `repartirGasto(ctx, id, partes)` | Lista | por parte: `categoria`, `nombre`, `monto` | `reparto_no_cuadra`: decir cuánto falta o sobra antes de guardar |
+| ¿Qué pasa si…? | `simularCambio(ctx, cambio, dias)`; `textoSimulacion(r)` | Lista | `antes` y `despues` (dos pronósticos), `credito` con `mensualidad`, `intereses`, `total` | `sin_que_simular`; siempre decir que es una estimación |
 | Reporte de un periodo | `obtenerReporte(ctx, { desde, hasta })` y `compartirReporte(r, 'pdf' \| 'xlsx')`, en `src/reportes` | Lista | `ingresos`, `gastos`, `resultado`, `anterior`, `categorias` con `cambio`, `movimientos` | sin movimientos; error al compartir |
 
 `ConceptoReservado.tipo` de `obtenerHoy` gana el valor `'apartado'`: en «Reservado» hay que distinguir lo apartado por

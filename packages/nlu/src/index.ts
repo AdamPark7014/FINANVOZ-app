@@ -51,3 +51,4 @@ export * from './explicar';
 export { leerCharla, TIPOS_CHARLA, type TipoCharla } from './charla';
 export { leerAbrir, PANTALLAS_VOZ, type Abrir, type PantallaVoz } from './abrir';
 export { leerReparto, type LecturaReparto, type ParteDicha } from './repartir';
+export { leerCambio, type CambioDicho, type NuevoDicho } from './simular-cambios';

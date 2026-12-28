@@ -56,6 +56,8 @@ export const CORTAR_VOZ_AL_TOCAR = { onTouchStart: callarVoz } as const;
 export interface VozAsistente {
   /** «Contestarte en voz» está encendido. */
   readonly activa: boolean;
+  /** «Seguir la plática» está encendido. */
+  readonly seguirPlatica: boolean;
   /**
    * Dice un turno del asistente (`fraseHablada`) si «Contestarte en voz» está encendido; resuelve al terminar.
    * Para la confirmación por voz: `await decirTurno(turnoEntendi)` y solo entonces escuchar el «sí».
@@ -100,6 +102,7 @@ export function useVozAsistente(): VozAsistente {
 
   return {
     activa,
+    seguirPlatica: activa && ajustes.seguirPlatica,
     decirTurno: decirTurnoActivo,
     decir,
     callar: callarVoz,

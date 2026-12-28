@@ -89,6 +89,8 @@ const AjustesVoz = z.strictObject({
   velocidad: z.enum(VELOCIDADES_VOZ).default('normal'),
   /** iPhone: contestar aunque el interruptor de silencio esté puesto (apagado por omisión). */
   enSilencio: z.boolean().default(false),
+  /** Volver a escuchar al terminar de contestar (`voz/useSeguirPlatica`). Apagado: abrir el micrófono solo se elige. */
+  seguirPlatica: z.boolean().default(false),
   /** Ya se mostró una vez cómo descargar «Paulina (mejorada)». */
   guiaMejoradaVista: z.boolean().default(false),
 });
@@ -98,6 +100,7 @@ export const AJUSTES_VOZ_INICIALES: AjustesVoz = {
   voz: null,
   velocidad: 'normal',
   enSilencio: false,
+  seguirPlatica: false,
   guiaMejoradaVista: false,
 };
 
