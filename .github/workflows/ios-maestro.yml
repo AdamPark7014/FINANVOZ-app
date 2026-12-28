@@ -33,9 +33,11 @@ on:
         type: boolean
         default: false
 
+# Una compilación cancelada también dispara este flujo (sale «skipped»): va en su propio grupo para no tumbar la prueba
+# buena que esté corriendo. La que ya empezó termina aunque llegue otro cambio; de las que esperan queda la más nueva.
 concurrency:
-  group: ios-maestro-${{ github.ref }}
-  cancel-in-progress: true
+  group: ios-maestro-${{ github.ref }}${{ github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success' && format('-vacia-{0}', github.run_id) || '' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
