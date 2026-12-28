@@ -30,7 +30,16 @@
   },
   "pnpm": {
     "overrides": {
-      "react-native-reanimated": "4.5.1"
+      "react-native-reanimated": "4.5.1",
+      "cross-spawn@7": "^7.1.1",
+      "glob@13": "^13.0.7",
+      "minimatch@11": "^11.0.10",
+      "node-forge@1": "^1.4.4",
+      "semver@6": "^6.3.2",
+      "semver@7": "^7.8.6",
+      "terser@5": "^5.51.3",
+      "ws@7": "^7.5.14",
+      "ws@8": "^8.23.0"
     },
     "onlyBuiltDependencies": [
       "@shopify/react-native-skia",
