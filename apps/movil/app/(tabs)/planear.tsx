@@ -32,6 +32,7 @@ export function navegacionDesdePlanear(router: Router, disponibles: DisponiblesP
     alAbrirPagoFijo: (id) => router.push({ pathname: '/pagos-fijos/[id]', params: { id } }),
     alVerPagosFijos: () => router.push('/pagos-fijos'),
     alAbrirAutomatizaciones: () => router.push('/automatizaciones'),
+    alAbrirSimulador: () => router.push('/simulador'),
     alAbrirTandas: () => router.push('/tandas'),
     alAbrirSuscripciones: () => router.push('/suscripciones'),
     ...(disponibles.compartidos ? { alAbrirCompartidos: () => router.push('/compartido') } : {}),

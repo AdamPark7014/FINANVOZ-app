@@ -77,11 +77,12 @@ const PANTALLAS: readonly Pantalla[] = [
   }),
   p('/suscripciones', 'Suscripciones', 'repetir', 'salidas', 'streaming cargos cada mes', { comun: true }),
   p('/personas', 'Personas', 'personas', 'transporte', 'me deben les debo prestamos deudas', { comun: true }),
+  p('/simulador', '¿Qué pasa si…?', 'tendencia', 'transporte', 'simular simulador credito prestamo aumento'),
   p(
     '/automatizaciones',
     'Automatizaciones',
     'campana',
-    'transporte',
+    'antojos',
     'recordatorios recuerdame apartar solo reglas',
   ),
   p('/tandas', 'Tandas', 'repetir', 'antojos', 'ahorro grupo turno'),

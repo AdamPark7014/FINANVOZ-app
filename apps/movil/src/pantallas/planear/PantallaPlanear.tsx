@@ -24,6 +24,7 @@ import {
   APOYO_PLAN as APOYO_AUTOMATIZACIONES,
   TITULO as TITULO_AUTOMATIZACIONES,
 } from '../automatizaciones/textos';
+import { APOYO_PLAN as APOYO_SIMULADOR, TITULO as TITULO_SIMULADOR } from '../simulador/textos';
 import { BTN_SUSCRIPCIONES_CUENTAS } from '../suscripciones/textos';
 import { BTN_TANDAS_CUENTAS } from '../tandas/textos';
 import { Metas, Presupuestos } from './Metas';
@@ -40,6 +41,7 @@ export interface NavegacionPlanear {
   readonly alAbrirPagoFijo: (programadoId: string) => void;
   readonly alVerPagosFijos: () => void;
   readonly alAbrirAutomatizaciones: () => void;
+  readonly alAbrirSimulador: () => void;
   readonly alAbrirTandas: () => void;
   readonly alAbrirSuscripciones: () => void;
   /** Gastos compartidos necesitan el proxy. */
@@ -88,6 +90,14 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
       </SeccionAbierta>
       <SeccionAbierta titulo={TITULO_TUS_PLANES} testID="planear-mas">
         <Grupo sangria>
+          <Fila
+            testID="boton-simulador"
+            icono="tendencia"
+            familia="transporte"
+            titulo={TITULO_SIMULADOR}
+            apoyo={APOYO_SIMULADOR}
+            alPresionar={nav.alAbrirSimulador}
+          />
           {nav.alMeAlcanza ? (
             <Fila
               testID="planear-me-alcanza"
@@ -101,7 +111,7 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
           <Fila
             testID="boton-automatizaciones"
             icono="campana"
-            familia="transporte"
+            familia="antojos"
             titulo={TITULO_AUTOMATIZACIONES}
             apoyo={APOYO_AUTOMATIZACIONES}
             alPresionar={nav.alAbrirAutomatizaciones}

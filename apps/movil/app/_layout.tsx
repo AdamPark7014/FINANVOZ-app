@@ -289,6 +289,7 @@ function AppProtegida({
           <Stack.Screen name="ajustes" />
           <Stack.Screen name="buscar" />
           <Stack.Screen name="automatizaciones" />
+          <Stack.Screen name="simulador" />
           {/*
             R2 (Ola 7 §2): la presentación se declara aquí y no solo dentro de la ruta, porque la pila nativa decide
             la animación al empujar la pantalla; un `presentation` que llega desde la pantalla ya montada no la cambia.

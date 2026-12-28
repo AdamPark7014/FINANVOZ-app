@@ -11,6 +11,7 @@ export function navegacionPlan(propias: Partial<NavegacionPlanear> = {}): Navega
     alAbrirPagoFijo: nada,
     alVerPagosFijos: nada,
     alAbrirAutomatizaciones: nada,
+    alAbrirSimulador: nada,
     alAbrirTandas: nada,
     alAbrirSuscripciones: nada,
     ...propias,
