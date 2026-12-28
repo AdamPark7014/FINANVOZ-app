@@ -489,6 +489,20 @@ export const TABLAS_0007 = {
   etiqueta_movimiento: etiquetaMovimiento,
 } as const;
 
+/** Recordatorios de la persona (`0008_recordatorios`). `regla` es la de E3.1 en JSON. */
+export const recordatorio = sqliteTable('recordatorio', {
+  id: text('id').primaryKey(),
+  texto: text('texto').notNull(),
+  regla: text('regla').notNull(),
+  estado: text('estado', { enum: ['activa', 'pausada', 'borrada'] })
+    .notNull()
+    .default('activa'),
+  creadoEn: integer('creado_en').notNull(),
+});
+
+/** Tablas de `0008_recordatorios`, por nombre SQL. */
+export const TABLAS_0008 = { recordatorio } as const;
+
 /** Tablas de `0001_inicial`, por nombre SQL. */
 export const TABLAS_0001 = {
   contacto,

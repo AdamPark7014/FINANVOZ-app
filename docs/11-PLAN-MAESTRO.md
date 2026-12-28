@@ -87,7 +87,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 19 | Observaciones con explicación | Probada | `observaciones.ts`: ocho tipos, con el dinero que no alcanza en 30 días y la suscripción que subió |
 | 24 | Respuestas con tarjetas dentro de la plática | Implementada | `asistente/tipos.ts`; faltan las de lo nuevo |
 | 26 | Bienvenida conversada | Probada | `onboarding.ts` |
-| 28, 29 | Reglas automáticas y niveles de permiso | En desarrollo | Reglas de ingreso probadas (E23); lo demás, fase 9 |
+| 28, 29 | Reglas automáticas y niveles de permiso | Probada en servicios y voz | Reglas de ingreso (E23), recordatorios y lista única para pausar o borrar (`servicios/recordatorios.ts`); avisos de presupuesto y pagos ya existían. Falta la pantalla y sugerir qué hacer con lo que sobra |
 | 30 | Reportes PDF, CSV, Excel | Probada en Node; falta el botón en pantalla y verla en un teléfono | `apps/movil/src/reportes`, `privacidad/exportar.ts` |
 | 31 | México: jerga, tandas, quincena | Probada | `fixtures/nlu`; aguinaldo en fase 8 |
 | 32 | Cifrado, aislamiento, idempotencia | Probada | Pruebas de seguridad por fila; modelo de amenazas en `13-SEGURIDAD.md` |
@@ -109,7 +109,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 5, 6, 12 | Diseño, pantallas y auditoría visual | Hilo de diseño |
 | 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Listo salvo adjuntos y monedas, que piden decisión |
 | 8 | Simulador amplio y más observaciones | Servicios y voz listos; falta la pantalla del simulador |
-| 9 | Automatizaciones completas e importaciones | CSV listo sin pantalla; faltan automatizaciones, Excel y tickets |
+| 9 | Automatizaciones completas e importaciones | CSV y automatizaciones listos sin pantalla; faltan Excel y tickets |
 | 10 | Rendimiento, accesibilidad, observabilidad | Pendiente |
 | 11 | Pruebas de punta a punta y auditoría de seguridad | Pendiente |
 | 13 | Documentación y preparación de salida | Pendiente; nada se publica sin el sí de Adam |

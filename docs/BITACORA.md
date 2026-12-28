@@ -72,7 +72,9 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Fase 7 también: notas y etiquetas (`0007_notas`, solo agrega tablas y un índice), que siguen puestas al corregir un movimiento.
 - Fase 9: importar el CSV del banco sin duplicar (`07 §8.1`); probado con archivos escritos a mano, faltan muestras reales de cada banco.
 - Fase 8: «Lo que veo» avisa si el dinero no alcanza en 30 días (dicho como estimación) y si una suscripción subió de precio.
+- Fase 9: recordatorios por voz (`0008_recordatorios`, solo agrega una tabla) y una sola lista de automatizaciones para pausar o borrar.
 - El PDF se revisó a ojo y el Excel se abrió con openpyxl. Lo de voz se probó con micrófono simulado: falta un teléfono real. Reportes, reparto y simulador todavía no tienen pantalla; sus datos están en `docs/12-CONTRATO-PANTALLAS.md`.
 - La prueba de velocidad `rendimiento.test.ts` falla por poco con la PC saturada (61 ms contra 50; 100.3 contra 100) y se queda sin tocar: hay que verla pasar en GitHub.
 - Paridad: Web no aplica; API sin cambios; Android e iOS comparten el código. Referencias: ninguna aplica (formatos PDF y OOXML escritos a mano, sin dependencia nueva).
-- Sigue: dependencias con aviso de seguridad, automatizaciones, importar Excel y fotos de tickets.
+- Fase 1: dependencias con aviso de seguridad al día sin salto de versión mayor (de 47 avisos a 15). Los 15 que quedan piden saltos mayores en `domutils`, `css-what`, `decode-uri-component`, `minimatch`, `glob` y `uuid`, todas traídas por Expo o React Native.
+- Sigue: importar Excel y fotos de tickets, y las fases 10, 11 y 13.

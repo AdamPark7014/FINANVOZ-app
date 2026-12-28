@@ -59,4 +59,12 @@ export const MIGRACIONES: readonly MigracionEmbebida[] = [
     hash: 'd93369cf5e64653fe11fc76d8933583bf393fb8c3961e6a5ce8c64e19ad08ba1',
     sql: '-- 0007_notas · notas y etiquetas de un movimiento (plan maestro, docs/04-DATOS.md §3.2). Se guardan con el id del\n-- movimiento original (`raiz_id`): así siguen puestas aunque se corrija. No tocan el libro.\n-- Nunca se edita: los cambios van en una migración nueva.\nCREATE TABLE nota_movimiento (\n  raiz_id        TEXT PRIMARY KEY REFERENCES transaccion(id),\n  nota           TEXT NOT NULL CHECK (length(nota) BETWEEN 1 AND 500),\n  actualizada_en INTEGER NOT NULL\n);\n--> statement-breakpoint\nCREATE TABLE etiqueta_movimiento (\n  raiz_id   TEXT NOT NULL REFERENCES transaccion(id),\n  etiqueta  TEXT NOT NULL CHECK (length(etiqueta) BETWEEN 1 AND 30),   -- en minúsculas\n  creada_en INTEGER NOT NULL,\n  PRIMARY KEY (raiz_id, etiqueta)\n);\n--> statement-breakpoint\nCREATE INDEX etiqueta_movimiento_por ON etiqueta_movimiento(etiqueta);\n--> statement-breakpoint\n-- Para ir de un movimiento a la versión que lo corrigió sin recorrer todo el libro.\nCREATE INDEX transaccion_reemplaza ON transaccion(reemplaza_a) WHERE reemplaza_a IS NOT NULL;\n',
   },
+  {
+    idx: 7,
+    etiqueta: '0008_recordatorios',
+    cuando: 1792368000000,
+    puntosDeCorte: true,
+    hash: '565a5fb508a17c889802718632f831cbfa5245156aebc10b543aefb1760d0288',
+    sql: "-- 0008_recordatorios · «recuérdame el 15 pagar el seguro» (plan maestro, docs/04-DATOS.md §3.2). No tocan el libro.\n-- Nunca se edita: los cambios van en una migración nueva.\nCREATE TABLE recordatorio (\n  id        TEXT PRIMARY KEY,\n  texto     TEXT NOT NULL CHECK (length(texto) BETWEEN 1 AND 120),\n  regla     TEXT NOT NULL,                              -- JSON de E3.1; una sola vez = {\"tipo\":\"unica\",\"fecha\":…}\n  estado    TEXT NOT NULL DEFAULT 'activa' CHECK (estado IN ('activa','pausada','borrada')),\n  creado_en INTEGER NOT NULL\n);\n",
+  },
 ];

@@ -12,6 +12,7 @@ import {
   TABLAS_0005,
   TABLAS_0006,
   TABLAS_0007,
+  TABLAS_0008,
 } from './esquema';
 import {
   CATEGORIAS_GASTO_FIJO,
@@ -30,6 +31,7 @@ const TODAS = {
   ...TABLAS_0005,
   ...TABLAS_0006,
   ...TABLAS_0007,
+  ...TABLAS_0008,
 };
 const TABLAS = Object.keys(TODAS).sort();
 
@@ -507,5 +509,19 @@ describe('Plan maestro · migración 0007_notas', () => {
     expect(() => correr(etiqueta('viaje'))).toThrow(/UNIQUE/);
     expect(() => correr(etiqueta('x'.repeat(31)))).toThrow(/CHECK/);
     expect(() => correr(`INSERT INTO nota_movimiento VALUES ('nadie', 'x', 0)`)).toThrow(/FOREIGN KEY/);
+  });
+});
+
+describe('Plan maestro · migración 0008_recordatorios', () => {
+  it('no acepta un recordatorio vacío, muy largo ni con otro estado', () => {
+    const { cliente } = conGasto();
+    const correr = (id: string, texto: string, estado = 'activa') =>
+      cliente
+        .prepare('INSERT INTO recordatorio (id, texto, regla, estado, creado_en) VALUES (?, ?, ?, ?, 0)')
+        .run(id, texto, '{"tipo":"mensual","dia":15}', estado);
+    correr('r1', 'pagar el seguro');
+    expect(() => correr('r2', '')).toThrow(/CHECK/);
+    expect(() => correr('r3', 'x'.repeat(121))).toThrow(/CHECK/);
+    expect(() => correr('r4', 'algo', 'otra')).toThrow(/CHECK/);
   });
 });

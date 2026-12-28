@@ -1,3 +1,5 @@
+import { PREFIJO_AVISO_RECORDATORIO } from '../avisos/recordatorios';
+import { planAvisosRecordatorios } from './recordatorios';
 import type { HoraDelDia } from '../avisos/planificar';
 import {
   planificarAvisosOcurrencias,
@@ -66,8 +68,8 @@ export function planAvisosOcurrencias(ctx: Contexto, horaActual: HoraDelDia): No
 }
 
 /**
- * Al abrir la app y después de cada escritura: deja en el teléfono exactamente los avisos de tandas, compromisos
- * e ingresos (idempotente; los de ocurrencias ya resueltas se cancelan).
+ * Al abrir la app y después de cada escritura: deja en el teléfono exactamente los avisos de tandas, compromisos,
+ * ingresos y recordatorios (idempotente; los de ocurrencias ya resueltas se cancelan).
  */
 export async function sincronizarAvisosOcurrencias(
   ctx: Contexto,
@@ -87,6 +89,7 @@ export async function sincronizarAvisosOcurrencias(
       ocurrencias.filter((a) => a.id.startsWith(PREFIJO_AVISO_INGRESO)),
       PREFIJO_AVISO_INGRESO,
     ),
+    await sincronizarAvisos(puerto, planAvisosRecordatorios(ctx, horaActual), PREFIJO_AVISO_RECORDATORIO),
   ];
   return {
     programadas: partes.flatMap((p) => p.programadas),

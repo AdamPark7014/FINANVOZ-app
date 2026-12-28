@@ -9,6 +9,7 @@ import { deshacerLiquidacion, deshacerPasarAMeses } from './msi';
 import { deshacerAnotacion } from './notas';
 import { archivarPartida, deshacerValuacion } from './planeacion';
 import { deshacerAjustePresupuesto, deshacerPresupuesto } from './presupuestos';
+import { deshacerRecordatorio } from './recordatorios';
 
 /**
  * "Deshacer" (5 s) de todo lo que se hace por voz. El token es una lista separada por comas:
@@ -27,6 +28,7 @@ import { deshacerAjustePresupuesto, deshacerPresupuesto } from './presupuestos';
  * - `u:<nuevo>:<anterior>`: presupuesto fijado o quitado → vuelve el anterior. `j:<ajuste>`: su ajuste del periodo.
  * - `v:<partida>:<valor>`: valor declarado → vuelve el anterior. `w:<partida>:<0|1>`: partida quitada o agregada.
  * - `o:<movimiento original>:<estado>`: nota o etiquetas → vuelven como estaban.
+ * - `q:<recordatorio>:<estado>`: recordatorio creado, pausado o borrado → vuelve a ese estado.
  * Una compra a meses se deshace con su id (anularla anula también el plan y sus cuotas facturadas).
  * El libro nunca se edita: deshacer siempre escribe transacciones nuevas (regla 2).
  */
@@ -53,6 +55,7 @@ export function deshacer(ctx: Contexto, token: string): void {
       else if (prefijo === 'v' && a && b) deshacerValuacion(ctx, a, b);
       else if (prefijo === 'w' && a) archivarPartida(ctx, a, b === '1');
       else if (prefijo === 'o' && a && b) deshacerAnotacion(ctx, a, b);
+      else if (prefijo === 'q' && a && b) deshacerRecordatorio(ctx, a, b);
       else anularMovimiento(ctx, parte);
     }
   });

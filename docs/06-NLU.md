@@ -651,6 +651,12 @@ dice si es el total o la diferencia: no se adivina. A un crédito sin plazo o ta
 etiqueta viaje?». Corre en el teléfono, sobre lo último que se registró, y se deshace. La bitácora del asistente anota la
 acción sin la nota ni la etiqueta.
 
+### 9.11 Recordatorios (28-12-2026, `packages/nlu/src/recordar.ts`)
+
+«Recuérdame el 15 pagar el seguro», «recuérdame cada lunes revisar mis gastos», «¿qué recordatorios tengo?» y «borra el
+recordatorio del seguro». Corre en el teléfono. Entiende una fecha, una semana, un día del mes, la quincena o el año; sin día,
+lo pregunta. Es desde mañana, a la hora de los avisos: una hora dicha no se interpreta y se queda en el texto.
+
 ## 10. Prompt del nivel nube (plantilla)
 
 ```
