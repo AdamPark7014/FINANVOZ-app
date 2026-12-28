@@ -77,6 +77,14 @@ const PANTALLAS: readonly Pantalla[] = [
   }),
   p('/suscripciones', 'Suscripciones', 'repetir', 'salidas', 'streaming cargos cada mes', { comun: true }),
   p('/personas', 'Personas', 'personas', 'transporte', 'me deben les debo prestamos deudas', { comun: true }),
+  p('/reporte', 'Reporte', 'documento', 'transporte', 'pdf excel exportar compartir resumen mes periodo'),
+  p(
+    '/memoria',
+    'Lo que recuerdo de ti',
+    'destello',
+    'super',
+    'memoria aprendido olvidar historial asistente',
+  ),
   p('/simulador', '¿Qué pasa si…?', 'tendencia', 'transporte', 'simular simulador credito prestamo aumento'),
   p(
     '/automatizaciones',

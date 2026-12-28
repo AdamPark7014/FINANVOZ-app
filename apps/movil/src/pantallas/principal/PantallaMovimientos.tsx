@@ -41,7 +41,9 @@ import { PorRevisarCapturas } from '../captura/PorRevisarCapturas';
 import { leerEntero } from '../onboarding/ingreso';
 import { capitalizar } from '../onboarding/pagos-fijos';
 import { mensajeCompraMsi } from '../tarjetas/textos';
+import { Fila as FilaLista, Grupo } from '../../ui/componentes/Lista';
 import { PlacaAnalisis } from '../analisis/PlacaAnalisis';
+import { APOYO_ANALISIS as APOYO_REPORTE, TITULO_FILA as TITULO_REPORTE } from '../reporte/textos';
 import { GrupoChips, OCULTAR_ETIQUETA_VISIBLE } from './Chip';
 import { EnQueSeFue } from './EnQueSeFue';
 import { EstadoVacio } from './EstadoVacio';
@@ -112,6 +114,7 @@ export function PantallaMovimientos({
   filtro = null,
   alQuitarFiltro,
   alAbrirPersona,
+  alAbrirReporte,
   detalleInicial = null,
   buscando = false,
 }: {
@@ -125,6 +128,8 @@ export function PantallaMovimientos({
   alQuitarFiltro?: () => void;
   /** Detalle del movimiento → persona (`02 §17`, pendiente 34). */
   alAbrirPersona?: (personaId: string) => void;
+  /** Reporte de un periodo, para guardar o compartir. */
+  alAbrirReporte?: () => void;
   /** Id de transacción a expandir al entrar (p. ej. desde el aviso "Registré…"). */
   detalleInicial?: string | null;
 }) {
@@ -203,6 +208,19 @@ export function PantallaMovimientos({
 
       {/* B+ (D5): en qué se fue lo que salió este mes, por categoría. */}
       {porCategoria.total > 0 ? <EnQueSeFue datos={porCategoria} /> : null}
+
+      {alAbrirReporte && hayMovimientos ? (
+        <Grupo>
+          <FilaLista
+            testID="boton-reporte"
+            icono="documento"
+            familia="transporte"
+            titulo={TITULO_REPORTE}
+            apoyo={APOYO_REPORTE}
+            alPresionar={alAbrirReporte}
+          />
+        </Grupo>
+      ) : null}
 
       {porRevisar.length > 0 ? (
         <View style={{ gap: espacio.s }} testID="por-revisar">

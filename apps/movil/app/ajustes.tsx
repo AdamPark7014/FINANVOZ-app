@@ -32,6 +32,11 @@ import { SeccionColchon } from '../src/pantallas/ajustes/SeccionColchon';
 import { SeccionDatosCobro } from '../src/pantallas/ajustes/SeccionDatosCobro';
 import { SeccionIngreso } from '../src/pantallas/ajustes/SeccionIngreso';
 import { fraseAjustes, SECCIONES, type ClaveSeccion } from '../src/pantallas/ajustes/secciones';
+import {
+  PISTA_AJUSTES as PISTA_MEMORIA,
+  TITULO as TITULO_MEMORIA,
+  VALOR_AJUSTES as VALOR_MEMORIA,
+} from '../src/pantallas/memoria/textos';
 import { CabeceraSeccion } from '../src/pantallas/navegacion/CabeceraSeccion';
 import { PlacaSeccion } from '../src/pantallas/navegacion/PlacaSeccion';
 import { SeccionPlan } from '../src/pantallas/plan';
@@ -135,6 +140,15 @@ export function PantallaAjustes({ enPestana = false }: { enPestana?: boolean }) 
             valor={TEXTO_PRIVACIDAD}
             pista={PISTA_PRIVACIDAD}
             alPresionar={() => router.push('/privacidad')}
+          />
+          <FilaAjuste
+            testID="ajustes-memoria"
+            icono="destello"
+            familia="super"
+            titulo={TITULO_MEMORIA}
+            valor={VALOR_MEMORIA}
+            pista={PISTA_MEMORIA}
+            alPresionar={() => router.push('/memoria')}
           />
         </Grupo>
 
