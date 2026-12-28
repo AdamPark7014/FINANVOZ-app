@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { ESCENARIOS_DEV } from '../src/pantallas/ajustes/escenarios';
 import {
   BTN_TERMINOS,
@@ -28,28 +28,26 @@ import {
   mensajeErrorCargarEscenario,
 } from '../src/pantallas/ajustes';
 import { SeccionApariencia } from '../src/pantallas/ajustes/SeccionApariencia';
-import { SeccionAvisos } from '../src/pantallas/ajustes/SeccionAvisos';
-import { SeccionBloqueo } from '../src/pantallas/ajustes/SeccionBloqueo';
-import { SeccionCaptura } from '../src/pantallas/ajustes/SeccionCaptura';
 import { SeccionColchon } from '../src/pantallas/ajustes/SeccionColchon';
 import { SeccionDatosCobro } from '../src/pantallas/ajustes/SeccionDatosCobro';
 import { SeccionIngreso } from '../src/pantallas/ajustes/SeccionIngreso';
-import { SeccionVoz } from '../src/pantallas/ajustes/SeccionVoz';
-import { SeccionWidget } from '../src/pantallas/ajustes/SeccionWidget';
+import { fraseAjustes, SECCIONES, type ClaveSeccion } from '../src/pantallas/ajustes/secciones';
+import { CabeceraSeccion } from '../src/pantallas/navegacion/CabeceraSeccion';
+import { PlacaSeccion } from '../src/pantallas/navegacion/PlacaSeccion';
 import { SeccionPlan } from '../src/pantallas/plan';
 import { TEXTO_NO_ASESORIA } from '../src/pantallas/privacidad/legales';
 import { obtenerRespaldoNube } from '../src/servicios';
 import { useControlApp } from '../src/sesion/ControlApp';
 import { useVista } from '../src/sesion/ProveedorSesion';
 import { Boton, espacio, FilaAjuste, Pantalla, Tarjeta, Texto } from '../src/ui';
-import { Grupo, TituloPantalla } from '../src/ui/componentes/Lista';
+import { Grupo } from '../src/ui/componentes/Lista';
 import { BarraNativa } from '../src/ui/navegacion';
 
 const TOQUES_MENU_DEV = 7;
 
 /**
- * Ajustes (`02 §12`, RF-CFG-03): bloqueo y ocultar en multitarea (`SeccionBloqueo`), avisos de tarjetas (M4),
- * captura y widget (solo Android, M10), apariencia (`02 §16`), respaldo (M9), privacidad (exportar, borrar todo y el aviso viven en el
+ * Ajustes (`02 §12`, RF-CFG-03): voz, avisos, captura y widget (solo Android, M10) y bloqueo son renglones que dicen cómo
+ * están y abren su pantalla (`app/ajustes/[seccion].tsx`); aquí mismo, apariencia (`02 §16`), respaldo (M9), privacidad (exportar, borrar todo y el aviso viven en el
  * centro de privacidad, `app/privacidad.tsx`), ayuda (M13, `app/ayuda.tsx`) y versión. En builds de desarrollo,
  * tocar 7 veces la versión abre el menú de escenarios semilla.
  */
@@ -63,6 +61,7 @@ export default function Ajustes() {
  */
 export function PantallaAjustes({ enPestana = false }: { enPestana?: boolean }) {
   const router = useRouter();
+  const ios = Platform.OS === 'ios';
   const control = useControlApp();
   // Sin nube (build sin Supabase), la tarjeta no habla de la nube: invita a exportar el archivo.
   const conNube = Boolean(control.respaldo?.nube);
@@ -80,17 +79,21 @@ export function PantallaAjustes({ enPestana = false }: { enPestana?: boolean }) 
 
   return (
     <>
-      {enPestana ? null : <BarraNativa salida="/hoy" />}
+      {enPestana ? (
+        <CabeceraSeccion titulo="Tú" testIDTitulo="ajustes-titulo" />
+      ) : (
+        <BarraNativa salida="/hoy" placa />
+      )}
       <Pantalla
         testID="ajustes"
         // En Tú, la barra de pestañas ya cubre el área segura de abajo.
-        bordes={enPestana ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
-        contenidoStyle={{ gap: espacio.xl }}
+        bordes={enPestana ? ['left', 'right'] : ['left', 'right', 'bottom']}
+        contenidoStyle={{ gap: espacio.xl, paddingTop: 0 }}
       >
-        <TituloPantalla
-          testID="ajustes-titulo"
-          titulo={enPestana ? 'Tú' : TITULO}
-          bajada={enPestana ? 'Tu ingreso, la app y tu privacidad.' : null}
+        <PlacaSeccion
+          partes={fraseAjustes(respaldo.pendiente)}
+          testIDTitulo="ajustes-frase"
+          {...(enPestana ? {} : { titulo: TITULO, testIDNombre: 'ajustes-titulo' })}
         />
 
         <TituloGrupo titulo={GRUPO_DINERO} />
@@ -101,17 +104,17 @@ export function PantallaAjustes({ enPestana = false }: { enPestana?: boolean }) 
         </Grupo>
 
         <TituloGrupo titulo={GRUPO_APP} />
-        <SeccionVoz />
-        <SeccionAvisos />
-        <SeccionCaptura />
-        <SeccionWidget />
         <Grupo sangria>
+          <FilaSeccion clave="voz" />
+          <FilaSeccion clave="avisos" />
+          {ios ? null : <FilaSeccion clave="captura" />}
+          {ios ? null : <FilaSeccion clave="widget" />}
           <SeccionApariencia />
         </Grupo>
 
         <TituloGrupo titulo={GRUPO_SEGURIDAD} />
-        <SeccionBloqueo />
         <Grupo sangria>
+          <FilaSeccion clave="bloqueo" />
           <View testID="ajustes-respaldo">
             <FilaAjuste
               testID="ajustes-abrir-respaldo"
@@ -190,6 +193,23 @@ export function PantallaAjustes({ enPestana = false }: { enPestana?: boolean }) 
         ) : null}
       </Pantalla>
     </>
+  );
+}
+
+/** El renglón de una parte de Ajustes que tiene su pantalla: cómo está y a dónde lleva. */
+function FilaSeccion({ clave }: { clave: ClaveSeccion }) {
+  const router = useRouter();
+  const s = SECCIONES[clave];
+  return (
+    <FilaAjuste
+      testID={`ajustes-abrir-${clave}`}
+      icono={s.icono}
+      familia={s.familia}
+      titulo={s.titulo}
+      valor={useVista(s.estado)}
+      pista={s.pista}
+      alPresionar={() => router.push({ pathname: '/ajustes/[seccion]', params: { seccion: clave } })}
+    />
   );
 }
 

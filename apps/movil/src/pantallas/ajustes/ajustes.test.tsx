@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
-import { Appearance, Linking, Text } from 'react-native';
+import { Appearance, Linking, Platform, Text } from 'react-native';
 import Raiz from '../../../app/_layout';
 import Ajustes from '../../../app/ajustes';
+import AjustesSeccion from '../../../app/ajustes/[seccion]';
 import Tu from '../../../app/(tabs)/tu';
 import Ayuda from '../../../app/ayuda';
 import AvisoPrivacidad from '../../../app/aviso-privacidad';
@@ -88,6 +89,7 @@ const RUTAS = {
   _layout: Raiz,
   index: Inicio,
   ajustes: Ajustes,
+  'ajustes/[seccion]': AjustesSeccion,
   ayuda: Ayuda,
   'aviso-privacidad': AvisoPrivacidad,
   'onboarding/_layout': OnboardingLayout,
@@ -144,7 +146,7 @@ describe('ajustes', () => {
   });
 
   it('bloqueo y ocultar en multitarea se guardan; el bloqueo solo tras un desbloqueo con éxito', async () => {
-    renderRouter(RUTAS, { initialUrl: '/ajustes' });
+    renderRouter(RUTAS, { initialUrl: '/ajustes/bloqueo' });
     const ctx = ctxInicial();
     fireEvent.press(screen.getByTestId('ajustes-multitarea'));
     expect(obtenerBloqueo(ctx)).toMatchObject({ activo: false, ocultarEnMultitarea: true });
@@ -163,7 +165,7 @@ describe('ajustes', () => {
 
   it('en un teléfono sin código el bloqueo no se enciende y se explica cómo ponerlo (con «Abrir Ajustes»)', async () => {
     mockAutenticacion.nivel = 0;
-    renderRouter(RUTAS, { initialUrl: '/ajustes' });
+    renderRouter(RUTAS, { initialUrl: '/ajustes/bloqueo' });
     const ctx = ctxInicial();
     await act(async () => {
       fireEvent.press(screen.getByTestId('ajustes-bloqueo'));
@@ -179,7 +181,7 @@ describe('ajustes', () => {
 
   it('si el desbloqueo se cancela, el bloqueo sigue apagado', async () => {
     mockAutenticacion.resultado = { success: false, error: 'user_cancel' };
-    renderRouter(RUTAS, { initialUrl: '/ajustes' });
+    renderRouter(RUTAS, { initialUrl: '/ajustes/bloqueo' });
     const ctx = ctxInicial();
     await act(async () => {
       fireEvent.press(screen.getByTestId('ajustes-bloqueo'));
@@ -194,7 +196,7 @@ describe('ajustes', () => {
       fijarBloqueo(ctx, { activo: true });
     };
     mockAutenticacion.nivel = 0;
-    renderRouter(RUTAS, { initialUrl: '/ajustes' });
+    renderRouter(RUTAS, { initialUrl: '/ajustes/bloqueo' });
     const ctx = ctxInicial();
     await waitFor(() => expect(obtenerBloqueo(ctx).activo).toBe(false));
     expect(screen.getByTestId('ajustes-bloqueo-mensaje')).toHaveTextContent(
@@ -256,13 +258,38 @@ describe('ajustes', () => {
   });
 
   it('los avisos de tanda, compromiso sin cubrir e ingreso que no llegó se apagan desde Ajustes › Avisos', () => {
-    renderRouter(RUTAS, { initialUrl: '/ajustes' });
+    renderRouter(RUTAS, { initialUrl: '/ajustes/avisos' });
     const ctx = ctxInicial();
     expect(obtenerPreferenciasAvisos(ctx)).toMatchObject({ tanda: true, compromiso: true, ingreso: true });
     fireEvent.press(screen.getByTestId('ajustes-aviso-tanda'));
     fireEvent.press(screen.getByTestId('ajustes-aviso-compromiso'));
     fireEvent.press(screen.getByTestId('ajustes-aviso-ingreso'));
     expect(obtenerPreferenciasAvisos(ctx)).toMatchObject({ tanda: false, compromiso: false, ingreso: false });
+  });
+
+  it('cada parte larga es un renglón que dice cómo está y abre su pantalla; atrás regresa a Ajustes', () => {
+    const r = renderRouter(RUTAS, { initialUrl: '/ajustes' });
+    expect(screen.getByTestId('ajustes-abrir-bloqueo')).toHaveTextContent(/Bloqueo.*Apagado/);
+    expect(screen.getByTestId('ajustes-abrir-avisos')).toHaveTextContent(/avisos encendidos/);
+    for (const clave of ['voz', 'avisos', 'captura', 'widget', 'bloqueo']) {
+      fireEvent.press(screen.getByTestId(`ajustes-abrir-${clave}`));
+      expect(r.getPathname()).toBe(`/ajustes/${clave}`);
+      expect(screen.getByTestId(`ajustes-pantalla-${clave}`)).toBeTruthy();
+      expect(screen.getByTestId('ajustes-seccion-frase')).toBeTruthy();
+      expect(auditar(screen.toJSON() as never)).toEqual([]);
+      act(() => router.back());
+      expect(r.getPathname()).toBe('/ajustes');
+    }
+  });
+
+  it('una parte que no existe, o que no es de este teléfono, regresa a Ajustes', () => {
+    const r = renderRouter(RUTAS, { initialUrl: '/ajustes/otra-cosa' });
+    expect(r.getPathname()).toBe('/ajustes');
+    const os = jest.replaceProperty(Platform, 'OS', 'ios');
+    act(() => router.push('/ajustes/captura'));
+    expect(r.getPathname()).toBe('/ajustes');
+    expect(screen.queryAllByTestId('ajustes-pantalla-captura')).toHaveLength(0);
+    os.restore();
   });
 
   // Exportar y borrar todo viven en el centro de privacidad (`pantallas/privacidad/privacidad.test.tsx`).

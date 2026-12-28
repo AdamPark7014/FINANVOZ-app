@@ -11,6 +11,7 @@ import {
   Icono,
   OBJETIVO_TACTIL_MIN,
   orbe,
+  oro,
   Pantalla,
   radio,
   Tarjeta,
@@ -491,9 +492,8 @@ export function SeccionPlan({ alAbrirPlan }: { alAbrirPlan: () => void }) {
         overflow: 'hidden',
       }}
     >
-      <Halo />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
-        <Icono nombre="destello" color={orbe.nucleo} tamano={18} grosor={2} />
+        <Icono nombre="destello" color={oro.sobreOscuro} tamano={18} grosor={2} />
         <Texto variante="etiqueta" style={{ color: placa.textoSecundario }}>
           {SECCION_AJUSTES}
         </Texto>
@@ -529,14 +529,14 @@ export function SeccionPlan({ alAbrirPlan }: { alAbrirPlan: () => void }) {
           minHeight: OBJETIVO_TACTIL_MIN,
           paddingHorizontal: espacio.xl,
           borderRadius: radio.pastilla,
-          backgroundColor: orbe.nucleo,
+          backgroundColor: placa.entra,
           alignItems: 'center',
           justifyContent: 'center',
           transform: [{ scale: pressed ? 0.97 : 1 }],
           opacity: pressed ? 0.9 : 1,
         })}
       >
-        <Texto variante="etiqueta" style={{ color: '#0B2A23', fontSize: 15 }}>
+        <Texto variante="etiqueta" style={{ color: placa.fondo, fontSize: 15 }}>
           {ETIQUETA_VER_PLANES}
         </Texto>
       </Pressable>

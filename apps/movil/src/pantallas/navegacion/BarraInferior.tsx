@@ -34,9 +34,9 @@ const ICONO: Record<RutaSegmento, NombreIcono> = {
 export function BarraInferior({ state, navigation, insets }: BottomTabBarProps) {
   const { c, esquema } = useTema();
   const activa = state.routes[state.index]?.name as RutaPestanaVisible | undefined;
-  // Análisis, Cuentas y Plan llevan la cabecera oscura siempre; Inicio, mientras se ve la Esfera.
+  // Análisis, Cuentas, Plan y Tú llevan la cabecera oscura siempre; Inicio, mientras se ve la Esfera.
   const tono = useTonoNavegacion();
-  const placa = activa === 'hoy' ? tono === 'heroe' : activa !== 'tu';
+  const placa = activa === 'hoy' ? tono === 'heroe' : true;
   const mic = useMicrofonoBarra();
   // Con la letra grande del teléfono no caben cuatro etiquetas enteras: solo la elegida la lleva y toma más ancho
   // (`02 §15`: nada se corta ni se encoge). El lector sigue diciendo el nombre de todas.

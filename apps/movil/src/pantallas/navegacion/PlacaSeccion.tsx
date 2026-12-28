@@ -9,12 +9,17 @@ import { espacio, etiquetaHablada, FUENTE, heroeDia, margenPantalla, useTema } f
 export function PlacaSeccion({
   partes,
   testIDTitulo,
+  titulo,
+  testIDNombre,
   children,
   sangrada = true,
 }: {
   /** La frase en partes: las impares son cifras. */
   partes: readonly string[];
   testIDTitulo: string;
+  /** El nombre de la pantalla, en chico arriba de la frase, si la barra de arriba no lo dice. */
+  titulo?: string;
+  testIDNombre?: string;
   children?: ReactNode;
   /** `false` si quien la contiene no tiene margen lateral. */
   sangrada?: boolean;
@@ -38,6 +43,15 @@ export function PlacaSeccion({
         pointerEvents="none"
         style={{ position: 'absolute', top: -600, left: 0, right: 0, height: 601, backgroundColor: h.fondo }}
       />
+      {titulo ? (
+        <Text
+          testID={testIDNombre}
+          accessibilityRole="header"
+          style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, fontWeight: '600', color: h.texto }}
+        >
+          {titulo}
+        </Text>
+      ) : null}
       <Text
         testID={testIDTitulo}
         accessibilityRole="header"

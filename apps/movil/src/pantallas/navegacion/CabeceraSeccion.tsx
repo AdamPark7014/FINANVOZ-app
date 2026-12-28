@@ -32,17 +32,21 @@ export function useAltoCabecera(): number {
 }
 
 /**
- * Cabecera de Análisis, Cuentas y Plan: el nombre, su acción y el círculo de Tú. Cubre la barra de estado y es del mismo
+ * Cabecera de Análisis, Cuentas, Plan y Tú: el nombre, su acción y el círculo de Tú. Cubre la barra de estado y es del mismo
  * verde casi negro que `PlacaSeccion`, que sigue debajo sin corte.
  */
 export function CabeceraSeccion({
   titulo,
   accion,
   alAbrirTu,
+  testIDTitulo,
 }: {
   titulo: string;
   accion?: AccionCabecera;
-  alAbrirTu: () => void;
+  /** Sin esto no hay círculo (en Tú ya estás ahí). */
+  alAbrirTu?: () => void;
+  /** El título es el encabezado de la pantalla. */
+  testIDTitulo?: string;
 }) {
   const h = heroeDia[useTema().esquema];
   const arriba = useContext(SafeAreaInsetsContext)?.top ?? 0;
@@ -61,6 +65,7 @@ export function CabeceraSeccion({
       }}
     >
       <Text
+        {...(testIDTitulo ? { testID: testIDTitulo, accessibilityRole: 'header' as const } : {})}
         style={{
           fontFamily: FUENTE,
           flex: 1,
@@ -94,7 +99,7 @@ export function CabeceraSeccion({
           <Icono nombre={abierto ? 'cerrar' : accion.icono} color={h.texto} tamano={22} />
         </Pressable>
       ) : null}
-      <BotonTu alPresionar={alAbrirTu} sobrePlaca />
+      {alAbrirTu ? <BotonTu alPresionar={alAbrirTu} sobrePlaca /> : null}
     </View>
   );
 }
