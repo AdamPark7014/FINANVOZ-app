@@ -1,4 +1,3 @@
-import { StatusBar } from 'expo-status-bar';
 import { Pressable, Text, View } from 'react-native';
 import type { VistaHoy } from '../../servicios';
 import {
@@ -14,6 +13,7 @@ import {
   oro,
   useTema,
 } from '../../ui';
+import { useHeroeEnNavegacion } from '../navegacion/TonoNavegacion';
 import { PISTA_OCULTAR_DESGLOSE, PISTA_VER_DESGLOSE, PISTA_VER_QUE_VIENE } from '../principal/textos';
 import {
   BTN_VOLVER_INICIO,
@@ -49,6 +49,8 @@ export function PildoraDia({
 }) {
   const { esquema } = useTema();
   const h = heroeDia[esquema];
+  // La placa llega hasta arriba: la hora y la batería van en claro.
+  useHeroeEnNavegacion(true);
   const negativo = vista.estado === 'libre_negativo';
   const cifra = negativo ? 0 : vista.hoyPuedesCentavos;
   const texto = textoPildoraDia(vista);
@@ -68,7 +70,6 @@ export function PildoraDia({
         gap: espacio.m,
       }}
     >
-      <StatusBar style="light" />
       <Pressable
         testID="boton-desglose"
         onPress={alPresionar}
