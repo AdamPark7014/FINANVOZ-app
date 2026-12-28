@@ -87,3 +87,12 @@ export {
   type EntradaSaldoComparable,
   type MovimientoExistente,
 } from './captura/conciliar-estado';
+export {
+  FILAS_MAXIMAS_CSV,
+  leerMovimientosCsv,
+  leerTablaCsv,
+  reconocerColumnas,
+  type ColumnasCsv,
+  type LecturaCsv,
+  type MovimientoCsv,
+} from './captura/csv';

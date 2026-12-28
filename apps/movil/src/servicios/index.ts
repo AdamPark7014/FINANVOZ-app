@@ -683,3 +683,11 @@ export {
   type EtiquetaUsada,
 } from './notas';
 export { anotarPorVoz } from './notas-voz';
+export {
+  analizarCsv,
+  guardarCsv,
+  type AnalisisCsv,
+  type DecisionesCsv,
+  type LecturaImportacion,
+  type RenglonImportado,
+} from './importar';

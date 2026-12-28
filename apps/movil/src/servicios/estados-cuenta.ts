@@ -196,7 +196,7 @@ interface Candidato extends MovimientoExistente {
  * Movimientos vigentes de la tarjeta (o de sus subcuentas MSI, o de las cuentas puente) entre `desde` y `hasta`,
  * en orden de registro, sin los absorbidos por otro estado de cuenta.
  */
-function candidatos(ctx: Contexto, tarjeta: string, desde: PlainDate, hasta: PlainDate): Candidato[] {
+export function candidatos(ctx: Contexto, tarjeta: string, desde: PlainDate, hasta: PlainDate): Candidato[] {
   const subcuentas = ctx.db
     .select({ id: cuenta.id })
     .from(cuenta)
@@ -499,7 +499,7 @@ function registroDeRenglon(
 }
 
 /** Lo que estaba en una cuenta puente pasa a la tarjeta (E9.3 fusionar), conservando lo dictado. */
-function moverDePuente(ctx: Contexto, transaccionId: string, tarjeta: string, clave: string): string {
+export function moverDePuente(ctx: Contexto, transaccionId: string, tarjeta: string, clave: string): string {
   const fila = ctx.db.select().from(tv).where(eq(tv.id, transaccionId)).get();
   if (!fila) throw new ErrorDominio('movimiento_inexistente', 'ese movimiento ya no está');
   const puentes: string[] = [CUENTAS_SISTEMA.porAsignar, CUENTAS_SISTEMA.porAsignarEntradas];
