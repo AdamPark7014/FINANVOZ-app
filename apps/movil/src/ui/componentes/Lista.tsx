@@ -344,7 +344,7 @@ export function FilaInterruptor({
   deshabilitado = false,
   testID,
 }: FilaInterruptorProps) {
-  const { c } = useTema();
+  const { c, esquema } = useTema();
   const cambiar = (v: boolean) => {
     golpe('eleccion');
     alCambiar(v);
@@ -390,7 +390,8 @@ export function FilaInterruptor({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         trackColor={{ true: c.acento, false: c.bordeControl }}
-        thumbColor={c.superficie}
+        // En oscuro la bolita va clara: con el color de la tarjeta no se veía.
+        thumbColor={esquema === 'oscuro' ? c.texto : c.superficie}
         ios_backgroundColor={c.bordeControl}
       />
     </Pressable>

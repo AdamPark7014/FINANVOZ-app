@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import type { DiaPista, PistaQuincena as DatosPista } from '../../servicios';
 import { coloresCategoria, espacio, FUENTE, useTema } from '../../ui';
 import {
@@ -10,8 +10,13 @@ import {
   tituloPista,
 } from './textos';
 
+/** Con la letra del teléfono más grande que esto, los días van en renglones: en columnas se partían las palabras. */
+const ESCALA_RENGLONES = 1.3;
+
 /** Diámetro de cada día (D1). */
 const CIRCULO = 38;
+/** «MIÉ» o «HOY» con letra al doble. */
+const ANCHO_DIA_RENGLON = 64;
 
 /**
  * La pista a la quincena (dirección B+, D1 y D7): los días de hoy al próximo ingreso, cada uno con lo que cae ese día
@@ -21,6 +26,7 @@ const CIRCULO = 38;
  */
 export function PistaQuincena({ pista }: { pista: DatosPista }) {
   const { c, esquema } = useTema();
+  const renglones = useWindowDimensions().fontScale > ESCALA_RENGLONES;
   const insignia = coloresCategoria[esquema].super;
   return (
     <View testID="pista-quincena" style={{ gap: espacio.l }}>
@@ -69,16 +75,37 @@ export function PistaQuincena({ pista }: { pista: DatosPista }) {
           </Text>
         </View>
       </View>
-      <View style={{ flexDirection: 'row' }} accessibilityRole="list">
+      <View
+        testID={renglones ? 'pista-renglones' : 'pista-columnas'}
+        style={renglones ? { gap: espacio.m } : { flexDirection: 'row' }}
+        accessibilityRole="list"
+      >
         {pista.columnas.map((d, i) => (
-          <Columna key={d.fecha} d={d} primera={i === 0} ultima={i === pista.columnas.length - 1} />
+          <Columna
+            key={d.fecha}
+            d={d}
+            renglon={renglones}
+            primera={i === 0}
+            ultima={i === pista.columnas.length - 1}
+          />
         ))}
       </View>
     </View>
   );
 }
 
-function Columna({ d, primera, ultima }: { d: DiaPista; primera: boolean; ultima: boolean }) {
+function Columna({
+  d,
+  renglon,
+  primera,
+  ultima,
+}: {
+  d: DiaPista;
+  /** Letra grande: día, círculo y lo que cae, uno al lado del otro. */
+  renglon: boolean;
+  primera: boolean;
+  ultima: boolean;
+}) {
   const { c, esquema } = useTema();
   const violeta = coloresCategoria[esquema].salidas.icono;
   const relleno = d.hoy
@@ -101,7 +128,11 @@ function Columna({ d, primera, ultima }: { d: DiaPista; primera: boolean; ultima
       role="listitem"
       accessibilityLabel={etiquetaDiaPista(d)}
       testID={`pista-dia-${d.fecha}`}
-      style={{ flex: 1, alignItems: 'center', gap: 6 }}
+      style={
+        renglon
+          ? { flexDirection: 'row', alignItems: 'center', gap: espacio.m }
+          : { flex: 1, alignItems: 'center', gap: 6 }
+      }
     >
       <Text
         style={{
@@ -111,18 +142,26 @@ function Columna({ d, primera, ultima }: { d: DiaPista; primera: boolean; ultima
           fontWeight: d.hoy ? '800' : '600',
           letterSpacing: 0.4,
           color: d.hoy ? c.acentoTexto : c.textoSecundario,
+          ...(renglon ? { minWidth: ANCHO_DIA_RENGLON } : {}),
         }}
       >
         {d.hoy ? TEXTO_HOY_PISTA.toUpperCase() : d.diaSemana.toUpperCase()}
       </Text>
-      <View style={{ width: '100%', height: CIRCULO, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: renglon ? CIRCULO : '100%',
+          height: CIRCULO,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         {/* La línea que une los días pasa por detrás de los círculos. */}
-        {primera ? null : (
+        {primera || renglon ? null : (
           <View
             style={{ position: 'absolute', left: 0, right: '50%', height: 2, backgroundColor: c.borde }}
           />
         )}
-        {ultima ? null : (
+        {ultima || renglon ? null : (
           <View
             style={{ position: 'absolute', left: '50%', right: 0, height: 2, backgroundColor: c.borde }}
           />
@@ -153,14 +192,18 @@ function Columna({ d, primera, ultima }: { d: DiaPista; primera: boolean; ultima
           </Text>
         </View>
       </View>
-      <View style={{ alignItems: 'center', gap: 1, paddingHorizontal: 2 }}>
+      <View
+        style={
+          renglon ? { flex: 1, gap: espacio.xxs } : { alignItems: 'center', gap: 1, paddingHorizontal: 2 }
+        }
+      >
         {d.eventos.length === 0 ? (
           <Text
             style={{
               fontFamily: FUENTE,
               fontSize: 13,
               lineHeight: 17,
-              textAlign: 'center',
+              textAlign: renglon ? 'left' : 'center',
               color: c.textoSecundario,
             }}
           >
@@ -171,13 +214,20 @@ function Columna({ d, primera, ultima }: { d: DiaPista; primera: boolean; ultima
             const l = lineasEventoPista(e);
             const color = e.tipo === 'tarjeta' ? violeta : e.tipo === 'ingreso' ? c.acentoTexto : c.texto;
             return (
-              <View key={`${e.tipo}-${e.concepto}-${i}`} style={{ alignItems: 'center' }}>
+              <View
+                key={`${e.tipo}-${e.concepto}-${i}`}
+                style={
+                  renglon
+                    ? { flexDirection: 'row', flexWrap: 'wrap', columnGap: espacio.s }
+                    : { alignItems: 'center' }
+                }
+              >
                 <Text
                   style={{
                     fontFamily: FUENTE,
                     fontSize: 13,
                     lineHeight: 17,
-                    textAlign: 'center',
+                    textAlign: renglon ? 'left' : 'center',
                     fontWeight: e.tipo === 'egreso' ? '500' : '700',
                     color: e.tipo === 'egreso' ? c.textoSecundario : color,
                   }}

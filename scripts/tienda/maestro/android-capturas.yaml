@@ -123,6 +123,11 @@ tags:
     timeout: 10000
 - takeScreenshot: ajustes
 # Barra nativa (PLAN-UX 3.3): Ajustes › Ingreso con el chevron y de regreso con «atrás»
+# En oscuro, «Tú» sigue bajada hasta Apariencia, donde la bienvenida eligió el tema
+- scrollUntilVisible:
+    element:
+      id: ajustes-cambiar-ingreso
+    direction: UP
 - tapOn:
     id: ajustes-cambiar-ingreso
 - extendedWaitUntil:

@@ -26,7 +26,7 @@ export function Interruptor({
   deshabilitado = false,
   testID,
 }: InterruptorProps) {
-  const { c } = useTema();
+  const { c, esquema } = useTema();
   return (
     <Pressable
       testID={testID}
@@ -64,7 +64,8 @@ export function Interruptor({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         trackColor={{ true: c.acento, false: c.bordeControl }}
-        thumbColor={c.superficie}
+        // En oscuro la bolita va clara: con el color de la tarjeta no se veía.
+        thumbColor={esquema === 'oscuro' ? c.texto : c.superficie}
       />
     </Pressable>
   );

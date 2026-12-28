@@ -186,3 +186,10 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Fecha límite y próximo corte a más de una semana dicen el mes («jue 28 ene»). «‹» pasó a la flecha del resto de la app. «Agregar cuenta» ya no manda a «Debes», que no existe desde el rediseño.
 - `recorrido_android.py`: las rutas sin id ya no fallan. `android-capturas.yaml`: el arqueo se abre desde la tarjeta «Efectivo».
 - Paridad: Android e iOS (código común); Web y API no aplican. Referencias: ninguna aplica.
+
+## 2026-12-28 23:30 UTC · Segundo recorrido limpio y dos detalles (hilo del rediseño)
+
+- Corrida 52392041714 sobre `3b67156`: los tres lotes (claro, letra grande y oscuro) sin una sola falla. El cierre de la base al cambiar el tamaño de letra queda **confirmado como resuelto** en el emulador. CI en verde.
+- Lo que se vio a ojo en las capturas y se corrigió después: en oscuro la bolita de los interruptores tenía el color de la tarjeta y no se veía; con letra grande la pista a la quincena partía «Quincena», y ahora los días van en renglones.
+- Las capturas de tienda en oscuro fallaban por el guion (Tú se queda bajada hasta Apariencia), no por la app.
+- Paridad: Android e iOS (código común); Web y API no aplican. Referencias: ninguna aplica.

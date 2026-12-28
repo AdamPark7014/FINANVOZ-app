@@ -1,5 +1,5 @@
 import { act, fireEvent, screen, within } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { obtenerHoy, registrarMovimiento } from '../../servicios';
 import { colores, coloresCategoria, coloresDinero, etiquetaHablada, formatearCentavos } from '../../ui';
 import { auditar } from '../__pruebas__/accesibilidad';
@@ -67,6 +67,21 @@ describe('B+ · textos del inicio (D1)', () => {
 });
 
 describe('B+ · Inicio «Tablero vivo» (D1)', () => {
+  it('con letra grande la pista va en renglones: en columnas se partía «Quincena»', () => {
+    const antes = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+    Dimensions.set({ window: { ...antes.window, fontScale: 1.5 }, screen: antes.screen });
+    try {
+      const p = montar();
+      expect(screen.getByTestId('pista-renglones')).toBeTruthy();
+      expect(screen.queryByTestId('pista-columnas')).toBeNull();
+      expect(screen.getByTestId('pista-dia-2026-10-15')).toHaveTextContent('JUE15Quincena+$6,500');
+      expect(auditar(screen.toJSON() as never)).toEqual([]);
+      p.cerrar();
+    } finally {
+      Dimensions.set(antes);
+    }
+  });
+
   it('la Esfera y su cifra; al abrir «Cómo lo calculé», la barra de tu dinero; y la pista a la quincena', () => {
     const p = montar();
     const v = obtenerHoy(p.ctx);
