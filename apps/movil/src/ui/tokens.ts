@@ -146,7 +146,7 @@ export const colores: Record<EsquemaColor, Colores> = {
     dockBoton: '#1B2924',
     sobreDock: '#F0F3EE',
     microfono: '#10805E',
-    sobreMicrofono: '#EEF2EC',
+    sobreMicrofono: '#F9FBF8',
     segmento: '#131E1A',
     segmentoActivo: '#263832',
     iconoFondo: '#1A2F27',
