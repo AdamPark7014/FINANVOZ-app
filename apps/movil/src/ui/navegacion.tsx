@@ -1,6 +1,6 @@
 import { Stack, useNavigation, useRouter, type Href } from 'expo-router';
 import { Pressable } from 'react-native';
-import { Texto } from './componentes/Texto';
+import { Icono } from './componentes/Iconos';
 import { StatusBar } from 'expo-status-bar';
 import { useTema } from './tema';
 import { espacio, heroeDia, OBJETIVO_TACTIL_MIN, type Colores } from './tokens';
@@ -35,6 +35,15 @@ export function opcionesBarraNativa(c: Colores) {
   } as const;
 }
 
+/**
+ * Hora y batería sobre el fondo claro u oscuro de la pantalla. Cada pantalla del Stack que no empieza con una placa la
+ * pone: sin ella se quedaban en blanco, como las dejó la pestaña de abajo, y sobre el fondo claro no se leían.
+ */
+export function BarraDeEstado({ placa = false }: { placa?: boolean }) {
+  const { esquema } = useTema();
+  return <StatusBar style={placa || esquema === 'oscuro' ? 'light' : 'dark'} />;
+}
+
 /** Botón de salida cuando la pantalla se abrió sin historial (un aviso, un enlace): reemplaza el chevron nativo. */
 function BotonSalida({ alPresionar, color }: { alPresionar: () => void; color: string }) {
   return (
@@ -51,9 +60,7 @@ function BotonSalida({ alPresionar, color }: { alPresionar: () => void; color: s
         justifyContent: 'center',
       }}
     >
-      <Texto variante="titulo" accessibilityElementsHidden importantForAccessibility="no" style={{ color }}>
-        ‹
-      </Texto>
+      <Icono nombre="atras" color={color} tamano={24} grosor={2} />
     </Pressable>
   );
 }
@@ -81,7 +88,7 @@ export function BarraNativa({
   const conHistorial = navigation.canGoBack();
   return (
     <>
-      {placa ? <StatusBar style="light" /> : null}
+      <BarraDeEstado placa={placa} />
       <Stack.Screen
         options={
           conHistorial

@@ -504,7 +504,7 @@ describe('Tarjetas', () => {
     expect(textoDe('tarjeta-fecha-limite')).toBe(t?.etiquetaFechaLimite);
     expect(textoDe('tarjeta-proximo-corte')).toBe(t?.etiquetaProximoCorte);
     expect(textoDe('tarjeta-disponible')).toBe('$28,800');
-    expect(textoDe('tarjeta-uso')).toBe('Usas 4 % de tu límite de $30,000. La marca es el 30 %.');
+    expect(textoDe('tarjeta-uso')).toBe('Usas 4 % de tu límite de $30,000. La marca es el 30\u00a0%.');
     expect(screen.getByTestId('tarjeta-sin-corte')).toBeTruthy();
   });
 

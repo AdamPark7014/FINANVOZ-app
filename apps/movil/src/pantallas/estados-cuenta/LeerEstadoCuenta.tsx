@@ -12,6 +12,7 @@ import {
 } from '../../servicios';
 import { useSesion } from '../../sesion/ProveedorSesion';
 import { Boton, CampoTexto, Cifra, espacio, etiquetaHablada, Pantalla, Tarjeta, Texto } from '../../ui';
+import { BarraDeEstado } from '../../ui/navegacion';
 import { Casilla, Chips, MensajeError } from '../onboarding/componentes';
 import { EstadoVacio } from '../principal/EstadoVacio';
 import {
@@ -169,6 +170,7 @@ export function LeerEstadoCuenta({
 
   return (
     <Pantalla testID="pantalla-estado-cuenta" bordes={['top', 'left', 'right', 'bottom']}>
+      <BarraDeEstado />
       <Texto
         variante="titulo"
         testID="estado-cuenta-titulo"

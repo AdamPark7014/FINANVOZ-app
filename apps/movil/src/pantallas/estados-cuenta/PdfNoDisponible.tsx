@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { Boton, Pantalla, Texto } from '../../ui';
+import { BarraDeEstado } from '../../ui/navegacion';
 import { useAnunciarEnIos } from '../avisos/anunciar';
 import {
   BTN_VOLVER,
@@ -22,6 +23,7 @@ export function PdfNoDisponible({ alVolver, texto }: { alVolver: () => void; tex
   useAnunciarEnIos(mensaje);
   return (
     <Pantalla testID="pantalla-pdf-no-disponible" bordes={['top', 'left', 'right', 'bottom']}>
+      <BarraDeEstado />
       <Boton
         testID="pdf-no-disponible-volver"
         etiqueta={BTN_VOLVER}
@@ -57,6 +59,7 @@ export function EsperandoPdf({
 }) {
   return (
     <Pantalla bordes={['top', 'left', 'right', 'bottom']}>
+      <BarraDeEstado />
       <Boton
         testID="pdf-esperando-volver"
         etiqueta={BTN_VOLVER}

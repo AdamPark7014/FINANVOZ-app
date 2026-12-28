@@ -842,3 +842,21 @@ describe('M4 · tarjetas, MSI y compromisos', () => {
     expect(cortesCerrados(p, nu)).toEqual(['2026-10-28', '2026-12-05']);
   });
 });
+
+describe('fechas de la tarjeta', () => {
+  it('a más de una semana dicen el mes: «jue 28» el lunes 28 de diciembre se leía como hoy', () => {
+    const p = abrirPrueba('2026-12-28');
+    aceptarConsentimiento(p.ctx, { datosFinancieros: true });
+    const { cuentaId: id } = agregarTarjetaCredito(p.ctx, {
+      nombre: 'Oro',
+      limiteCredito: 3_000_000,
+      diaCorte: 28,
+      diasParaPagar: 20,
+      modo: 'totalero',
+      saldo: 0,
+    });
+    const t = listarTarjetas(p.ctx).find((x) => x.id === id);
+    expect(t?.etiquetaProximoCorte).toBe('jue 28 ene');
+    expect(t?.etiquetaFechaLimite).toBe('dom 17 ene');
+  });
+});

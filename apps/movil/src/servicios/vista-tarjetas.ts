@@ -15,7 +15,7 @@ import { esquema } from '@cartera/datos';
 import { listarPagosPlaneados, type PagoPlaneadoVista } from './config-tarjetas';
 import type { Contexto } from './contexto';
 import { estadosDeCuenta, ultimoEstadoCuenta, type EstadoCuentaVista } from './cortes';
-import { etiquetaFecha } from './formato';
+import { etiquetaDiaMes, etiquetaFecha } from './formato';
 import { registrarMovimiento, type MovimientoRegistrado } from './formulario';
 import { listarMovimientos, type MovimientoVista } from './movimientos';
 import { compromisoMsi12Meses, listarPlanesMsi, type MesCompromiso, type PlanMsiVista } from './msi';
@@ -66,6 +66,12 @@ function usoBp(t: TarjetaLeida, msi: Centavos): number {
   return Number(((BigInt(Math.max(0, t.saldoRevolvente)) + BigInt(msi)) * 10000n) / BigInt(t.limiteCredito));
 }
 
+/** "jue 31" en la semana que viene; más lejos lleva el mes ("jue 28 ene"): el día solo se leía como de este mes. */
+function etiquetaConMes(fecha: PlainDate, hoy: PlainDate): string {
+  if (fecha <= sumarDias(hoy, 6)) return etiquetaFecha(fecha);
+  return `${etiquetaFecha(fecha)} ${etiquetaDiaMes(fecha).split(' ')[1] ?? ''}`.trim();
+}
+
 function vistaTarjeta(ctx: Contexto, t: TarjetaLeida): TarjetaVista {
   const hoy = ctx.reloj.hoy();
   const msi = msiPorPagar(ctx, t.cuentaId);
@@ -91,9 +97,9 @@ function vistaTarjeta(ctx: Contexto, t: TarjetaLeida): TarjetaVista {
     ultimoCorte: ultimo,
     pngi: ultimo?.pngi ?? 0,
     fechaLimite,
-    etiquetaFechaLimite: etiquetaFecha(fechaLimite),
+    etiquetaFechaLimite: etiquetaConMes(fechaLimite, hoy),
     proximoCorte,
-    etiquetaProximoCorte: etiquetaFecha(proximoCorte),
+    etiquetaProximoCorte: etiquetaConMes(proximoCorte, hoy),
     planesActivos: planes.size,
   };
 }

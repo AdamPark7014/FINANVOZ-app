@@ -178,3 +178,11 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - `obtenerObservaciones` con 25,000 movimientos, versión vieja y nueva alternadas en la misma corrida de Node: de 690–1,270 ms a 300–350. Lo caro no era SQLite, sino pasar cada celda por el mapeo del ORM; ahora la lectura es directa.
 - Probado y descartado: quitarle a SQLite el índice por cuenta en gasto, reportes, suscripciones e historial. Daba lo mismo o peor; no repetirlo.
 - Paridad: Android e iOS (código común); Web y API no aplican. Referencias: ninguna aplica.
+
+## 2026-12-28 22:40 UTC · Prueba en Android: base compartida, hora legible y fechas con mes (hilo del rediseño)
+
+- El recorrido sobre `665b9ed` pasó con letra normal y tema claro, pero encontró un fallo grave: al cambiar el tamaño de letra del teléfono con la app abierta, Android vuelve a crear la actividad y la app se quedaba sin su base hasta cerrarla (`NativeDatabase.prepareSync … NullPointerException`). expo-sqlite comparte la conexión nativa entre objetos de JavaScript y la cierra cuando la memoria recoge cualquiera de ellos. Ahora hay una sola conexión con cuenta de usos (`src/db/conexion.ts`, con prueba); también cubre a las tareas de segundo plano que abren la base con la app abierta. **Falta confirmarlo en el emulador.**
+- La hora y la batería salían blancas sobre el fondo claro de los formularios: cada pantalla sin placa pone su barra (`BarraDeEstado`).
+- Fecha límite y próximo corte a más de una semana dicen el mes («jue 28 ene»). «‹» pasó a la flecha del resto de la app. «Agregar cuenta» ya no manda a «Debes», que no existe desde el rediseño.
+- `recorrido_android.py`: las rutas sin id ya no fallan. `android-capturas.yaml`: el arqueo se abre desde la tarjeta «Efectivo».
+- Paridad: Android e iOS (código común); Web y API no aplican. Referencias: ninguna aplica.

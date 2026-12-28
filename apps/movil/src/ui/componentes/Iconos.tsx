@@ -15,6 +15,7 @@ export type NombreIcono =
   | 'teclado'
   | 'buscar'
   | 'mas'
+  | 'atras'
   | 'chevronDerecha'
   | 'chevronAbajo'
   | 'palomita'
@@ -67,6 +68,7 @@ const SIMBOLO_IOS: Record<NombreIcono, SFSymbol> = {
   teclado: 'keyboard',
   buscar: 'magnifyingglass',
   mas: 'plus',
+  atras: 'chevron.left',
   chevronDerecha: 'chevron.right',
   chevronAbajo: 'chevron.down',
   palomita: 'checkmark',
@@ -140,6 +142,8 @@ function trazos(nombre: NombreIcono): ReactNode {
       );
     case 'mas':
       return <Path d="M12 5v14M5 12h14" />;
+    case 'atras':
+      return <Path d="M19 12H5m7 7-7-7 7-7" />;
     case 'chevronDerecha':
       return <Path d="m9 18 6-6-6-6" />;
     case 'chevronAbajo':

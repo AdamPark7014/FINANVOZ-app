@@ -45,7 +45,7 @@ export function etiquetaFila(partes: {
 
 export const TITULO_NUEVA_CUENTA = 'Agregar cuenta';
 export const INTRO_NUEVA_CUENTA =
-  'Débito, billetera (como Mercado Pago) o ahorro. Las tarjetas de crédito se agregan aparte, en Debes.';
+  'Débito, billetera (como Mercado Pago) o ahorro. Las tarjetas de crédito se agregan aparte, en Cuentas.';
 export const ETIQUETA_TIPO_CUENTA = '¿Qué tipo de cuenta es?';
 export const ETIQUETA_CHIP_DEBITO = 'Débito';
 export const ETIQUETA_CHIP_BILLETERA = 'Billetera';

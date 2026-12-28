@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Platform } from 'react-native';
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { esFlujoLargo, PantallaFormularioLargo } from '../src/pantallas/asistente/PantallaFormularioLargo';
 import { PantallaR2 } from '../src/pantallas/asistente/PantallaR2';
@@ -8,6 +9,7 @@ import {
   pedirAlAsistente,
   tomarPrellenadoR2,
 } from '../src/pantallas/asistente/r2';
+import { BarraDeEstado } from '../src/ui/navegacion';
 
 /**
  * `/registrar` (Ola 7): hoja modal R2 con lo dicho ya puesto (llega en memoria, `abrirR2`), o el formulario largo de
@@ -40,6 +42,8 @@ export default function Registrar() {
   return (
     <>
       <Stack.Screen options={{ presentation: 'modal', headerShown: false }} />
+      {/* En iPhone es una hoja que no llega a la hora; en Android ocupa toda la pantalla. */}
+      {Platform.OS === 'android' ? <BarraDeEstado /> : null}
       {destino === 'largo' && esFlujoLargo(flujo) ? (
         <PantallaFormularioLargo
           flujo={flujo}

@@ -11,6 +11,7 @@ import { defaultDatabaseDirectory, deleteDatabaseSync, openDatabaseSync } from '
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import type { BaseDatos } from '@cartera/datos';
 import { abrirBaseCifrada, type BaseAbierta, type PuertoSqlite } from './abrir';
+import { crearConexionCompartida } from './conexion';
 import type { AlmacenSeguro } from './llave';
 
 /** Nombre del archivo de la base (excluido de Auto Backup: `android.allowBackup = false`). */
@@ -31,13 +32,16 @@ export const almacenExpo: AlmacenSeguro = {
   borrar: (clave) => SecureStore.deleteItemAsync(clave, OPCIONES_ALMACEN),
 };
 
+/** La app, el widget y las tareas de fondo usan esta misma conexión (ver `conexion.ts`). */
+const conexionApp = crearConexionCompartida(() => openDatabaseSync(ARCHIVO_BASE));
+
 export const puertoExpo: PuertoSqlite = {
   abrir() {
-    const cliente = openDatabaseSync(ARCHIVO_BASE);
+    const { cliente, soltar } = conexionApp.tomar();
     return {
       ejecutar: (sentencia) => cliente.execSync(sentencia),
       drizzle: () => drizzle(cliente) as unknown as BaseDatos,
-      cerrar: () => cliente.closeSync(),
+      cerrar: soltar,
     };
   },
   existe() {
@@ -50,6 +54,11 @@ export const puertoExpo: PuertoSqlite = {
     }
   },
   eliminarArchivo() {
+    try {
+      conexionApp.cerrarDelTodo();
+    } catch {
+      // Ya estaba cerrada.
+    }
     try {
       deleteDatabaseSync(ARCHIVO_BASE);
     } catch {

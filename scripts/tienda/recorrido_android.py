@@ -150,7 +150,10 @@ def abre(ruta):
 def pantalla(nombre, ruta, id_, abajo=2):
     def f():
         abre(ruta)
-        espera(id_, 8)
+        if id_:
+            espera(id_, 8)
+        else:
+            time.sleep(3)
         time.sleep(0.8)
         revisa(nombre, id_)
         foto(nombre)

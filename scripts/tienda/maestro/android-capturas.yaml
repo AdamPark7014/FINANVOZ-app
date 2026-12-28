@@ -93,15 +93,13 @@ tags:
           visible:
             id: pantalla-cuentas
           timeout: 10000
+# Desde el rediseño se cuenta tocando la tarjeta «Efectivo» del carrusel
 - scrollUntilVisible:
     element:
-      text: 'Contar mi efectivo'
+      id: 'cuenta-.*-accion'
     direction: UP
-- scrollUntilVisible:
-    element:
-      text: 'Contar mi efectivo'
 - tapOn:
-    text: 'Contar mi efectivo'
+    id: 'cuenta-.*-accion'
 - extendedWaitUntil:
     visible:
       id: pantalla-arqueo

@@ -214,7 +214,7 @@ export function etiquetaAccesibleTarjetaEnLista(d: CuentaDebes, t: TarjetaVista 
 }
 
 export function textoUsoLimiteTarjeta(porcentaje: number, limite: string): string {
-  return `Usas ${porcentaje} % de tu límite de ${limite}. La marca es el 30 %.`;
+  return `Usas ${porcentaje} % de tu límite de ${limite}. La marca es el 30\u00a0%.`;
 }
 
 /** "Corta el 10 y pagas el 20." — resumen en configuración (no el formulario de edición). */
