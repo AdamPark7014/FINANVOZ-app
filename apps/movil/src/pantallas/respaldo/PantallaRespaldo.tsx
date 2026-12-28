@@ -40,6 +40,7 @@ import {
   PISTA_CONFIRMAR_BORRAR_CUENTA,
   PISTA_RESPALDAR_AHORA,
   PISTA_VOLVER,
+  NOTA_FOTOS_NUBE,
   SUBTITULO_NUBE,
   TEXTO_ACTIVAR_NUBE,
   TEXTO_SESION_VENCIDA,
@@ -260,6 +261,9 @@ function TarjetaNube({
       </Texto>
       <Texto variante="cuerpo" testID="respaldo-ultimo">
         {vista.textoUltimoNube}
+      </Texto>
+      <Texto variante="secundario" tono="secundario" testID="respaldo-nota-fotos">
+        {NOTA_FOTOS_NUBE}
       </Texto>
       {vista.pendiente ? (
         <Texto variante="secundario" tono="faltante" testID="respaldo-pendiente" accessibilityRole="alert">

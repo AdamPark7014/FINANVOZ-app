@@ -77,7 +77,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Finanvoz usa la cámara solo para escanear el código QR de tu pareja en gastos compartidos.",
+          "cameraPermission": "Finanvoz usa la cámara para tomarle foto a tus tickets y para escanear el código QR de tu pareja en gastos compartidos.",
           "microphonePermission": "Finanvoz usa el micrófono para registrar lo que dictas.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true

@@ -35,14 +35,18 @@ import {
   Texto,
   useTema,
 } from '../../ui';
-import { AccionPildora, DatoFila } from '../../ui/componentes/Lista';
+import { AccionPildora, DatoFila, Fila as FilaLista, Grupo } from '../../ui/componentes/Lista';
 import { animarDisposicion } from '../../ui/transicion';
 import { PorRevisarCapturas } from '../captura/PorRevisarCapturas';
 import { leerEntero } from '../onboarding/ingreso';
 import { capitalizar } from '../onboarding/pagos-fijos';
 import { mensajeCompraMsi } from '../tarjetas/textos';
-import { Fila as FilaLista, Grupo } from '../../ui/componentes/Lista';
 import { PlacaAnalisis } from '../analisis/PlacaAnalisis';
+import { CamaraTicket } from '../movimiento/CamaraTicket';
+import { DatosAgregados } from '../movimiento/DatosAgregados';
+import { FormularioNota } from '../movimiento/FormularioNota';
+import { RepartirGasto } from '../movimiento/RepartirGasto';
+import { BTN_FOTO, BTN_NOTA, BTN_REPARTIR } from '../movimiento/textos';
 import { APOYO_ANALISIS as APOYO_REPORTE, TITULO_FILA as TITULO_REPORTE } from '../reporte/textos';
 import { GrupoChips, OCULTAR_ETIQUETA_VISIBLE } from './Chip';
 import { EnQueSeFue } from './EnQueSeFue';
@@ -663,6 +667,7 @@ function FilaMovimiento({
   const [confirmando, setConfirmando] = useState(false);
   const [pasando, setPasando] = useState(false);
   const [corrigiendo, setCorrigiendo] = useState(false);
+  const [agregando, setAgregando] = useState<'nota' | 'reparto' | 'foto' | null>(null);
   // VoiceOver: la pregunta de borrar se anuncia como en TalkBack (`accessibilityRole="alert"`).
   useAnuncio(abierto && confirmando ? TEXTO_CONFIRMAR_ANULAR_MOVIMIENTO : null);
   const { c } = useTema();
@@ -672,7 +677,8 @@ function FilaMovimiento({
   const etiquetaAccesible = etiquetaHablada(
     [titulo(m), subtitulo, cifraEnPalabras(centavos)].filter(Boolean).join(', '),
   );
-  const ocupado = pasando || confirmando || corrigiendo;
+  // La cámara va encima; el detalle sigue igual debajo.
+  const ocupado = pasando || confirmando || corrigiendo || agregando === 'nota' || agregando === 'reparto';
   const encabezado = (
     <View
       style={{
@@ -718,6 +724,7 @@ function FilaMovimiento({
           accessibilityLabel={etiquetaAccesible}
           accessibilityHint={PISTA_OCULTAR_DETALLE_MOVIMIENTO}
           accessibilityState={{ expanded: true }}
+          style={{ minHeight: 60 }}
         >
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             {encabezado}
@@ -755,6 +762,7 @@ function FilaMovimiento({
                   />
                 ))
               : null}
+            <DatosAgregados m={m} />
             {m.reemplazaA ? <Historial id={m.id} /> : null}
             <View
               style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.xs, marginTop: espacio.xs }}
@@ -775,6 +783,20 @@ function FilaMovimiento({
           ) : null}
           {pasando ? (
             <PasarAMeses m={m} alTerminar={() => setPasando(false)} alAbrirDetalle={alAbrirDetalle} />
+          ) : null}
+          {agregando === 'nota' ? <FormularioNota m={m} alTerminar={() => setAgregando(null)} /> : null}
+          {agregando === 'reparto' ? (
+            <RepartirGasto
+              m={m}
+              alTerminar={() => setAgregando(null)}
+              alRepartido={(nuevoId) => {
+                setAgregando(null);
+                alAbrirDetalle(nuevoId);
+              }}
+            />
+          ) : null}
+          {agregando === 'foto' ? (
+            <CamaraTicket transaccionId={m.id} alCerrar={() => setAgregando(null)} />
           ) : null}
           {corrigiendo && esCorregible(m) ? (
             <FormularioMovimiento
@@ -825,6 +847,26 @@ function FilaMovimiento({
                   alPresionar={() => setCorrigiendo(true)}
                   pista={PISTA_CORREGIR_MOVIMIENTO}
                   testID="boton-corregir"
+                />
+              ) : null}
+              <AccionPildora
+                etiqueta={BTN_NOTA}
+                icono="documento"
+                alPresionar={() => setAgregando('nota')}
+                testID="boton-nota"
+              />
+              <AccionPildora
+                etiqueta={BTN_FOTO}
+                icono="mas"
+                alPresionar={() => setAgregando('foto')}
+                testID="boton-foto"
+              />
+              {m.tipo === 'gasto' ? (
+                <AccionPildora
+                  etiqueta={BTN_REPARTIR}
+                  icono="cuadricula"
+                  alPresionar={() => setAgregando('reparto')}
+                  testID="boton-repartir"
                 />
               ) : null}
               {aMeses ? (

@@ -24,6 +24,7 @@ export const PISTA_CONFIRMAR_BORRAR_CUENTA = 'Confirma borrar la cuenta y todos 
 export const PISTA_CANCELAR_BORRAR_CUENTA = 'Cierra la confirmación y conserva tu cuenta en la nube';
 export const TITULO_RESPALDO = 'Respaldo';
 export const SUBTITULO_NUBE = 'En la nube';
+export const NOTA_FOTOS_NUBE = 'Las fotos no van en este respaldo; van en el que exportas.';
 export const AVISO_PENDIENTE = 'Llevas más de 2 semanas sin respaldo.';
 
 export const TEXTO_SESION_VENCIDA =
