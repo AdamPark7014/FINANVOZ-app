@@ -268,10 +268,13 @@ function TarjetaRegistro({
             <Mosaico slug={m.categoriaSlug} tamano={52} testID={`${testID}-mosaico`} />
           </Pressable>
         ) : (
-          <View testID={`${testID}-varios`}>
-            {varios.map((x, i) => (
-              <RenglonVarios key={i} movimiento={x} conLinea={i > 0} />
-            ))}
+          // El lector oye la frase completa («Registré Tacos $80…; Coca $25…»), como con uno solo.
+          <View testID={`${testID}-texto`} accessible accessibilityLabel={etiquetaHablada(turno.texto)}>
+            <View testID={`${testID}-varios`}>
+              {varios.map((x, i) => (
+                <RenglonVarios key={i} movimiento={x} conLinea={i > 0} />
+              ))}
+            </View>
           </View>
         )}
         {cambios.length > 0 ? (
@@ -499,8 +502,6 @@ function RenglonVarios({ movimiento: m, conLinea }: { movimiento: MovimientoRegi
   const detalle = [m.categoria, m.cuenta].filter(Boolean).join(' · ');
   return (
     <View
-      accessible
-      accessibilityLabel={etiquetaHablada(`${m.descripcion} ${m.montoTexto}. ${detalle}`)}
       style={{
         flexDirection: 'row',
         alignItems: 'center',

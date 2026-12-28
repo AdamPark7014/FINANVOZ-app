@@ -97,10 +97,20 @@ describe('Registrar con la nube', () => {
     await escribir(TACOS_Y_COCA);
     // Causa y efecto: la segunda línea dice cómo cambió la cifra de Hoy ($214 de E4-01).
     // Ola 7: el registro es un turno del asistente («Registré…» y debajo cómo cambió tu día).
-    expect(screen.getByTestId('aviso-texto')).toHaveTextContent(
-      'Registré Tacos $80 · Comida fuera · Nu ••4410; Coca $25 · Antojos · Cartera.',
+    expect(fraseRegistro()).toBe(
+      oida('Registré Tacos $80 · Comida fuera · Nu ••4410; Coca $25 · Antojos · Cartera.'),
     );
-    expect(screen.getByTestId('aviso-cambio')).toHaveTextContent(lineaCambioDia('$214', '$187'));
+    // A la vista, un renglón por movimiento con todo lo que dice la frase.
+    expect(screen.getByTestId('aviso-varios')).toHaveTextContent(
+      'TacosComida fuera · Nu ••4410$80CocaAntojos · Cartera$25',
+    );
+    expect(screen.getByTestId('aviso-cambio')).toHaveProp(
+      'accessibilityLabel',
+      etiquetaHablada(lineaCambioDia('$214', '$187')),
+    );
+    // La cifra nueva cuenta hasta su valor.
+    await waitFor(() => expect(screen.getByTestId('aviso-cambio')).toHaveTextContent('Tu día$214→$187'));
+    expect(within(screen.getByTestId('aviso')).getByText('Deshacer')).toBeTruthy();
     expect(textoDe(`cuenta-${nu}-saldo`)).toBe('$2,080');
     expect(textoDe(`cuenta-${efectivo}-saldo`)).toBe('$615');
 
