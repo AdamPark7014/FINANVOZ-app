@@ -193,3 +193,8 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Lo que se vio a ojo en las capturas y se corrigió después: en oscuro la bolita de los interruptores tenía el color de la tarjeta y no se veía; con letra grande la pista a la quincena partía «Quincena», y ahora los días van en renglones.
 - Las capturas de tienda en oscuro fallaban por el guion (Tú se queda bajada hasta Apariencia), no por la app.
 - Paridad: Android e iOS (código común); Web y API no aplican. Referencias: ninguna aplica.
+
+## 2026-12-28 23:55 UTC · Versión probada en Android: `559ddaa` (hilo del rediseño)
+
+- Corrida 52403574756: claro, letra grande y oscuro sin fallas; capturas de tienda en claro y oscuro completas; CI en verde. Los interruptores y la pista se ven bien.
+- Falta comprobar en un teléfono real: la voz (el emulador no trae reconocedor), la huella y el rendimiento. El recorrido de iPhone de este commit no se corrió.

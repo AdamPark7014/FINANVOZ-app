@@ -15,6 +15,8 @@
 
 - Logo e ícono nuevos (la F, aprobada por Adam el 28-12): archivos y reglas en `assets/marca/README.md`. Falta verlo en un teléfono y rehacer las capturas de tienda.
 
+- Prueba en Android (28-12, 23:55 UTC): `559ddaa` pasó el recorrido completo en el emulador de GitHub (claro, letra grande, oscuro) y el CI. Es la versión para TestFlight y Google Play; el envío lo lleva otro hilo. Repetir: `gh workflow run android-capturas.yml --ref main`.
+
 ## Dos hilos en esta carpeta
 
 - El hilo de diseño cambia pantallas, tokens, navegación y fuentes. Sus archivos sin commit no se tocan ni se suben con otro trabajo: commits con rutas explícitas.
