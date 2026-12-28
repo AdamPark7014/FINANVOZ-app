@@ -608,6 +608,18 @@ Las preguntas (`libre_hasta_ingreso`, `apartados`, `presupuestos`, `pronostico`,
 `plan_deudas`) contestan con plantilla y las cifras de los motores. Nube (Haiku 5.5,
 2026-12-28, prompt con estas frases): 11 de las 12 nuevas y 169/176 en total; cumple los umbrales de §8.
 
+### 9.7 Abrir pantallas y filtrar por voz (28-12-2026, `packages/nlu/src/abrir.ts`)
+
+`leerAbrir(texto)` corre en el teléfono cuando el nivel 0 dio `null`; si coincide, la frase no va a la nube. Es una
+frase completa: (abre | muéstrame | llévame a | quiero ver | …) + pantalla, sin nada más.
+
+- **Pantalla:** «abre mis tarjetas», «llévame a ajustes», «quiero ver mis suscripciones» (`PANTALLAS_VOZ`).
+- **Movimientos con filtro:** «muéstrame mis gastos de comida de esta semana», «enséñame los movimientos de ayer». Las
+  fechas y la categoría las lee la misma gramática de las consultas; si no se entienden, no se adivinan: `null`.
+- **Pregunta:** metas, presupuestos, patrimonio, deudas y pronóstico se contestan en la plática (§9.6).
+
+No forma parte de `Interpretacion`: no escribe ni viaja al proxy. La ruta la decide `asistente/abrir.ts`.
+
 ## 10. Prompt del nivel nube (plantilla)
 
 ```

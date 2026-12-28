@@ -49,3 +49,4 @@ export { compararInterpretacion } from './eval/comparar';
 export * from './cliente';
 export * from './explicar';
 export { leerCharla, TIPOS_CHARLA, type TipoCharla } from './charla';
+export { leerAbrir, PANTALLAS_VOZ, type Abrir, type PantallaVoz } from './abrir';

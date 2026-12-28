@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Centavos } from '@cartera/core';
 import type { Interpretacion, TurnoAnterior } from '@cartera/nlu';
+import { abrirDestino, destinoVoz, RESPUESTA_ABRIR } from '../../asistente/abrir';
 import { respuestaCharla } from '../../asistente/charla';
 import { chipsIntencion, unirPrefijo, type ChipIntencion } from '../../asistente/chips';
 import { useConfirmacionPorVoz } from '../../asistente/confirmacion-voz';
@@ -494,6 +495,22 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       } catch (e) {
         agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) });
         return;
+      }
+      // «Abre mis tarjetas», «muéstrame mis gastos de comida»: se abre desde el teléfono (06 §9.7).
+      const destino = local === null ? destinoVoz(ctx, limpio) : null;
+      if (destino?.clase === 'pregunta') {
+        local = registrarTextoLocal(ctx, destino.frase, origen, conversacion);
+      } else if (destino) {
+        const nav = navRef.current;
+        const abierto = abrirDestino(destino, {
+          ...nav,
+          alAbrirArqueo: nav.alAbrirArqueo && (() => nav.alAbrirArqueo?.()),
+          alAbrirMeAlcanza: nav.alAbrirMeAlcanza && (() => nav.alAbrirMeAlcanza?.()),
+        });
+        if (abierto) {
+          agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: RESPUESTA_ABRIR });
+          return;
+        }
       }
       // «Hola», «gracias», «¿qué puedes hacer?», «¿mande?»: charla corta en el teléfono, sin intérprete ni nube.
       const charla = local === null ? respuestaCharla(limpio, previa) : null;
