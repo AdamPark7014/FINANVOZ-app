@@ -24,7 +24,7 @@ const base: EntradaLibre = {
 };
 
 describe('E4 dineroLibre', () => {
-  it('carga los vectores', () => expect(vectores.length).toBe(10));
+  it('carga los vectores', () => expect(vectores.length).toBe(11));
 
   for (const v of vectores) {
     it(`${v.id} · ${v.descripcion}`, () => {

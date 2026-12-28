@@ -161,6 +161,7 @@ interface EntradaLibre {
   cuotas_msi_no_facturadas: { plan: string; fecha_limite: PlainDate; monto: Centavos }[];
   deudas_personas?: { contraparte: string; monto: Centavos; apartar: boolean }[];   // subtipos persona, cliente y pareja; las tandas no
   impuestos_estimados?: Centavos;        // solo espacio negocio: Σ E15 no pagado (meses vencidos + mes en curso)
+  apartados?: { id: string; monto: Centavos }[];   // metas y sobres (E18): reserva virtual
 }
 ```
 
@@ -176,14 +177,15 @@ cualquier otra tarjeta (totalera, o en plan sin pagos) → max(0, saldo_revolven
 R = Σ compromisos[enH] + tarjetas_saldo_completo + tarjetas_pagos_planeados
   + Σ cuotas_msi_no_facturadas[enH(fecha_limite)] + Σ deudas_personas[apartar]
   + max(0, impuestos_estimados)          // completos, aunque venzan después del horizonte
+  + Σ apartados                          // completos: la persona pidió no tocarlos
 libre = L − C − R
 hoy_puedes = libre > 0 ? piso(libre / d) : 0;  mostrado = piso(hoy_puedes / 100)
 faltante = libre < 0 ? −libre : 0
 ```
 
-Salida: `{ dias, reservado, desglose{compromisos, tarjetas_saldo_completo, tarjetas_pagos_planeados, cuotas_msi, deudas_personas, impuestos}, libre, hoy_puedes_centavos, hoy_puedes_pesos_mostrados, faltante }`.
+Salida: `{ dias, reservado, desglose{compromisos, tarjetas_saldo_completo, tarjetas_pagos_planeados, cuotas_msi, deudas_personas, impuestos, apartados}, libre, hoy_puedes_centavos, hoy_puedes_pesos_mostrados, faltante }`.
 
-Vectores: `E4` (E4-01 reproduce la maqueta: libre $856, hoy $214; E4-05 día de pago sin depósito; E4-07 saldo a favor; E4-08 plan sin pagos; E4-09 préstamo de persona; E4-10 espacio negocio con impuestos apartados: puedes retirar $15,900).
+Vectores: `E4` (E4-01 reproduce la maqueta: libre $856, hoy $214; E4-05 día de pago sin depósito; E4-07 saldo a favor; E4-08 plan sin pagos; E4-09 préstamo de persona; E4-10 espacio negocio con impuestos apartados: puedes retirar $15,900; E4-11 lo apartado para metas no se puede gastar).
 
 Las deudas formales con pagos mensuales (préstamo personal de un banco) se modelan como programados de egreso: se reservan sus pagos, no el saldo.
 
@@ -607,3 +609,59 @@ Para finanzas en pareja sin romper el principio "local primero":
   5. Cada teléfono guarda `cerrado_en` en su `grupo_compartido`; los dos quedan con el mismo conjunto de eventos y el mismo saldo final. Volver a compartir crea un grupo nuevo con una llave nueva; una llave nunca se reutiliza.
 
 Sin vectores numéricos propios (usa E12.2); la prueba de propiedades: cualquier orden de llegada de los mismos eventos produce el mismo saldo.
+
+---
+
+## E18 · Apartados: metas y sobres (plan maestro, fase 2)
+
+Un apartado es una **reserva virtual**: no mueve dinero, no toca el libro y se resta completo del dinero libre (E4). Una
+**meta** tiene cantidad y a veces fecha; un **sobre** no tiene cantidad. Su saldo es la suma de sus movimientos
+(entradas y salidas, solo se agregan) y nunca es negativo. Al apartar, el tope es `max(0, libre)`.
+
+```
+faltante = max(0, meta − saldo);  avance = min(100, piso(saldo × 100 / meta))
+sin meta → sin_meta;  saldo ≥ meta → cumplida;  sin fecha → sin_fecha;  hoy ≥ fecha_meta → vencida
+esperado = piso(meta × (hoy − desde) / (fecha_meta − desde));  saldo ≥ esperado → en_camino, si no → atrasada
+pagos_restantes = fechas de pago en [hoy, fecha_meta];  aporte_por_pago = techo(faltante / max(1, pagos_restantes))
+```
+
+## E19 · Presupuestos (plan maestro, fase 2)
+
+Límite por categoría y periodo: semana de lunes a domingo, quincena 1–15 y 16–fin, o mes. **No reduce el dinero libre**:
+es un límite, no una reserva. `ajustes` es lo que se le sumó o quitó solo en ese periodo.
+
+```
+tope = max(0, limite + ajustes);  gastado = max(0, gasto neto de devoluciones);  restante = tope − gastado
+van = días transcurridos con hoy, entre 1 y el total;  dias_restantes incluye hoy
+por_dia = piso(restante / dias_restantes);  proyeccion = piso(gastado × total / van)
+gastado > tope → excedido;  gastado ≥ 80 % → por_agotarse;  van ≥ 3 y proyeccion > tope → va_rapido;  si no → bien
+```
+
+## E20 · Pronóstico de flujo (plan maestro, fase 2)
+
+Saldo al cierre de cada día, de hoy a `hoy + dias` (1 a 365), en tres escenarios. Es una estimación, nunca una garantía.
+
+- **Eventos** con certeza `confirmado` o `estimado`. Lo vencido sin pagar cuenta hoy. El conservador no cuenta ingresos
+  estimados; los egresos estimados cuentan en los tres (regla 12).
+- **Gasto diario** por las semanas completas anteriores: percentil 75, 50 y 25 (rango más cercano) entre siete, hacia
+  arriba. Con menos de cuatro semanas `suficiente = false` y la app lo dice. Se resta todos los días, hoy incluido.
+- Salida por escenario: saldo final, mínimo y su fecha, primer día bajo cero, primer día bajo el colchón y la serie.
+
+## E21 · Patrimonio y autonomía (plan maestro, fase 2)
+
+`neto = Σ activos − Σ pasivos` (puede ser negativo). Autonomía: `piso(max(0, líquido − deudas exigibles) × 30 / gasto
+mensual)` días, con el gasto total y con el esencial; sin gasto conocido, `null`.
+
+## E22 · Plan de deudas (plan maestro, fase 2)
+
+Un pago mensual fijo entre todas. Cada mes: interés `medio(saldo × tasa_bp / 120000)` más su IVA (de `config/fiscal`), se
+pagan los mínimos y lo que sobra va a la deuda prioritaria y cae a la siguiente. **Avalancha**: tasa mayor primero.
+**Bola de nieve**: saldo inicial menor primero. `no_alcanza` si no cubre los mínimos; `no_termina` a los 600 meses.
+
+## E23 · Reglas de ingreso (plan maestro, fase 2)
+
+«Cada que me paguen, aparta el 20 %». En orden de alta: `pedido = piso(ingreso × bp / 10000)` o el monto fijo, sin pasar
+lo que le falta a la meta; `monto = min(pedido, libre que queda)`. Estados: `completa`, `parcial`, `sin_fondos` y
+`meta_cumplida`. Una regla solo hace cosas virtuales: nunca mueve dinero real.
+
+Vectores: `E18` a `E23`.

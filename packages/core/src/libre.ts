@@ -40,6 +40,8 @@ export interface EntradaLibre {
   deudas_personas?: readonly DeudaPersonaLibre[];
   /** Solo espacio negocio: Σ E15 no pagado (meses vencidos + mes en curso). */
   impuestos_estimados?: Centavos;
+  /** Metas y sobres (E18): reserva virtual, completa. */
+  apartados?: readonly { id: string; monto: Centavos }[];
 }
 
 export interface DesgloseReservado {
@@ -49,6 +51,7 @@ export interface DesgloseReservado {
   cuotas_msi: Centavos;
   deudas_personas: Centavos;
   impuestos: Centavos;
+  apartados: Centavos;
 }
 
 export interface ResultadoLibre {
@@ -118,6 +121,11 @@ export function dineroLibre(e: EntradaLibre): ResultadoLibre {
     exigirCentavos(e.impuestos_estimados ?? 0, 'impuestos_estimados', SIN_MINIMO),
   );
 
+  const apartados = sumar(
+    (e.apartados ?? []).map((a) => a.monto),
+    'apartados.monto',
+  );
+
   const desglose: DesgloseReservado = {
     compromisos,
     tarjetas_saldo_completo: tarjetasSaldoCompleto,
@@ -125,9 +133,16 @@ export function dineroLibre(e: EntradaLibre): ResultadoLibre {
     cuotas_msi: cuotasMsi,
     deudas_personas: deudasPersonas,
     impuestos,
+    apartados,
   };
   const reservado = exigirCentavos(
-    compromisos + tarjetasSaldoCompleto + tarjetasPagosPlaneados + cuotasMsi + deudasPersonas + impuestos,
+    compromisos +
+      tarjetasSaldoCompleto +
+      tarjetasPagosPlaneados +
+      cuotasMsi +
+      deudasPersonas +
+      impuestos +
+      apartados,
     'reservado',
   );
   const libre = exigirCentavos(liquidez - colchon - reservado, 'libre', SIN_MINIMO);

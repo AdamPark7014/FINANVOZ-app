@@ -261,7 +261,9 @@ def dinero_libre(e: dict) -> dict:
     # Espacio negocio: impuestos estimados no pagados (E15). Se apartan completos aunque venzan
     # después del horizonte: es dinero que ya no es del dueño.
     impuestos = max(0, e.get("impuestos_estimados", 0))
-    reservado = comp + tarj_completo + tarj_plan + msi + deudas + impuestos
+    # Metas y sobres (E18): reserva virtual, completa.
+    apartados = sum(a["monto"] for a in e.get("apartados", []))
+    reservado = comp + tarj_completo + tarj_plan + msi + deudas + impuestos + apartados
     libre = e["liquidez"] - e["colchon"] - reservado
     hoy_puedes = libre // d if libre > 0 else 0
     return {
@@ -274,6 +276,7 @@ def dinero_libre(e: dict) -> dict:
             "cuotas_msi": msi,
             "deudas_personas": deudas,
             "impuestos": impuestos,
+            "apartados": apartados,
         },
         "libre": libre,
         "hoy_puedes_centavos": hoy_puedes,
@@ -1572,6 +1575,10 @@ def vectores_e4():
     }
     casos.append(("E4-10", "Espacio negocio (horizonte fijo de 30 días): los impuestos estimados se apartan completos", negocio))
 
+    c11 = json.loads(json.dumps(base))
+    c11["apartados"] = [{"id": "emergencia", "monto": 50000}, {"id": "viaje", "monto": 10000}]
+    casos.append(("E4-11", "Lo apartado para metas no se puede gastar", c11))
+
     return [{"id": i, "descripcion": d, "entrada": e, "esperado": dinero_libre(e)} for i, d, e in casos]
 
 
@@ -2167,9 +2174,295 @@ def vectores_e16():
     ]}
 
 
+# ---------------------------------------------------------------------------
+# E18 · Apartados (metas y sobres) · E19 · Presupuestos · E20 · Pronóstico
+# E21 · Patrimonio y autonomía · E22 · Plan de deudas · E23 · Reglas automáticas
+# ---------------------------------------------------------------------------
+
+
+def estado_apartado(e: dict) -> dict:
+    saldo, meta = e["saldo"], e["meta"]
+    vacio = {"faltante": None, "avance": None, "esperado": None, "pagos_restantes": None, "aporte_por_pago": None}
+    if meta is None:
+        return {"estado": "sin_meta", **vacio}
+    r = {**vacio, "faltante": max(0, meta - saldo), "avance": min(100, saldo * 100 // meta)}
+    if saldo >= meta:
+        return {"estado": "cumplida", **r}
+    if e["fecha_meta"] is None:
+        return {"estado": "sin_fecha", **r}
+    hoy, desde, fin = fecha(e["hoy"]), fecha(e["desde"]), fecha(e["fecha_meta"])
+    if hoy >= fin:
+        return {"estado": "vencida", **r}
+    r["esperado"] = meta * max(0, (hoy - desde).days) // (fin - desde).days
+    pagos = sum(1 for f in e["fechas_pago"] if hoy <= fecha(f) <= fin)
+    r["pagos_restantes"] = pagos
+    r["aporte_por_pago"] = -(-r["faltante"] // max(1, pagos))
+    return {"estado": "en_camino" if saldo >= r["esperado"] else "atrasada", **r}
+
+
+def periodo_presupuesto(tipo: str, hoy_iso: str) -> dict:
+    h = fecha(hoy_iso)
+    if tipo == "semanal":
+        ini = h - dt.timedelta(days=h.isoweekday() - 1)
+        fin = ini + dt.timedelta(days=6)
+    elif tipo == "quincenal":
+        ultimo = calendar.monthrange(h.year, h.month)[1]
+        ini, fin = (h.replace(day=1), h.replace(day=15)) if h.day <= 15 else (h.replace(day=16), h.replace(day=ultimo))
+    else:
+        ini, fin = h.replace(day=1), h.replace(day=calendar.monthrange(h.year, h.month)[1])
+    return {"desde": iso(ini), "hasta": iso(fin)}
+
+
+def estado_presupuesto(e: dict) -> dict:
+    tope = max(0, e["limite"] + e["ajustes"])
+    gastado = max(0, e["gastado"])
+    desde, hasta, hoy = fecha(e["desde"]), fecha(e["hasta"]), fecha(e["hoy"])
+    total = (hasta - desde).days + 1
+    van = min(total, max(1, (hoy - desde).days + 1))
+    quedan = total - van + 1
+    restante = tope - gastado
+    proyeccion = gastado * total // van
+    if gastado > tope:
+        estado = "excedido"
+    elif gastado > 0 and gastado * 100 >= tope * 80:
+        estado = "por_agotarse"
+    elif van >= 3 and proyeccion > tope:
+        estado = "va_rapido"
+    else:
+        estado = "bien"
+    return {
+        "tope": tope,
+        "gastado": gastado,
+        "restante": restante,
+        "porcentaje": gastado * 100 // tope if tope else (100 if gastado else 0),
+        "dias_restantes": quedan,
+        "por_dia": restante // quedan if restante > 0 else 0,
+        "proyeccion": proyeccion,
+        "estado": estado,
+    }
+
+
+def gasto_diario_escenarios(semanas: list[int]) -> dict:
+    n = len(semanas)
+    if n == 0:
+        return {"suficiente": False, "conservador": 0, "base": 0, "optimista": 0}
+    s = sorted(max(0, x) for x in semanas)
+
+    def diario(p: int) -> int:
+        rango = -(-n * p // 100)
+        return -(-s[max(1, rango) - 1] // 7)
+
+    return {"suficiente": n >= 4, "conservador": diario(75), "base": diario(50), "optimista": diario(25)}
+
+
+def proyectar_flujo(e: dict) -> dict:
+    hoy = fecha(e["hoy"])
+    salida = {}
+    for esc in ("conservador", "base", "optimista"):
+        por_dia = [-e["gasto_diario"][esc]] * (e["dias"] + 1)
+        for ev in e["eventos"]:
+            if esc == "conservador" and ev["monto"] > 0 and ev["certeza"] == "estimado":
+                continue
+            i = max(0, (fecha(ev["fecha"]) - hoy).days)
+            if i <= e["dias"]:
+                por_dia[i] += ev["monto"]
+        saldo, serie = e["saldo"], []
+        for x in por_dia:
+            saldo += x
+            serie.append(saldo)
+        dia = lambda i: iso(hoy + dt.timedelta(days=i))
+        minimo = min(serie)
+        neg = next((i for i, x in enumerate(serie) if x < 0), None)
+        col = next((i for i, x in enumerate(serie) if x < e["colchon"]), None)
+        salida[esc] = {
+            "saldo_final": serie[-1],
+            "minimo": minimo,
+            "fecha_minimo": dia(serie.index(minimo)),
+            "primer_negativo": None if neg is None else dia(neg),
+            "primer_bajo_colchon": None if col is None else dia(col),
+            "serie": serie,
+        }
+    return salida
+
+
+def patrimonio(e: dict) -> dict:
+    activos = sum(a["monto"] for a in e["activos"])
+    liquido = sum(a["monto"] for a in e["activos"] if a["liquido"])
+    pasivos = sum(p["monto"] for p in e["pasivos"])
+    return {"activos": activos, "liquido": liquido, "pasivos": pasivos, "neto": activos - pasivos}
+
+
+def autonomia(e: dict) -> dict:
+    disponible = max(0, e["liquido"] - e["deudas_exigibles"])
+
+    def dias(g: int):
+        return disponible * 30 // g if g > 0 else None
+
+    return {"disponible": disponible, "dias": dias(e["gasto_mensual"]), "dias_esencial": dias(e["gasto_mensual_esencial"])}
+
+
+def _interes_mes(saldo: int, bp: int, iva_bp: int) -> int:
+    i = (2 * saldo * bp + 120000) // 240000
+    return i + (2 * i * iva_bp + 10000) // 20000
+
+
+def plan_deudas(e: dict) -> dict:
+    d = [dict(x) for x in e["deudas"]]
+    if e["estrategia"] == "avalancha":
+        orden = sorted(d, key=lambda x: (-x["tasa_anual_bp"], x["saldo"], x["id"]))
+    else:
+        orden = sorted(d, key=lambda x: (x["saldo"], -x["tasa_anual_bp"], x["id"]))
+    vivas = [x for x in orden if x["saldo"] > 0]
+    intereses, pagado, mes, liquidadas = 0, 0, 0, []
+    while vivas:
+        if mes == 600:
+            return {"estado": "no_termina", "meses": None, "intereses": None, "total_pagado": None, "liquidadas": []}
+        mes += 1
+        for x in vivas:
+            i = _interes_mes(x["saldo"], x["tasa_anual_bp"], e["iva_interes_bp"])
+            x["saldo"] += i
+            intereses += i
+        minimos = [min(x["pago_minimo"], x["saldo"]) for x in vivas]
+        resto = e["presupuesto_mensual"] - sum(minimos)
+        if resto < 0:
+            return {"estado": "no_alcanza", "meses": None, "intereses": None, "total_pagado": None, "liquidadas": []}
+        for x, m in zip(vivas, minimos):
+            x["saldo"] -= m
+            pagado += m
+        for x in vivas:
+            p = min(resto, x["saldo"])
+            x["saldo"] -= p
+            resto -= p
+            pagado += p
+        liquidadas += [{"id": x["id"], "mes": mes} for x in vivas if x["saldo"] == 0]
+        vivas = [x for x in vivas if x["saldo"] > 0]
+    return {"estado": "termina", "meses": mes, "intereses": intereses, "total_pagado": pagado, "liquidadas": liquidadas}
+
+
+def aplicar_reglas_ingreso(e: dict) -> list[dict]:
+    libre = max(0, e["libre"])
+    faltan = {}
+    salida = []
+    for r in e["reglas"]:
+        a = r["accion"]
+        pedido = e["ingreso"] * a["bp"] // 10000 if a["tipo"] == "porcentaje" else a["monto"]
+        meta = faltan.get(r["apartado"], r["faltante_meta"])
+        if meta is not None:
+            pedido = min(pedido, meta)
+        monto = min(pedido, libre)
+        if meta == 0:
+            estado = "meta_cumplida"
+        elif pedido == 0 or monto == 0:
+            estado = "sin_fondos"
+        else:
+            estado = "completa" if monto == pedido else "parcial"
+        libre -= monto
+        if meta is not None:
+            faltan[r["apartado"]] = meta - monto
+        salida.append({"id": r["id"], "pedido": pedido, "monto": monto, "estado": estado})
+    return salida
+
+
+def vectores_e18():
+    b = {"saldo": 500000, "meta": 2000000, "desde": "2026-10-01", "fecha_meta": "2026-12-30", "hoy": "2026-10-31",
+         "fechas_pago": ["2026-10-31", "2026-11-13", "2026-11-30", "2026-12-15", "2026-12-31"]}
+    casos = [
+        ("E18-01", "Meta de $20,000 con fecha: va atrasada y dice cuánto por pago", b),
+        ("E18-02", "Va en camino", {**b, "saldo": 700000}),
+        ("E18-03", "Cumplida", {**b, "saldo": 2000000}),
+        ("E18-04", "Sobre sin meta", {**b, "meta": None, "fecha_meta": None}),
+        ("E18-05", "Meta sin fecha", {**b, "fecha_meta": None}),
+        ("E18-06", "La fecha ya pasó y falta", {**b, "hoy": "2026-12-30"}),
+        ("E18-07", "Sin pagos antes de la fecha: todo de una vez", {**b, "fechas_pago": []}),
+        ("E18-08", "El aporte por pago se redondea hacia arriba", {**b, "saldo": 0, "meta": 100000, "fechas_pago": ["2026-11-13", "2026-11-30", "2026-12-15"]}),
+    ]
+    return [{"id": i, "descripcion": d, "entrada": e, "esperado": estado_apartado(e)} for i, d, e in casos]
+
+
+def vectores_e19():
+    periodos = [("E19-01", "Semana de lunes a domingo", "semanal", "2026-10-11"),
+                ("E19-02", "Primera quincena", "quincenal", "2026-10-15"),
+                ("E19-03", "Segunda quincena de febrero", "quincenal", "2027-02-16"),
+                ("E19-04", "Mes", "mensual", "2028-02-10")]
+    b = {"limite": 300000, "ajustes": 0, "gastado": 90000, "desde": "2026-10-01", "hasta": "2026-10-31", "hoy": "2026-10-11"}
+    casos = [
+        ("E19-10", "Va bien", b),
+        ("E19-11", "Va rápido: a este paso se pasa", {**b, "gastado": 150000}),
+        ("E19-12", "Por agotarse al 80 %", {**b, "gastado": 240000}),
+        ("E19-13", "Excedido", {**b, "gastado": 300001}),
+        ("E19-14", "Le quitaron $2,000 para una meta", {**b, "ajustes": -200000}),
+        ("E19-15", "Primer día: no proyecta alarma", {**b, "hoy": "2026-10-01", "gastado": 50000}),
+        ("E19-16", "Límite en cero con gasto", {**b, "limite": 0, "gastado": 100}),
+        ("E19-17", "Más devoluciones que gastos cuenta como cero", {**b, "gastado": -5000}),
+    ]
+    return {
+        "periodos": [{"id": i, "descripcion": d, "entrada": {"tipo": t, "hoy": h}, "esperado": periodo_presupuesto(t, h)} for i, d, t, h in periodos],
+        "estado": [{"id": i, "descripcion": d, "entrada": e, "esperado": estado_presupuesto(e)} for i, d, e in casos],
+    }
+
+
+def vectores_e20():
+    diario = [("E20-01", "Ocho semanas", [140000, 70000, 210000, 105000, 90000, 160000, 120000, 100000]),
+              ("E20-02", "Tres semanas: no alcanza para estimar bien", [70000, 140000, 100000]),
+              ("E20-03", "Sin historial", []),
+              ("E20-04", "Una semana con devoluciones cuenta como cero", [-5000, 70001, 70001, 70001])]
+    b = {"hoy": "2026-10-11", "dias": 30, "saldo": 423000, "colchon": 20000,
+         "gasto_diario": {"conservador": 25000, "base": 15000, "optimista": 10000},
+         "eventos": [{"concepto": "gas vencido", "fecha": "2026-10-08", "monto": -38000, "certeza": "confirmado"},
+                     {"concepto": "quincena", "fecha": "2026-10-15", "monto": 850000, "certeza": "confirmado"},
+                     {"concepto": "renta", "fecha": "2026-10-31", "monto": -650000, "certeza": "confirmado"},
+                     {"concepto": "bono", "fecha": "2026-10-30", "monto": 200000, "certeza": "estimado"},
+                     {"concepto": "fuera de la ventana", "fecha": "2026-11-11", "monto": -999999, "certeza": "confirmado"}]}
+    casos = [("E20-10", "Un mes: el conservador ignora el bono estimado", b),
+             ("E20-11", "Siete días", {**b, "dias": 7}),
+             ("E20-12", "Un egreso estimado sí cuenta en el conservador",
+              {**b, "dias": 5, "eventos": [{"concepto": "luz", "fecha": "2026-10-13", "monto": -400000, "certeza": "estimado"}]})]
+    return {
+        "gasto_diario": [{"id": i, "descripcion": d, "entrada": s, "esperado": gasto_diario_escenarios(s)} for i, d, s in diario],
+        "flujo": [{"id": i, "descripcion": d, "entrada": e, "esperado": proyectar_flujo(e)} for i, d, e in casos],
+    }
+
+
+def vectores_e21():
+    p = {"activos": [{"tipo": "cuentas", "monto": 4200000, "liquido": True}, {"tipo": "auto", "monto": 18000000, "liquido": False}],
+         "pasivos": [{"tipo": "tarjetas", "monto": 1500000}, {"tipo": "prestamo", "monto": 25000000}]}
+    casos = [("E21-10", "Tres meses y medio", {"liquido": 6000000, "deudas_exigibles": 1500000, "gasto_mensual": 1300000, "gasto_mensual_esencial": 900000}),
+             ("E21-11", "Debe más de lo que tiene", {"liquido": 100000, "deudas_exigibles": 200000, "gasto_mensual": 1300000, "gasto_mensual_esencial": 900000}),
+             ("E21-12", "Sin gastos conocidos no se puede decir", {"liquido": 100000, "deudas_exigibles": 0, "gasto_mensual": 0, "gasto_mensual_esencial": 0})]
+    return {
+        "patrimonio": [{"id": "E21-01", "descripcion": "Neto negativo con auto y préstamo", "entrada": p, "esperado": patrimonio(p)}],
+        "autonomia": [{"id": i, "descripcion": d, "entrada": e, "esperado": autonomia(e)} for i, d, e in casos],
+    }
+
+
+def vectores_e22():
+    b = {"presupuesto_mensual": 500000, "iva_interes_bp": 1600, "estrategia": "avalancha",
+         "deudas": [{"id": "tarjeta", "saldo": 3000000, "tasa_anual_bp": 6000, "pago_minimo": 150000},
+                    {"id": "tienda", "saldo": 400000, "tasa_anual_bp": 4500, "pago_minimo": 50000},
+                    {"id": "auto", "saldo": 5000000, "tasa_anual_bp": 1400, "pago_minimo": 180000}]}
+    casos = [("E22-01", "Avalancha: primero la tasa más alta", b),
+             ("E22-02", "Bola de nieve: primero la más chica", {**b, "estrategia": "bola_de_nieve"}),
+             ("E22-03", "El presupuesto no cubre los mínimos", {**b, "presupuesto_mensual": 300000}),
+             ("E22-04", "El pago no alcanza ni para intereses", {**b, "presupuesto_mensual": 10000, "deudas": [{"id": "x", "saldo": 1000000, "tasa_anual_bp": 6000, "pago_minimo": 10000}]}),
+             ("E22-05", "Una deuda sin intereses", {**b, "deudas": [{"id": "tio", "saldo": 1200000, "tasa_anual_bp": 0, "pago_minimo": 100000}]}),
+             ("E22-06", "Sin deudas", {**b, "deudas": []})]
+    return [{"id": i, "descripcion": d, "entrada": e, "esperado": plan_deudas(e)} for i, d, e in casos]
+
+
+def vectores_e23():
+    pct = {"id": "r1", "apartado": "emergencia", "accion": {"tipo": "porcentaje", "bp": 2000}, "faltante_meta": None}
+    fijo = {"id": "r2", "apartado": "viaje", "accion": {"tipo": "monto", "monto": 100000}, "faltante_meta": 60000}
+    casos = [("E23-01", "20 % de la quincena", {"ingreso": 850000, "libre": 900000, "reglas": [pct]}),
+             ("E23-02", "Solo alcanza para una parte", {"ingreso": 850000, "libre": 50000, "reglas": [pct]}),
+             ("E23-03", "Sin dinero libre", {"ingreso": 850000, "libre": -1000, "reglas": [pct]}),
+             ("E23-04", "Dos reglas en orden; la meta topa a la segunda", {"ingreso": 850000, "libre": 900000, "reglas": [pct, fijo]}),
+             ("E23-05", "Dos reglas a la misma meta no la rebasan", {"ingreso": 850000, "libre": 900000, "reglas": [fijo, {**fijo, "id": "r3"}]})]
+    return [{"id": i, "descripcion": d, "entrada": e, "esperado": aplicar_reglas_ingreso(e)} for i, d, e in casos]
+
+
 def construir_vectores() -> dict:
     return {
-        "version": 3,
+        "version": 4,
         "generado_por": "fixtures/motores/oraculo.py",
         "convenciones": {
             "dinero": "centavos enteros (int). 150000 = $1,500.00",
@@ -2192,6 +2485,12 @@ def construir_vectores() -> dict:
         "E14": vectores_e14(),
         "E15": vectores_e15(),
         "E16": vectores_e16(),
+        "E18": vectores_e18(),
+        "E19": vectores_e19(),
+        "E20": vectores_e20(),
+        "E21": vectores_e21(),
+        "E22": vectores_e22(),
+        "E23": vectores_e23(),
         "NLU_resolver": vectores_resolver(),
         "PRD_economia_unitaria": [
             economia(6900, 1, 800),

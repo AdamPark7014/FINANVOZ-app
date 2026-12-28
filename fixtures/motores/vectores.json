@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "generado_por": "fixtures/motores/oraculo.py",
  "convenciones": {
   "dinero": "centavos enteros (int). 150000 = $1,500.00",
@@ -834,7 +834,8 @@
      "tarjetas_pagos_planeados": 0,
      "cuotas_msi": 0,
      "deudas_personas": 0,
-     "impuestos": 0
+     "impuestos": 0,
+     "apartados": 0
     },
     "libre": 85600,
     "hoy_puedes_centavos": 21400,
@@ -885,7 +886,8 @@
      "tarjetas_pagos_planeados": 0,
      "cuotas_msi": 0,
      "deudas_personas": 0,
-     "impuestos": 0
+     "impuestos": 0,
+     "apartados": 0
     },
     "libre": -37400,
     "hoy_puedes_centavos": 0,
@@ -951,7 +953,8 @@
      "tarjetas_pagos_planeados": 150000,
      "cuotas_msi": 0,
      "deudas_personas": 0,
-     "impuestos": 0
+     "impuestos": 0,
+     "apartados": 0
     },
     "libre": -64400,
     "hoy_puedes_centavos": 0,
@@ -1007,7 +1010,8 @@
      "tarjetas_pagos_planeados": 0,
      "cuotas_msi": 0,
      "deudas_personas": 0,
-     "impuestos": 0
+     "impuestos": 0,
+     "apartados": 0
     },
     "libre": 47600,
     "hoy_puedes_centavos": 11900,
@@ -1058,7 +1062,8 @@
      "tarjetas_pagos_planeados": 0,
      "cuotas_msi": 0,
      "deudas_personas": 0,
-     "impuestos": 0
+     "impuestos": 0,
+     "apartados": 0
     },
     "libre": 137000,
     "hoy_puedes_centavos": 45666,
@@ -1120,7 +1125,8 @@
      "tarjetas_pagos_planeados": 0,
      "cuotas_msi": 100000,
      "deudas_personas": 0,
-     "impuestos": 0
+     "impuestos": 0,
+     "apartados": 0
     },
     "libre": -14400,
     "hoy_puedes_centavos": 0,
@@ -1176,7 +1182,8 @@
      "tarjetas_pagos_planeados": 0,
      "cuotas_msi": 0,
      "deudas_personas": 0,
-     "impuestos": 0
+     "impuestos": 0,
+     "apartados": 0
     },
     "libre": 85600,
     "hoy_puedes_centavos": 21400,
@@ -1233,7 +1240,8 @@
      "tarjetas_pagos_planeados": 0,
      "cuotas_msi": 0,
      "deudas_personas": 0,
-     "impuestos": 0
+     "impuestos": 0,
+     "apartados": 0
     },
     "libre": -814400,
     "hoy_puedes_centavos": 0,
@@ -1296,7 +1304,8 @@
      "tarjetas_pagos_planeados": 0,
      "cuotas_msi": 0,
      "deudas_personas": 200000,
-     "impuestos": 0
+     "impuestos": 0,
+     "apartados": 0
     },
     "libre": 85600,
     "hoy_puedes_centavos": 21400,
@@ -1337,11 +1346,74 @@
      "tarjetas_pagos_planeados": 0,
      "cuotas_msi": 0,
      "deudas_personas": 0,
-     "impuestos": 410000
+     "impuestos": 410000,
+     "apartados": 0
     },
     "libre": 1590000,
     "hoy_puedes_centavos": 53000,
     "hoy_puedes_pesos_mostrados": 530,
+    "faltante": 0
+   }
+  },
+  {
+   "id": "E4-11",
+   "descripcion": "Lo apartado para metas no se puede gastar",
+   "entrada": {
+    "hoy": "2026-10-11",
+    "fin_horizonte": "2026-10-15",
+    "liquidez": 423000,
+    "colchon": 20000,
+    "compromisos": [
+     {
+      "concepto": "tanda",
+      "fecha": "2026-10-13",
+      "monto": 50000
+     },
+     {
+      "concepto": "internet",
+      "fecha": "2026-10-14",
+      "monto": 67400
+     },
+     {
+      "concepto": "renta",
+      "fecha": "2026-10-31",
+      "monto": 450000
+     }
+    ],
+    "tarjetas": [
+     {
+      "id": "tarj_nu_4410",
+      "modo": "totalero",
+      "saldo_revolvente": 200000
+     }
+    ],
+    "cuotas_msi_no_facturadas": [],
+    "apartados": [
+     {
+      "id": "emergencia",
+      "monto": 50000
+     },
+     {
+      "id": "viaje",
+      "monto": 10000
+     }
+    ]
+   },
+   "esperado": {
+    "dias": 4,
+    "reservado": 377400,
+    "desglose": {
+     "compromisos": 117400,
+     "tarjetas_saldo_completo": 200000,
+     "tarjetas_pagos_planeados": 0,
+     "cuotas_msi": 0,
+     "deudas_personas": 0,
+     "impuestos": 0,
+     "apartados": 60000
+    },
+    "libre": 25600,
+    "hoy_puedes_centavos": 6400,
+    "hoy_puedes_pesos_mostrados": 64,
     "faltante": 0
    }
   }
@@ -9978,6 +10050,1303 @@
    }
   ]
  },
+ "E18": [
+  {
+   "id": "E18-01",
+   "descripcion": "Meta de $20,000 con fecha: va atrasada y dice cuánto por pago",
+   "entrada": {
+    "saldo": 500000,
+    "meta": 2000000,
+    "desde": "2026-10-01",
+    "fecha_meta": "2026-12-30",
+    "hoy": "2026-10-31",
+    "fechas_pago": [
+     "2026-10-31",
+     "2026-11-13",
+     "2026-11-30",
+     "2026-12-15",
+     "2026-12-31"
+    ]
+   },
+   "esperado": {
+    "estado": "atrasada",
+    "faltante": 1500000,
+    "avance": 25,
+    "esperado": 666666,
+    "pagos_restantes": 4,
+    "aporte_por_pago": 375000
+   }
+  },
+  {
+   "id": "E18-02",
+   "descripcion": "Va en camino",
+   "entrada": {
+    "saldo": 700000,
+    "meta": 2000000,
+    "desde": "2026-10-01",
+    "fecha_meta": "2026-12-30",
+    "hoy": "2026-10-31",
+    "fechas_pago": [
+     "2026-10-31",
+     "2026-11-13",
+     "2026-11-30",
+     "2026-12-15",
+     "2026-12-31"
+    ]
+   },
+   "esperado": {
+    "estado": "en_camino",
+    "faltante": 1300000,
+    "avance": 35,
+    "esperado": 666666,
+    "pagos_restantes": 4,
+    "aporte_por_pago": 325000
+   }
+  },
+  {
+   "id": "E18-03",
+   "descripcion": "Cumplida",
+   "entrada": {
+    "saldo": 2000000,
+    "meta": 2000000,
+    "desde": "2026-10-01",
+    "fecha_meta": "2026-12-30",
+    "hoy": "2026-10-31",
+    "fechas_pago": [
+     "2026-10-31",
+     "2026-11-13",
+     "2026-11-30",
+     "2026-12-15",
+     "2026-12-31"
+    ]
+   },
+   "esperado": {
+    "estado": "cumplida",
+    "faltante": 0,
+    "avance": 100,
+    "esperado": null,
+    "pagos_restantes": null,
+    "aporte_por_pago": null
+   }
+  },
+  {
+   "id": "E18-04",
+   "descripcion": "Sobre sin meta",
+   "entrada": {
+    "saldo": 500000,
+    "meta": null,
+    "desde": "2026-10-01",
+    "fecha_meta": null,
+    "hoy": "2026-10-31",
+    "fechas_pago": [
+     "2026-10-31",
+     "2026-11-13",
+     "2026-11-30",
+     "2026-12-15",
+     "2026-12-31"
+    ]
+   },
+   "esperado": {
+    "estado": "sin_meta",
+    "faltante": null,
+    "avance": null,
+    "esperado": null,
+    "pagos_restantes": null,
+    "aporte_por_pago": null
+   }
+  },
+  {
+   "id": "E18-05",
+   "descripcion": "Meta sin fecha",
+   "entrada": {
+    "saldo": 500000,
+    "meta": 2000000,
+    "desde": "2026-10-01",
+    "fecha_meta": null,
+    "hoy": "2026-10-31",
+    "fechas_pago": [
+     "2026-10-31",
+     "2026-11-13",
+     "2026-11-30",
+     "2026-12-15",
+     "2026-12-31"
+    ]
+   },
+   "esperado": {
+    "estado": "sin_fecha",
+    "faltante": 1500000,
+    "avance": 25,
+    "esperado": null,
+    "pagos_restantes": null,
+    "aporte_por_pago": null
+   }
+  },
+  {
+   "id": "E18-06",
+   "descripcion": "La fecha ya pasó y falta",
+   "entrada": {
+    "saldo": 500000,
+    "meta": 2000000,
+    "desde": "2026-10-01",
+    "fecha_meta": "2026-12-30",
+    "hoy": "2026-12-30",
+    "fechas_pago": [
+     "2026-10-31",
+     "2026-11-13",
+     "2026-11-30",
+     "2026-12-15",
+     "2026-12-31"
+    ]
+   },
+   "esperado": {
+    "estado": "vencida",
+    "faltante": 1500000,
+    "avance": 25,
+    "esperado": null,
+    "pagos_restantes": null,
+    "aporte_por_pago": null
+   }
+  },
+  {
+   "id": "E18-07",
+   "descripcion": "Sin pagos antes de la fecha: todo de una vez",
+   "entrada": {
+    "saldo": 500000,
+    "meta": 2000000,
+    "desde": "2026-10-01",
+    "fecha_meta": "2026-12-30",
+    "hoy": "2026-10-31",
+    "fechas_pago": []
+   },
+   "esperado": {
+    "estado": "atrasada",
+    "faltante": 1500000,
+    "avance": 25,
+    "esperado": 666666,
+    "pagos_restantes": 0,
+    "aporte_por_pago": 1500000
+   }
+  },
+  {
+   "id": "E18-08",
+   "descripcion": "El aporte por pago se redondea hacia arriba",
+   "entrada": {
+    "saldo": 0,
+    "meta": 100000,
+    "desde": "2026-10-01",
+    "fecha_meta": "2026-12-30",
+    "hoy": "2026-10-31",
+    "fechas_pago": [
+     "2026-11-13",
+     "2026-11-30",
+     "2026-12-15"
+    ]
+   },
+   "esperado": {
+    "estado": "atrasada",
+    "faltante": 100000,
+    "avance": 0,
+    "esperado": 33333,
+    "pagos_restantes": 3,
+    "aporte_por_pago": 33334
+   }
+  }
+ ],
+ "E19": {
+  "periodos": [
+   {
+    "id": "E19-01",
+    "descripcion": "Semana de lunes a domingo",
+    "entrada": {
+     "tipo": "semanal",
+     "hoy": "2026-10-11"
+    },
+    "esperado": {
+     "desde": "2026-10-05",
+     "hasta": "2026-10-11"
+    }
+   },
+   {
+    "id": "E19-02",
+    "descripcion": "Primera quincena",
+    "entrada": {
+     "tipo": "quincenal",
+     "hoy": "2026-10-15"
+    },
+    "esperado": {
+     "desde": "2026-10-01",
+     "hasta": "2026-10-15"
+    }
+   },
+   {
+    "id": "E19-03",
+    "descripcion": "Segunda quincena de febrero",
+    "entrada": {
+     "tipo": "quincenal",
+     "hoy": "2027-02-16"
+    },
+    "esperado": {
+     "desde": "2027-02-16",
+     "hasta": "2027-02-28"
+    }
+   },
+   {
+    "id": "E19-04",
+    "descripcion": "Mes",
+    "entrada": {
+     "tipo": "mensual",
+     "hoy": "2028-02-10"
+    },
+    "esperado": {
+     "desde": "2028-02-01",
+     "hasta": "2028-02-29"
+    }
+   }
+  ],
+  "estado": [
+   {
+    "id": "E19-10",
+    "descripcion": "Va bien",
+    "entrada": {
+     "limite": 300000,
+     "ajustes": 0,
+     "gastado": 90000,
+     "desde": "2026-10-01",
+     "hasta": "2026-10-31",
+     "hoy": "2026-10-11"
+    },
+    "esperado": {
+     "tope": 300000,
+     "gastado": 90000,
+     "restante": 210000,
+     "porcentaje": 30,
+     "dias_restantes": 21,
+     "por_dia": 10000,
+     "proyeccion": 253636,
+     "estado": "bien"
+    }
+   },
+   {
+    "id": "E19-11",
+    "descripcion": "Va rápido: a este paso se pasa",
+    "entrada": {
+     "limite": 300000,
+     "ajustes": 0,
+     "gastado": 150000,
+     "desde": "2026-10-01",
+     "hasta": "2026-10-31",
+     "hoy": "2026-10-11"
+    },
+    "esperado": {
+     "tope": 300000,
+     "gastado": 150000,
+     "restante": 150000,
+     "porcentaje": 50,
+     "dias_restantes": 21,
+     "por_dia": 7142,
+     "proyeccion": 422727,
+     "estado": "va_rapido"
+    }
+   },
+   {
+    "id": "E19-12",
+    "descripcion": "Por agotarse al 80 %",
+    "entrada": {
+     "limite": 300000,
+     "ajustes": 0,
+     "gastado": 240000,
+     "desde": "2026-10-01",
+     "hasta": "2026-10-31",
+     "hoy": "2026-10-11"
+    },
+    "esperado": {
+     "tope": 300000,
+     "gastado": 240000,
+     "restante": 60000,
+     "porcentaje": 80,
+     "dias_restantes": 21,
+     "por_dia": 2857,
+     "proyeccion": 676363,
+     "estado": "por_agotarse"
+    }
+   },
+   {
+    "id": "E19-13",
+    "descripcion": "Excedido",
+    "entrada": {
+     "limite": 300000,
+     "ajustes": 0,
+     "gastado": 300001,
+     "desde": "2026-10-01",
+     "hasta": "2026-10-31",
+     "hoy": "2026-10-11"
+    },
+    "esperado": {
+     "tope": 300000,
+     "gastado": 300001,
+     "restante": -1,
+     "porcentaje": 100,
+     "dias_restantes": 21,
+     "por_dia": 0,
+     "proyeccion": 845457,
+     "estado": "excedido"
+    }
+   },
+   {
+    "id": "E19-14",
+    "descripcion": "Le quitaron $2,000 para una meta",
+    "entrada": {
+     "limite": 300000,
+     "ajustes": -200000,
+     "gastado": 90000,
+     "desde": "2026-10-01",
+     "hasta": "2026-10-31",
+     "hoy": "2026-10-11"
+    },
+    "esperado": {
+     "tope": 100000,
+     "gastado": 90000,
+     "restante": 10000,
+     "porcentaje": 90,
+     "dias_restantes": 21,
+     "por_dia": 476,
+     "proyeccion": 253636,
+     "estado": "por_agotarse"
+    }
+   },
+   {
+    "id": "E19-15",
+    "descripcion": "Primer día: no proyecta alarma",
+    "entrada": {
+     "limite": 300000,
+     "ajustes": 0,
+     "gastado": 50000,
+     "desde": "2026-10-01",
+     "hasta": "2026-10-31",
+     "hoy": "2026-10-01"
+    },
+    "esperado": {
+     "tope": 300000,
+     "gastado": 50000,
+     "restante": 250000,
+     "porcentaje": 16,
+     "dias_restantes": 31,
+     "por_dia": 8064,
+     "proyeccion": 1550000,
+     "estado": "bien"
+    }
+   },
+   {
+    "id": "E19-16",
+    "descripcion": "Límite en cero con gasto",
+    "entrada": {
+     "limite": 0,
+     "ajustes": 0,
+     "gastado": 100,
+     "desde": "2026-10-01",
+     "hasta": "2026-10-31",
+     "hoy": "2026-10-11"
+    },
+    "esperado": {
+     "tope": 0,
+     "gastado": 100,
+     "restante": -100,
+     "porcentaje": 100,
+     "dias_restantes": 21,
+     "por_dia": 0,
+     "proyeccion": 281,
+     "estado": "excedido"
+    }
+   },
+   {
+    "id": "E19-17",
+    "descripcion": "Más devoluciones que gastos cuenta como cero",
+    "entrada": {
+     "limite": 300000,
+     "ajustes": 0,
+     "gastado": -5000,
+     "desde": "2026-10-01",
+     "hasta": "2026-10-31",
+     "hoy": "2026-10-11"
+    },
+    "esperado": {
+     "tope": 300000,
+     "gastado": 0,
+     "restante": 300000,
+     "porcentaje": 0,
+     "dias_restantes": 21,
+     "por_dia": 14285,
+     "proyeccion": 0,
+     "estado": "bien"
+    }
+   }
+  ]
+ },
+ "E20": {
+  "gasto_diario": [
+   {
+    "id": "E20-01",
+    "descripcion": "Ocho semanas",
+    "entrada": [
+     140000,
+     70000,
+     210000,
+     105000,
+     90000,
+     160000,
+     120000,
+     100000
+    ],
+    "esperado": {
+     "suficiente": true,
+     "conservador": 20000,
+     "base": 15000,
+     "optimista": 12858
+    }
+   },
+   {
+    "id": "E20-02",
+    "descripcion": "Tres semanas: no alcanza para estimar bien",
+    "entrada": [
+     70000,
+     140000,
+     100000
+    ],
+    "esperado": {
+     "suficiente": false,
+     "conservador": 20000,
+     "base": 14286,
+     "optimista": 10000
+    }
+   },
+   {
+    "id": "E20-03",
+    "descripcion": "Sin historial",
+    "entrada": [],
+    "esperado": {
+     "suficiente": false,
+     "conservador": 0,
+     "base": 0,
+     "optimista": 0
+    }
+   },
+   {
+    "id": "E20-04",
+    "descripcion": "Una semana con devoluciones cuenta como cero",
+    "entrada": [
+     -5000,
+     70001,
+     70001,
+     70001
+    ],
+    "esperado": {
+     "suficiente": true,
+     "conservador": 10001,
+     "base": 10001,
+     "optimista": 0
+    }
+   }
+  ],
+  "flujo": [
+   {
+    "id": "E20-10",
+    "descripcion": "Un mes: el conservador ignora el bono estimado",
+    "entrada": {
+     "hoy": "2026-10-11",
+     "dias": 30,
+     "saldo": 423000,
+     "colchon": 20000,
+     "gasto_diario": {
+      "conservador": 25000,
+      "base": 15000,
+      "optimista": 10000
+     },
+     "eventos": [
+      {
+       "concepto": "gas vencido",
+       "fecha": "2026-10-08",
+       "monto": -38000,
+       "certeza": "confirmado"
+      },
+      {
+       "concepto": "quincena",
+       "fecha": "2026-10-15",
+       "monto": 850000,
+       "certeza": "confirmado"
+      },
+      {
+       "concepto": "renta",
+       "fecha": "2026-10-31",
+       "monto": -650000,
+       "certeza": "confirmado"
+      },
+      {
+       "concepto": "bono",
+       "fecha": "2026-10-30",
+       "monto": 200000,
+       "certeza": "estimado"
+      },
+      {
+       "concepto": "fuera de la ventana",
+       "fecha": "2026-11-11",
+       "monto": -999999,
+       "certeza": "confirmado"
+      }
+     ]
+    },
+    "esperado": {
+     "conservador": {
+      "saldo_final": -190000,
+      "minimo": -190000,
+      "fecha_minimo": "2026-11-10",
+      "primer_negativo": "2026-11-03",
+      "primer_bajo_colchon": "2026-11-02",
+      "serie": [
+       360000,
+       335000,
+       310000,
+       285000,
+       1110000,
+       1085000,
+       1060000,
+       1035000,
+       1010000,
+       985000,
+       960000,
+       935000,
+       910000,
+       885000,
+       860000,
+       835000,
+       810000,
+       785000,
+       760000,
+       735000,
+       60000,
+       35000,
+       10000,
+       -15000,
+       -40000,
+       -65000,
+       -90000,
+       -115000,
+       -140000,
+       -165000,
+       -190000
+      ]
+     },
+     "base": {
+      "saldo_final": 320000,
+      "minimo": 320000,
+      "fecha_minimo": "2026-11-10",
+      "primer_negativo": null,
+      "primer_bajo_colchon": null,
+      "serie": [
+       370000,
+       355000,
+       340000,
+       325000,
+       1160000,
+       1145000,
+       1130000,
+       1115000,
+       1100000,
+       1085000,
+       1070000,
+       1055000,
+       1040000,
+       1025000,
+       1010000,
+       995000,
+       980000,
+       965000,
+       950000,
+       1135000,
+       470000,
+       455000,
+       440000,
+       425000,
+       410000,
+       395000,
+       380000,
+       365000,
+       350000,
+       335000,
+       320000
+      ]
+     },
+     "optimista": {
+      "saldo_final": 475000,
+      "minimo": 345000,
+      "fecha_minimo": "2026-10-14",
+      "primer_negativo": null,
+      "primer_bajo_colchon": null,
+      "serie": [
+       375000,
+       365000,
+       355000,
+       345000,
+       1185000,
+       1175000,
+       1165000,
+       1155000,
+       1145000,
+       1135000,
+       1125000,
+       1115000,
+       1105000,
+       1095000,
+       1085000,
+       1075000,
+       1065000,
+       1055000,
+       1045000,
+       1235000,
+       575000,
+       565000,
+       555000,
+       545000,
+       535000,
+       525000,
+       515000,
+       505000,
+       495000,
+       485000,
+       475000
+      ]
+     }
+    }
+   },
+   {
+    "id": "E20-11",
+    "descripcion": "Siete días",
+    "entrada": {
+     "hoy": "2026-10-11",
+     "dias": 7,
+     "saldo": 423000,
+     "colchon": 20000,
+     "gasto_diario": {
+      "conservador": 25000,
+      "base": 15000,
+      "optimista": 10000
+     },
+     "eventos": [
+      {
+       "concepto": "gas vencido",
+       "fecha": "2026-10-08",
+       "monto": -38000,
+       "certeza": "confirmado"
+      },
+      {
+       "concepto": "quincena",
+       "fecha": "2026-10-15",
+       "monto": 850000,
+       "certeza": "confirmado"
+      },
+      {
+       "concepto": "renta",
+       "fecha": "2026-10-31",
+       "monto": -650000,
+       "certeza": "confirmado"
+      },
+      {
+       "concepto": "bono",
+       "fecha": "2026-10-30",
+       "monto": 200000,
+       "certeza": "estimado"
+      },
+      {
+       "concepto": "fuera de la ventana",
+       "fecha": "2026-11-11",
+       "monto": -999999,
+       "certeza": "confirmado"
+      }
+     ]
+    },
+    "esperado": {
+     "conservador": {
+      "saldo_final": 1035000,
+      "minimo": 285000,
+      "fecha_minimo": "2026-10-14",
+      "primer_negativo": null,
+      "primer_bajo_colchon": null,
+      "serie": [
+       360000,
+       335000,
+       310000,
+       285000,
+       1110000,
+       1085000,
+       1060000,
+       1035000
+      ]
+     },
+     "base": {
+      "saldo_final": 1115000,
+      "minimo": 325000,
+      "fecha_minimo": "2026-10-14",
+      "primer_negativo": null,
+      "primer_bajo_colchon": null,
+      "serie": [
+       370000,
+       355000,
+       340000,
+       325000,
+       1160000,
+       1145000,
+       1130000,
+       1115000
+      ]
+     },
+     "optimista": {
+      "saldo_final": 1155000,
+      "minimo": 345000,
+      "fecha_minimo": "2026-10-14",
+      "primer_negativo": null,
+      "primer_bajo_colchon": null,
+      "serie": [
+       375000,
+       365000,
+       355000,
+       345000,
+       1185000,
+       1175000,
+       1165000,
+       1155000
+      ]
+     }
+    }
+   },
+   {
+    "id": "E20-12",
+    "descripcion": "Un egreso estimado sí cuenta en el conservador",
+    "entrada": {
+     "hoy": "2026-10-11",
+     "dias": 5,
+     "saldo": 423000,
+     "colchon": 20000,
+     "gasto_diario": {
+      "conservador": 25000,
+      "base": 15000,
+      "optimista": 10000
+     },
+     "eventos": [
+      {
+       "concepto": "luz",
+       "fecha": "2026-10-13",
+       "monto": -400000,
+       "certeza": "estimado"
+      }
+     ]
+    },
+    "esperado": {
+     "conservador": {
+      "saldo_final": -127000,
+      "minimo": -127000,
+      "fecha_minimo": "2026-10-16",
+      "primer_negativo": "2026-10-13",
+      "primer_bajo_colchon": "2026-10-13",
+      "serie": [
+       398000,
+       373000,
+       -52000,
+       -77000,
+       -102000,
+       -127000
+      ]
+     },
+     "base": {
+      "saldo_final": -67000,
+      "minimo": -67000,
+      "fecha_minimo": "2026-10-16",
+      "primer_negativo": "2026-10-13",
+      "primer_bajo_colchon": "2026-10-13",
+      "serie": [
+       408000,
+       393000,
+       -22000,
+       -37000,
+       -52000,
+       -67000
+      ]
+     },
+     "optimista": {
+      "saldo_final": -37000,
+      "minimo": -37000,
+      "fecha_minimo": "2026-10-16",
+      "primer_negativo": "2026-10-13",
+      "primer_bajo_colchon": "2026-10-13",
+      "serie": [
+       413000,
+       403000,
+       -7000,
+       -17000,
+       -27000,
+       -37000
+      ]
+     }
+    }
+   }
+  ]
+ },
+ "E21": {
+  "patrimonio": [
+   {
+    "id": "E21-01",
+    "descripcion": "Neto negativo con auto y préstamo",
+    "entrada": {
+     "activos": [
+      {
+       "tipo": "cuentas",
+       "monto": 4200000,
+       "liquido": true
+      },
+      {
+       "tipo": "auto",
+       "monto": 18000000,
+       "liquido": false
+      }
+     ],
+     "pasivos": [
+      {
+       "tipo": "tarjetas",
+       "monto": 1500000
+      },
+      {
+       "tipo": "prestamo",
+       "monto": 25000000
+      }
+     ]
+    },
+    "esperado": {
+     "activos": 22200000,
+     "liquido": 4200000,
+     "pasivos": 26500000,
+     "neto": -4300000
+    }
+   }
+  ],
+  "autonomia": [
+   {
+    "id": "E21-10",
+    "descripcion": "Tres meses y medio",
+    "entrada": {
+     "liquido": 6000000,
+     "deudas_exigibles": 1500000,
+     "gasto_mensual": 1300000,
+     "gasto_mensual_esencial": 900000
+    },
+    "esperado": {
+     "disponible": 4500000,
+     "dias": 103,
+     "dias_esencial": 150
+    }
+   },
+   {
+    "id": "E21-11",
+    "descripcion": "Debe más de lo que tiene",
+    "entrada": {
+     "liquido": 100000,
+     "deudas_exigibles": 200000,
+     "gasto_mensual": 1300000,
+     "gasto_mensual_esencial": 900000
+    },
+    "esperado": {
+     "disponible": 0,
+     "dias": 0,
+     "dias_esencial": 0
+    }
+   },
+   {
+    "id": "E21-12",
+    "descripcion": "Sin gastos conocidos no se puede decir",
+    "entrada": {
+     "liquido": 100000,
+     "deudas_exigibles": 0,
+     "gasto_mensual": 0,
+     "gasto_mensual_esencial": 0
+    },
+    "esperado": {
+     "disponible": 100000,
+     "dias": null,
+     "dias_esencial": null
+    }
+   }
+  ]
+ },
+ "E22": [
+  {
+   "id": "E22-01",
+   "descripcion": "Avalancha: primero la tasa más alta",
+   "entrada": {
+    "presupuesto_mensual": 500000,
+    "iva_interes_bp": 1600,
+    "estrategia": "avalancha",
+    "deudas": [
+     {
+      "id": "tarjeta",
+      "saldo": 3000000,
+      "tasa_anual_bp": 6000,
+      "pago_minimo": 150000
+     },
+     {
+      "id": "tienda",
+      "saldo": 400000,
+      "tasa_anual_bp": 4500,
+      "pago_minimo": 50000
+     },
+     {
+      "id": "auto",
+      "saldo": 5000000,
+      "tasa_anual_bp": 1400,
+      "pago_minimo": 180000
+     }
+    ]
+   },
+   "esperado": {
+    "estado": "termina",
+    "meses": 23,
+    "intereses": 3025297,
+    "total_pagado": 11425297,
+    "liquidadas": [
+     {
+      "id": "tienda",
+      "mes": 11
+     },
+     {
+      "id": "tarjeta",
+      "mes": 17
+     },
+     {
+      "id": "auto",
+      "mes": 23
+     }
+    ]
+   }
+  },
+  {
+   "id": "E22-02",
+   "descripcion": "Bola de nieve: primero la más chica",
+   "entrada": {
+    "presupuesto_mensual": 500000,
+    "iva_interes_bp": 1600,
+    "estrategia": "bola_de_nieve",
+    "deudas": [
+     {
+      "id": "tarjeta",
+      "saldo": 3000000,
+      "tasa_anual_bp": 6000,
+      "pago_minimo": 150000
+     },
+     {
+      "id": "tienda",
+      "saldo": 400000,
+      "tasa_anual_bp": 4500,
+      "pago_minimo": 50000
+     },
+     {
+      "id": "auto",
+      "saldo": 5000000,
+      "tasa_anual_bp": 1400,
+      "pago_minimo": 180000
+     }
+    ]
+   },
+   "esperado": {
+    "estado": "termina",
+    "meses": 23,
+    "intereses": 3074732,
+    "total_pagado": 11474732,
+    "liquidadas": [
+     {
+      "id": "tienda",
+      "mes": 3
+     },
+     {
+      "id": "tarjeta",
+      "mes": 17
+     },
+     {
+      "id": "auto",
+      "mes": 23
+     }
+    ]
+   }
+  },
+  {
+   "id": "E22-03",
+   "descripcion": "El presupuesto no cubre los mínimos",
+   "entrada": {
+    "presupuesto_mensual": 300000,
+    "iva_interes_bp": 1600,
+    "estrategia": "avalancha",
+    "deudas": [
+     {
+      "id": "tarjeta",
+      "saldo": 3000000,
+      "tasa_anual_bp": 6000,
+      "pago_minimo": 150000
+     },
+     {
+      "id": "tienda",
+      "saldo": 400000,
+      "tasa_anual_bp": 4500,
+      "pago_minimo": 50000
+     },
+     {
+      "id": "auto",
+      "saldo": 5000000,
+      "tasa_anual_bp": 1400,
+      "pago_minimo": 180000
+     }
+    ]
+   },
+   "esperado": {
+    "estado": "no_alcanza",
+    "meses": null,
+    "intereses": null,
+    "total_pagado": null,
+    "liquidadas": []
+   }
+  },
+  {
+   "id": "E22-04",
+   "descripcion": "El pago no alcanza ni para intereses",
+   "entrada": {
+    "presupuesto_mensual": 10000,
+    "iva_interes_bp": 1600,
+    "estrategia": "avalancha",
+    "deudas": [
+     {
+      "id": "x",
+      "saldo": 1000000,
+      "tasa_anual_bp": 6000,
+      "pago_minimo": 10000
+     }
+    ]
+   },
+   "esperado": {
+    "estado": "no_termina",
+    "meses": null,
+    "intereses": null,
+    "total_pagado": null,
+    "liquidadas": []
+   }
+  },
+  {
+   "id": "E22-05",
+   "descripcion": "Una deuda sin intereses",
+   "entrada": {
+    "presupuesto_mensual": 500000,
+    "iva_interes_bp": 1600,
+    "estrategia": "avalancha",
+    "deudas": [
+     {
+      "id": "tio",
+      "saldo": 1200000,
+      "tasa_anual_bp": 0,
+      "pago_minimo": 100000
+     }
+    ]
+   },
+   "esperado": {
+    "estado": "termina",
+    "meses": 3,
+    "intereses": 0,
+    "total_pagado": 1200000,
+    "liquidadas": [
+     {
+      "id": "tio",
+      "mes": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "E22-06",
+   "descripcion": "Sin deudas",
+   "entrada": {
+    "presupuesto_mensual": 500000,
+    "iva_interes_bp": 1600,
+    "estrategia": "avalancha",
+    "deudas": []
+   },
+   "esperado": {
+    "estado": "termina",
+    "meses": 0,
+    "intereses": 0,
+    "total_pagado": 0,
+    "liquidadas": []
+   }
+  }
+ ],
+ "E23": [
+  {
+   "id": "E23-01",
+   "descripcion": "20 % de la quincena",
+   "entrada": {
+    "ingreso": 850000,
+    "libre": 900000,
+    "reglas": [
+     {
+      "id": "r1",
+      "apartado": "emergencia",
+      "accion": {
+       "tipo": "porcentaje",
+       "bp": 2000
+      },
+      "faltante_meta": null
+     }
+    ]
+   },
+   "esperado": [
+    {
+     "id": "r1",
+     "pedido": 170000,
+     "monto": 170000,
+     "estado": "completa"
+    }
+   ]
+  },
+  {
+   "id": "E23-02",
+   "descripcion": "Solo alcanza para una parte",
+   "entrada": {
+    "ingreso": 850000,
+    "libre": 50000,
+    "reglas": [
+     {
+      "id": "r1",
+      "apartado": "emergencia",
+      "accion": {
+       "tipo": "porcentaje",
+       "bp": 2000
+      },
+      "faltante_meta": null
+     }
+    ]
+   },
+   "esperado": [
+    {
+     "id": "r1",
+     "pedido": 170000,
+     "monto": 50000,
+     "estado": "parcial"
+    }
+   ]
+  },
+  {
+   "id": "E23-03",
+   "descripcion": "Sin dinero libre",
+   "entrada": {
+    "ingreso": 850000,
+    "libre": -1000,
+    "reglas": [
+     {
+      "id": "r1",
+      "apartado": "emergencia",
+      "accion": {
+       "tipo": "porcentaje",
+       "bp": 2000
+      },
+      "faltante_meta": null
+     }
+    ]
+   },
+   "esperado": [
+    {
+     "id": "r1",
+     "pedido": 170000,
+     "monto": 0,
+     "estado": "sin_fondos"
+    }
+   ]
+  },
+  {
+   "id": "E23-04",
+   "descripcion": "Dos reglas en orden; la meta topa a la segunda",
+   "entrada": {
+    "ingreso": 850000,
+    "libre": 900000,
+    "reglas": [
+     {
+      "id": "r1",
+      "apartado": "emergencia",
+      "accion": {
+       "tipo": "porcentaje",
+       "bp": 2000
+      },
+      "faltante_meta": null
+     },
+     {
+      "id": "r2",
+      "apartado": "viaje",
+      "accion": {
+       "tipo": "monto",
+       "monto": 100000
+      },
+      "faltante_meta": 60000
+     }
+    ]
+   },
+   "esperado": [
+    {
+     "id": "r1",
+     "pedido": 170000,
+     "monto": 170000,
+     "estado": "completa"
+    },
+    {
+     "id": "r2",
+     "pedido": 60000,
+     "monto": 60000,
+     "estado": "completa"
+    }
+   ]
+  },
+  {
+   "id": "E23-05",
+   "descripcion": "Dos reglas a la misma meta no la rebasan",
+   "entrada": {
+    "ingreso": 850000,
+    "libre": 900000,
+    "reglas": [
+     {
+      "id": "r2",
+      "apartado": "viaje",
+      "accion": {
+       "tipo": "monto",
+       "monto": 100000
+      },
+      "faltante_meta": 60000
+     },
+     {
+      "id": "r3",
+      "apartado": "viaje",
+      "accion": {
+       "tipo": "monto",
+       "monto": 100000
+      },
+      "faltante_meta": 60000
+     }
+    ]
+   },
+   "esperado": [
+    {
+     "id": "r2",
+     "pedido": 60000,
+     "monto": 60000,
+     "estado": "completa"
+    },
+    {
+     "id": "r3",
+     "pedido": 0,
+     "monto": 0,
+     "estado": "meta_cumplida"
+    }
+   ]
+  }
+ ],
  "NLU_resolver": {
   "contexto": "fixtures/nlu/contexto.json",
   "normalizar_alias": [
