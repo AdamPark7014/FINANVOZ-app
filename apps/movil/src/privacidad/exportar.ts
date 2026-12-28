@@ -27,6 +27,14 @@ const TABLAS = [
   'cfdi',
   'grupo_compartido',
   'evento_compartido',
+  'apartado',
+  'movimiento_apartado',
+  'presupuesto',
+  'ajuste_presupuesto',
+  'regla_ingreso',
+  'ejecucion_regla',
+  'partida_patrimonio',
+  'valuacion',
 ] as const;
 
 export const FORMATO_EXPORTACION = 'finanvoz-exportacion';

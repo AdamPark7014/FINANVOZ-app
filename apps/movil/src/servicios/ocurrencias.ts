@@ -10,6 +10,7 @@ import {
 } from '@cartera/core';
 import { esquema } from '@cartera/datos';
 import { exigirConsentimiento } from '../privacidad/consentimiento';
+import { ejecutarReglasIngreso } from './apartados';
 import { cuentaPorId } from './catalogo';
 import { enTransaccion, type Contexto } from './contexto';
 import { registrarMovimiento, type MovimientoRegistrado } from './formulario';
@@ -190,6 +191,7 @@ export function cubrirConMovimiento(ctx: Contexto, e: RefOcurrencia & { transacc
       throw new ErrorDominio('movimiento_no_cubre', 'ese movimiento no puede cubrir este pago');
     }
     marcar(ctx, e, 'cubierta', t.id);
+    ejecutarReglasIngreso(ctx, t.id);
   });
 }
 
@@ -219,7 +221,7 @@ export function confirmarIngresoRecibido(
       { cubrir: false },
     );
     marcar(ctx, e, 'cubierta', registrado.transaccionId);
-    return registrado;
+    return { ...registrado, apartado: ejecutarReglasIngreso(ctx, registrado.transaccionId) };
   });
 }
 

@@ -33,6 +33,10 @@ export function textoObservacion(o: Observacion): string {
       return `Va el ${o.porcentajeDias} % de tu ${o.periodo.concepto} y llevas el ${o.porcentajeGastado} % de lo libre (${formatearCentavos(o.gastado)}).`;
     case 'suscripciones':
       return `Este mes van ${formatearCentavos(o.total)} en ${o.cantidad} suscripciones.`;
+    case 'presupuesto':
+      return o.estado === 'excedido'
+        ? `Te pasaste ${formatearCentavos(Math.abs(o.restante))} de tu presupuesto de ${o.nombre} (${formatearCentavos(o.tope)}).`
+        : `Tu presupuesto de ${o.nombre} está por agotarse: te quedan ${formatearCentavos(o.restante)} de ${formatearCentavos(o.tope)}.`;
   }
 }
 
@@ -49,6 +53,8 @@ export function contextoCifraObservacion(o: Observacion): string {
       return 'Gastado de lo libre';
     case 'suscripciones':
       return 'Suscripciones este mes';
+    case 'presupuesto':
+      return `Gastado de tu presupuesto de ${o.nombre}`;
   }
 }
 

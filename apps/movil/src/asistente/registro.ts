@@ -25,6 +25,7 @@ import {
   type CambiosResueltos,
 } from '../servicios';
 import { PIE_EXPLICAR } from '../servicios/explicar';
+import { textoReglasAplicadas } from '../servicios/planear-voz';
 import { contextoInterprete } from '../servicios/registrar';
 import { formatearCentavos } from '../ui/formato';
 import { MENSAJE_SIN_PAREJA } from '../pantallas/compartido/textos';
@@ -1015,10 +1016,12 @@ export function turnosDesdeResultado(
       const ids = r.movimientos.map((m) => m.transaccionId);
       const id = idTurnoRegistro(ids);
       const unico = ids.length === 1 ? ids[0] : undefined;
+      const aplicadas = r.movimientos.flatMap((m) => m.apartado ?? []);
       const turnos: TurnoConversacion[] = [
         reg({
           id,
           texto: textoRegistrado(r.movimientos),
+          ...(aplicadas.length > 0 ? { detalle: textoReglasAplicadas(aplicadas) } : {}),
           deshacer: r.deshacer,
           ...(ids[0] ? { transaccionId: ids[0] } : {}),
           ...(unico ? { tarjeta: tarjetaRegistro(ctx, unico, o, id) } : {}),
@@ -1099,6 +1102,12 @@ export function turnosDesdeResultado(
       ];
     case 'colchon_configurado':
       return [reg({ id: o.nuevoId('colchon'), texto: mensajeColchonDicho(r.monto), deshacer: r.deshacer })];
+    case 'plan':
+      return [
+        r.deshacer === null
+          ? turnoTexto(o.nuevoId('plan'), r.texto)
+          : reg({ id: o.nuevoId('plan'), texto: r.texto, deshacer: r.deshacer }),
+      ];
     case 'tarjeta_configurada':
       return [
         reg({

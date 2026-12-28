@@ -17,6 +17,7 @@ import {
 } from '@cartera/core';
 import { esquema } from '@cartera/datos';
 import { exigirConsentimiento } from '../privacidad/consentimiento';
+import { ejecutarReglasIngreso, type AplicacionRegla } from './apartados';
 import { idCategoriaDe } from './catalogo';
 import { cubrirAutomaticamente, liberarOcurrencias, type CoberturaAutomatica } from './cobertura';
 import { enTransaccion, type Contexto } from './contexto';
@@ -66,19 +67,25 @@ export interface MovimientoRegistrado {
   readonly cobertura: CoberturaAutomatica | null;
   /** Un pago que dejó saldo a favor con meses activos: "¿Este pago fue para liquidar tus meses?". */
   readonly preguntaLiquidar: PreguntaLiquidar | null;
+  /** Lo que apartaron tus reglas de este ingreso (E23); vacío si no hay. */
+  readonly apartado: readonly AplicacionRegla[];
   /** Gasto de salud en efectivo: aviso preventivo de deducciones (`02 §24`). */
   readonly avisoDeducible: boolean;
 }
 
 /**
  * Lo que pasa después de registrar cualquier movimiento (formulario, voz, cola, correcciones): cobertura
- * automática de ocurrencias (E3.5) y, si fue un pago que dejó saldo a favor, la pregunta de liquidar meses.
+ * automática de ocurrencias (E3.5), reglas de ingreso (E23) y, si fue un pago que dejó saldo a favor, la pregunta de liquidar meses.
  */
 export function trasRegistrar(
   ctx: Contexto,
   transaccionId: string,
   opciones: { cubrir?: boolean } = {},
-): { cobertura: CoberturaAutomatica | null; preguntaLiquidar: PreguntaLiquidar | null } {
+): {
+  cobertura: CoberturaAutomatica | null;
+  preguntaLiquidar: PreguntaLiquidar | null;
+  apartado: readonly AplicacionRegla[];
+} {
   const cobertura = opciones.cubrir === false ? null : cubrirAutomaticamente(ctx, transaccionId);
   const fila = ctx.db
     .select({ tipo: transaccion.tipo })
@@ -90,7 +97,10 @@ export function trasRegistrar(
     const tarjetaId = ctx.libro.obtener(transaccionId)?.asientos.find((a) => a.monto > 0)?.cuentaId;
     if (tarjetaId) preguntaLiquidar = preguntaTrasPago(ctx, tarjetaId, transaccionId);
   }
-  return { cobertura, preguntaLiquidar };
+  // Quien cubre una ocurrencia concreta corre las reglas después de marcarla: así cuentan con el horizonte nuevo.
+  const apartado =
+    fila?.tipo === 'ingreso' && opciones.cubrir !== false ? ejecutarReglasIngreso(ctx, transaccionId) : [];
+  return { cobertura, preguntaLiquidar, apartado };
 }
 
 /** Asientos del movimiento con los constructores de `core` (`04 §4`). */
@@ -159,7 +169,7 @@ export function registrarMovimiento(
     });
     const despues = nueva
       ? trasRegistrar(ctx, tx.id, opciones.cubrir === false ? { cubrir: false } : {})
-      : { cobertura: null, preguntaLiquidar: null };
+      : { cobertura: null, preguntaLiquidar: null, apartado: [] };
     return {
       transaccionId: tx.id,
       deshacer: tx.id,

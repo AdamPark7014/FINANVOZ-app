@@ -10,7 +10,7 @@ Datos de prueba que funcionan como **contrato** de la implementación. Las prueb
 | `motores/vectores.json` | Salida del oráculo (versión 3): E1, E3–E16, resolutor de cuentas y economía unitaria | `packages/core`, `packages/nlu`, `packages/fiscal` |
 | `nlu/contexto.json` | Usuario ficticio con espacio personal y de negocio (cuentas, alias, contactos, catálogos, fechas) | `packages/nlu` (eval y resolutor) |
 | `nlu/esquema.json` | JSON Schema de `Interpretacion`; debe coincidir con el esquema Zod | `packages/nlu`, `services/proxy` |
-| `nlu/golden.jsonl` | 164 frases en español de México con la interpretación esperada; `reglas: true` marca las 135 que el nivel 0 debe resolver | `pnpm eval:nlu` |
+| `nlu/golden.jsonl` | 176 frases en español de México con la interpretación esperada; `reglas: true` marca las 174 que el nivel 0 debe resolver | `pnpm eval:nlu` |
 | `nlu/golden-pasos.jsonl` | 104 frases dictadas en los pasos del onboarding con la lectura esperada (`docs/06-NLU.md §13`), incluidas las correcciones dichas en la tarjeta «Entendí» («son 12 mil»); `reglas: true` marca las 90 que el lector debe resolver y `esperado: null`, las que deben dar `null` | `pnpm eval:nlu --pasos` |
 | `nlu/contexto-onboarding.json` | La persona en el onboarding, todavía sin cuentas | `pnpm eval:nlu --pasos` |
 | `nlu/golden-confirmacion.jsonl` | 123 respuestas habladas a una tarjeta «Entendí» (`docs/06-NLU.md §14.1`): sí (`SI*`), no (`NO*`), cambios de fila (`CA*`: cuenta, monto, categoría, cuándo; con `tarjeta` para las filas que muestra y el tipo de movimiento) y 33 ambiguas con `esperado: null` (`NU*`), donde leer cualquier cosa es un error | `pnpm eval:nlu --confirmacion` (contra `nlu/contexto.json`) |

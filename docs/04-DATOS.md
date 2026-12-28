@@ -376,6 +376,9 @@ Cada una es un archivo nuevo en `packages/datos/migraciones/` y llega con su hit
 | `0004_negocio` | M11 | Categorías del negocio; `fiscal_movimiento (transaccion_id PK, iva, retencion_isr, retencion_iva, cfdi_uuid, con_cfdi)`; `impuesto_periodo (espacio, periodo 'YYYY-MM', modo, estimado_ajustado, estado CHECK IN ('estimado','pagado'), pago_transaccion_id, PRIMARY KEY (espacio, periodo))` |
 | `0005_cfdi` | M12 | `cfdi (uuid PK, xml TEXT, emisor_rfc, receptor_rfc, fecha, tipo_comprobante, uso_cfdi, forma_pago, metodo_pago, total, iva, estatus CHECK IN ('vigente','cancelado','desconocido'), etiquetas JSON, transaccion_id, importado_en)` |
 | `0006_compartido` | M16 | `grupo_compartido (id, nombre, contraparte_id → contraparte:pareja, mi_autor, creado_en, cerrado_en)`, `evento_compartido (id PK, grupo_id, autor, creado_en, tipo, cuerpo JSON, transaccion_id, recibido_en)` (su `id` es UUIDv4, excepción a §1: va en claro en el servidor, E17); la llave del grupo vive en el almacén seguro (y viaja dentro del respaldo cifrado, E16), no en la base |
+| `0006_planeacion` | Plan maestro | Metas y sobres: `apartado`, `movimiento_apartado` (solo se agrega). Presupuestos: `presupuesto` (uno activo por categoría), `ajuste_presupuesto` (solo se agrega). Reglas: `regla_ingreso`, `ejecucion_regla` (una vez por ingreso). Fuera de las cuentas: `partida_patrimonio` y `valuacion`. Nada toca el libro |
+
+Los archivos reales se numeran seguido: CFDI quedó en `0004_cfdi` y pareja en `0005_compartido` (M11 se saltó).
 
 El respaldo (M9) no necesita tablas: usa la clave `respaldo` de `ajuste` y el almacén seguro (E16).
 

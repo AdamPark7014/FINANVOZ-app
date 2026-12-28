@@ -607,3 +607,58 @@ export {
 } from './cuentas-propias';
 export { leerMontoDictado } from './voz-campos';
 export { registrarRespaldoArchivo, TEXTO_SIN_RESPALDOS, TEXTO_SIN_RESPALDOS_NUBE } from './respaldo-nube';
+export {
+  apartar,
+  buscarApartados,
+  cambiarApartado,
+  cambiarEstadoRegla,
+  cerrarApartado,
+  crearApartado,
+  crearReglaIngreso,
+  listarApartados,
+  listarReglas,
+  obtenerApartado,
+  retirarApartado,
+  type AlcanceRegla,
+  type AplicacionRegla,
+  type ApartadoVista,
+  type EstadoRegla,
+  type MovimientoApartadoVista,
+  type NuevoApartado,
+  type ReglaVista,
+  type ResultadoMovimientoApartado,
+} from './apartados';
+export {
+  ajustarPresupuesto,
+  fijarPresupuesto,
+  GRUPOS_PRESUPUESTO,
+  listarPresupuestos,
+  obtenerPresupuesto,
+  pasarDePresupuestoAApartado,
+  quitarPresupuesto,
+  TODO_EL_GASTO,
+  type NuevoPresupuesto,
+  type PresupuestoVista,
+  type ResultadoPasar,
+} from './presupuestos';
+export {
+  actualizarPartida,
+  agregarPartida,
+  calendario,
+  listarDeudas,
+  obtenerPatrimonio,
+  planDeDeudas,
+  pronosticar,
+  quitarPartida,
+  TIPOS_ACTIVO,
+  TIPOS_DEUDA,
+  type DeudaVista,
+  type DiaCalendario,
+  type EventoPronostico,
+  type LineaPatrimonio,
+  type NuevaPartida,
+  type Pronostico,
+  type VistaPatrimonio,
+  type VistaPlanDeudas,
+} from './planeacion';
+export { textoReglasAplicadas } from './planear-voz';

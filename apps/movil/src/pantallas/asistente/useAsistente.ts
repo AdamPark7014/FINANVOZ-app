@@ -422,6 +422,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         case 'pasar_a_meses':
         case 'configurado':
         case 'colchon_configurado':
+        case 'plan':
         case 'tarjeta_configurada':
         case 'consulta':
         case 'explicar':

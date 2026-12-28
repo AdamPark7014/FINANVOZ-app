@@ -222,6 +222,14 @@ export const TIPOS_CONSULTA = [
   // Gratis, como «hoy puedes»: «¿cuándo me pagan?» y «¿por qué tengo tan poco hoy?» (06 §6, 28-10-2026).
   'proximo_ingreso',
   'desglose_hoy',
+  // Planeación (E18–E23, 28-12-2026).
+  'libre_hasta_ingreso',
+  'apartados',
+  'presupuestos',
+  'pronostico',
+  'patrimonio',
+  'autonomia',
+  'plan_deudas',
 ] as const;
 
 export const Consulta = z.strictObject({
@@ -235,7 +243,12 @@ export const Consulta = z.strictObject({
   anterior: Rango.optional(),
   limite: z.int().min(1).max(20).optional(),
   pregunta: Texto.optional(),
+  /** Meta o sobre por el que pregunta («¿cómo va mi meta de viaje?»). */
+  apartado: Texto.optional(),
 });
+
+export const PERIODOS_PRESUPUESTO = ['semanal', 'quincenal', 'mensual'] as const;
+const CategoriaPresupuesto = z.union([CategoriaConsulta, z.enum(['todo'])]);
 
 export const Ajuste = z.discriminatedUnion('tipo', [
   z.strictObject({
@@ -270,6 +283,37 @@ export const Ajuste = z.discriminatedUnion('tipo', [
     regla: ReglaRecurrente,
     inicio: Fecha.optional(),
   }),
+  z.strictObject({ tipo: z.literal('apartar'), monto: Centavos, nombre: Texto.optional() }),
+  z.strictObject({ tipo: z.literal('sacar_apartado'), monto: Centavos, nombre: Texto }),
+  z.strictObject({
+    tipo: z.literal('meta'),
+    monto: Centavos,
+    nombre: Texto.optional(),
+    fecha: Fecha.optional(),
+  }),
+  // Uno de los dos: `porcentaje` del ingreso o `monto` fijo.
+  z
+    .strictObject({
+      tipo: z.literal('regla_apartado'),
+      porcentaje: z.int().min(1).max(100).optional(),
+      monto: Centavos.optional(),
+      nombre: Texto.optional(),
+      alcance: z.enum(['pago', 'todo']).optional(),
+    })
+    .refine((r) => (r.porcentaje === undefined) !== (r.monto === undefined), 'porcentaje o monto'),
+  z.strictObject({
+    tipo: z.literal('presupuesto'),
+    categoria: CategoriaPresupuesto,
+    monto: Centavos,
+    periodo: z.enum(PERIODOS_PRESUPUESTO).optional(),
+  }),
+  z.strictObject({
+    tipo: z.literal('mover_presupuesto'),
+    categoria: CategoriaPresupuesto,
+    monto: Centavos,
+    nombre: Texto,
+  }),
+  z.strictObject({ tipo: z.literal('aviso_presupuesto'), categoria: CategoriaPresupuesto }),
 ]);
 export type Ajuste = z.infer<typeof Ajuste>;
 

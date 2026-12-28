@@ -304,7 +304,7 @@
                 "deducciones",
                 "puedo_retirar",
                 "proximo_ingreso",
-                "desglose_hoy"
+                "desglose_hoy", "libre_hasta_ingreso", "apartados", "presupuestos", "pronostico", "patrimonio", "autonomia", "plan_deudas"
               ]
             },
             "desde": {"$ref": "#/$defs/fecha"},
@@ -315,7 +315,8 @@
             "actual": {"$ref": "#/$defs/rango"},
             "anterior": {"$ref": "#/$defs/rango"},
             "limite": {"type": "integer", "minimum": 1, "maximum": 20},
-            "pregunta": {"$ref": "#/$defs/texto"}
+            "pregunta": {"$ref": "#/$defs/texto"},
+            "apartado": {"$ref": "#/$defs/texto"}
           },
           "required": ["tipo"],
           "additionalProperties": false
@@ -416,6 +417,81 @@
       "required": ["tipo", "aportacion", "participantes", "turno", "regla"],
       "additionalProperties": false
     },
+    "ajusteApartar": {
+      "type": "object",
+      "properties": {
+        "tipo": {"const": "apartar"},
+        "monto": {"$ref": "#/$defs/centavos"},
+        "nombre": {"$ref": "#/$defs/texto"}
+      },
+      "required": ["tipo", "monto"],
+      "additionalProperties": false
+    },
+    "ajusteSacarApartado": {
+      "type": "object",
+      "properties": {
+        "tipo": {"const": "sacar_apartado"},
+        "monto": {"$ref": "#/$defs/centavos"},
+        "nombre": {"$ref": "#/$defs/texto"}
+      },
+      "required": ["tipo", "monto", "nombre"],
+      "additionalProperties": false
+    },
+    "ajusteMeta": {
+      "type": "object",
+      "properties": {
+        "tipo": {"const": "meta"},
+        "monto": {"$ref": "#/$defs/centavos"},
+        "nombre": {"$ref": "#/$defs/texto"},
+        "fecha": {"$ref": "#/$defs/fecha"}
+      },
+      "required": ["tipo", "monto"],
+      "additionalProperties": false
+    },
+    "ajusteReglaApartado": {
+      "type": "object",
+      "properties": {
+        "tipo": {"const": "regla_apartado"},
+        "porcentaje": {"type": "integer", "minimum": 1, "maximum": 100},
+        "monto": {"$ref": "#/$defs/centavos"},
+        "nombre": {"$ref": "#/$defs/texto"},
+        "alcance": {"enum": ["pago", "todo"]}
+      },
+      "required": ["tipo"],
+      "oneOf": [{"required": ["porcentaje"]}, {"required": ["monto"]}],
+      "additionalProperties": false
+    },
+    "ajustePresupuesto": {
+      "type": "object",
+      "properties": {
+        "tipo": {"const": "presupuesto"},
+        "categoria": {"anyOf": [{"$ref": "#/$defs/categoriaConsulta"}, {"const": "todo"}]},
+        "monto": {"$ref": "#/$defs/centavos"},
+        "periodo": {"enum": ["semanal", "quincenal", "mensual"]}
+      },
+      "required": ["tipo", "categoria", "monto"],
+      "additionalProperties": false
+    },
+    "ajusteMoverPresupuesto": {
+      "type": "object",
+      "properties": {
+        "tipo": {"const": "mover_presupuesto"},
+        "categoria": {"anyOf": [{"$ref": "#/$defs/categoriaConsulta"}, {"const": "todo"}]},
+        "monto": {"$ref": "#/$defs/centavos"},
+        "nombre": {"$ref": "#/$defs/texto"}
+      },
+      "required": ["tipo", "categoria", "monto", "nombre"],
+      "additionalProperties": false
+    },
+    "ajusteAvisoPresupuesto": {
+      "type": "object",
+      "properties": {
+        "tipo": {"const": "aviso_presupuesto"},
+        "categoria": {"anyOf": [{"$ref": "#/$defs/categoriaConsulta"}, {"const": "todo"}]}
+      },
+      "required": ["tipo", "categoria"],
+      "additionalProperties": false
+    },
     "configurar": {
       "type": "object",
       "properties": {
@@ -427,7 +503,14 @@
             {"$ref": "#/$defs/ajusteIngresoRecurrente"},
             {"$ref": "#/$defs/ajusteSaldoCuenta"},
             {"$ref": "#/$defs/ajusteCompromiso"},
-            {"$ref": "#/$defs/ajusteTanda"}
+            {"$ref": "#/$defs/ajusteTanda"},
+            {"$ref": "#/$defs/ajusteApartar"},
+            {"$ref": "#/$defs/ajusteSacarApartado"},
+            {"$ref": "#/$defs/ajusteMeta"},
+            {"$ref": "#/$defs/ajusteReglaApartado"},
+            {"$ref": "#/$defs/ajustePresupuesto"},
+            {"$ref": "#/$defs/ajusteMoverPresupuesto"},
+            {"$ref": "#/$defs/ajusteAvisoPresupuesto"}
           ]
         }
       },

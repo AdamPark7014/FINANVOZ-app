@@ -40,6 +40,8 @@ import {
   type RespuestaConsulta,
 } from './consultas';
 import { funcionesPlan } from './plan';
+import type { AplicacionRegla } from './apartados';
+import { aplicarPlan, esAjustePlan, type ResultadoPlan } from './planear-voz';
 import { configurarCicloPorVoz, type TarjetaEditada, type TarjetaPorAgregar } from './config-tarjetas';
 import {
   anularPorVoz,
@@ -104,6 +106,8 @@ export interface ResumenMovimiento {
   readonly preguntaLiquidar: PreguntaLiquidar | null;
   /** Gasto de salud en efectivo: Hoy muestra el aviso preventivo de deducciones (`02 §24`, CA-M12-04). */
   readonly avisoDeducible: boolean;
+  /** Lo que apartaron las reglas de ingreso al registrarlo (E23); no viene si ninguna corrió. */
+  readonly apartado?: readonly AplicacionRegla[];
 }
 
 /** Compra a meses dictada que necesita confirmación (monto alto, tarjeta ambigua o aproximada). */
@@ -342,6 +346,8 @@ export type ResultadoTexto =
       readonly anterior: Centavos;
       readonly deshacer: string;
     }
+  /** Apartar, metas, reglas y presupuestos (E18, E19, E23): hecho, o por qué no se hizo (`deshacer: null`). */
+  | Extract<ResultadoPlan, { resultado: 'plan' }>
   /** TK01 "entré a una tanda…": formulario prellenado con el calendario de E11; "Guardar" llama `crearTanda`. */
   | { readonly resultado: 'tanda_por_crear'; readonly propuesta: PropuestaTanda }
   /** "Di mi tanda" / "me tocó la tanda" (TK02) que necesita confirmación; "Guardar" llama `confirmarTanda`. */
@@ -384,6 +390,7 @@ const AUTOMATICOS = new Set<ResultadoTexto['resultado']>([
   'pasar_a_meses',
   'configurado',
   'colchon_configurado',
+  'plan',
   'consulta',
   'me_alcanza',
   'explicar',
@@ -578,6 +585,7 @@ function resumir(
     transaccionId: string;
     cobertura: CoberturaAutomatica | null;
     preguntaLiquidar: PreguntaLiquidar | null;
+    apartado?: readonly AplicacionRegla[];
   },
   e: EntradaMovimiento,
 ): ResumenMovimiento {
@@ -596,6 +604,7 @@ function resumir(
     cuenta: cuentaPorId(ctx, cuentaId).nombre,
     porAsignar: cuentaId === CUENTAS_SISTEMA.porAsignar || cuentaId === CUENTAS_SISTEMA.porAsignarEntradas,
     avisoDeducible: esSaludEnEfectivo(ctx, e),
+    ...(r.apartado && r.apartado.length > 0 ? { apartado: r.apartado } : {}),
   };
 }
 
@@ -1069,6 +1078,9 @@ function aplicarAjuste(
   cuentas: readonly CuentaResolutor[],
   frase: Frase,
 ): ResultadoTexto {
+  if (esAjustePlan(a)) {
+    return aplicarPlan(ctx, a, { texto: frase.texto, origen: frase.origen });
+  }
   const noSoportado = { resultado: 'no_soportado', motivo: 'ajuste' } as const;
   switch (a.tipo) {
     case 'tarjeta_ciclo': {

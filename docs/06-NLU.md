@@ -242,8 +242,14 @@ Cada `consulta.tipo` corresponde a una función de solo lectura en `servicios/co
 | `explicar` (M10) | Bucle LLM con las funciones anteriores como herramientas | Texto que cita solo cifras devueltas por herramientas |
 | `proximo_ingreso` (28-10-2026, Gratis) | `hoy()` (E3.3, `proximoIngreso`) | "Tu quincena llega el jue 15 oct, en 4 días." |
 | `desglose_hoy` (28-10-2026, Gratis) | `hoy()` (E4: lo que tienes, apartado, colchón, libre y días) | "Tienes $5,249. Aparto $2,849 para lo que viene antes de tu quincena y $1,300 de colchón: te quedan $1,100 libres. Repartido en 4 días, hoy puedes gastar $275." |
+| `libre_hasta_ingreso` | `hoy()` (E4: libre) | "Hasta tu quincena, el 15 oct, puedes gastar $1,100." |
+| `apartados` | `listarApartados` (E18) | "En Viaje llevas $100 de $20,000; te faltan $19,900." |
+| `presupuestos` | `listarPresupuestos` (E19) | "Comida: $3,000 al mes. Llevas $1,200 y te quedan $1,800." |
+| `pronostico` | `pronosticar` (E20) | "Al ritmo que vas, llegas al 31 oct con unos $2,300." |
+| `patrimonio`, `autonomia` | `obtenerPatrimonio` (E21) | "Sin ingresos te alcanzaría para 6 meses y 12 días, gastando $300 al mes." |
+| `plan_deudas` | `planDeDeudas` (E22) | "Debes $12,000. Para pagar menos intereses, primero Banco." |
 
-Son de Gratis `hoy_puedes`, `proximo_ingreso` y `desglose_hoy` (lo mismo que ya muestra Hoy en Gratis: la cifra, la
+Las de planeación no tienen candado hasta que Adam decida en qué plan van. Son de Gratis `hoy_puedes`, `proximo_ingreso` y `desglose_hoy` (lo mismo que ya muestra Hoy en Gratis: la cifra, la
 fecha de la quincena y «Cómo lo calculé»); las demás consultas son de Plus (`01 §11`, `CONSULTAS_GRATIS` en
 `servicios/consultas.ts`).
 
@@ -261,7 +267,7 @@ Detalle (M10): las herramientas son `hoy`, `gasto`, `mayores_gastos`, `comparar_
 
 ## 8. Evaluación
 
-Archivos: `fixtures/nlu/golden.jsonl` (164 casos), `fixtures/nlu/contexto.json`, `fixtures/nlu/esquema.json`. Los lectores por paso del onboarding tienen su propio golden (§13): `fixtures/nlu/golden-pasos.jsonl` y `fixtures/nlu/contexto-onboarding.json`.
+Archivos: `fixtures/nlu/golden.jsonl` (176 casos), `fixtures/nlu/contexto.json`, `fixtures/nlu/esquema.json`. Los lectores por paso del onboarding tienen su propio golden (§13): `fixtures/nlu/golden-pasos.jsonl` y `fixtures/nlu/contexto-onboarding.json`.
 
 Comparación por caso:
 
@@ -537,7 +543,7 @@ ninguna otra cifra; nunca tras "a las"), dar dinero a alguien → gasto con cont
 - Montos que el nivel 0 todavía no lee: "millón", "y medio" ("ocho mil y medio"), "N mil M" con otra cifra detrás ("8 mil 500 600") o con decimales en N ("1.5 mil 200"), "un" suelto tras "N mil" y centavos sin "pesos" antes ("85 con 50 centavos").
 - Lo que exige juicio: "Juan me pagó 300" (ingreso o cobro), "me pagaron 3,500" a secas o "por la bici" (venta), "le pagué 200 a mi jefa" (puede ser un préstamo), "le di 500 a doña Mari" (un cliente: puede ser fiado), "X para Juan" (un nombre), varias cosas con el monto al final ("unos tenis y una playera, 1,200": total o la última), "los demás me deben su parte" (no dice cuántos), "la renta son 4,500 el día primero" (V09, puede ser una fecha única), "pagué con 500" (no dice cuánto costó) y lo fuera de alcance que no es evidente: eso lo decide el nivel 2 o la persona.
 
-Medido con `pnpm eval:nlu --nivel reglas` el 2026-10-26: cobertura 162/162 y precisión 162/162 sobre los 164 casos (89.6 % → 98.8 % del golden resuelto en el teléfono). Antes: el 2026-10-23, 147/147 (con `sin-nube.ts`); 135/135 el 22-10; 128/128 sobre 155 el 21-10; al principio 25/25 y 27/27. Los 2 casos restantes (M02, V09) están en `null` por las razones de arriba. Los nueve casos V01–V09 cubren A0–A2 y D1 ("me pagan 8 mil 500 cada quincena", "quiero treinta y un mil de colchón", "me quedan 85 pesos con 50 centavos en efectivo", "mi Nu corta el 28, pago el 18"…); V09 sigue `reglas: false` (V08 lo contesta `sin-nube.ts` desde el 23-10). La ida y vuelta de A0 está probada para todo n < 1,000,000 escrito en palabras (`montos.test.ts`).
+Medido con `pnpm eval:nlu --nivel reglas` el 2026-10-26: cobertura 162/162 y precisión 162/162 sobre los 164 casos (89.6 % → 98.8 % del golden resuelto en el teléfono). Antes: el 2026-10-23, 147/147 (con `sin-nube.ts`); 135/135 el 22-10; 128/128 sobre 155 el 21-10; al principio 25/25 y 27/27. Los 2 casos restantes (M02, V09) están en `null` por las razones de arriba. Los nueve casos V01–V09 cubren A0–A2 y D1 ("me pagan 8 mil 500 cada quincena", "quiero treinta y un mil de colchón", "me quedan 85 pesos con 50 centavos en efectivo", "mi Nu corta el 28, pago el 18"…); V09 sigue `reglas: false` (V08 lo contesta `sin-nube.ts` desde el 23-10). La ida y vuelta de A0 está probada para todo n < 1,000,000 escrito en palabras (`montos.test.ts`). El 2026-12-28 se agregaron PL01–PL12 (§9.6): 174/174 sobre 176 casos.
 
 ### 9.4 Monto dictado en un campo
 
@@ -571,6 +577,36 @@ El onboarding y los formularios de cuenta y pago fijo leen lo dicho con **`inter
 
 `MONTO` es la pieza de §9.1. Lo que no se lea completo da `null` y la pantalla no cambia: la voz nunca guarda sin la
 tarjeta «Entendí» o el botón del formulario (§7).
+
+### 9.6 Planear hablando (28-12-2026, `reglas/planear.ts`)
+
+Metas, sobres, reglas de ingreso y presupuestos (`05 §E18, E19, E23`). Va antes de FUERA_DE_ALCANCE. Todo
+es virtual: ninguna frase de aquí mueve dinero real.
+
+```
+APARTAR   := (aparta|apártame|guarda|separa|ahorra|quiero apartar|…) MONTO [(para|en|a) NOMBRE | , NOMBRE]   → apartar
+SACAR     := (saca|quita|regresa|libera|retira) MONTO (de|del|a) NOMBRE                                    → sacar_apartado
+META      := (quiero|necesito) (juntar|ahorrar) MONTO [FECHA] [para NOMBRE] [FECHA]                        → meta
+             FECHA := (para|en|antes de) MES (su día 1) | (para|antes de) el N de MES | en N meses   siempre futura
+REGLA     := (cada que|cada vez que|siempre que) (me paguen|cobre|reciba dinero|…) [,] APARTA (el N % | MONTO) [para NOMBRE]
+           | APARTA (el N % | MONTO) de cada (pago|quincena|sueldo|ingreso) [para NOMBRE]                  → regla_apartado
+PRESUP    := (ponme un presupuesto de|no quiero gastar más de|…) MONTO [PERIODO] (para|en) CATEGORIA [PERIODO]
+           | mi presupuesto de CATEGORIA (es de) MONTO [PERIODO]        sin periodo, al mes                → presupuesto
+MOVER     := (pasa|mueve|transfiere) [virtualmente] MONTO de [mi presupuesto de] CATEGORIA a NOMBRE         → mover_presupuesto
+AVISO     := avísame cuando mi presupuesto de CATEGORIA (esté por agotarse|se acabe|…)                     → aviso_presupuesto
+NOMBRE    := [mi|el|…] [meta de|objetivo de|sobre de] 1 a 5 palabras; nunca un alias de cuenta, una fecha ni «colchón»
+```
+
+`null` a propósito: «cuando me paguen aparta 500» (puede ser una sola vez), «guarda 500 en BBVA» y «pasa 500 de BBVA a Nu»
+(cuentas reales), «quiero ahorrar 500 al mes». «Aparta 500 de colchón» sigue siendo `colchon`.
+
+Se aplican sin confirmar y con «Deshacer» (`servicios/planear-voz.ts`): la respuesta se arma después de escribir y dice
+cuánto quedó. Si no alcanza el dinero libre no se escribe nada y se dice el máximo. Sin nombre y con varias metas se
+pregunta «¿Para cuál?»; un nombre que no existe crea un sobre, que «Deshacer» también quita.
+
+Las preguntas (`libre_hasta_ingreso`, `apartados`, `presupuestos`, `pronostico`, `patrimonio`, `autonomia`,
+`plan_deudas`) contestan con plantilla y las cifras de los motores. Nube (Haiku 5.5,
+2026-12-28, prompt con estas frases): 11 de las 12 nuevas y 169/176 en total; cumple los umbrales de §8.
 
 ## 10. Prompt del nivel nube (plantilla)
 

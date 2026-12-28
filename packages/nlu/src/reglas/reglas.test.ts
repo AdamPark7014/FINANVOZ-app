@@ -38,11 +38,11 @@ describe('CA-M1-05 · golden set con reglas: true', () => {
     });
   }
 
-  it('cobertura 162/162 y precisión 100 % sobre los 164 casos', () => {
+  it('cobertura 174/174 y precisión 100 % sobre los 176 casos', () => {
     const reporte = evaluarReglas(golden, contexto);
-    expect(reporte.marcados).toBe(162);
-    expect(reporte.marcadosCubiertos).toBe(162);
-    expect(reporte.respondidos).toBe(162);
+    expect(reporte.marcados).toBe(174);
+    expect(reporte.marcadosCubiertos).toBe(174);
+    expect(reporte.respondidos).toBe(174);
     expect(reporte.respondidosCorrectos).toBe(reporte.respondidos);
     expect(reporte.aprobado).toBe(true);
   });

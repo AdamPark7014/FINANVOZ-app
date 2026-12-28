@@ -3,7 +3,7 @@
  * Corre en el teléfono, sin red. Nunca registra en logs el texto ni los montos (regla 9).
  *
  * Orden de las producciones (gana la primera que consume la frase completa): la RESPUESTA a la aclaración del turno
- * anterior (§15), FUERA_DE_ALCANCE, GASTO_COMPARTIDO, CONSULTA, POR_QUE, SIMULAR, ARQUEO, CONFIGURAR, CORREGIR,
+ * anterior (§15), PLANEAR (§9.6), FUERA_DE_ALCANCE, GASTO_COMPARTIDO, CONSULTA, POR_QUE, SIMULAR, ARQUEO, CONFIGURAR, CORREGIR,
  * ANULAR, DUPLICADOS, RETIRO, TRANSFERENCIA, INGRESO, PAGO_TDC, PRESTAMOS, TANDA, MSI, DIVIDIDA, GASTO, SEGUIMIENTO
  * del turno anterior (§15), la frase tras «y», «también»…, y ACLARAR (`sin-nube.ts`). Una frase completa gana al
  * seguimiento: «uber 120» después de una consulta es un registro.
@@ -18,6 +18,7 @@ import { anular, corregirFrase, duplicados } from './correcciones';
 import { Entorno } from './entorno';
 import { gastos, gastoSinMonto } from './gasto';
 import { aclaracionLocal, fueraDeAlcance, preguntaPorQue } from './sin-nube';
+import { planear } from './planear';
 import { simular } from './simular';
 import {
   compraMsi,
@@ -87,6 +88,9 @@ export function interpretarReglas(texto: string, contexto: ContextoInterprete): 
   // La respuesta a una aclaración va primero: «unos tenis de 1,200» tras «¿me alcanza?» es la compra.
   const respuesta = respuestaAclaracion(tokens, env, reinterpretar);
   if (respuesta) return respuesta;
+  // Antes que «no muevo dinero»: pasar de un presupuesto a una meta es virtual.
+  const plan = planear(tokens, env);
+  if (plan) return plan;
   // Lo que la app no hace (mover dinero, aconsejar inversiones, mostrar sus instrucciones) se contesta aquí.
   const fuera = fueraDeAlcance(tokens);
   if (fuera) return fuera;

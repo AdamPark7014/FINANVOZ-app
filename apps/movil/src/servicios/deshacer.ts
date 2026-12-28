@@ -1,10 +1,13 @@
 import { exigirConsentimiento } from '../privacidad/consentimiento';
 import { deshacerColchon } from './ajustes';
+import { archivar, deshacerCambioApartado, deshacerRegla, revertirMovimientoApartado } from './apartados';
 import { deshacerCicloTarjeta } from './config-tarjetas';
 import { enTransaccion, type Contexto } from './contexto';
 import { deshacerCompromiso, deshacerCorreccion, restaurarAnulado } from './correcciones';
 import { anularMovimiento } from './formulario';
 import { deshacerLiquidacion, deshacerPasarAMeses } from './msi';
+import { archivarPartida, deshacerValuacion } from './planeacion';
+import { deshacerAjustePresupuesto, deshacerPresupuesto } from './presupuestos';
 
 /**
  * "Deshacer" (5 s) de todo lo que se hace por voz. El token es una lista separada por comas:
@@ -16,6 +19,12 @@ import { deshacerLiquidacion, deshacerPasarAMeses } from './msi';
  * - `l:<plan>:<liquidación>`: liquidar meses → se anula la liquidación y el plan vuelve a estar activo.
  * - `t:<tarjeta>:<corte>:<límite>:<días>`: cambio de ciclo de una tarjeta → vuelve al ciclo anterior.
  * - `k:<anterior>`: colchón dicho → vuelve al colchón anterior.
+ * - `a:<movimiento>`: entrada o salida de una meta → se escribe el renglón contrario.
+ * - `n:<apartado>`: meta creada → se archiva. `x:<apartado>`: meta cerrada → se reabre.
+ * - `e:<auditoría>`: meta cambiada → vuelve como estaba.
+ * - `i:<regla>:<estado>`: regla de ingreso → vuelve a ese estado.
+ * - `u:<nuevo>:<anterior>`: presupuesto fijado o quitado → vuelve el anterior. `j:<ajuste>`: su ajuste del periodo.
+ * - `v:<partida>:<valor>`: valor declarado → vuelve el anterior. `w:<partida>:<0|1>`: partida quitada o agregada.
  * Una compra a meses se deshace con su id (anularla anula también el plan y sus cuotas facturadas).
  * El libro nunca se edita: deshacer siempre escribe transacciones nuevas (regla 2).
  */
@@ -32,6 +41,15 @@ export function deshacer(ctx: Contexto, token: string): void {
       else if (prefijo === 'l' && a && b) deshacerLiquidacion(ctx, a, b);
       else if (prefijo === 't' && a) deshacerCicloTarjeta(ctx, parte);
       else if (prefijo === 'k' && a !== undefined) deshacerColchon(ctx, a);
+      else if (prefijo === 'a' && a) revertirMovimientoApartado(ctx, a);
+      else if (prefijo === 'n' && a) archivar(ctx, a, true);
+      else if (prefijo === 'x' && a) archivar(ctx, a, false);
+      else if (prefijo === 'e' && a) deshacerCambioApartado(ctx, a);
+      else if (prefijo === 'i' && a && b) deshacerRegla(ctx, a, b);
+      else if (prefijo === 'u' && a !== undefined) deshacerPresupuesto(ctx, a, b ?? '');
+      else if (prefijo === 'j' && a) deshacerAjustePresupuesto(ctx, a);
+      else if (prefijo === 'v' && a && b) deshacerValuacion(ctx, a, b);
+      else if (prefijo === 'w' && a) archivarPartida(ctx, a, b === '1');
       else anularMovimiento(ctx, parte);
     }
   });

@@ -346,6 +346,122 @@ export const TABLAS_0005 = {
   evento_compartido: eventoCompartido,
 } as const;
 
+/**
+ * `0006_planeacion` (plan maestro, `04 §3.2`): metas y sobres (E18), presupuestos (E19), reglas de ingreso (E23) y lo
+ * que se tiene o debe fuera de las cuentas (E21, E22). Nada de esto toca el libro.
+ */
+export const apartado = sqliteTable('apartado', {
+  id: text('id').primaryKey(),
+  tipo: text('tipo', { enum: ['meta', 'sobre'] }).notNull(),
+  nombre: text('nombre').notNull(),
+  meta: integer('meta'),
+  desde: text('desde').notNull(),
+  fechaMeta: text('fecha_meta'),
+  creadoEn: integer('creado_en').notNull(),
+  archivado: integer('archivado').notNull().default(0),
+});
+
+/** Entradas (+) y salidas (−) de un apartado; solo se agregan. */
+export const movimientoApartado = sqliteTable('movimiento_apartado', {
+  id: text('id').primaryKey(),
+  apartadoId: text('apartado_id')
+    .notNull()
+    .references(() => apartado.id),
+  monto: integer('monto').notNull(),
+  fecha: text('fecha').notNull(),
+  creadoEn: integer('creado_en').notNull(),
+  origen: text('origen', { enum: ['manual', 'voz', 'texto', 'regla', 'sistema'] }).notNull(),
+  claveIdempotencia: text('clave_idempotencia').notNull(),
+  revierteA: text('revierte_a'),
+  transaccionId: text('transaccion_id').references(() => transaccion.id),
+});
+
+export const presupuesto = sqliteTable('presupuesto', {
+  id: text('id').primaryKey(),
+  categoria: text('categoria').notNull(),
+  periodo: text('periodo', { enum: ['semanal', 'quincenal', 'mensual'] }).notNull(),
+  limite: integer('limite').notNull(),
+  creadoEn: integer('creado_en').notNull(),
+  activo: integer('activo').notNull().default(1),
+});
+
+export const ajustePresupuesto = sqliteTable('ajuste_presupuesto', {
+  id: text('id').primaryKey(),
+  presupuestoId: text('presupuesto_id')
+    .notNull()
+    .references(() => presupuesto.id),
+  desde: text('desde').notNull(),
+  monto: integer('monto').notNull(),
+  creadoEn: integer('creado_en').notNull(),
+  claveIdempotencia: text('clave_idempotencia').notNull(),
+  revierteA: text('revierte_a'),
+});
+
+export const reglaIngreso = sqliteTable('regla_ingreso', {
+  id: text('id').primaryKey(),
+  apartadoId: text('apartado_id')
+    .notNull()
+    .references(() => apartado.id),
+  accion: text('accion', { enum: ['porcentaje', 'monto'] }).notNull(),
+  valor: integer('valor').notNull(),
+  alcance: text('alcance', { enum: ['pago', 'todo'] }).notNull(),
+  desde: text('desde').notNull(),
+  creadoEn: integer('creado_en').notNull(),
+  estado: text('estado', { enum: ['activa', 'pausada', 'borrada'] })
+    .notNull()
+    .default('activa'),
+});
+
+export const ejecucionRegla = sqliteTable(
+  'ejecucion_regla',
+  {
+    reglaId: text('regla_id')
+      .notNull()
+      .references(() => reglaIngreso.id),
+    transaccionId: text('transaccion_id')
+      .notNull()
+      .references(() => transaccion.id),
+    estado: text('estado', { enum: ['completa', 'parcial', 'sin_fondos', 'meta_cumplida'] }).notNull(),
+    pedido: integer('pedido').notNull(),
+    movimientoId: text('movimiento_id').references(() => movimientoApartado.id),
+    ejecutadaEn: integer('ejecutada_en').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.reglaId, t.transaccionId] })],
+);
+
+export const partidaPatrimonio = sqliteTable('partida_patrimonio', {
+  id: text('id').primaryKey(),
+  clase: text('clase', { enum: ['activo', 'deuda'] }).notNull(),
+  tipo: text('tipo').notNull(),
+  nombre: text('nombre').notNull(),
+  tasaAnualBp: integer('tasa_anual_bp'),
+  pagoMensual: integer('pago_mensual'),
+  creadoEn: integer('creado_en').notNull(),
+  archivada: integer('archivada').notNull().default(0),
+});
+
+export const valuacion = sqliteTable('valuacion', {
+  id: text('id').primaryKey(),
+  partidaId: text('partida_id')
+    .notNull()
+    .references(() => partidaPatrimonio.id),
+  fecha: text('fecha').notNull(),
+  monto: integer('monto').notNull(),
+  creadoEn: integer('creado_en').notNull(),
+});
+
+/** Tablas de `0006_planeacion`, por nombre SQL. */
+export const TABLAS_0006 = {
+  apartado,
+  movimiento_apartado: movimientoApartado,
+  presupuesto,
+  ajuste_presupuesto: ajustePresupuesto,
+  regla_ingreso: reglaIngreso,
+  ejecucion_regla: ejecucionRegla,
+  partida_patrimonio: partidaPatrimonio,
+  valuacion,
+} as const;
+
 /** Tablas de `0001_inicial`, por nombre SQL. */
 export const TABLAS_0001 = {
   contacto,

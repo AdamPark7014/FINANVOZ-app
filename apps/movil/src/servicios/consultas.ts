@@ -22,6 +22,7 @@ import type { FiltroMovimientos } from './movimientos';
 import { contextoNube } from './nube';
 import { listarOcurrencias } from './ocurrencias';
 import { listarPersonas } from './personas';
+import { responderPlan } from './planear-voz';
 import { ingresoPrincipal } from './programados';
 import { resumenParaConsulta } from './suscripciones';
 import { listarTarjetas } from './vista-tarjetas';
@@ -51,6 +52,13 @@ export const PLANTILLAS_CONSULTA = [
   'suscripciones',
   'proximo_ingreso',
   'desglose_hoy',
+  'libre_hasta_ingreso',
+  'apartados',
+  'presupuestos',
+  'pronostico',
+  'patrimonio',
+  'autonomia',
+  'plan_deudas',
 ] as const;
 export type PlantillaConsulta = (typeof PLANTILLAS_CONSULTA)[number];
 
@@ -62,6 +70,14 @@ export const CONSULTAS_GRATIS: ReadonlySet<Consulta['tipo']> = new Set([
   'hoy_puedes',
   'proximo_ingreso',
   'desglose_hoy',
+  // Planeación: sin candado hasta que Adam decida en qué plan va (28-12-2026).
+  'libre_hasta_ingreso',
+  'apartados',
+  'presupuestos',
+  'pronostico',
+  'patrimonio',
+  'autonomia',
+  'plan_deudas',
 ]);
 
 export function tienePlantilla(tipo: Consulta['tipo']): tipo is PlantillaConsulta {
@@ -181,7 +197,7 @@ interface Gasto {
  * vigentes (sin anuladas ni reversas; de una corrección, solo la nueva). Compras a meses cuentan completas el
  * día de la compra, como se registran (`04 §4`).
  */
-function gasto(
+export function gasto(
   ctx: Contexto,
   desde: PlainDate,
   hasta: PlainDate,
@@ -222,7 +238,7 @@ function gasto(
 }
 
 /** Slugs y nombre en la frase de una categoría o grupo de la consulta; `null` = todas. */
-function categoriaDe(
+export function categoriaDe(
   ctx: Contexto,
   categoria: Consulta['categoria'],
 ): { slugs: readonly string[]; nombre: string } | null {
@@ -564,5 +580,7 @@ export function responderConsulta(ctx: Contexto, c: Consulta): RespuestaConsulta
       return proximoIngreso(ctx);
     case 'desglose_hoy':
       return desgloseHoy(ctx);
+    default:
+      return responderPlan(ctx, { ...c, tipo: c.tipo });
   }
 }

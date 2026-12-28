@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { ErrorDominio, construirGasto, construirIngreso, sumarDias } from '@cartera/core';
-import { comprobarIntegridad } from '@cartera/datos';
+import { comprobarIntegridad, esquema } from '@cartera/datos';
 import { escribirRespaldo, leerEncabezado } from '@cartera/respaldo';
 import { criptoNode } from '@cartera/respaldo/node';
 import { almacenEnMemoria } from '../db/llave';
@@ -273,14 +273,19 @@ describe('respaldo cifrado (M9)', () => {
   it('un respaldo de un esquema anterior (sin la tabla tanda de 0002) se importa y se migra a la versión actual', async () => {
     const p = abrirPrueba('2026-10-11');
     cargarEscenario(p.ctx, escenario('e4-01'));
-    // Lo que exportaba una app con solo 0001_inicial: sin las tablas de 0002 a 0005 y con version_esquema 1.
-    const tablas = { ...datosExportacion(p.ctx).tablas };
-    delete tablas.tanda;
-    delete tablas.suscripcion;
-    delete tablas.plantilla_remota;
-    delete tablas.cfdi;
-    delete tablas.grupo_compartido;
-    delete tablas.evento_compartido;
+    // Lo que exportaba una app con solo 0001_inicial: sin las tablas de 0002 a 0006 y con version_esquema 1.
+    const posteriores = new Set([
+      'tanda',
+      'suscripcion',
+      'plantilla_remota',
+      'cfdi',
+      'grupo_compartido',
+      'evento_compartido',
+      ...Object.keys(esquema.TABLAS_0006),
+    ]);
+    const tablas = Object.fromEntries(
+      Object.entries(datosExportacion(p.ctx).tablas).filter(([t]) => !posteriores.has(t)),
+    );
     const deps = dependencias();
     const archivo = await conContenido({ ...datosExportacion(p.ctx), version_esquema: 1, tablas }, deps);
 

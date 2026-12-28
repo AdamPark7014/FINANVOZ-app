@@ -100,7 +100,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 0 | Auditoría, línea base, matriz, plan | Hecha con este documento |
 | 1 | Revisión automática en verde, modelo de amenazas, dependencias | En desarrollo |
 | 2 | E18 apartados, E19 presupuestos, E20 pronóstico, E21 patrimonio y autonomía, E22 deudas, E23 reglas | En desarrollo |
-| 3 | Catálogo de herramientas, frases nuevas, memoria visible, abrir pantallas por voz | Pendiente |
+| 3 | Frases nuevas (`06 §9.6`) hechas: 174/174 en el teléfono, 169/176 en la nube con Haiku 5.5. Faltan catálogo de herramientas, memoria visible y abrir pantallas por voz | En curso |
 | 4 | Conversación y voz: interrumpir, turnos continuos, estados completos | Pendiente |
 | 5, 6, 12 | Diseño, pantallas y auditoría visual | Hilo de diseño |
 | 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Pendiente |
@@ -132,6 +132,12 @@ Especificación en `05-MOTORES.md` → oráculo en Python → vectores → motor
 ## 6. Evidencia
 
 Se agrega al cerrar cada bloque (comando, fecha y resultado).
+
+| Fecha | Bloque | Comprobación | Resultado |
+|---|---|---|---|
+| 2026-12-28 | Línea base repetida | jest de las 8 suites que habían vencido por tiempo; Vitest del proxy | 121/121 y 265/265 |
+| 2026-12-28 | Fase 2, servicios | `pnpm exec vitest run` (218 archivos) | 3,415 de 3,418; las 3 restantes (dos por tiempo con la PC cargada y una de pantalla del admin) pasan al repetirlas |
+| 2026-12-28 | Fase 2, servicios | `planeacion`, `apartados`, `presupuestos` y `respaldo` | 46/46 |
 
 ## 7. Depende de Adam
 

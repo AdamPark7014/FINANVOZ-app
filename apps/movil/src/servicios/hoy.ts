@@ -1,11 +1,7 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import {
-  dineroLibre,
-  horizonte,
   maxFecha,
-  proximasFechas,
   sumarDias,
-  VENTANA_INGRESO_DESPUES,
   type Centavos,
   type DesgloseReservado,
   type EstadoHorizonte,
@@ -14,7 +10,6 @@ import {
 import { z } from 'zod';
 import { CUENTAS_SISTEMA, esquema } from '@cartera/datos';
 import { exigirConsentimiento } from '../privacidad/consentimiento';
-import { esIngresoVariable, obtenerColchon } from './ajustes';
 import { catalogoApp } from '../captura/catalogo';
 import { procesarApertura } from './apertura';
 import { arqueoPendiente, efectivoMenosPreciso, type ArqueoPendiente } from './arqueo';
@@ -29,11 +24,12 @@ import { preguntasLiquidarPendientes, type PlanPorLiquidar } from './msi';
 import { listarOcurrencias, pospuestaHoy } from './ocurrencias';
 import { escribirAjuste, leerAjuste } from './preferencias';
 import { contarPorInterpretar } from './registrar';
-import { ingresoPrincipal } from './programados';
+import { calcularLibre, type CalculoLibre } from './libre';
 import { programadosDeTandas, tarjetasTanda, type TarjetaTanda } from './tandas';
 import { listarAumentosSuscripcionPendientes } from './suscripciones';
-import { cuotasMsiPendientes, tarjetasActivas } from './tarjetas';
 import { pagosQueVencen, tarjetaDelDia, type TarjetaDelDia } from './vista-tarjetas';
+
+export { calcularLibre, deudasConPersonas, liquidez, type CalculoLibre } from './libre';
 
 const { cuenta } = esquema;
 
@@ -43,7 +39,7 @@ export type EstadoHoy =
 
 /** Una línea de "Reservado (Nu, tanda, internet)". */
 export interface ConceptoReservado {
-  readonly tipo: 'compromiso' | 'tarjeta' | 'msi' | 'persona';
+  readonly tipo: 'compromiso' | 'tarjeta' | 'msi' | 'persona' | 'apartado';
   readonly concepto: string;
   readonly monto: Centavos;
   readonly fecha: PlainDate | null;
@@ -193,20 +189,6 @@ export interface VistaHoy {
   readonly primerUso: boolean;
 }
 
-/** L (`04 §2.2`): líquidas activas + `min(0, por_asignar)` + `min(0, tránsito)` del espacio personal. */
-export function liquidez(ctx: Contexto): Centavos {
-  const liquidas = ctx.db
-    .select({ id: cuenta.id })
-    .from(cuenta)
-    .where(and(eq(cuenta.liquida, 1), eq(cuenta.archivada, 0), eq(cuenta.espacio, 'personal')))
-    .all();
-  let l = 0;
-  for (const c of liquidas) l += ctx.libro.saldo(c.id);
-  l += Math.min(0, ctx.libro.saldo(CUENTAS_SISTEMA.porAsignar));
-  l += Math.min(0, ctx.libro.saldo(CUENTAS_SISTEMA.transito));
-  return l;
-}
-
 /**
  * Nombres de las cuentas que suman a L (las líquidas activas del espacio personal), para «Tienes en efectivo y BBVA»
  * de «Cómo lo calculé» (dirección B). El efectivo se nombra «efectivo»; las demás, como las llamó la persona.
@@ -218,30 +200,6 @@ export function nombresLiquidez(ctx: Contexto): string[] {
     .where(and(eq(cuenta.liquida, 1), eq(cuenta.archivada, 0), eq(cuenta.espacio, 'personal')))
     .all()
     .map((c) => (c.subtipo === 'efectivo' ? 'efectivo' : c.nombre));
-}
-
-/** Lo que debes a personas (subtipos persona, cliente y pareja; las tandas no). */
-export function deudasConPersonas(ctx: Contexto) {
-  return ctx.db
-    .select()
-    .from(cuenta)
-    .where(
-      and(
-        eq(cuenta.naturaleza, 'contraparte'),
-        inArray(cuenta.subtipo, ['persona', 'cliente', 'pareja']),
-        eq(cuenta.archivada, 0),
-        eq(cuenta.espacio, 'personal'),
-      ),
-    )
-    .all()
-    .map((c) => ({ cuenta: c, saldo: ctx.libro.saldo(c.id) }))
-    .filter((d) => d.saldo < 0)
-    .map((d) => ({
-      id: d.cuenta.id,
-      nombre: d.cuenta.nombre,
-      monto: -d.saldo,
-      apartar: d.cuenta.apartarDeuda === 1,
-    }));
 }
 
 /**
@@ -262,6 +220,7 @@ export function obtenerHoy(ctx: Contexto): VistaHoy {
     pagosPlaneados,
     cuotas,
     deudas,
+    apartados,
     l,
     colchon,
     r,
@@ -297,90 +256,16 @@ export function obtenerHoy(ctx: Contexto): VistaHoy {
     ...deudas
       .filter((d) => d.apartar)
       .map((d) => ({ tipo: 'persona' as const, concepto: d.nombre, monto: d.monto, fecha: null })),
+    ...apartados.map((a) => ({
+      tipo: 'apartado' as const,
+      concepto: a.nombre,
+      monto: a.saldo,
+      fecha: null,
+    })),
   ];
 
   return armarVistaHoy(ctx, { hoy, ingreso, variable, h, pendientes, l, colchon, r, reservadoDetalle });
 }
-
-/**
- * E3.3 + E4 sin efectos (quien llama ya corrió `procesarApertura`): horizonte con las ocurrencias de ingreso ya
- * recibidas y dinero libre con L, colchón, compromisos pendientes (incluidos los vencidos), tarjetas, cuotas MSI
- * y deudas con personas. Lo usan Hoy y el simulador (E8: `E₀ = libre`).
- */
-export function calcularLibre(ctx: Contexto) {
-  const hoy = ctx.reloj.hoy();
-  const ingreso = ingresoPrincipal(ctx);
-  const variable = esIngresoVariable(ctx);
-
-  // E3.3: recibidas = ocurrencias cubiertas u omitidas ("este periodo no me pagan") y las fechas anteriores
-  // al alta del ingreso (el saldo que dio la persona ya las incluye).
-  let recibidas: PlainDate[] = [];
-  if (ingreso) {
-    recibidas = listarOcurrencias(ctx, { programadoId: ingreso.id })
-      .filter((o) => o.estado !== 'pendiente')
-      .map((o) => o.fecha);
-    for (const f of proximasFechas(ingreso.regla, sumarDias(hoy, -VENTANA_INGRESO_DESPUES), 6)) {
-      if (f < ingreso.desde) recibidas.push(f);
-    }
-  }
-  const h = horizonte(hoy, ingreso ? ingreso.regla : null, recibidas);
-
-  const pendientes = listarOcurrencias(ctx, { estado: 'pendiente' });
-  const compromisos = pendientes.filter((o) => o.tipo === 'egreso' && o.tarjetaId === null);
-  const tarjetas = tarjetasActivas(ctx);
-  // RF-TAR-06: los pagos planeados (pendientes) de cada tarjeta en modo plan con programados activos.
-  const pagosPlaneados = new Map<string, { fecha: PlainDate; monto: Centavos }[]>();
-  for (const o of pendientes) {
-    if (o.tipo !== 'egreso' || o.tarjetaId === null) continue;
-    pagosPlaneados.set(o.tarjetaId, [
-      ...(pagosPlaneados.get(o.tarjetaId) ?? []),
-      { fecha: o.fecha, monto: o.monto },
-    ]);
-  }
-  const cuotas = cuotasMsiPendientes(ctx);
-  const deudas = deudasConPersonas(ctx);
-  const l = liquidez(ctx);
-  const colchon = obtenerColchon(ctx);
-
-  const r = dineroLibre({
-    hoy,
-    fin_horizonte: h.fin_efectivo,
-    liquidez: l,
-    colchon,
-    compromisos: compromisos.map((o) => ({ concepto: o.concepto, fecha: o.fecha, monto: o.monto })),
-    // En plan con pagos planeados: E4 reserva los del horizonte; sin ellos, la deuda completa (E4-08).
-    tarjetas: tarjetas.map((t) => {
-      const pagos = t.modo === 'plan' ? pagosPlaneados.get(t.cuentaId) : undefined;
-      return {
-        id: t.cuentaId,
-        modo: t.modo,
-        saldo_revolvente: t.saldoRevolvente,
-        ...(pagos ? { pagos_planeados: pagos } : {}),
-      };
-    }),
-    cuotas_msi_no_facturadas: cuotas.map((c) => ({ plan: c.planId, fecha_limite: c.limite, monto: c.monto })),
-    deudas_personas: deudas.map((d) => ({ contraparte: d.id, monto: d.monto, apartar: d.apartar })),
-  });
-
-  return {
-    hoy,
-    ingreso,
-    variable,
-    recibidas,
-    h,
-    pendientes,
-    compromisos,
-    tarjetas,
-    pagosPlaneados,
-    cuotas,
-    deudas,
-    l,
-    colchon,
-    r,
-  };
-}
-
-export type CalculoLibre = ReturnType<typeof calcularLibre>;
 
 function armarVistaHoy(
   ctx: Contexto,

@@ -10,7 +10,7 @@ App móvil de finanzas personales y de pequeños negocios de personas físicas p
 | Pantallas, flujos y redacción | `docs/02-UX.md` |
 | Arquitectura, stack y ADR | `docs/03-ARQUITECTURA.md` |
 | Esquema SQL, migraciones y asientos por caso | `docs/04-DATOS.md` |
-| Motores de cálculo E1–E17 | `docs/05-MOTORES.md` |
+| Motores de cálculo E1–E23 | `docs/05-MOTORES.md` |
 | Intérprete de lenguaje | `docs/06-NLU.md` |
 | Captura (notificaciones, plantillas, Apple Pay, PDF) | `docs/07-CAPTURA.md` |
 | Privacidad, tiendas, fiscal y legal | `docs/08-CUMPLIMIENTO.md` |

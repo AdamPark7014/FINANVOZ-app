@@ -12,6 +12,7 @@ import {
 } from '@cartera/core';
 import { CUENTAS_SISTEMA, esquema } from '@cartera/datos';
 import { exigirConsentimiento } from '../privacidad/consentimiento';
+import { ejecutarReglasIngreso, revertirReglasIngreso } from './apartados';
 import { enTransaccion, type Contexto } from './contexto';
 import { borrarAjuste, escribirAjuste, leerAjuste, listarAjustes } from './preferencias';
 
@@ -21,13 +22,17 @@ const { ocurrencia, programado, transaccion, asiento, cuenta } = esquema;
 export const similitudComercios = (a: string, b: string): number =>
   similitud(normalizarComercio(a), normalizarComercio(b));
 
-/** Las ocurrencias que cubría una transacción anulada o reemplazada vuelven a `pendiente` (`04 §5`). */
+/**
+ * Las ocurrencias que cubría una transacción anulada o reemplazada vuelven a `pendiente` (`04 §5`)
+ * y lo que apartaron las reglas de ese ingreso regresa al dinero libre (E23).
+ */
 export function liberarOcurrencias(ctx: Contexto, transaccionId: string): void {
   ctx.db
     .update(ocurrencia)
     .set({ estado: 'pendiente', transaccionId: null })
     .where(and(eq(ocurrencia.transaccionId, transaccionId), eq(ocurrencia.estado, 'cubierta')))
     .run();
+  revertirReglasIngreso(ctx, transaccionId);
 }
 
 /** Resultado de la cobertura automática de un movimiento (E3.5). */
@@ -293,6 +298,7 @@ export function confirmarCobertura(ctx: Contexto, ref: { programadoId: string; f
         .set({ estado: 'cubierta', transaccionId: p.transaccion_id })
         .where(and(eq(ocurrencia.programadoId, ref.programadoId), eq(ocurrencia.fecha, ref.fecha)))
         .run();
+      ejecutarReglasIngreso(ctx, p.transaccion_id);
     }
     borrarAjuste(ctx, clave);
   });

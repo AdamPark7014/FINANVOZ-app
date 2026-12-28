@@ -83,7 +83,7 @@ describe('reproducción offline de grabaciones (CA-M3-06)', () => {
     }));
     const r = evaluarNube(golden, perfectas, undefined);
     expect(r.cumple).toBe(true);
-    expect(r.campos.completo).toEqual({ aciertos: 164, total: 164 });
+    expect(r.campos.completo).toEqual({ aciertos: 176, total: 176 });
   });
 });
 

@@ -4,6 +4,7 @@ import { CUENTAS_SISTEMA, esquema, type TransaccionNueva } from '@cartera/datos'
 import { normalizarAlias, type Ajuste } from '@cartera/nlu';
 import type { EventoAnalitica } from '../analitica/eventos';
 import { exigirConsentimiento } from '../privacidad/consentimiento';
+import { ejecutarReglasIngreso } from './apartados';
 import { aprenderAlias, aprenderCategoria } from './aprendizaje';
 import { cuentaPorId, idCategoriaDe } from './catalogo';
 import { cubrirAutomaticamente, liberarOcurrencias } from './cobertura';
@@ -302,6 +303,7 @@ export function aplicarCorreccion(
     }
     liberarOcurrencias(ctx, transaccionId);
     cubrirAutomaticamente(ctx, r.nueva.id);
+    ejecutarReglasIngreso(ctx, r.nueva.id);
     if (cambios.origenId !== undefined) aprenderAlias(ctx, cambios.aliasDicho, cambios.origenId);
     if (categoriaNueva) aprenderCategoria(ctx, fila.comercio, fila.descripcion, categoriaNueva);
     return {
@@ -346,6 +348,7 @@ export function deshacerCorreccion(ctx: Contexto, corregidaId: string, originalI
       .run();
     liberarOcurrencias(ctx, corregidaId);
     cubrirAutomaticamente(ctx, r.nueva.id);
+    ejecutarReglasIngreso(ctx, r.nueva.id);
   });
 }
 
@@ -373,6 +376,7 @@ export function restaurarAnulado(ctx: Contexto, transaccionId: string): void {
   if (!r.nueva) return;
   restaurarPlanDe(ctx, transaccionId, r.transaccion.id);
   cubrirAutomaticamente(ctx, r.transaccion.id);
+  ejecutarReglasIngreso(ctx, r.transaccion.id);
 }
 
 // ——— Revisar duplicados ———

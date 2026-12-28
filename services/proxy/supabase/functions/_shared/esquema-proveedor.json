@@ -400,7 +400,14 @@
                       "deducciones",
                       "puedo_retirar",
                       "proximo_ingreso",
-                      "desglose_hoy"
+                      "desglose_hoy",
+                      "libre_hasta_ingreso",
+                      "apartados",
+                      "presupuestos",
+                      "pronostico",
+                      "patrimonio",
+                      "autonomia",
+                      "plan_deudas"
                     ]
                   },
                   "desde": {
@@ -501,6 +508,10 @@
                     "description": "Entero de 1 a 20."
                   },
                   "pregunta": {
+                    "type": "string",
+                    "description": "Texto de 1 a 120 caracteres."
+                  },
+                  "apartado": {
                     "type": "string",
                     "description": "Texto de 1 a 120 caracteres."
                   }
@@ -1104,6 +1115,287 @@
                       }
                     },
                     "required": ["tipo", "aportacion", "participantes", "turno", "regla"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["apartar"]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "type": "string",
+                        "description": "Texto de 1 a 120 caracteres."
+                      }
+                    },
+                    "required": ["tipo", "monto"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["sacar_apartado"]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "type": "string",
+                        "description": "Texto de 1 a 120 caracteres."
+                      }
+                    },
+                    "required": ["tipo", "monto", "nombre"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["meta"]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "type": "string",
+                        "description": "Texto de 1 a 120 caracteres."
+                      },
+                      "fecha": {
+                        "type": "string",
+                        "description": "Fecha civil 'YYYY-MM-DD' ya resuelta contra la fecha de referencia."
+                      }
+                    },
+                    "required": ["tipo", "monto"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["regla_apartado"]
+                      },
+                      "porcentaje": {
+                        "type": "integer",
+                        "description": "Entero de 1 a 100."
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "type": "string",
+                        "description": "Texto de 1 a 120 caracteres."
+                      },
+                      "alcance": {
+                        "type": "string",
+                        "enum": ["pago", "todo"]
+                      }
+                    },
+                    "required": ["tipo"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["presupuesto"]
+                      },
+                      "categoria": {
+                        "type": "string",
+                        "enum": [
+                          "comida_fuera",
+                          "antojos",
+                          "super",
+                          "transporte",
+                          "gasolina",
+                          "entretenimiento",
+                          "ropa",
+                          "hogar",
+                          "cuidado_personal",
+                          "salud",
+                          "mascotas",
+                          "regalos",
+                          "apoyo_familiar",
+                          "viajes",
+                          "tecnologia",
+                          "deporte",
+                          "otros_gastos",
+                          "vivienda",
+                          "servicios",
+                          "suscripciones",
+                          "educacion",
+                          "comisiones_intereses",
+                          "sueldo",
+                          "honorarios",
+                          "ventas",
+                          "regalo_recibido",
+                          "reembolso",
+                          "rendimientos",
+                          "otros_ingresos",
+                          "servicios_prestados",
+                          "mercancia",
+                          "insumos",
+                          "renta_local",
+                          "sueldos_ayudantes",
+                          "publicidad",
+                          "equipo",
+                          "mantenimiento",
+                          "impuestos",
+                          "otros_impuestos",
+                          "comida",
+                          "movilidad",
+                          "casa",
+                          "todo"
+                        ]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "periodo": {
+                        "type": "string",
+                        "enum": ["semanal", "quincenal", "mensual"]
+                      }
+                    },
+                    "required": ["tipo", "categoria", "monto"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["mover_presupuesto"]
+                      },
+                      "categoria": {
+                        "type": "string",
+                        "enum": [
+                          "comida_fuera",
+                          "antojos",
+                          "super",
+                          "transporte",
+                          "gasolina",
+                          "entretenimiento",
+                          "ropa",
+                          "hogar",
+                          "cuidado_personal",
+                          "salud",
+                          "mascotas",
+                          "regalos",
+                          "apoyo_familiar",
+                          "viajes",
+                          "tecnologia",
+                          "deporte",
+                          "otros_gastos",
+                          "vivienda",
+                          "servicios",
+                          "suscripciones",
+                          "educacion",
+                          "comisiones_intereses",
+                          "sueldo",
+                          "honorarios",
+                          "ventas",
+                          "regalo_recibido",
+                          "reembolso",
+                          "rendimientos",
+                          "otros_ingresos",
+                          "servicios_prestados",
+                          "mercancia",
+                          "insumos",
+                          "renta_local",
+                          "sueldos_ayudantes",
+                          "publicidad",
+                          "equipo",
+                          "mantenimiento",
+                          "impuestos",
+                          "otros_impuestos",
+                          "comida",
+                          "movilidad",
+                          "casa",
+                          "todo"
+                        ]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "type": "string",
+                        "description": "Texto de 1 a 120 caracteres."
+                      }
+                    },
+                    "required": ["tipo", "categoria", "monto", "nombre"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["aviso_presupuesto"]
+                      },
+                      "categoria": {
+                        "type": "string",
+                        "enum": [
+                          "comida_fuera",
+                          "antojos",
+                          "super",
+                          "transporte",
+                          "gasolina",
+                          "entretenimiento",
+                          "ropa",
+                          "hogar",
+                          "cuidado_personal",
+                          "salud",
+                          "mascotas",
+                          "regalos",
+                          "apoyo_familiar",
+                          "viajes",
+                          "tecnologia",
+                          "deporte",
+                          "otros_gastos",
+                          "vivienda",
+                          "servicios",
+                          "suscripciones",
+                          "educacion",
+                          "comisiones_intereses",
+                          "sueldo",
+                          "honorarios",
+                          "ventas",
+                          "regalo_recibido",
+                          "reembolso",
+                          "rendimientos",
+                          "otros_ingresos",
+                          "servicios_prestados",
+                          "mercancia",
+                          "insumos",
+                          "renta_local",
+                          "sueldos_ayudantes",
+                          "publicidad",
+                          "equipo",
+                          "mantenimiento",
+                          "impuestos",
+                          "otros_impuestos",
+                          "comida",
+                          "movilidad",
+                          "casa",
+                          "todo"
+                        ]
+                      }
+                    },
+                    "required": ["tipo", "categoria"],
                     "additionalProperties": false
                   }
                 ]
@@ -1877,7 +2169,14 @@
                       "deducciones",
                       "puedo_retirar",
                       "proximo_ingreso",
-                      "desglose_hoy"
+                      "desglose_hoy",
+                      "libre_hasta_ingreso",
+                      "apartados",
+                      "presupuestos",
+                      "pronostico",
+                      "patrimonio",
+                      "autonomia",
+                      "plan_deudas"
                     ]
                   },
                   "desde": {
@@ -2043,6 +2342,17 @@
                       }
                     ],
                     "description": "Texto de 1 a 120 caracteres."
+                  },
+                  "apartado": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Texto de 1 a 120 caracteres."
                   }
                 },
                 "required": [
@@ -2055,7 +2365,8 @@
                   "actual",
                   "anterior",
                   "limite",
-                  "pregunta"
+                  "pregunta",
+                  "apartado"
                 ],
                 "additionalProperties": false
               }
@@ -2875,6 +3186,343 @@
                       }
                     },
                     "required": ["tipo", "aportacion", "participantes", "turno", "regla", "inicio"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["apartar"]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Texto de 1 a 120 caracteres."
+                      }
+                    },
+                    "required": ["tipo", "monto", "nombre"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["sacar_apartado"]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "type": "string",
+                        "description": "Texto de 1 a 120 caracteres."
+                      }
+                    },
+                    "required": ["tipo", "monto", "nombre"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["meta"]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Texto de 1 a 120 caracteres."
+                      },
+                      "fecha": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Fecha civil 'YYYY-MM-DD' ya resuelta contra la fecha de referencia."
+                      }
+                    },
+                    "required": ["tipo", "monto", "nombre", "fecha"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["regla_apartado"]
+                      },
+                      "porcentaje": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Entero de 1 a 100."
+                      },
+                      "monto": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Texto de 1 a 120 caracteres."
+                      },
+                      "alcance": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": ["pago", "todo"]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["tipo", "porcentaje", "monto", "nombre", "alcance"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["presupuesto"]
+                      },
+                      "categoria": {
+                        "type": "string",
+                        "enum": [
+                          "comida_fuera",
+                          "antojos",
+                          "super",
+                          "transporte",
+                          "gasolina",
+                          "entretenimiento",
+                          "ropa",
+                          "hogar",
+                          "cuidado_personal",
+                          "salud",
+                          "mascotas",
+                          "regalos",
+                          "apoyo_familiar",
+                          "viajes",
+                          "tecnologia",
+                          "deporte",
+                          "otros_gastos",
+                          "vivienda",
+                          "servicios",
+                          "suscripciones",
+                          "educacion",
+                          "comisiones_intereses",
+                          "sueldo",
+                          "honorarios",
+                          "ventas",
+                          "regalo_recibido",
+                          "reembolso",
+                          "rendimientos",
+                          "otros_ingresos",
+                          "servicios_prestados",
+                          "mercancia",
+                          "insumos",
+                          "renta_local",
+                          "sueldos_ayudantes",
+                          "publicidad",
+                          "equipo",
+                          "mantenimiento",
+                          "impuestos",
+                          "otros_impuestos",
+                          "comida",
+                          "movilidad",
+                          "casa",
+                          "todo"
+                        ]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "periodo": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": ["semanal", "quincenal", "mensual"]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["tipo", "categoria", "monto", "periodo"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["mover_presupuesto"]
+                      },
+                      "categoria": {
+                        "type": "string",
+                        "enum": [
+                          "comida_fuera",
+                          "antojos",
+                          "super",
+                          "transporte",
+                          "gasolina",
+                          "entretenimiento",
+                          "ropa",
+                          "hogar",
+                          "cuidado_personal",
+                          "salud",
+                          "mascotas",
+                          "regalos",
+                          "apoyo_familiar",
+                          "viajes",
+                          "tecnologia",
+                          "deporte",
+                          "otros_gastos",
+                          "vivienda",
+                          "servicios",
+                          "suscripciones",
+                          "educacion",
+                          "comisiones_intereses",
+                          "sueldo",
+                          "honorarios",
+                          "ventas",
+                          "regalo_recibido",
+                          "reembolso",
+                          "rendimientos",
+                          "otros_ingresos",
+                          "servicios_prestados",
+                          "mercancia",
+                          "insumos",
+                          "renta_local",
+                          "sueldos_ayudantes",
+                          "publicidad",
+                          "equipo",
+                          "mantenimiento",
+                          "impuestos",
+                          "otros_impuestos",
+                          "comida",
+                          "movilidad",
+                          "casa",
+                          "todo"
+                        ]
+                      },
+                      "monto": {
+                        "type": "integer",
+                        "description": "Centavos enteros mayores que 0 (80 pesos = 8000)."
+                      },
+                      "nombre": {
+                        "type": "string",
+                        "description": "Texto de 1 a 120 caracteres."
+                      }
+                    },
+                    "required": ["tipo", "categoria", "monto", "nombre"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": ["aviso_presupuesto"]
+                      },
+                      "categoria": {
+                        "type": "string",
+                        "enum": [
+                          "comida_fuera",
+                          "antojos",
+                          "super",
+                          "transporte",
+                          "gasolina",
+                          "entretenimiento",
+                          "ropa",
+                          "hogar",
+                          "cuidado_personal",
+                          "salud",
+                          "mascotas",
+                          "regalos",
+                          "apoyo_familiar",
+                          "viajes",
+                          "tecnologia",
+                          "deporte",
+                          "otros_gastos",
+                          "vivienda",
+                          "servicios",
+                          "suscripciones",
+                          "educacion",
+                          "comisiones_intereses",
+                          "sueldo",
+                          "honorarios",
+                          "ventas",
+                          "regalo_recibido",
+                          "reembolso",
+                          "rendimientos",
+                          "otros_ingresos",
+                          "servicios_prestados",
+                          "mercancia",
+                          "insumos",
+                          "renta_local",
+                          "sueldos_ayudantes",
+                          "publicidad",
+                          "equipo",
+                          "mantenimiento",
+                          "impuestos",
+                          "otros_impuestos",
+                          "comida",
+                          "movilidad",
+                          "casa",
+                          "todo"
+                        ]
+                      }
+                    },
+                    "required": ["tipo", "categoria"],
                     "additionalProperties": false
                   }
                 ]

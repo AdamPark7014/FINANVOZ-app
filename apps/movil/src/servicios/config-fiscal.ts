@@ -1,4 +1,5 @@
-import { ErrorDominio, validarConfigFiscal, type ConfigFiscal } from '@cartera/core';
+import { z } from 'zod';
+import { ErrorDominio, partes, validarConfigFiscal, type ConfigFiscal } from '@cartera/core';
 import config2026 from '../../../../config/fiscal/2026.json';
 import type { Contexto } from './contexto';
 
@@ -29,4 +30,23 @@ export function cargarConfigFiscal(ctx: Contexto, ejercicio: number): CargaConfi
     if (error instanceof ErrorDominio) return { estado: 'sin_parametros' };
     throw error;
   }
+}
+
+const SoloIva = z.object({ iva_tasa_general_bp: z.int().min(0).max(10_000) });
+
+/**
+ * IVA que se suma a los intereses en el plan de deudas (E22), del archivo más reciente que no pase del año en curso.
+ * A diferencia de una deducción, aquí basta el dato del archivo aunque falte la firma del contador: es una estimación y
+ * omitirlo diría que la deuda cuesta menos (regla 12).
+ */
+export function ivaDeIntereses(ctx: Contexto): number {
+  const archivos = ctx.configFiscal ?? ARCHIVOS;
+  const anio = partes(ctx.reloj.hoy()).anio;
+  const ejercicios = Object.keys(archivos)
+    .map(Number)
+    .sort((a, b) => b - a);
+  const ejercicio = ejercicios.find((e) => e <= anio) ?? ejercicios.at(-1);
+  const r = SoloIva.safeParse(ejercicio === undefined ? undefined : archivos[ejercicio]);
+  if (!r.success) throw new ErrorDominio('config_fiscal_incompleta', 'falta la tasa de IVA');
+  return r.data.iva_tasa_general_bp;
 }

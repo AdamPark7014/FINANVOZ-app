@@ -93,7 +93,9 @@ export function registrarCuentaDividida(
       comercio: null,
       porRevisar: false,
     });
-    const despues = nueva ? trasRegistrar(ctx, tx.id) : { cobertura: null, preguntaLiquidar: null };
+    const despues = nueva
+      ? trasRegistrar(ctx, tx.id)
+      : { cobertura: null, preguntaLiquidar: null, apartado: [] };
     const avisoDeducible = esSaludEnEfectivo(ctx, {
       tipo: 'gasto',
       monto: e.total,

@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { getTableConfig } from 'drizzle-orm/sqlite-core';
 import { ErrorDominio } from '@cartera/core';
 import { abrirBase, C, migrar } from './__pruebas__/base';
-import { TABLAS_0001, TABLAS_0002, TABLAS_0003, TABLAS_0004, TABLAS_0005 } from './esquema';
+import { TABLAS_0001, TABLAS_0002, TABLAS_0003, TABLAS_0004, TABLAS_0005, TABLAS_0006 } from './esquema';
 import {
   CATEGORIAS_GASTO_FIJO,
   CATEGORIAS_GASTO_VARIABLE,
@@ -14,7 +14,14 @@ import {
 } from './semillas';
 import { construirGasto } from '@cartera/core';
 
-const TODAS = { ...TABLAS_0001, ...TABLAS_0002, ...TABLAS_0003, ...TABLAS_0004, ...TABLAS_0005 };
+const TODAS = {
+  ...TABLAS_0001,
+  ...TABLAS_0002,
+  ...TABLAS_0003,
+  ...TABLAS_0004,
+  ...TABLAS_0005,
+  ...TABLAS_0006,
+};
 const TABLAS = Object.keys(TODAS).sort();
 
 function codigo(f: () => unknown): string | undefined {
@@ -54,10 +61,14 @@ describe('CA-M1-03 · migración 0001_inicial', () => {
     expect(de('table')).toEqual(TABLAS);
     expect(de('view')).toEqual(['transaccion_vigente']);
     expect(de('trigger')).toEqual([
+      'ajuste_presupuesto_inmutable_d',
+      'ajuste_presupuesto_inmutable_u',
       'asiento_inmutable_d',
       'asiento_inmutable_u',
       'evento_compartido_inmutable_d',
       'evento_compartido_inmutable_u',
+      'movimiento_apartado_inmutable_d',
+      'movimiento_apartado_inmutable_u',
       'reversa_no_anulable',
       'transaccion_campos_fijos',
       'transaccion_inmutable_d',
@@ -424,5 +435,52 @@ describe('M16 · migración 0005_compartido', () => {
     expect(cliente.prepare('SELECT recibido_en FROM evento_compartido').get()).toEqual({
       recibido_en: '2026-10-12T15:30:00.000001Z',
     });
+  });
+});
+
+describe('Plan maestro · migración 0006_planeacion', () => {
+  function conMeta() {
+    const base = abrirBase();
+    const correr = (consulta: string) => base.cliente.prepare(consulta).run();
+    correr(
+      `INSERT INTO apartado (id, tipo, nombre, meta, desde, fecha_meta, creado_en) VALUES ('a1', 'meta', 'Viaje', 100000, '2026-10-01', '2026-12-31', 0)`,
+    );
+    return { ...base, correr };
+  }
+  const movimiento = (id: string, monto: number, clave = id) =>
+    `INSERT INTO movimiento_apartado (id, apartado_id, monto, fecha, creado_en, origen, clave_idempotencia) VALUES ('${id}', 'a1', ${monto}, '2026-10-12', 0, 'voz', '${clave}')`;
+
+  it('CHECK: una meta lleva cantidad, un sobre no, y la fecha es posterior al inicio', () => {
+    const { correr } = conMeta();
+    const alta = (id: string, tipo: string, meta: string, fecha: string) =>
+      `INSERT INTO apartado (id, tipo, nombre, meta, desde, fecha_meta, creado_en) VALUES ('${id}', '${tipo}', 'x', ${meta}, '2026-10-01', ${fecha}, 0)`;
+    expect(() => correr(alta('b', 'meta', 'NULL', 'NULL'))).toThrow(/CHECK/);
+    expect(() => correr(alta('b', 'sobre', '100', 'NULL'))).toThrow(/CHECK/);
+    expect(() => correr(alta('b', 'meta', '100', `'2026-10-01'`))).toThrow(/CHECK/);
+    correr(alta('b', 'sobre', 'NULL', 'NULL'));
+  });
+
+  it('los movimientos de un apartado no se editan ni se borran, y su clave no se repite', () => {
+    const { correr } = conMeta();
+    correr(movimiento('m1', 5000));
+    expect(() => correr('UPDATE movimiento_apartado SET monto = 1')).toThrow(/inmutable/);
+    expect(() => correr('DELETE FROM movimiento_apartado')).toThrow(/inmutable/);
+    expect(() => correr(movimiento('m2', 5000, 'm1'))).toThrow(/UNIQUE/);
+    expect(() => correr(movimiento('m3', 0))).toThrow(/CHECK/);
+  });
+
+  it('un presupuesto activo por categoría; un porcentaje no pasa de 100', () => {
+    const { correr } = conMeta();
+    const p = (id: string) =>
+      `INSERT INTO presupuesto (id, categoria, periodo, limite, creado_en) VALUES ('${id}', 'comida', 'mensual', 1000, 0)`;
+    correr(p('p1'));
+    expect(() => correr(p('p2'))).toThrow(/UNIQUE/);
+    correr('UPDATE presupuesto SET activo = 0');
+    correr(p('p2'));
+    expect(() =>
+      correr(
+        `INSERT INTO regla_ingreso (id, apartado_id, accion, valor, alcance, desde, creado_en) VALUES ('r', 'a1', 'porcentaje', 10001, 'pago', '2026-10-01', 0)`,
+      ),
+    ).toThrow(/CHECK/);
   });
 });

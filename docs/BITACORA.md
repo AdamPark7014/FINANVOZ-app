@@ -53,3 +53,13 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 **Siguiente paso**
 
 - Esperar la siguiente indicación de Adam. Candidatos: revisar y fusionar el PR #33, y seguir el pulido pendiente (admin, Inicio, plática, Registrar).
+
+## 2026-12-28 07:55 UTC · Plan maestro: motores, servicios y frases de planeación (claude-code)
+
+- Pedido de Adam: documento maestro del «sistema operativo financiero con IA». Este hilo lleva todo menos lo visual (§20–23 y 25), que lleva el hilo de diseño en la misma carpeta. Plan y matriz: `docs/11-PLAN-MAESTRO.md`; datos por pantalla: `docs/12-CONTRATO-PANTALLAS.md`.
+- Hecho: motores E18–E23, migración 0006 (solo agrega tablas), servicios de metas, reglas de ingreso, presupuestos, pronóstico, patrimonio y deudas, todos con Deshacer; frases y preguntas nuevas por voz (`06 §9.6`). Se extendió `packages/core` con E18–E23 porque lo pide el documento maestro.
+- Verificado: oráculo coincide; reglas 174/174; nube con Haiku 5.5 169/176, cumple umbrales (medida en la puerta con el proyecto `pruebas`); pruebas de servicios y NLU en verde. Las pantallas se probaron en una copia limpia, porque en la carpeta hay diseño a medias.
+- Sin probar: teléfono real. Sin desplegar: el proxy con el prompt nuevo (necesita el sí de Adam); sin él, estas frases se entienden solo cuando el teléfono las reconoce.
+- Decide Adam: si las preguntas nuevas van en Gratis o en Plus (hoy sin candado).
+- Paridad: Web no aplica; API (proxy) lista sin desplegar; Android e iOS comparten el código, las pantallas las hace el hilo de diseño. Referencias: ninguna aplica (los motores salen del oráculo propio).
+- Sigue: dependencias con aviso de seguridad, catálogo de herramientas, abrir pantallas por voz y memoria visible.

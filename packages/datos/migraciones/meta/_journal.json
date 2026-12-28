@@ -36,6 +36,13 @@
       "when": 1792108800000,
       "tag": "0005_compartido",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1792195200000,
+      "tag": "0006_planeacion",
+      "breakpoints": true
     }
   ]
 }

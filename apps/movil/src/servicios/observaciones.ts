@@ -24,6 +24,7 @@ import { inicioUso, transaccionesHistorial } from './historial';
 import { calcularLibre, type CalculoLibre } from './hoy';
 import type { FiltroMovimientos } from './movimientos';
 import { escribirAjuste, leerAjuste } from './preferencias';
+import { listarPresupuestos } from './presupuestos';
 
 const { asiento, cuenta, suscripcion, transaccionVigente: tv } = esquema;
 
@@ -59,7 +60,7 @@ const DIAS_VISTAS = 90;
 
 const CLAVE_VISTAS = 'observaciones_vistas';
 const Vistas = z.record(z.string(), z.string());
-const PREFIJOS = /^(comparativa|inusual|doble|ritmo|suscripciones):/;
+const PREFIJOS = /^(comparativa|inusual|doble|ritmo|suscripciones|presupuesto):/;
 
 /** Periodo del que habla una observación: desde el último ingreso recibido o desde el día 1 del mes. */
 export interface PeriodoObservacion {
@@ -75,7 +76,7 @@ interface Base {
   readonly cifra: Centavos;
   /** "Ver movimientos" con este filtro; `null` cuando no aplica. */
   readonly filtro: FiltroMovimientos | null;
-  /** 5 = cargo doble … 1 = suscripciones; en empate gana la cifra mayor. */
+  /** 6 = presupuesto, 5 = cargo doble … 1 = suscripciones; en empate gana la cifra mayor. */
   readonly relevancia: number;
 }
 
@@ -131,6 +132,17 @@ export type Observacion =
       readonly mes: string;
       readonly total: Centavos;
       readonly cantidad: number;
+    })
+  | (Base & {
+      readonly tipo: 'presupuesto';
+      readonly presupuestoId: string;
+      /** "comida" */
+      readonly nombre: string;
+      readonly estado: 'por_agotarse' | 'excedido';
+      readonly gastado: Centavos;
+      readonly tope: Centavos;
+      /** Negativo si ya se pasó. */
+      readonly restante: Centavos;
     });
 
 // ——— Lectura del libro ———
@@ -525,6 +537,34 @@ function suscripcionesDelMes(ctx: Contexto, gastos: readonly GastoSimple[], hoy:
   ];
 }
 
+/** 6. Presupuestos por agotarse o que ya se pasaron: el aviso que la persona pidió al ponerse el límite (E19). */
+function presupuestosEnRiesgo(ctx: Contexto): Observacion[] {
+  return listarPresupuestos(ctx).flatMap((p) =>
+    p.estado === 'por_agotarse' || p.estado === 'excedido'
+      ? [
+          {
+            tipo: 'presupuesto' as const,
+            clave: `presupuesto:${p.id}:${p.desde}:${p.estado}`,
+            cifra: p.gastado,
+            relevancia: 6,
+            filtro: {
+              desde: p.desde,
+              hasta: ctx.reloj.hoy(),
+              soloGastos: true,
+              ...(p.categorias ? { categorias: [...p.categorias] } : {}),
+            },
+            presupuestoId: p.id,
+            nombre: p.nombre.toLowerCase(),
+            estado: p.estado,
+            gastado: p.gastado,
+            tope: p.tope,
+            restante: p.restante,
+          },
+        ]
+      : [],
+  );
+}
+
 // ——— "Ya lo vi" ———
 
 /** Claves ya vistas con la fecha en que se ocultaron. */
@@ -564,6 +604,7 @@ export function obtenerObservaciones(ctx: Contexto): Observacion[] {
   const filas = filasGasto(ctx, desde, hoy);
   const gastos = gastosSimples(filas);
   const todas: Observacion[] = [
+    ...presupuestosEnRiesgo(ctx),
     ...cargoDoble(ctx, gastos, hoy),
     ...inusual(gastos, hoy),
     ...ritmo(ctx, c, periodo, inicio),
