@@ -25,7 +25,7 @@ import {
 } from '../../src/pantallas/onboarding/textos';
 import { aceptarConsentimiento } from '../../src/servicios';
 import { useSesion } from '../../src/sesion/ProveedorSesion';
-import { Boton, espacio, Tarjeta, Texto } from '../../src/ui';
+import { Boton, espacio, Tarjeta, Texto, useTema } from '../../src/ui';
 
 /**
  * O2 · Consentimiento (RF-PRI-01, `08 §2`): aviso simplificado, casilla obligatoria sin marcar y casilla opcional
@@ -33,6 +33,7 @@ import { Boton, espacio, Tarjeta, Texto } from '../../src/ui';
  */
 export default function Consentimiento() {
   const router = useRouter();
+  const { c } = useTema();
   const { ctx, refrescar } = useSesion();
   const [acepta, setAcepta] = useState(false);
   const [estadisticas, setEstadisticas] = useState(false);
@@ -95,11 +96,16 @@ export default function Consentimiento() {
             <Texto variante="subtitulo" accessibilityElementsHidden>
               {TITULO_AVISO_SIMPLIFICADO}
             </Texto>
-            <View style={{ gap: espacio.s }} importantForAccessibility="no-hide-descendants">
+            <View style={{ gap: espacio.m }} importantForAccessibility="no-hide-descendants">
               {AVISO_SIMPLIFICADO.map((punto) => (
-                <Texto key={punto} variante="secundario" accessibilityElementsHidden>
-                  {`• ${punto}`}
-                </Texto>
+                <View key={punto} style={{ flexDirection: 'row', gap: espacio.m }}>
+                  <View
+                    style={{ width: 6, height: 6, borderRadius: 3, marginTop: 8, backgroundColor: c.acento }}
+                  />
+                  <Texto variante="secundario" accessibilityElementsHidden style={{ flex: 1 }}>
+                    {punto}
+                  </Texto>
+                </View>
               ))}
             </View>
           </View>

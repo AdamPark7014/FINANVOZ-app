@@ -24,6 +24,8 @@ export interface PantallaProps {
   /** Contenido fijo al pie (p. ej. "Guardar"), fuera del desplazamiento; sube con el teclado. */
   pie?: ReactNode;
   contenidoStyle?: StyleProp<ViewStyle>;
+  /** Fondo propio de toda la pantalla (la bienvenida va sobre el verde de la placa); el pie va sin línea. */
+  fondo?: string;
   testID?: string;
 }
 
@@ -45,6 +47,7 @@ export function Pantalla({
   bordes = ['top', 'left', 'right'],
   pie,
   contenidoStyle,
+  fondo,
   testID,
 }: PantallaProps) {
   const { c } = useTema();
@@ -75,9 +78,9 @@ export function Pantalla({
             paddingTop: espacio.l,
             paddingBottom: espacio.m,
             gap: espacio.s,
-            borderTopWidth: 1,
+            borderTopWidth: fondo ? 0 : 1,
             borderTopColor: c.borde,
-            backgroundColor: c.fondo,
+            backgroundColor: fondo ?? c.fondo,
           }}
         >
           {pie}
@@ -86,7 +89,11 @@ export function Pantalla({
     </>
   );
   return (
-    <SafeAreaView testID={testID} edges={bordesEfectivos} style={{ flex: 1, backgroundColor: c.fondo }}>
+    <SafeAreaView
+      testID={testID}
+      edges={bordesEfectivos}
+      style={{ flex: 1, backgroundColor: fondo ?? c.fondo }}
+    >
       {evitarTeclado ? (
         // Dentro del área segura: el pie queda pegado al teclado sin el hueco del indicador de inicio.
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>

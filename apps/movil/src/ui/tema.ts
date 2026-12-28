@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { Appearance, useColorScheme } from 'react-native';
 import { colores, type Colores, type EsquemaColor } from './tokens';
 
@@ -6,12 +7,17 @@ export interface Tema {
   c: Colores;
 }
 
+/** Una pieza que siempre va oscura (la bienvenida) lo fija aquí para lo que lleva dentro; `null`, lo que toque. */
+export const EsquemaFijo = createContext<EsquemaColor | null>(null);
+
 /**
  * Tema de la pantalla. Lo decide `aplicarApariencia` (claro por omisión, oscuro o como el teléfono; `02 §16`):
  * `useColorScheme` ya trae el esquema fijado, así que aquí solo se lee.
  */
 export function useTema(): Tema {
-  const esquema: EsquemaColor = useColorScheme() === 'dark' ? 'oscuro' : 'claro';
+  const fijo = useContext(EsquemaFijo);
+  const delTelefono: EsquemaColor = useColorScheme() === 'dark' ? 'oscuro' : 'claro';
+  const esquema = fijo ?? delTelefono;
   return { esquema, c: colores[esquema] };
 }
 

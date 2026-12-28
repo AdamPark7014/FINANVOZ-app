@@ -1,5 +1,5 @@
 export * from './tokens';
-export { aplicarApariencia, useTema, type PreferenciaApariencia, type Tema } from './tema';
+export { EsquemaFijo, aplicarApariencia, useTema, type PreferenciaApariencia, type Tema } from './tema';
 export {
   cifraEnPalabras,
   enteroEnPalabras,

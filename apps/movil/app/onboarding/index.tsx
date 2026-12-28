@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { CENTRO_ESFERA } from '../../src/pantallas/asistente/HeroeEsfera';
 import { PasoOnboarding } from '../../src/pantallas/onboarding/componentes';
 import {
   AYUDA_BIENVENIDA,
@@ -16,10 +18,11 @@ import {
 import { BTN_ONBOARDING_RESTAURAR, PISTA_ONBOARDING_RESTAURAR } from '../../src/pantallas/respaldo';
 import { obtenerConsentimiento } from '../../src/servicios';
 import { useVista } from '../../src/sesion/ProveedorSesion';
-import { Boton, espacio, FUENTE, Icono, Orbe, radio, Texto, useTema } from '../../src/ui';
+import { Boton, espacio, FUENTE, heroeDia, Icono, margenPantalla, oro, Texto } from '../../src/ui';
+import { EsferaVoz } from '../../src/ui/componentes/EsferaVoz';
 
 /**
- * O1 · Bienvenida: la promesa en una frase, con la cara del asistente (el orbe) y una muestra de cómo se usa. Si ya
+ * O1 · Bienvenida: la Esfera con una muestra de cómo se usa al centro y la promesa en una frase. Si ya
  * aceptó el aviso (volvió a abrir a medias), sigue en O3. Quien viene de otro teléfono puede restaurar su respaldo
  * (M9).
  */
@@ -32,11 +35,8 @@ export default function Bienvenida() {
       paso={1}
       titulo={TITULO_BIENVENIDA}
       ayuda={AYUDA_BIENVENIDA}
-      encabezado={
-        <View style={{ paddingTop: espacio.l, paddingLeft: espacio.s }}>
-          <Orbe tamano={84} testID="onb-orbe" />
-        </View>
-      }
+      encabezado={<EsferaBienvenida />}
+      portada
       pie={
         <>
           <Boton
@@ -56,69 +56,90 @@ export default function Bienvenida() {
         </>
       }
     >
-      <CuerpoBienvenida />
+      <Texto variante="secundario" tono="secundario">
+        {cuerpoBienvenida()}
+      </Texto>
     </PasoOnboarding>
   );
 }
 
-/** La muestra: lo que dices (tu burbuja) y lo que contesta el asistente, como en la plática; debajo, la promesa. */
-function CuerpoBienvenida() {
-  const { c } = useTema();
+/** La Esfera de Inicio en su primera aparición; al centro, lo que dices y lo que contesta. */
+function EsferaBienvenida() {
+  const { width, height, fontScale } = useWindowDimensions();
+  const grande = fontScale > 1.3;
+  const diametro = Math.min(width - margenPantalla * 2, 330, height * (grande ? 0.24 : 0.31));
+  const alto = diametro + espacio.xl;
   return (
-    <View style={{ gap: espacio.l }}>
-      <View
-        testID="onb-ejemplo"
-        accessible
-        accessibilityRole="text"
-        accessibilityLabel={etiquetaEjemploBienvenida()}
-        style={{
-          padding: espacio.l,
-          borderRadius: radio.xl,
-          backgroundColor: c.superficie,
-          borderWidth: 1,
-          borderColor: c.borde,
-          gap: espacio.m,
-        }}
-      >
-        <View
-          style={{
-            alignSelf: 'flex-end',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: espacio.xs + 2,
-            paddingHorizontal: espacio.m + 2,
-            paddingVertical: espacio.s,
-            borderRadius: radio.l,
-            backgroundColor: c.acento,
-          }}
-        >
-          <Icono nombre="microfono" color={c.sobreAcento} tamano={14} grosor={2} />
-          <Text
-            accessible={false}
-            style={{
-              fontFamily: FUENTE,
-              fontSize: 16,
-              lineHeight: 22,
-              fontWeight: '500',
-              color: c.sobreAcento,
-            }}
-          >
-            {EJEMPLO_FRASE_BIENVENIDA}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
-          <Orbe tamano={24} estado="quieto" testID="onb-ejemplo-orbe" />
-          <Text
-            accessible={false}
-            style={{ fontFamily: FUENTE, fontSize: 18, lineHeight: 26, fontWeight: '500', color: c.texto }}
-          >
-            {EJEMPLO_RESPUESTA_BIENVENIDA}
-          </Text>
-        </View>
+    <View style={{ marginHorizontal: -margenPantalla, gap: espacio.m, marginBottom: espacio.s }}>
+      <View style={{ height: alto, alignItems: 'center', justifyContent: 'center' }}>
+        <EsferaVoz
+          testID="onb-orbe"
+          ancho={width}
+          alto={alto}
+          centro={{ x: width / 2, y: alto / 2 }}
+          radio={diametro / 2}
+          suscribirVolumen={null}
+        />
+        <Fundido borde="arriba" ancho={width} />
+        <Fundido borde="abajo" ancho={width} />
+        {grande ? null : <Muestra ancho={diametro * CENTRO_ESFERA * 0.86} conIcono={diametro > 230} />}
       </View>
-      <Texto variante="secundario" tono="secundario">
-        {cuerpoBienvenida()}
-      </Texto>
+      {grande ? (
+        <View style={{ alignItems: 'center' }}>
+          <Muestra ancho={width - margenPantalla * 2} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** La luz de la Esfera se pierde en el verde de la pantalla, sin que se note dónde acaba su lienzo. */
+function Fundido({ borde, ancho }: { borde: 'arriba' | 'abajo'; ancho: number }) {
+  const color = heroeDia.oscuro.fondo;
+  const deArriba = borde === 'arriba';
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ position: 'absolute', left: 0, right: 0, ...(deArriba ? { top: 0 } : { bottom: 0 }) }}
+    >
+      <Svg width={ancho} height={ALTO_FUNDIDO}>
+        <Defs>
+          <LinearGradient id={`fundido-${borde}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={color} stopOpacity={deArriba ? 1 : 0} />
+            <Stop offset="1" stopColor={color} stopOpacity={deArriba ? 0 : 1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={ancho} height={ALTO_FUNDIDO} fill={`url(#fundido-${borde})`} />
+      </Svg>
+    </View>
+  );
+}
+
+const ALTO_FUNDIDO = 36;
+
+function Muestra({ ancho, conIcono = true }: { ancho: number; conIcono?: boolean }) {
+  const h = heroeDia.oscuro;
+  const letra = { fontFamily: FUENTE, textAlign: 'center' } as const;
+  return (
+    <View
+      testID="onb-ejemplo"
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={etiquetaEjemploBienvenida()}
+      style={{ width: ancho, alignItems: 'center', gap: conIcono ? espacio.s : espacio.xxs }}
+    >
+      {conIcono ? <Icono nombre="microfono" color={oro.sobreOscuro} tamano={22} grosor={1.8} /> : null}
+      <Text
+        accessible={false}
+        style={{ ...letra, fontSize: conIcono ? 17 : 15, lineHeight: 21, color: h.texto }}
+      >
+        {EJEMPLO_FRASE_BIENVENIDA}
+      </Text>
+      <Text accessible={false} style={{ ...letra, fontSize: 14, lineHeight: 20, color: h.entra }}>
+        {EJEMPLO_RESPUESTA_BIENVENIDA}
+      </Text>
     </View>
   );
 }

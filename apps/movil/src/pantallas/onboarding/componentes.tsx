@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -9,11 +10,16 @@ import {
   Text,
   View,
 } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useAnalitica } from '../../sesion/ProveedorAnalitica';
 import {
   Barra,
+  EsquemaFijo,
   FUENTE,
+  heroeDia,
   Icono,
+  margenPantalla,
+  oro,
   Pantalla,
   Texto,
   espacio,
@@ -169,9 +175,9 @@ export function Casilla({
         style={{
           width: 28,
           height: 28,
-          borderRadius: radio.m,
+          borderRadius: 9,
           borderWidth: valor ? 0 : 2,
-          borderColor: c.borde,
+          borderColor: c.bordeControl,
           backgroundColor: valor ? c.acento : c.superficieAlterna,
           alignItems: 'center',
           justifyContent: 'center',
@@ -192,7 +198,7 @@ const ENTRADA_PT = 12;
 
 /**
  * Marco de cada paso: «Paso n de 7» (de 6 en iPhone) con su barra, que avanza desde el paso anterior; el título con
- * presencia, la ayuda y los botones fijos al pie. El contenido entra con un desvanecido corto (quieto con «Reducir
+ * presencia y la ayuda sobre la placa oscura, y los botones fijos al pie. `portada` (O1) va oscura de arriba abajo. El contenido entra con un desvanecido corto (quieto con «Reducir
  * movimiento»). El consejo va al final y sin caja: acompaña, no estorba lo que hay que contestar.
  */
 export function PasoOnboarding({
@@ -202,6 +208,7 @@ export function PasoOnboarding({
   tip,
   pie,
   encabezado,
+  portada = false,
   children,
   testID,
 }: {
@@ -211,8 +218,10 @@ export function PasoOnboarding({
   /** Consejo corto opcional (`02 §14`, tuteo). */
   tip?: string;
   pie?: ReactNode;
-  /** Algo arriba del título (el orbe de la bienvenida). Decorativo. */
+  /** Algo arriba del título (la Esfera de la bienvenida). */
   encabezado?: ReactNode;
+  /** Toda la pantalla sobre el verde de la placa. */
+  portada?: boolean;
   children?: ReactNode;
   testID: string;
 }) {
@@ -241,7 +250,9 @@ export function PasoOnboarding({
       vigente = false;
     };
   }, [paso, titulo]);
-  const { c } = useTema();
+  const { c, esquema } = useTema();
+  const h = heroeDia[portada ? 'oscuro' : esquema];
+  const arriba = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const reducir = useReducirMovimiento();
   const [entrada] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -258,99 +269,131 @@ export function PasoOnboarding({
     animacion.start();
     return () => animacion.stop();
   }, [entrada, reducir]);
-  return (
-    <Pantalla
-      testID={testID}
-      bordes={['top', 'left', 'right', 'bottom']}
-      pie={pie}
-      contenidoStyle={{ gap: espacio.xl, paddingBottom: espacio.xxl }}
+  const cabecera = (
+    <View
+      style={{
+        backgroundColor: h.fondo,
+        paddingTop: arriba + espacio.m,
+        paddingHorizontal: margenPantalla,
+        paddingBottom: espacio.m,
+        gap: espacio.s,
+      }}
     >
-      <View style={{ gap: espacio.s }}>
-        <Texto
-          variante="pequeno"
-          tono="acento"
-          testID="onb-progreso"
-          accessibilityRole="text"
-          accessibilityLabel={etiquetaProgresoOnboarding(paso, PASOS_VISIBLES_ONB)}
-          accessibilityHint={PISTA_PROGRESO_ONB}
-          style={{ fontWeight: '600', letterSpacing: 0.2 }}
-        >
-          {textoProgresoOnboarding(paso, PASOS_VISIBLES_ONB)}
-        </Texto>
-        {/* La barra repite lo que dice el texto de arriba: el lector no la lee dos veces. */}
-        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <Barra
-            testID="onb-progreso-barra"
-            llenoBp={progresoOnboardingBp(paso, PASOS_VISIBLES_ONB)}
-            desdeBp={progresoOnboardingBp(paso - 1, PASOS_VISIBLES_ONB)}
-            etiquetaAccesible={etiquetaProgresoOnboarding(paso, PASOS_VISIBLES_ONB)}
-            alto={6}
-          />
-        </View>
-      </View>
-      <Animated.View
-        style={{
-          gap: espacio.xl,
-          opacity: entrada,
-          transform: [
-            { translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [ENTRADA_PT, 0] }) },
-          ],
-        }}
+      <StatusBar style="light" />
+      <Text
+        testID="onb-progreso"
+        accessibilityRole="text"
+        accessibilityLabel={etiquetaProgresoOnboarding(paso, PASOS_VISIBLES_ONB)}
+        accessibilityHint={PISTA_PROGRESO_ONB}
+        style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: h.textoSecundario }}
       >
-        {encabezado}
-        <View style={{ gap: espacio.m }}>
+        {textoProgresoOnboarding(paso, PASOS_VISIBLES_ONB)}
+      </Text>
+      {/* La barra repite lo que dice el texto de arriba: el lector no la lee dos veces. */}
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Barra
+          testID="onb-progreso-barra"
+          llenoBp={progresoOnboardingBp(paso, PASOS_VISIBLES_ONB)}
+          desdeBp={progresoOnboardingBp(paso - 1, PASOS_VISIBLES_ONB)}
+          etiquetaAccesible={etiquetaProgresoOnboarding(paso, PASOS_VISIBLES_ONB)}
+          alto={3}
+          colores={{ riel: h.linea, lleno: oro.sobreOscuro, marca: h.texto }}
+        />
+      </View>
+    </View>
+  );
+  const cuerpo = (
+    <View testID={testID} style={{ flex: 1, backgroundColor: portada ? h.fondo : c.fondo }}>
+      {cabecera}
+      <Pantalla
+        bordes={['left', 'right', 'bottom']}
+        pie={pie}
+        contenidoStyle={{ gap: espacio.xl, paddingTop: 0, paddingBottom: espacio.xxl }}
+        {...(portada ? { fondo: h.fondo } : {})}
+      >
+        <View
+          style={{
+            marginHorizontal: -margenPantalla,
+            paddingHorizontal: margenPantalla,
+            paddingTop: espacio.m,
+            paddingBottom: portada ? 0 : espacio.xl,
+            gap: espacio.m,
+            backgroundColor: h.fondo,
+          }}
+        >
+          {/* Al jalar hacia abajo sigue la placa. */}
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              top: -600,
+              left: 0,
+              right: 0,
+              height: 601,
+              backgroundColor: h.fondo,
+            }}
+          />
+          {encabezado}
           <View
             ref={refTitulo}
             testID="onb-titulo-paso"
             accessible
             accessibilityRole="header"
             accessibilityLabel={etiquetaTituloPasoOnboarding(titulo)}
-            style={{ marginTop: encabezado ? 0 : espacio.s }}
           >
             <Text
               accessible={false}
               style={{
                 fontFamily: FUENTE,
-                fontSize: 30,
-                lineHeight: 36,
-                fontWeight: '700',
-                letterSpacing: -0.6,
-                color: c.texto,
+                fontSize: portada ? 34 : 30,
+                lineHeight: portada ? 40 : 36,
+                fontWeight: '600',
+                letterSpacing: portada ? -1.1 : -0.8,
+                color: h.texto,
               }}
             >
               {titulo}
             </Text>
           </View>
           {ayuda ? (
-            <Texto
-              variante="cuerpo"
-              tono="secundario"
+            <Text
               accessibilityRole="text"
               accessibilityLabel={etiquetaAyudaPasoOnboarding(ayuda)}
-              style={{ fontSize: 17 }}
+              style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 25, color: h.textoSecundario }}
             >
               {ayuda}
-            </Texto>
+            </Text>
           ) : null}
         </View>
-        {children}
-        {tip ? (
-          <View
-            testID="onb-tip"
-            accessible
-            accessibilityRole="text"
-            accessibilityLabel={etiquetaTipOnboarding(tip)}
-            style={{ flexDirection: 'row', gap: espacio.m, alignItems: 'flex-start' }}
-          >
-            <View style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: c.borde }} />
-            <Texto variante="secundario" tono="secundario" accessible={false} style={{ flex: 1 }}>
-              {tip}
-            </Texto>
-          </View>
-        ) : null}
-      </Animated.View>
-    </Pantalla>
+        <Animated.View
+          style={{
+            gap: espacio.xl,
+            opacity: entrada,
+            transform: [
+              { translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [ENTRADA_PT, 0] }) },
+            ],
+          }}
+        >
+          {children}
+          {tip ? (
+            <View
+              testID="onb-tip"
+              accessible
+              accessibilityRole="text"
+              accessibilityLabel={etiquetaTipOnboarding(tip)}
+              style={{ flexDirection: 'row', gap: espacio.m, alignItems: 'flex-start' }}
+            >
+              <View style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: c.borde }} />
+              <Texto variante="secundario" tono="secundario" accessible={false} style={{ flex: 1 }}>
+                {tip}
+              </Texto>
+            </View>
+          ) : null}
+        </Animated.View>
+      </Pantalla>
+    </View>
   );
+  return portada ? <EsquemaFijo.Provider value="oscuro">{cuerpo}</EsquemaFijo.Provider> : cuerpo;
 }
 /** Mensaje de error de formulario (`02 §14`: qué pasó + qué hacer). Nunca muestra el detalle técnico. */
 export function MensajeError({ texto }: { texto: string | null }) {
