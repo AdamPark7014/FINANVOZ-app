@@ -15,19 +15,16 @@ import {
   Barra,
   Boton,
   Cifra,
-  coloresCuenta,
   espacio,
   formatearCentavos,
-  Icono,
-  orbe,
+  heroeDia,
   Pantalla,
-  radio,
-  sombra,
   Tarjeta,
   Texto,
   useTema,
 } from '../../ui';
 import { Fila as FilaLista, Grupo } from '../../ui/componentes/Lista';
+import { CONTENIDO_CON_PLACA, MarcaPlaca, PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { CandadoPlus } from '../plan/CandadoPlus';
 import { EstadoVacio } from '../principal/EstadoVacio';
 import { nombreTipoLibro } from '../principal/textos';
@@ -77,7 +74,6 @@ import {
   tituloEstadoCuenta,
   VACIO_MOVIMIENTOS_TARJETA,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA } from '../../ui/componentes/Lista';
 
 type Panel = 'pagar' | 'editar' | 'corregir' | null;
 
@@ -160,7 +156,7 @@ function Detalle({
     <Pantalla
       testID="pantalla-tarjeta"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
       {alVolver ? (
         <Boton
@@ -172,20 +168,6 @@ function Detalle({
           pista={PISTA_VOLVER}
         />
       ) : null}
-      <View style={{ gap: espacio.s }}>
-        <Texto
-          variante="titulo"
-          testID="tarjeta-nombre"
-          accessibilityRole="header"
-          style={ESTILO_TITULO_PANTALLA}
-        >
-          {d.nombre}
-        </Texto>
-        <Texto variante="secundario" tono="secundario" importantForAccessibility="no">
-          {NOMBRE_MODO[d.modo]}
-        </Texto>
-      </View>
-
       <Resumen d={d} />
 
       {pregunta && d.saldoAFavor > 0 && d.planes.some((p) => p.estado === 'activo') ? (
@@ -326,52 +308,33 @@ function Detalle({
 }
 
 /**
- * Lo que debes en la tarjeta como una placa violeta (D6: el crédito es violeta), con la cifra grande, las fechas y el
- * anillo de uso como barra menta. Cada dato se sigue oyendo con su etiqueta.
+ * La placa de la tarjeta: qué tarjeta es, lo que debes en grande, las fechas y cuánto usas de tu límite. El crédito
+ * sigue siendo violeta en su marca. Cada dato se sigue oyendo con su etiqueta.
  */
 function Resumen({ d }: { d: DetalleTarjeta }) {
   const { esquema } = useTema();
-  const p = coloresCuenta[esquema].credito;
+  const p = heroeDia[esquema];
   const sec = { color: p.textoSecundario };
   return (
-    <View
+    <PlacaDetalle
       testID="tarjeta-resumen"
-      style={{
-        backgroundColor: p.fondo,
-        borderRadius: radio.xl,
-        padding: espacio.xl,
-        gap: espacio.m,
-        overflow: 'hidden',
-        ...sombra.tarjeta[esquema],
-      }}
+      titulo={d.nombre}
+      testIDTitulo="tarjeta-nombre"
+      bajada={NOMBRE_MODO[d.modo]}
+      marca={<MarcaPlaca icono="tarjeta" familia="salidas" />}
     >
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          position: 'absolute',
-          right: -60,
-          top: -60,
-          width: 200,
-          height: 200,
-          borderRadius: 100,
-          borderWidth: 28,
-          borderColor: p.adorno,
-        }}
-      />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
-        <Icono nombre="tarjeta" color={p.textoSecundario} tamano={18} grosor={2} />
+      <View>
         <Texto variante="etiqueta" style={sec}>
           {ETIQUETA_DEBES}
         </Texto>
+        <Cifra
+          centavos={d.deudaTotal}
+          tamano="heroe"
+          contexto={`Debes en tu ${d.nombre}`}
+          testID="tarjeta-deuda"
+          style={{ color: p.texto, fontWeight: '300', letterSpacing: -1 }}
+        />
       </View>
-      <Cifra
-        centavos={d.deudaTotal}
-        tamano="heroe"
-        contexto={`Debes en tu ${d.nombre}`}
-        testID="tarjeta-deuda"
-        style={{ color: p.texto, fontWeight: '300', letterSpacing: -1 }}
-      />
       {d.msiPorPagar > 0 ? (
         <Texto variante="secundario" testID="tarjeta-deuda-meses" style={sec}>
           {textoDeudaMeses(formatearCentavos(d.msiPorPagar))}
@@ -415,7 +378,7 @@ function Resumen({ d }: { d: DetalleTarjeta }) {
           {textoSinCorteDesdeAlta(d.etiquetaProximoCorte)}
         </Texto>
       )}
-      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: p.textoSecundario, opacity: 0.4 }} />
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: p.linea }} />
       <Dato
         etiqueta={ETIQUETA_FECHA_LIMITE}
         valor={d.etiquetaFechaLimite}
@@ -443,12 +406,12 @@ function Resumen({ d }: { d: DetalleTarjeta }) {
         etiquetaAccesible={etiquetaAccesibleBarraUsoTarjeta(d.usoPorcentaje, d.limiteCredito)}
         testID="tarjeta-barra-uso"
         alto={10}
-        colores={{ riel: p.adorno, lleno: orbe.nucleo, marca: p.texto }}
+        colores={{ riel: p.linea, lleno: p.entra, marca: p.texto }}
       />
       <Texto variante="secundario" testID="tarjeta-uso" importantForAccessibility="no" style={sec}>
         {textoUsoLimiteTarjeta(d.usoPorcentaje, formatearCentavos(d.limiteCredito))}
       </Texto>
-    </View>
+    </PlacaDetalle>
   );
 }
 

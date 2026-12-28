@@ -2,7 +2,19 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { archivarTanda, detalleTanda, editarTanda, listarCuentas, type DetalleTanda } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import { Boton, CampoTexto, espacio, Icono, Pantalla, radio, Tarjeta, Texto, useTema } from '../../ui';
+import {
+  Boton,
+  CampoTexto,
+  espacio,
+  heroeDia,
+  Icono,
+  oro,
+  Pantalla,
+  radio,
+  Tarjeta,
+  Texto,
+  useTema,
+} from '../../ui';
 import { CuadroFecha, LADO_CUADRO_FECHA } from '../cuentas/CuadroFecha';
 import { Chips, MensajeError } from '../onboarding/componentes';
 import { Seccion } from '../tarjetas/componentes';
@@ -52,7 +64,8 @@ import {
   textoSubtituloTanda,
   TITULO_CALENDARIO,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA, Grupo } from '../../ui/componentes/Lista';
+import { CONTENIDO_CON_PLACA, MarcaPlaca, PlacaDetalle } from '../navegacion/PlacaDetalle';
+import { Grupo } from '../../ui/componentes/Lista';
 
 /**
  * Detalle de una tanda (`02 §18`): calendario de rondas con la tuya marcada (E11), "Llevas $1,500 aportados",
@@ -118,7 +131,7 @@ function Detalle({ tandaId, alVolver }: { tandaId: string; alVolver?: () => void
     <Pantalla
       testID="pantalla-tanda"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
       {alVolver ? (
         <Boton
@@ -130,35 +143,6 @@ function Detalle({ tandaId, alVolver }: { tandaId: string; alVolver?: () => void
           pista={PISTA_VOLVER_DETALLE}
         />
       ) : null}
-      <View style={{ gap: espacio.s }}>
-        <Texto
-          variante="titulo"
-          testID="tanda-titulo"
-          accessibilityRole="header"
-          style={ESTILO_TITULO_PANTALLA}
-        >
-          {d.nombre}
-        </Texto>
-        {!d.activa ? (
-          <Texto
-            variante="secundario"
-            tono="secundario"
-            testID="tanda-archivada"
-            accessibilityLabel={ACCESIBILIDAD_TANDA_ARCHIVADA}
-            accessibilityLiveRegion="polite"
-          >
-            {TEXTO_TANDA_ARCHIVADA}
-          </Texto>
-        ) : null}
-        <Texto
-          variante="secundario"
-          tono="secundario"
-          accessibilityLabel={etiquetaAccesibleSubtituloDetalleTanda(d.aportacion, d.participantes, d.turno)}
-        >
-          {textoSubtituloTanda(d.aportacion, d.participantes, d.turno)}
-        </Texto>
-      </View>
-
       <Resumen d={d} />
 
       {d.activa && d.proxima ? (
@@ -369,26 +353,87 @@ function Ajustes({ tandaId, d, alArchivar }: { tandaId: string; d: DetalleTanda;
 }
 
 function Resumen({ d }: { d: DetalleTanda }) {
+  const h = heroeDia[useTema().esquema];
   return (
-    <Tarjeta testID="tanda-resumen-detalle">
+    <PlacaDetalle
+      titulo={d.nombre}
+      testIDTitulo="tanda-titulo"
+      bajada={textoSubtituloTanda(d.aportacion, d.participantes, d.turno)}
+      bajadaHablada={etiquetaAccesibleSubtituloDetalleTanda(d.aportacion, d.participantes, d.turno)}
+      marca={<MarcaPlaca icono="personas" familia="antojos" />}
+    >
+      {!d.activa ? (
+        <Texto
+          variante="secundario"
+          testID="tanda-archivada"
+          accessibilityLabel={ACCESIBILIDAD_TANDA_ARCHIVADA}
+          accessibilityLiveRegion="polite"
+          style={{ color: h.textoSecundario }}
+        >
+          {TEXTO_TANDA_ARCHIVADA}
+        </Texto>
+      ) : null}
       <View
+        testID="tanda-resumen-detalle"
         accessible
         accessibilityLabel={etiquetaAccesibleResumenDetalleTanda(d)}
-        style={{ gap: espacio.s }}
+        style={{ gap: espacio.m }}
       >
-        <Texto variante="cuerpo" testID="tanda-aportado" importantForAccessibility="no">
-          {textoAportado(d.aportado)}
-        </Texto>
-        <Texto variante="cuerpoFuerte" testID="tanda-en-riesgo" importantForAccessibility="no">
-          {textoEnRiesgo(d.enRiesgo)}
-        </Texto>
-        {d.cobrada ? (
-          <Texto variante="cuerpo" testID="tanda-por-aportar" importantForAccessibility="no">
-            {textoPorAportar(d.porAportar)}
+        <Vuelta d={d} />
+        <View style={{ gap: 2 }}>
+          <Texto
+            variante="cuerpoFuerte"
+            testID="tanda-aportado"
+            importantForAccessibility="no"
+            style={{ color: h.texto }}
+          >
+            {textoAportado(d.aportado)}
           </Texto>
-        ) : null}
+          <Texto
+            variante="cuerpo"
+            testID="tanda-en-riesgo"
+            importantForAccessibility="no"
+            style={{ color: h.textoSecundario }}
+          >
+            {textoEnRiesgo(d.enRiesgo)}
+          </Texto>
+          {d.cobrada ? (
+            <Texto
+              variante="cuerpo"
+              testID="tanda-por-aportar"
+              importantForAccessibility="no"
+              style={{ color: h.textoSecundario }}
+            >
+              {textoPorAportar(d.porAportar)}
+            </Texto>
+          ) : null}
+        </View>
       </View>
-    </Tarjeta>
+    </PlacaDetalle>
+  );
+}
+
+/** Las rondas en fila: llenas las que ya diste y en dorado, más alta, la que te toca cobrar. El calendario las dice. */
+function Vuelta({ d }: { d: DetalleTanda }) {
+  const h = heroeDia[useTema().esquema];
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 28 }}
+    >
+      {d.rondas.map((r) => (
+        <View
+          key={r.t}
+          style={{
+            flex: 1,
+            height: r.t === d.turno ? 28 : 16,
+            borderRadius: 3,
+            backgroundColor: r.t === d.turno ? oro.sobreOscuro : r.estado === 'cubierta' ? h.entra : h.linea,
+          }}
+        />
+      ))}
+    </View>
   );
 }
 

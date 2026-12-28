@@ -14,7 +14,6 @@ import { useAnalitica } from '../../sesion/ProveedorAnalitica';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
 import {
   Boton,
-  coloresCuenta,
   Icono,
   CampoMonto,
   Cifra,
@@ -76,7 +75,7 @@ import {
   textoSobrante,
   TOTAL,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA } from '../../ui/componentes/Lista';
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
 
 type Paso = 'marcar' | 'cantidad' | 'resultado';
 
@@ -165,36 +164,20 @@ export function PantallaArqueo({
     <Pantalla
       testID="pantalla-arqueo"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: espacio.s,
-        }}
-      >
-        <Texto
-          testID="arqueo-titulo"
-          variante="titulo"
-          accessibilityRole="header"
-          style={ESTILO_TITULO_PANTALLA}
-        >
-          {TITULO}
-        </Texto>
-        {mostrarCerrar ? (
-          <Boton
-            etiqueta={CERRAR}
-            etiquetaAccesible={ACCESIBILIDAD_CERRAR}
-            pista={PISTA_CERRAR}
-            variante="texto"
-            ancho="contenido"
-            alPresionar={alCerrar}
-            testID="boton-cerrar-arqueo"
-          />
-        ) : null}
-      </View>
+      {mostrarCerrar ? (
+        <Boton
+          etiqueta={CERRAR}
+          etiquetaAccesible={ACCESIBILIDAD_CERRAR}
+          pista={PISTA_CERRAR}
+          variante="texto"
+          ancho="contenido"
+          alPresionar={alCerrar}
+          testID="boton-cerrar-arqueo"
+        />
+      ) : null}
+      <PlacaDetalle titulo={TITULO} testIDTitulo="arqueo-titulo" />
       {vista ? (
         <Arqueo
           vista={vista}
@@ -222,8 +205,7 @@ function Arqueo({
   alCerrar: () => void;
 }) {
   const { ctx, refrescar } = useSesion();
-  const { esquema } = useTema();
-  const efectivo = coloresCuenta[esquema].efectivo;
+  const { c } = useTema();
   const registrarEvento = useAnalitica();
   // La vista se lee una vez: lo que se confirma es lo que se mostró.
   const [inicial] = useState(vista);
@@ -304,12 +286,12 @@ function Arqueo({
               width: 72,
               height: 72,
               borderRadius: 36,
-              backgroundColor: efectivo.fondo,
+              backgroundColor: c.acento,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Icono nombre="palomita" color={efectivo.texto} tamano={36} grosor={2.6} />
+            <Icono nombre="palomita" color={c.sobreAcento} tamano={36} grosor={2.6} />
           </View>
           <Texto
             variante="subtitulo"
@@ -375,35 +357,12 @@ function Arqueo({
               testID="arqueo-cambiar-marcar"
             />
           ) : null}
-          <View
-            style={{
-              backgroundColor: efectivo.fondo,
-              borderRadius: radio.xl,
-              padding: espacio.xl,
-              gap: espacio.l,
-              overflow: 'hidden',
-            }}
-          >
-            <View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={{
-                position: 'absolute',
-                right: -50,
-                top: -50,
-                width: 160,
-                height: 160,
-                borderRadius: 80,
-                borderWidth: 24,
-                borderColor: efectivo.adorno,
-              }}
-            />
-            <Icono nombre="billete" color={efectivo.texto} tamano={26} grosor={1.9} />
+          <View style={{ gap: espacio.l }}>
             <Texto
               variante="subtitulo"
               testID="arqueo-esperado"
               {...OCULTAR_ETIQUETA_VISIBLE}
-              style={{ color: efectivo.texto, fontSize: 22, lineHeight: 30, fontWeight: '700' }}
+              style={{ fontSize: 22, lineHeight: 30 }}
             >
               {preguntaCantidad}
             </Texto>

@@ -1,7 +1,8 @@
+import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { View } from 'react-native';
 import { listarPagosFijos } from '../../servicios';
 import { useVista } from '../../sesion/ProveedorSesion';
-import { Boton, Cifra, espacio, EstadoVacio, Pantalla, Texto } from '../../ui';
+import { Boton, Cifra, EstadoVacio, Pantalla } from '../../ui';
 import { capitalizar, describirRegla } from '../onboarding/pagos-fijos';
 import { Fila, Grupo, IconoFila } from '../../ui/componentes/Lista';
 import { CuadroFecha, LADO_CUADRO_FECHA } from './CuadroFecha';
@@ -36,7 +37,7 @@ export function PantallaPagosFijos({
     <Pantalla
       testID="pagos-fijos"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
       pie={
         <Boton
           testID="pagos-fijos-agregar"
@@ -46,10 +47,12 @@ export function PantallaPagosFijos({
         />
       }
     >
-      <Encabezado titulo={TITULO_PAGOS_FIJOS} {...(alVolver ? { alVolver } : {})} testID="pagos-fijos" />
-      <Texto variante="cuerpo" tono="secundario" style={{ marginTop: -espacio.m }}>
-        {INTRO_PAGOS_FIJOS}
-      </Texto>
+      <Encabezado
+        placa={{ bajada: INTRO_PAGOS_FIJOS }}
+        titulo={TITULO_PAGOS_FIJOS}
+        {...(alVolver ? { alVolver } : {})}
+        testID="pagos-fijos"
+      />
       {pagos.length === 0 ? (
         <EstadoVacio icono="calendario" texto={TEXTO_PAGOS_FIJOS_VACIO} testID="pagos-fijos-vacio" />
       ) : (

@@ -1,3 +1,4 @@
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { useEffect, useState } from 'react';
 import { useCompartido } from '../../compartido/ProveedorCompartido';
 import {
@@ -10,7 +11,7 @@ import {
   unirseConQr,
 } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import { Boton, CampoTexto, espacio, EstadoVacio, etiquetaHablada, Pantalla, Texto } from '../../ui';
+import { Boton, CampoTexto, EstadoVacio, etiquetaHablada, Pantalla, Texto } from '../../ui';
 import { useAnunciarEnIos } from '../avisos/anunciar';
 import { MensajeError } from '../onboarding/componentes';
 import { CodigoQr } from './CodigoQr';
@@ -42,7 +43,7 @@ import {
   TEXTO_COMPARTIDOS_VACIO,
   TITULO_GASTOS_COMPARTIDOS,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA, Fila, Grupo, Inicial } from '../../ui/componentes/Lista';
+import { Fila, Grupo, Inicial } from '../../ui/componentes/Lista';
 
 type Modo =
   | { tipo: 'lista' }
@@ -139,7 +140,7 @@ export function PantallaCompartidos({
     <Pantalla
       testID="pantalla-compartidos"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
       {/* Barra nativa si no hay alVolver; si no, «Volver» en contenido (pruebas). */}
       {alVolver ? (
@@ -152,14 +153,7 @@ export function PantallaCompartidos({
           alPresionar={alVolver}
         />
       ) : null}
-      <Texto
-        variante="titulo"
-        testID="compartidos-titulo"
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
-      >
-        {TITULO_GASTOS_COMPARTIDOS}
-      </Texto>
+      <PlacaDetalle titulo={TITULO_GASTOS_COMPARTIDOS} testIDTitulo="compartidos-titulo" />
 
       {modo.tipo === 'lista' ? (
         <>

@@ -6,7 +6,7 @@ import { BarraNativa } from '../src/ui/navegacion';
 export default function DeduccionesRuta() {
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <PantallaDeducciones archivos={archivosFacturasExpo} />
     </>
   );

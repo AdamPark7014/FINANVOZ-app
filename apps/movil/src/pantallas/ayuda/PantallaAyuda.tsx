@@ -1,3 +1,4 @@
+import { PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Boton, espacio, Icono, Tarjeta, Texto, useTema } from '../../ui';
@@ -25,7 +26,6 @@ import {
   TITULO,
   type PreguntaFrecuente,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA } from '../../ui/componentes/Lista';
 
 /**
  * Ayuda (CA-M13-04): las preguntas frecuentes de `textos.ts` (se abren una a una) y el correo de contacto.
@@ -67,22 +67,13 @@ export function PantallaAyuda({
           alPresionar={alVolver}
         />
       ) : null}
-      <Texto
-        variante="titulo"
-        testID="ayuda-titulo"
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
-      >
-        {TITULO}
-      </Texto>
-      <Texto
-        variante="cuerpo"
-        tono="secundario"
-        testID="ayuda-intro"
-        accessibilityLabel={etiquetaAccesibleIntro()}
-      >
-        {INTRO}
-      </Texto>
+      <PlacaDetalle
+        titulo={TITULO}
+        testIDTitulo="ayuda-titulo"
+        bajada={INTRO}
+        bajadaHablada={etiquetaAccesibleIntro()}
+        testIDBajada="ayuda-intro"
+      />
       <Texto
         variante="etiqueta"
         tono="secundario"

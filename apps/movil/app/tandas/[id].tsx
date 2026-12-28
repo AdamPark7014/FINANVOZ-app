@@ -8,7 +8,7 @@ export default function DetalleTandaRuta() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
     <>
-      <BarraNativa salida="/tandas" />
+      <BarraNativa salida="/tandas" placa />
       <ProveedorAvisos>
         <PantallaTanda key={id} tandaId={String(id)} />
       </ProveedorAvisos>

@@ -1,8 +1,9 @@
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { listarTandas, type TandaCreada } from '../../servicios';
 import { useVista } from '../../sesion/ProveedorSesion';
-import { Boton, espacio, Pantalla, Texto } from '../../ui';
+import { Boton, Pantalla, Texto } from '../../ui';
 import { Fila, Grupo } from '../../ui/componentes/Lista';
 import { EstadoVacio } from '../principal/EstadoVacio';
 import { FormularioTanda } from './FormularioTanda';
@@ -22,7 +23,6 @@ import {
   textoSubtituloListaConProxima,
   textoSubtituloListaSinProxima,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA } from '../../ui/componentes/Lista';
 
 /**
  * Cuentas → Tandas (`02 §18`, gratis): tus tandas con su próxima aportación y lo que arriesgas, y "Nueva tanda"
@@ -52,7 +52,7 @@ export function PantallaTandas({
     <Pantalla
       testID="pantalla-tandas"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
       {alVolver ? (
         <Boton
@@ -64,14 +64,7 @@ export function PantallaTandas({
           pista={PISTA_VOLVER}
         />
       ) : null}
-      <Texto
-        variante="titulo"
-        testID="tandas-titulo"
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
-      >
-        {TITULO_TANDAS}
-      </Texto>
+      <PlacaDetalle titulo={TITULO_TANDAS} testIDTitulo="tandas-titulo" />
       {nueva ? (
         <FormularioTanda
           alGuardar={(t: TandaCreada) => {

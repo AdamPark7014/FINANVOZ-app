@@ -7,7 +7,7 @@ export default function PersonasRuta() {
   const router = useRouter();
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <PantallaPersonas alAbrirPersona={(id) => router.push({ pathname: '/persona/[id]', params: { id } })} />
     </>
   );

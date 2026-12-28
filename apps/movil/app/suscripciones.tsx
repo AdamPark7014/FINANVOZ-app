@@ -5,7 +5,7 @@ import { BarraNativa } from '../src/ui/navegacion';
 export default function SuscripcionesRuta() {
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <PantallaSuscripciones />
     </>
   );

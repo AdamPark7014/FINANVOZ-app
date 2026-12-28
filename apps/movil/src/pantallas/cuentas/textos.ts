@@ -249,3 +249,6 @@ export function etiquetaPersona(nombre: string, saldo: Centavos): string {
   if (saldo < 0) return `Le debes a ${nombre} ${cifraEnPalabras(-saldo)}`;
   return `Con ${nombre} están a mano`;
 }
+
+/** Los últimos movimientos en el detalle de una cuenta. */
+export const TITULO_ULTIMOS = 'Lo último en esta cuenta';

@@ -11,7 +11,7 @@ export default function GrupoCompartidoRuta() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
     <>
-      <BarraNativa salida="/compartido" />
+      <BarraNativa salida="/compartido" placa />
       <ProveedorCompartido deps={dependenciasCompartidoExpo()}>
         <PantallaGrupoCompartido key={id} grupoId={String(id)} />
       </ProveedorCompartido>

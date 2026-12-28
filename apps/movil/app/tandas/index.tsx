@@ -8,7 +8,7 @@ export default function TandasRuta() {
   const router = useRouter();
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <ProveedorAvisos>
         <PantallaTandas alAbrirTanda={(id) => router.push({ pathname: '/tandas/[id]', params: { id } })} />
       </ProveedorAvisos>

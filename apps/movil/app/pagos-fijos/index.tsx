@@ -7,7 +7,7 @@ export default function PagosFijosRuta() {
   const router = useRouter();
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <PantallaPagosFijos
         alAgregar={() => router.push('/pagos-fijos/nuevo')}
         alAbrir={(id) => router.push({ pathname: '/pagos-fijos/[id]', params: { id } })}

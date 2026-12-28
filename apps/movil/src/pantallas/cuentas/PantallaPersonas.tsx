@@ -1,7 +1,8 @@
+import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { View } from 'react-native';
 import { listarPersonas } from '../../servicios';
 import { useVista } from '../../sesion/ProveedorSesion';
-import { Cifra, espacio, EstadoVacio, Pantalla, Texto } from '../../ui';
+import { Cifra, EstadoVacio, Pantalla } from '../../ui';
 import { Fila, Grupo, Inicial } from '../../ui/componentes/Lista';
 import { Encabezado } from './Encabezado';
 import {
@@ -30,12 +31,14 @@ export function PantallaPersonas({
     <Pantalla
       testID="personas"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
-      <Encabezado titulo={TITULO_PERSONAS} {...(alVolver ? { alVolver } : {})} testID="personas" />
-      <Texto variante="cuerpo" tono="secundario" style={{ marginTop: -espacio.m }}>
-        {INTRO_PERSONAS}
-      </Texto>
+      <Encabezado
+        placa={{ bajada: INTRO_PERSONAS }}
+        titulo={TITULO_PERSONAS}
+        {...(alVolver ? { alVolver } : {})}
+        testID="personas"
+      />
       {personas.length === 0 ? (
         <EstadoVacio icono="personas" texto={TEXTO_PERSONAS_VACIO} testID="personas-vacio" />
       ) : (

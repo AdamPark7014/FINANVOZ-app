@@ -1,3 +1,4 @@
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { useEffect, useRef, useState } from 'react';
 import type { Centavos } from '@cartera/core';
 import { View } from 'react-native';
@@ -147,7 +148,7 @@ export function PantallaDeducciones({
     <Pantalla
       testID="pantalla-deducciones"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
       {alVolver ? (
         <Boton
@@ -159,14 +160,10 @@ export function PantallaDeducciones({
           pista={PISTA_VOLVER}
         />
       ) : null}
-      <Texto
-        variante="titulo"
-        testID="deducciones-titulo-pantalla"
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
-      >
-        {tituloPantallaDeducciones(v.ejercicio)}
-      </Texto>
+      <PlacaDetalle
+        titulo={tituloPantallaDeducciones(v.ejercicio)}
+        testIDTitulo="deducciones-titulo-pantalla"
+      />
       {v.ejercicios.length > 1 ? (
         <Chips
           etiqueta={ETIQUETA_EJERCICIO}

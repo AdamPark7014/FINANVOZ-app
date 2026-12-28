@@ -10,7 +10,6 @@ import {
   heroeDia,
   Icono,
   OBJETIVO_TACTIL_MIN,
-  orbe,
   oro,
   Pantalla,
   radio,
@@ -18,7 +17,7 @@ import {
   Texto,
   useTema,
 } from '../../ui';
-import { TituloPantalla } from '../../ui/componentes/Lista';
+import { CONTENIDO_CON_PLACA, MarcaPlaca, PlacaDetalle } from '../navegacion/PlacaDetalle';
 import {
   CARGANDO_OFERTAS,
   CUERPO_PLAN_IOS,
@@ -143,7 +142,7 @@ export function PantallaPlan({ alVolver }: { alVolver?: () => void }) {
       <Pantalla
         testID={ID.pantalla}
         bordes={['top', 'left', 'right', 'bottom']}
-        contenidoStyle={{ gap: espacio.xl }}
+        contenidoStyle={CONTENIDO_CON_PLACA}
       >
         {alVolver ? (
           <Boton
@@ -155,7 +154,6 @@ export function PantallaPlan({ alVolver }: { alVolver?: () => void }) {
             testID={ID.volver}
           />
         ) : null}
-        <TituloPantalla testID={ID.tituloPantalla} titulo={TITULO_PANTALLA} />
         <PlacaPlan testID={ID.plusDePrueba} titulo={resumen.titulo} detalle={resumen.detalle} />
         <Tarjeta testID={ID.incluye}>
           <Texto variante="subtitulo">{SECCION_INCLUYE_PRUEBA}</Texto>
@@ -175,7 +173,7 @@ export function PantallaPlan({ alVolver }: { alVolver?: () => void }) {
       <Pantalla
         testID={ID.pantalla}
         bordes={['top', 'left', 'right', 'bottom']}
-        contenidoStyle={{ gap: espacio.xl }}
+        contenidoStyle={CONTENIDO_CON_PLACA}
       >
         {alVolver ? (
           <Boton
@@ -187,7 +185,7 @@ export function PantallaPlan({ alVolver }: { alVolver?: () => void }) {
             testID={ID.volver}
           />
         ) : null}
-        <TituloPantalla testID={ID.tituloPantalla} titulo={TITULO_PANTALLA} />
+        <PlacaDetalle testIDTitulo={ID.tituloPantalla} titulo={TITULO_PANTALLA} />
         <Tarjeta testID={ID.soloIos}>
           <Texto variante="subtitulo">{TITULO_PLAN_IOS}</Texto>
           <Texto variante="cuerpo" tono="secundario">
@@ -206,7 +204,7 @@ export function PantallaPlan({ alVolver }: { alVolver?: () => void }) {
     <Pantalla
       testID={ID.pantalla}
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
       {alVolver ? (
         <Boton
@@ -218,8 +216,6 @@ export function PantallaPlan({ alVolver }: { alVolver?: () => void }) {
           testID={ID.volver}
         />
       ) : null}
-      <TituloPantalla testID={ID.tituloPantalla} titulo={TITULO_PANTALLA} />
-
       <PlacaPlan testID={ID.actual} titulo={resumen.titulo} detalle={resumen.detalle}>
         {vista.plan === 'plus' && compras ? (
           <Boton
@@ -363,7 +359,7 @@ export function PantallaPlan({ alVolver }: { alVolver?: () => void }) {
   );
 }
 
-/** La placa del plan actual: pino profundo con el destello de Plus, como la placa de Inicio. */
+/** La placa del plan actual, la misma de las demás pantallas que se abren desde otra. */
 function PlacaPlan({
   testID,
   titulo,
@@ -378,63 +374,34 @@ function PlacaPlan({
   const { esquema } = useTema();
   const placa = heroeDia[esquema];
   return (
-    <View
+    <PlacaDetalle
       testID={testID}
-      style={{
-        backgroundColor: placa.fondo,
-        borderRadius: radio.xl,
-        padding: espacio.xl,
-        gap: espacio.m,
-        overflow: 'hidden',
-      }}
+      titulo={TITULO_PANTALLA}
+      testIDTitulo={ID.tituloPantalla}
+      marca={<MarcaPlaca icono="destello" familia="antojos" />}
     >
-      <Halo />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
-        <Icono nombre="destello" color={orbe.nucleo} tamano={18} grosor={2} />
-        <Texto variante="etiqueta" style={{ color: placa.textoSecundario }}>
-          {SECCION_AJUSTES}
-        </Texto>
-      </View>
-      <Texto
-        variante="subtitulo"
-        testID={ID.titulo}
-        accessibilityLabel={etiquetaAccesibleResumenPlan(titulo, detalle ?? null)}
-        style={{ color: placa.texto, fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.3 }}
-      >
-        {titulo}
-      </Texto>
-      {detalle ? (
+      <View style={{ gap: espacio.xs }}>
         <Texto
-          variante="cuerpo"
-          testID={ID.detalle}
-          importantForAccessibility="no"
-          style={{ color: placa.textoSecundario }}
+          variante="subtitulo"
+          testID={ID.titulo}
+          accessibilityLabel={etiquetaAccesibleResumenPlan(titulo, detalle ?? null)}
+          style={{ color: placa.texto, fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.3 }}
         >
-          {detalle}
+          {titulo}
         </Texto>
-      ) : null}
+        {detalle ? (
+          <Texto
+            variante="cuerpo"
+            testID={ID.detalle}
+            importantForAccessibility="no"
+            style={{ color: placa.textoSecundario }}
+          >
+            {detalle}
+          </Texto>
+        ) : null}
+      </View>
       {children}
-    </View>
-  );
-}
-
-/** Círculo menta muy tenue en la esquina de las placas pino (decorativo). */
-function Halo() {
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        position: 'absolute',
-        right: -40,
-        top: -40,
-        width: 160,
-        height: 160,
-        borderRadius: 80,
-        backgroundColor: orbe.nucleo,
-        opacity: 0.12,
-      }}
-    />
+    </PlacaDetalle>
   );
 }
 

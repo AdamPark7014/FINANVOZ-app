@@ -10,7 +10,7 @@ export default function DetallePagoFijoRuta() {
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/cuentas'));
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <PantallaDetallePagoFijo
         key={id}
         programadoId={String(id)}

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { PlacaDetalle } from '../navegacion/PlacaDetalle';
+import { useState, type ReactNode } from 'react';
 import { Linking, View } from 'react-native';
 import { exportarCsv, exportarJson, fijarEstadisticas, obtenerCentroPrivacidad } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
@@ -63,7 +64,6 @@ import {
   textoConsentimiento,
   textoDerechosArco,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA } from '../../ui/componentes/Lista';
 
 /**
  * Centro de privacidad (RF-PRI-03, `02 §12`, `08 §2`): qué se guarda, qué sale del teléfono y a quién,
@@ -76,6 +76,7 @@ export function CentroPrivacidad({
   alLeerTerminos,
   alBorrarTodo,
   alRestaurar,
+  aviso,
 }: {
   /** Si no se pasa, la ruta usa la barra nativa (`PLAN-UX` 3.3). */
   alVolver?: () => void;
@@ -85,6 +86,8 @@ export function CentroPrivacidad({
   alBorrarTodo: () => Promise<void>;
   /** Abre "Restaurar un respaldo" (M9). */
   alRestaurar: () => void;
+  /** Aviso de la app debajo de la placa (solo lectura). */
+  aviso?: ReactNode;
 }) {
   const { ctx, refrescar } = useSesion();
   const { c } = useTema();
@@ -149,23 +152,14 @@ export function CentroPrivacidad({
           alPresionar={alVolver}
         />
       ) : null}
-      <Texto
-        testID="privacidad-titulo"
-        variante="titulo"
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
-      >
-        {TITULO_PRIVACIDAD}
-      </Texto>
-      <Texto
-        testID="privacidad-intro"
-        variante="cuerpo"
-        tono="secundario"
-        accessibilityRole="text"
-        accessibilityLabel={etiquetaAccesibleIntroPrivacidad()}
-      >
-        {INTRO_PRIVACIDAD}
-      </Texto>
+      <PlacaDetalle
+        titulo={TITULO_PRIVACIDAD}
+        testIDTitulo="privacidad-titulo"
+        bajada={INTRO_PRIVACIDAD}
+        bajadaHablada={etiquetaAccesibleIntroPrivacidad()}
+        testIDBajada="privacidad-intro"
+      />
+      {aviso}
 
       <Grupo
         testID="privacidad-guardado"

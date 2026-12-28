@@ -1,3 +1,4 @@
+import { PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { StyleSheet, View } from 'react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -47,7 +48,6 @@ import {
   textoCrearContrasenaTrasCorreo,
   textoRespaldasCon,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA } from '../../ui/componentes/Lista';
 
 /**
  * Ajustes → Respaldo (`02 §19`, RF-RES-01…04): último respaldo, "Respaldar ahora", respaldo automático semanal
@@ -79,14 +79,7 @@ export function PantallaRespaldo({
           alPresionar={alVolver}
         />
       ) : null}
-      <Texto
-        variante="titulo"
-        testID="respaldo-titulo"
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
-      >
-        {TITULO_RESPALDO}
-      </Texto>
+      <PlacaDetalle titulo={TITULO_RESPALDO} testIDTitulo="respaldo-titulo" />
       {nube ? (
         <TarjetaNube
           nube={nube}

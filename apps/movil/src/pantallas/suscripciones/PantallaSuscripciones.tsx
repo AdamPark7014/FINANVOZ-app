@@ -1,3 +1,4 @@
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { useState } from 'react';
 import { Pressable, View, type ViewProps } from 'react-native';
 import {
@@ -66,7 +67,7 @@ import {
   textoConfirmarNoEs,
   type AccionSuscripcion,
 } from './textos';
-import { AccionPildora, BotonIcono, ESTILO_TITULO_PANTALLA, IconoFila } from '../../ui/componentes/Lista';
+import { AccionPildora, BotonIcono, IconoFila } from '../../ui/componentes/Lista';
 
 const HACER: Record<AccionSuscripcion, (ctx: Contexto, comercio: string) => unknown> = {
   compromiso: convertirEnCompromiso,
@@ -97,7 +98,7 @@ export function PantallaSuscripciones({ alVolver }: { alVolver?: () => void }) {
     <Pantalla
       testID="pantalla-suscripciones"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
       {alVolver ? (
         <Boton
@@ -109,24 +110,14 @@ export function PantallaSuscripciones({ alVolver }: { alVolver?: () => void }) {
           pista={PISTA_VOLVER}
         />
       ) : null}
-      <Texto
-        testID="suscripciones-titulo"
-        variante="titulo"
-        accessibilityRole="header"
-        accessibilityLabel={TITULO_PANTALLA}
-        style={ESTILO_TITULO_PANTALLA}
-      >
-        {TITULO_PANTALLA}
-      </Texto>
-      {v.textoResumen ? (
-        <Texto
-          variante="subtitulo"
-          testID="suscripciones-resumen"
-          accessibilityLabel={etiquetaAccesibleResumenSuscripciones(v.textoResumen)}
-        >
-          {v.textoResumen}
-        </Texto>
-      ) : (
+      <PlacaDetalle
+        titulo={TITULO_PANTALLA}
+        testIDTitulo="suscripciones-titulo"
+        bajada={v.textoResumen}
+        testIDBajada="suscripciones-resumen"
+        {...(v.textoResumen ? { bajadaHablada: etiquetaAccesibleResumenSuscripciones(v.textoResumen) } : {})}
+      />
+      {v.textoResumen ? null : (
         <EstadoVacio
           icono="repetir"
           texto={TEXTO_SUSCRIPCIONES_VACIO}

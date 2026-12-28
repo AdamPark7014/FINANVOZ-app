@@ -12,7 +12,7 @@ export default function CompartidosRuta() {
   const router = useRouter();
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <ProveedorCompartido deps={dependenciasCompartidoExpo()}>
         <PantallaCompartidos
           alAbrirGrupo={(id) => router.push({ pathname: '/compartido/[id]', params: { id } })}

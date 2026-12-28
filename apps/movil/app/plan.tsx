@@ -5,7 +5,7 @@ import { BarraNativa } from '../src/ui/navegacion';
 export default function Plan() {
   return (
     <>
-      <BarraNativa salida="/hoy" />
+      <BarraNativa salida="/hoy" placa />
       <PantallaPlan />
     </>
   );

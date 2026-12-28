@@ -8,7 +8,7 @@ export default function DetallePersonaRuta() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <ProveedorAvisos>
         <PantallaPersona key={id} personaId={String(id)} />
       </ProveedorAvisos>

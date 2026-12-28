@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Boton, Texto } from '../../ui';
 import { anunciar } from '../../ui/anunciar';
+import { PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { ETIQUETA_VOLVER, PISTA_VOLVER_CUENTAS } from './textos';
 import { ESTILO_TITULO_PANTALLA } from '../../ui/componentes/Lista';
 
@@ -10,6 +11,7 @@ export function Encabezado({
   alVolver,
   testID,
   pistaVolver = PISTA_VOLVER_CUENTAS,
+  placa,
   children,
 }: {
   titulo: string;
@@ -17,6 +19,8 @@ export function Encabezado({
   alVolver?: () => void;
   testID: string;
   pistaVolver?: string;
+  /** El título va sobre la placa oscura (la ruta usa `BarraNativa placa`) y `children` queda dentro de ella. */
+  placa?: true | { bajada?: string | null; bajadaHablada?: string; marca?: ReactNode };
   children?: ReactNode;
 }) {
   return (
@@ -31,15 +35,28 @@ export function Encabezado({
           alPresionar={alVolver}
         />
       ) : null}
-      <Texto
-        variante="titulo"
-        testID={`${testID}-titulo`}
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
-      >
-        {titulo}
-      </Texto>
-      {children}
+      {placa ? (
+        <PlacaDetalle
+          titulo={titulo}
+          testIDTitulo={`${testID}-titulo`}
+          testIDBajada={`${testID}-subtitulo`}
+          {...(placa === true ? {} : placa)}
+        >
+          {children}
+        </PlacaDetalle>
+      ) : (
+        <>
+          <Texto
+            variante="titulo"
+            testID={`${testID}-titulo`}
+            accessibilityRole="header"
+            style={ESTILO_TITULO_PANTALLA}
+          >
+            {titulo}
+          </Texto>
+          {children}
+        </>
+      )}
     </>
   );
 }

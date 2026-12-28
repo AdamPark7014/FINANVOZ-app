@@ -19,6 +19,7 @@ import {
   CampoMonto,
   Cifra,
   espacio,
+  heroeDia,
   etiquetaHablada,
   hitSlopTactil,
   OBJETIVO_TACTIL_MIN,
@@ -72,7 +73,8 @@ import {
   TITULO_RECORDATORIO_COBRO,
   TITULO_YA_ME_PAGO,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA, Grupo, Inicial } from '../../ui/componentes/Lista';
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
+import { Grupo, Inicial } from '../../ui/componentes/Lista';
 import { capitalizar } from '../onboarding/pagos-fijos';
 
 /** Abre la hoja de compartir del sistema con el mensaje (WhatsApp, SMS, lo que elijas). */
@@ -139,6 +141,7 @@ function Detalle({
 }) {
   const { ctx } = useSesion();
   const d = useVista((c) => detallePersona(c, personaId));
+  const h = heroeDia[useTema().esquema];
   const avisarRegistro = useAvisoRegistro();
   const [panel, setPanel] = useState<Panel>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -160,7 +163,7 @@ function Detalle({
     <Pantalla
       testID="pantalla-persona"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
       {alVolver ? (
         <Boton
@@ -172,46 +175,41 @@ function Detalle({
           pista={PISTA_VOLVER}
         />
       ) : null}
-      <Texto
-        variante="titulo"
-        testID="persona-nombre"
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
+      <PlacaDetalle
+        titulo={d.nombre}
+        testIDTitulo="persona-nombre"
+        marca={<Inicial nombre={d.nombre} tamano={48} />}
       >
-        {d.nombre}
-      </Texto>
-      <Tarjeta>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.l }}>
-          <Inicial nombre={d.nombre} tamano={56} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Texto
-              variante={d.saldo !== 0 ? 'etiqueta' : 'cuerpoFuerte'}
-              {...(d.saldo !== 0 ? OCULTAR_ETIQUETA_VISIBLE : {})}
-              testID="persona-saldo-etiqueta"
-            >
-              {etiquetaSaldoPersona(d.saldo)}
-            </Texto>
-            {d.saldo !== 0 ? (
-              <Cifra
-                centavos={Math.abs(d.saldo)}
-                tamano="grande"
-                contexto={etiquetaSaldoPersona(d.saldo)}
-                testID="persona-saldo"
-              />
-            ) : null}
-          </View>
-        </View>
-        {d.saldo > 0 ? (
+        <View style={{ gap: espacio.xs }}>
           <Texto
-            variante="secundario"
-            tono="secundario"
-            testID="persona-tip-te-deben"
-            accessibilityLiveRegion="polite"
+            variante={d.saldo !== 0 ? 'etiqueta' : 'cuerpoFuerte'}
+            {...(d.saldo !== 0 ? OCULTAR_ETIQUETA_VISIBLE : {})}
+            testID="persona-saldo-etiqueta"
+            style={{ color: d.saldo !== 0 ? h.textoSecundario : h.texto }}
           >
-            {TIP_SALDO_TE_DEBEN}
+            {etiquetaSaldoPersona(d.saldo)}
           </Texto>
-        ) : null}
-      </Tarjeta>
+          {d.saldo !== 0 ? (
+            <Cifra
+              centavos={Math.abs(d.saldo)}
+              tamano="heroe"
+              contexto={etiquetaSaldoPersona(d.saldo)}
+              testID="persona-saldo"
+              style={{ color: h.texto, fontWeight: '300', letterSpacing: -1 }}
+            />
+          ) : null}
+          {d.saldo > 0 ? (
+            <Texto
+              variante="secundario"
+              testID="persona-tip-te-deben"
+              accessibilityLiveRegion="polite"
+              style={{ color: h.textoSecundario }}
+            >
+              {TIP_SALDO_TE_DEBEN}
+            </Texto>
+          ) : null}
+        </View>
+      </PlacaDetalle>
 
       {d.saldo > 0 ? (
         <View style={{ gap: espacio.s }}>

@@ -1,3 +1,4 @@
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useCompartido } from '../../compartido/ProveedorCompartido';
@@ -63,7 +64,6 @@ import {
   textoRegistroPagoSaldar,
   TITULO_LO_COMPARTIDO,
 } from './textos';
-import { ESTILO_TITULO_PANTALLA } from '../../ui/componentes/Lista';
 
 type Panel = 'ninguno' | 'agregar' | 'saldar' | 'codigo' | 'revincular' | 'salir';
 
@@ -246,7 +246,7 @@ function GrupoCompartido({ grupoId, alVolver }: { grupoId: string; alVolver?: ()
     <Pantalla
       testID="pantalla-grupo-compartido"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
       {alVolver ? (
         <Boton
@@ -258,17 +258,13 @@ function GrupoCompartido({ grupoId, alVolver }: { grupoId: string; alVolver?: ()
           alPresionar={alVolver}
         />
       ) : null}
-      <Texto
-        variante="titulo"
-        testID="grupo-titulo"
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
-      >
-        {g.nombre}
-      </Texto>
-      <Texto variante="subtitulo" testID="grupo-saldo" accessibilityLabel={etiquetaHablada(g.saldo.texto)}>
-        {g.saldo.texto}
-      </Texto>
+      <PlacaDetalle
+        titulo={g.nombre}
+        testIDTitulo="grupo-titulo"
+        bajada={g.saldo.texto}
+        bajadaHablada={etiquetaHablada(g.saldo.texto)}
+        testIDBajada="grupo-saldo"
+      />
       {g.avisoCierre ? (
         <Texto
           variante="cuerpo"

@@ -9,15 +9,15 @@ import {
   Cifra,
   espacio,
   EstadoVacio,
-  Icono,
+  heroeDia,
   Pantalla,
-  radio,
   Tarjeta,
   Texto,
   useTema,
   type NombreIcono,
 } from '../../ui';
 import { capitalizar, describirRegla } from '../onboarding/pagos-fijos';
+import { CONTENIDO_CON_PLACA, MarcaPlaca, RenglonPlaca } from '../navegacion/PlacaDetalle';
 import { conAnuncio, Encabezado, MensajeEnLinea } from './Encabezado';
 import {
   BTN_CAMBIAR_MONTO,
@@ -70,7 +70,7 @@ export function PantallaDetallePagoFijo({
 }) {
   const { ctx, refrescar } = useSesion();
   const p = useVista((x) => detallePagoFijo(x, programadoId));
-  const { c } = useTema();
+  const h = heroeDia[useTema().esquema];
   const [paso, setPaso] = useState<'ver' | 'monto' | 'quitar'>('ver');
   const [monto, setMonto] = useState<Centavos | null>(null);
   const [mensaje, setMensajeBase] = useState<{ texto: string; error: boolean } | null>(null);
@@ -82,9 +82,14 @@ export function PantallaDetallePagoFijo({
       <Pantalla
         testID="pago-detalle"
         bordes={['top', 'left', 'right', 'bottom']}
-        contenidoStyle={{ gap: espacio.xl }}
+        contenidoStyle={CONTENIDO_CON_PLACA}
       >
-        <Encabezado titulo={TITULO_PAGOS_FIJOS} {...(alVolver ? { alVolver } : {})} testID="pago-detalle" />
+        <Encabezado
+          placa
+          titulo={TITULO_PAGOS_FIJOS}
+          {...(alVolver ? { alVolver } : {})}
+          testID="pago-detalle"
+        />
         <EstadoVacio texto={TEXTO_PAGO_NO_ENCONTRADO} testID="pago-detalle-no-encontrado" />
       </Pantalla>
     );
@@ -141,53 +146,49 @@ export function PantallaDetallePagoFijo({
     <Pantalla
       testID="pago-detalle"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
-      <Encabezado titulo={titulo} {...(alVolver ? { alVolver } : {})} testID="pago-detalle" />
-      <Tarjeta testID="pago-detalle-resumen">
-        <Texto
-          variante="etiqueta"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          {ETIQUETA_MONTO_PAGO}
-        </Texto>
-        <Cifra
-          centavos={p.monto}
-          tamano="heroe"
-          contexto={`${titulo}, apartas`}
-          testID="pago-detalle-monto"
-          style={{ fontWeight: '300', letterSpacing: -1 }}
-        />
-        {p.variable ? (
-          <Texto variante="secundario" tono="secundario">
-            {TEXTO_MONTO_VARIABLE}
-          </Texto>
-        ) : null}
-        <View
-          style={{
-            gap: espacio.s,
-            padding: espacio.m,
-            borderRadius: radio.m,
-            backgroundColor: c.fondo,
-            marginTop: espacio.xs,
-          }}
-        >
-          {detalles.map(([icono, d]) => (
-            <View key={d} style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
-              <Icono nombre={icono} color={c.textoSecundario} tamano={16} />
-              <Texto variante="cuerpo" style={{ flex: 1 }}>
-                {d}
+      <Encabezado
+        placa={{ marca: <MarcaPlaca icono="calendario" familia="casa" /> }}
+        titulo={titulo}
+        {...(alVolver ? { alVolver } : {})}
+        testID="pago-detalle"
+      >
+        <View testID="pago-detalle-resumen" style={{ gap: espacio.l }}>
+          <View>
+            <Texto
+              variante="etiqueta"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{ color: h.textoSecundario }}
+            >
+              {ETIQUETA_MONTO_PAGO}
+            </Texto>
+            <Cifra
+              centavos={p.monto}
+              tamano="heroe"
+              contexto={`${titulo}, apartas`}
+              testID="pago-detalle-monto"
+              style={{ color: h.texto, fontWeight: '300', letterSpacing: -1 }}
+            />
+            {p.variable ? (
+              <Texto variante="secundario" style={{ color: h.textoSecundario }}>
+                {TEXTO_MONTO_VARIABLE}
               </Texto>
-            </View>
-          ))}
+            ) : null}
+          </View>
+          <View style={{ gap: espacio.s }}>
+            {detalles.map(([icono, d]) => (
+              <RenglonPlaca key={d} icono={icono} texto={d} />
+            ))}
+          </View>
         </View>
-        <MensajeEnLinea
-          texto={mensaje?.texto ?? null}
-          error={mensaje?.error ?? false}
-          testID="pago-detalle-mensaje"
-        />
-      </Tarjeta>
+      </Encabezado>
+      <MensajeEnLinea
+        texto={mensaje?.texto ?? null}
+        error={mensaje?.error ?? false}
+        testID="pago-detalle-mensaje"
+      />
 
       {otra ? (
         <Tarjeta testID="pago-detalle-otra-pantalla">

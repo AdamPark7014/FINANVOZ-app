@@ -10,7 +10,7 @@ export default function DetalleTarjetaRuta() {
   const { id, pagar } = useLocalSearchParams<{ id: string; pagar?: string }>();
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <ProveedorAvisos>
         <PantallaTarjeta
           key={id}

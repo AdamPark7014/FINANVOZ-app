@@ -1,24 +1,12 @@
 import type { Centavos } from '@cartera/core';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { corregirSaldoCuenta, detalleCuentaPropia } from '../../servicios';
+import { corregirSaldoCuenta, detalleCuentaPropia, listarMovimientos } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import {
-  Boton,
-  CampoMonto,
-  Cifra,
-  coloresCuenta,
-  espacio,
-  EstadoVacio,
-  Icono,
-  Pantalla,
-  radio,
-  sombra,
-  Tarjeta,
-  Texto,
-  useTema,
-} from '../../ui';
+import { Boton, CampoMonto, Cifra, espacio, EstadoVacio, heroeDia, Pantalla, Texto, useTema } from '../../ui';
 import { etiquetaContarEnCuenta, TITULO as TITULO_CONTAR_EFECTIVO } from '../arqueo/textos';
+import { UltimosMovimientos } from '../asistente/UltimosMovimientos';
+import { CONTENIDO_CON_PLACA, MarcaPlaca } from '../navegacion/PlacaDetalle';
 import { conAnuncio, Encabezado, MensajeEnLinea } from './Encabezado';
 import {
   AYUDA_SALDO_REAL,
@@ -40,7 +28,11 @@ import {
   SUBTITULO_DETALLE,
   TEXTO_CUENTA_NO_ENCONTRADA,
   TEXTO_EFECTIVO_SE_CUENTA,
+  TITULO_ULTIMOS,
 } from './textos';
+
+/** Cuántos movimientos se ven sin salir de la cuenta. */
+const ULTIMOS = 6;
 
 /**
  * Detalle de una cuenta de Tienes (`02 §11`): saldo, «Corregir saldo» (débito, billetera y ahorro: una
@@ -50,16 +42,22 @@ export function PantallaDetalleCuenta({
   cuentaId,
   alVolver,
   alVerMovimientos,
+  alVerMovimiento,
   alContarEfectivo,
 }: {
   cuentaId: string;
   /** Si no se pasa, la ruta usa la barra nativa (`PLAN-UX` 3.3). */
   alVolver?: () => void;
   alVerMovimientos: (cuentaId: string) => void;
+  /** Abre un movimiento; sin él no se enseñan los últimos. */
+  alVerMovimiento?: (transaccionId: string) => void;
   alContarEfectivo?: (cuentaId: string) => void;
 }) {
   const { ctx, refrescar } = useSesion();
+  const h = heroeDia[useTema().esquema];
   const c = useVista((x) => detalleCuentaPropia(x, cuentaId));
+  const ultimos = useVista((x) => listarMovimientos(x, { cuentaId, limite: ULTIMOS }));
+  const hoy = useVista((x) => x.reloj.hoy());
   const [corrigiendo, setCorrigiendo] = useState(false);
   const [saldoReal, setSaldoReal] = useState<Centavos | null>(null);
   const [mensaje, setMensajeBase] = useState<{ texto: string; error: boolean } | null>(null);
@@ -71,9 +69,14 @@ export function PantallaDetalleCuenta({
       <Pantalla
         testID="cuenta-detalle"
         bordes={['top', 'left', 'right', 'bottom']}
-        contenidoStyle={{ gap: espacio.xl }}
+        contenidoStyle={CONTENIDO_CON_PLACA}
       >
-        <Encabezado titulo={ETIQUETA_TIENES} {...(alVolver ? { alVolver } : {})} testID="cuenta-detalle" />
+        <Encabezado
+          placa
+          titulo={ETIQUETA_TIENES}
+          {...(alVolver ? { alVolver } : {})}
+          testID="cuenta-detalle"
+        />
         <EstadoVacio texto={TEXTO_CUENTA_NO_ENCONTRADA} testID="cuenta-detalle-no-encontrada" />
       </Pantalla>
     );
@@ -104,29 +107,48 @@ export function PantallaDetalleCuenta({
     <Pantalla
       testID="cuenta-detalle"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
     >
-      <Encabezado titulo={c.nombre} {...(alVolver ? { alVolver } : {})} testID="cuenta-detalle">
-        {subtitulo.length > 0 ? (
+      <Encabezado
+        placa={{
+          bajada: subtitulo.join(' · ') || null,
+          bajadaHablada: [
+            SUBTITULO_DETALLE[c.subtipo] ?? '',
+            c.ultimos4 ? etiquetaTerminacionHablada(c.ultimos4) : '',
+          ]
+            .filter((x) => x !== '')
+            .join('. '),
+          marca: (
+            <MarcaPlaca
+              icono={c.subtipo === 'efectivo' ? 'billete' : 'banco'}
+              familia={c.subtipo === 'efectivo' ? 'super' : 'transporte'}
+            />
+          ),
+        }}
+        titulo={c.nombre}
+        {...(alVolver ? { alVolver } : {})}
+        testID="cuenta-detalle"
+      >
+        <View testID="cuenta-detalle-placa">
           <Texto
-            variante="secundario"
-            tono="secundario"
-            testID="cuenta-detalle-subtitulo"
-            accessibilityLabel={[
-              SUBTITULO_DETALLE[c.subtipo] ?? '',
-              c.ultimos4 ? etiquetaTerminacionHablada(c.ultimos4) : '',
-            ]
-              .filter((x) => x !== '')
-              .join('. ')}
+            variante="etiqueta"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={{ color: h.textoSecundario }}
           >
-            {subtitulo.join(' · ')}
+            {ETIQUETA_TIENES}
           </Texto>
-        ) : null}
+          <Cifra
+            centavos={c.saldo}
+            tamano="heroe"
+            contexto={`En ${c.nombre} tienes`}
+            testID="cuenta-detalle-saldo"
+            style={{ color: h.texto, fontWeight: '300', letterSpacing: -1 }}
+          />
+        </View>
       </Encabezado>
 
-      <PlacaSaldo efectivo={c.subtipo === 'efectivo'} centavos={c.saldo} nombre={c.nombre} />
-
-      <Tarjeta testID="cuenta-detalle-saldo-tarjeta">
+      <View testID="cuenta-detalle-saldo-tarjeta" style={{ gap: espacio.s }}>
         {c.corregible ? (
           corrigiendo ? (
             <View style={{ gap: espacio.s }}>
@@ -188,7 +210,16 @@ export function PantallaDetalleCuenta({
           error={mensaje?.error ?? false}
           testID="cuenta-detalle-mensaje"
         />
-      </Tarjeta>
+      </View>
+
+      {ultimos.length > 0 && alVerMovimiento ? (
+        <View testID="cuenta-detalle-ultimos" style={{ gap: espacio.xs }}>
+          <Texto variante="subtitulo" accessibilityRole="header">
+            {TITULO_ULTIMOS}
+          </Texto>
+          <UltimosMovimientos dias={ultimos} hoy={hoy} alAbrir={alVerMovimiento} />
+        </View>
+      ) : null}
 
       <Boton
         testID="cuenta-detalle-movimientos"
@@ -198,64 +229,5 @@ export function PantallaDetalleCuenta({
         alPresionar={() => alVerMovimientos(c.id)}
       />
     </Pantalla>
-  );
-}
-
-/** La placa del saldo con el color de la cuenta (efectivo menta, débito azul; `D6`), con el anillo de adorno. */
-function PlacaSaldo({
-  efectivo,
-  centavos,
-  nombre,
-}: {
-  efectivo: boolean;
-  centavos: Centavos;
-  nombre: string;
-}) {
-  const { esquema } = useTema();
-  const p = coloresCuenta[esquema][efectivo ? 'efectivo' : 'debito'];
-  return (
-    <View
-      testID="cuenta-detalle-placa"
-      style={{
-        backgroundColor: p.fondo,
-        borderRadius: radio.xl,
-        padding: espacio.xl,
-        gap: espacio.s,
-        overflow: 'hidden',
-        ...sombra.tarjeta[esquema],
-      }}
-    >
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          position: 'absolute',
-          right: -60,
-          top: -60,
-          width: 200,
-          height: 200,
-          borderRadius: 100,
-          borderWidth: 28,
-          borderColor: p.adorno,
-        }}
-      />
-      <View
-        style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Icono nombre={efectivo ? 'billete' : 'banco'} color={p.textoSecundario} tamano={18} grosor={2} />
-        <Texto variante="etiqueta" style={{ color: p.textoSecundario }}>
-          {ETIQUETA_TIENES}
-        </Texto>
-      </View>
-      <Cifra
-        centavos={centavos}
-        tamano="heroe"
-        contexto={`En ${nombre} tienes`}
-        testID="cuenta-detalle-saldo"
-        style={{ color: p.texto, fontWeight: '300', letterSpacing: -1 }}
-      />
-    </View>
   );
 }

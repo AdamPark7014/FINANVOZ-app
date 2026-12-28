@@ -13,7 +13,7 @@ export default function Arqueo() {
   const [inicial] = useState(() => tomarPrellenado('arqueo')?.efectivoReal ?? tomarEfectivoPendiente());
   return (
     <>
-      <BarraNativa salida="/hoy" />
+      <BarraNativa salida="/hoy" placa />
       <PantallaArqueo
         {...(typeof cuenta === 'string' && cuenta !== '' ? { cuentaId: cuenta } : {})}
         {...(inicial !== null ? { efectivoInicial: inicial } : {})}
