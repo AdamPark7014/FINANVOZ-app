@@ -71,6 +71,7 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Fase 4: «Seguir la plática» (Ajustes › Voz, apagada por omisión). Fase 7: reportes en PDF y Excel armados en el teléfono, y repartir un gasto entre categorías. Fase 8: «¿qué pasa si…?» con sueldo, un pago, el gasto diario o un crédito. Todo también por voz y sin internet (`06 §9.7–9.9`).
 - Fase 7 también: notas y etiquetas (`0007_notas`, solo agrega tablas y un índice), que siguen puestas al corregir un movimiento.
 - Fase 9: importar el CSV del banco sin duplicar (`07 §8.1`); probado con archivos escritos a mano, faltan muestras reales de cada banco.
+- Fase 8: «Lo que veo» avisa si el dinero no alcanza en 30 días (dicho como estimación) y si una suscripción subió de precio.
 - El PDF se revisó a ojo y el Excel se abrió con openpyxl. Lo de voz se probó con micrófono simulado: falta un teléfono real. Reportes, reparto y simulador todavía no tienen pantalla; sus datos están en `docs/12-CONTRATO-PANTALLAS.md`.
 - La prueba de velocidad `rendimiento.test.ts` falla por poco con la PC saturada (61 ms contra 50; 100.3 contra 100) y se queda sin tocar: hay que verla pasar en GitHub.
 - Paridad: Web no aplica; API sin cambios; Android e iOS comparten el código. Referencias: ninguna aplica (formatos PDF y OOXML escritos a mano, sin dependencia nueva).

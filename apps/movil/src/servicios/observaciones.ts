@@ -19,12 +19,14 @@ import { esquema } from '@cartera/datos';
 import { exigirConsentimiento } from '../privacidad/consentimiento';
 import { procesarApertura } from './apertura';
 import type { Contexto } from './contexto';
-import { etiquetaFecha } from './formato';
+import { etiquetaDiaMes, etiquetaFecha } from './formato';
 import { inicioUso, transaccionesHistorial } from './historial';
 import { calcularLibre, type CalculoLibre } from './hoy';
 import type { FiltroMovimientos } from './movimientos';
 import { escribirAjuste, leerAjuste } from './preferencias';
+import { pronosticar } from './planeacion';
 import { listarPresupuestos } from './presupuestos';
+import { nombreVisible } from './suscripciones';
 
 const { asiento, cuenta, suscripcion, transaccionVigente: tv } = esquema;
 
@@ -55,12 +57,18 @@ export const DOBLE_MAX_MS = 2 * 60 * 60 * 1000;
 export const RITMO_BRECHA_MIN = 25;
 /** Suscripciones del mes: ≥ 2 detectadas con cargo este mes. */
 export const SUSCRIPCIONES_MIN = 2;
+/** Pronóstico: días que se miran hacia delante. */
+export const PRONOSTICO_DIAS = 30;
+/** Suscripción que subió: último cargo de los últimos 30 días, ≥ 5 % y ≥ $10 más que el anterior. */
+export const AUMENTO_DIAS = 30;
+export const AUMENTO_MIN_PORCENTAJE = 5;
+export const AUMENTO_MIN_DIFERENCIA: Centavos = 1_000;
 /** "Ya lo vi" se recuerda 90 días (ninguna clave vive más que eso). */
 const DIAS_VISTAS = 90;
 
 const CLAVE_VISTAS = 'observaciones_vistas';
 const Vistas = z.record(z.string(), z.string());
-const PREFIJOS = /^(comparativa|inusual|doble|ritmo|suscripciones|presupuesto):/;
+const PREFIJOS = /^(comparativa|inusual|doble|ritmo|suscripciones|presupuesto|pronostico|aumento):/;
 
 /** Periodo del que habla una observación: desde el último ingreso recibido o desde el día 1 del mes. */
 export interface PeriodoObservacion {
@@ -76,7 +84,7 @@ interface Base {
   readonly cifra: Centavos;
   /** "Ver movimientos" con este filtro; `null` cuando no aplica. */
   readonly filtro: FiltroMovimientos | null;
-  /** 6 = presupuesto, 5 = cargo doble … 1 = suscripciones; en empate gana la cifra mayor. */
+  /** 7 = pronóstico, 6 = presupuesto, 5 = cargo doble, 4 = inusual y aumento … 1 = suscripciones; en empate gana la cifra mayor. */
   readonly relevancia: number;
 }
 
@@ -143,6 +151,22 @@ export type Observacion =
       readonly tope: Centavos;
       /** Negativo si ya se pasó. */
       readonly restante: Centavos;
+    })
+  | (Base & {
+      readonly tipo: 'pronostico';
+      /** Primer día en que el dinero no alcanza, en el escenario base (E20). */
+      readonly fecha: PlainDate;
+      /** "14 ene" */
+      readonly etiquetaFecha: string;
+      /** Lo que faltaría ese día. */
+      readonly faltante: Centavos;
+    })
+  | (Base & {
+      readonly tipo: 'aumento';
+      readonly transaccionId: string;
+      readonly nombre: string;
+      readonly anterior: Centavos;
+      readonly actual: Centavos;
     });
 
 // ——— Lectura del libro ———
@@ -489,12 +513,9 @@ function ritmo(ctx: Contexto, c: CalculoLibre, periodo: PeriodoActual, inicio: P
   ];
 }
 
-/**
- * 5. Suscripciones del mes: cargos del mes en curso de las suscripciones que E14 ya detectó (tabla
- * `suscripcion`, sin "Ya la cancelé" ni "No es suscripción"). No corre E14: lo hace la tarea diaria (`03 §7`).
- */
-function suscripcionesDelMes(ctx: Contexto, gastos: readonly GastoSimple[], hoy: PlainDate): Observacion[] {
-  const detectadas = new Set(
+/** Comercios de las suscripciones que E14 ya detectó y siguen vivas. */
+function suscripcionesDetectadas(ctx: Contexto): ReadonlySet<string> {
+  return new Set(
     ctx.db
       .select({ comercio: suscripcion.comercioNormalizado })
       .from(suscripcion)
@@ -502,6 +523,14 @@ function suscripcionesDelMes(ctx: Contexto, gastos: readonly GastoSimple[], hoy:
       .all()
       .map((f) => f.comercio),
   );
+}
+
+/**
+ * 5. Suscripciones del mes: cargos del mes en curso de las suscripciones que E14 ya detectó (tabla
+ * `suscripcion`, sin "Ya la cancelé" ni "No es suscripción"). No corre E14: lo hace la tarea diaria (`03 §7`).
+ */
+function suscripcionesDelMes(ctx: Contexto, gastos: readonly GastoSimple[], hoy: PlainDate): Observacion[] {
+  const detectadas = suscripcionesDetectadas(ctx);
   if (detectadas.size < SUSCRIPCIONES_MIN) return [];
   const { anio, mes } = partes(hoy);
   const inicioMes = conDia(anio, mes, 1);
@@ -565,6 +594,72 @@ function presupuestosEnRiesgo(ctx: Contexto): Observacion[] {
   );
 }
 
+/**
+ * 7. El dinero no alcanza en los próximos 30 días, en el escenario base del pronóstico (E20). Es una estimación:
+ * solo sale con un ingreso que defina horizonte y al menos cuatro semanas de gastos. Con el libre ya negativo no
+ * sale, porque Hoy ya lo dice.
+ */
+function pronosticoCorto(ctx: Contexto, c: CalculoLibre, periodo: PeriodoActual): Observacion[] {
+  if (periodo.concepto === null || c.h.estado !== 'normal' || c.r.libre < 0) return [];
+  const p = pronosticar(ctx, PRONOSTICO_DIAS);
+  const fecha = p.escenarios.base.primer_negativo;
+  if (!p.suficiente || fecha === null) return [];
+  const faltante = -(p.escenarios.base.serie[diferenciaDias(p.hoy, fecha)] ?? 0);
+  if (faltante <= 0) return [];
+  return [
+    {
+      tipo: 'pronostico',
+      clave: `pronostico:${periodo.inicio}`,
+      cifra: faltante,
+      relevancia: 7,
+      filtro: null,
+      fecha,
+      etiquetaFecha: etiquetaDiaMes(fecha),
+      faltante,
+    },
+  ];
+}
+
+/** 8. Una suscripción detectada (E14) cuyo último cargo salió más caro que el anterior. */
+function suscripcionQueSubio(ctx: Contexto, gastos: readonly GastoSimple[], hoy: PlainDate): Observacion[] {
+  const detectadas = suscripcionesDetectadas(ctx);
+  if (detectadas.size === 0) return [];
+  const cargos = new Map<string, GastoSimple[]>();
+  for (const g of gastos) {
+    if (g.comercio === null || g.porRevisar || g.estimada) continue;
+    const comercio = normalizarComercio(g.comercio);
+    if (detectadas.has(comercio)) cargos.set(comercio, [...(cargos.get(comercio) ?? []), g]);
+  }
+  const desde = sumarDias(hoy, -(AUMENTO_DIAS - 1));
+  return [...cargos].flatMap(([comercio, lista]) => {
+    const actual = lista[lista.length - 1];
+    const anterior = lista[lista.length - 2];
+    // Dos cargos del mismo día no son dos periodos.
+    if (!actual || !anterior || actual.fecha < desde || actual.fecha === anterior.fecha) return [];
+    const diferencia = actual.monto - anterior.monto;
+    if (diferencia < AUMENTO_MIN_DIFERENCIA) return [];
+    if (diferencia * 100 < AUMENTO_MIN_PORCENTAJE * anterior.monto) return [];
+    return [
+      {
+        tipo: 'aumento' as const,
+        clave: `aumento:${actual.id}`,
+        cifra: actual.monto,
+        relevancia: 4,
+        filtro: {
+          desde: anterior.fecha,
+          hasta: hoy,
+          soloGastos: true,
+          ...(actual.slug ? { categorias: [actual.slug] } : {}),
+        },
+        transaccionId: actual.id,
+        nombre: nombreVisible(ctx, comercio),
+        anterior: anterior.monto,
+        actual: actual.monto,
+      },
+    ];
+  });
+}
+
 // ——— "Ya lo vi" ———
 
 /** Claves ya vistas con la fecha en que se ocultaron. */
@@ -604,9 +699,11 @@ export function obtenerObservaciones(ctx: Contexto): Observacion[] {
   const filas = filasGasto(ctx, desde, hoy);
   const gastos = gastosSimples(filas);
   const todas: Observacion[] = [
+    ...pronosticoCorto(ctx, c, periodo),
     ...presupuestosEnRiesgo(ctx),
     ...cargoDoble(ctx, gastos, hoy),
     ...inusual(gastos, hoy),
+    ...suscripcionQueSubio(ctx, gastos, hoy),
     ...ritmo(ctx, c, periodo, inicio),
     ...comparativa(filas, hoy, periodo, anterior, inicio),
     ...suscripcionesDelMes(ctx, gastos, hoy),

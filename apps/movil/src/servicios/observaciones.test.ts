@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ErrorDominio, type PlainDate } from '@cartera/core';
+import { diferenciaDias, ErrorDominio, sumarDias, type PlainDate } from '@cartera/core';
 import { fijarColchon } from './ajustes';
 import { registrarMovimiento } from './formulario';
 import { marcarExtraordinaria } from './historial';
@@ -13,6 +13,7 @@ import {
   observacionesVistas,
   type Observacion,
 } from './observaciones';
+import { pronosticar } from './planeacion';
 import { cargarEscenario } from './semilla';
 import { procesarSuscripciones, yaLaCancele } from './suscripciones';
 import { abrirPrueba, escenario } from './__pruebas__/base';
@@ -473,5 +474,61 @@ describe('observaciones · suscripciones del mes', () => {
     expect(buscar(obtenerObservaciones(b.ctx), 'suscripciones')).not.toBeNull();
     yaLaCancele(b.ctx, 'SPOTIFY');
     expect(buscar(obtenerObservaciones(b.ctx), 'suscripciones')).toBeNull();
+  });
+});
+
+describe('observaciones · una suscripción que subió', () => {
+  const con = (ultimo: number, hoy: PlainDate = '2026-10-20') => {
+    const l = libro({ conIngreso: false, inicio: '2026-07-01', hoy });
+    for (const f of ['2026-07-14', '2026-08-14', '2026-09-14'] as const) {
+      l.gasto(f, 21_900, 'suscripciones', { comercio: 'Netflix' });
+    }
+    procesarSuscripciones(l.ctx);
+    l.gasto('2026-10-14', ultimo, 'suscripciones', { comercio: 'Netflix' });
+    return buscar(obtenerObservaciones(l.ctx), 'aumento');
+  };
+
+  it('sale con el cargo anterior y el nuevo', () => {
+    expect(con(24_900)).toMatchObject({
+      nombre: 'Netflix',
+      anterior: 21_900,
+      actual: 24_900,
+      cifra: 24_900,
+      filtro: { desde: '2026-09-14', hasta: '2026-10-20', categorias: ['suscripciones'] },
+    });
+  });
+
+  it('no sale si costó igual o menos, si subió menos de $10 o 5 %, ni con un cargo de hace más de 30 días', () => {
+    expect(con(21_900)).toBeNull();
+    expect(con(19_900)).toBeNull();
+    expect(con(22_800)).toBeNull();
+    expect(con(24_900, '2026-11-13')).toBeNull();
+  });
+});
+
+describe('observaciones · el dinero no alcanza en 30 días', () => {
+  const conGasto = (diario: number, desde = 1) => {
+    const l = libro({ hoy: '2026-10-11' });
+    for (let i = desde; i <= 39; i++) l.gasto(sumarDias('2026-09-01', i), diario, 'super');
+    return l;
+  };
+
+  it('dice cuándo y cuánto faltaría, igual que el pronóstico, y «Ya lo vi» la oculta en el periodo', () => {
+    const { ctx } = conGasto(76_000);
+    expect(calcularLibre(ctx).r.libre).toBeGreaterThanOrEqual(0);
+    const p = pronosticar(ctx, 30);
+    const fecha = p.escenarios.base.primer_negativo as PlainDate;
+    const o = buscar(obtenerObservaciones(ctx), 'pronostico');
+    expect(o).toMatchObject({ clave: 'pronostico:2026-09-30', fecha, filtro: null });
+    expect(o?.faltante).toBe(-(p.escenarios.base.serie[diferenciaDias(p.hoy, fecha)] as number));
+    marcarObservacionVista(ctx, o?.clave as string);
+    expect(buscar(obtenerObservaciones(ctx), 'pronostico')).toBeNull();
+  });
+
+  it('no sale si alcanza, ni con menos de cuatro semanas de gastos', () => {
+    expect(buscar(obtenerObservaciones(conGasto(10_000).ctx), 'pronostico')).toBeNull();
+    const pocos = libro({ hoy: '2026-10-11', inicio: '2026-09-25', ultimoRecibido: '2026-09-15' });
+    for (let i = 1; i <= 10; i++) pocos.gasto(sumarDias('2026-10-01', i - 1), 200_000, 'super');
+    expect(buscar(obtenerObservaciones(pocos.ctx), 'pronostico')).toBeNull();
   });
 });

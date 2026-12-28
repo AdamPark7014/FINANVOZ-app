@@ -37,6 +37,10 @@ export function textoObservacion(o: Observacion): string {
       return o.estado === 'excedido'
         ? `Te pasaste ${formatearCentavos(Math.abs(o.restante))} de tu presupuesto de ${o.nombre} (${formatearCentavos(o.tope)}).`
         : `Tu presupuesto de ${o.nombre} está por agotarse: te quedan ${formatearCentavos(o.restante)} de ${formatearCentavos(o.tope)}.`;
+    case 'pronostico':
+      return `Con lo que tienes anotado y lo que sueles gastar, hacia el ${o.etiquetaFecha} te faltarían ${formatearCentavos(o.faltante)}. Es una estimación.`;
+    case 'aumento':
+      return `${o.nombre} subió: antes ${formatearCentavos(o.anterior)}, ahora ${formatearCentavos(o.actual)}.`;
   }
 }
 
@@ -55,6 +59,10 @@ export function contextoCifraObservacion(o: Observacion): string {
       return 'Suscripciones este mes';
     case 'presupuesto':
       return `Gastado de tu presupuesto de ${o.nombre}`;
+    case 'pronostico':
+      return 'Te faltarían';
+    case 'aumento':
+      return `Último cargo de ${o.nombre}`;
   }
 }
 

@@ -97,6 +97,25 @@ const MUESTRAS: Observacion[] = [
     total: 34_800,
     cantidad: 2,
   },
+  {
+    ...base,
+    tipo: 'pronostico',
+    clave: 'pronostico:2026-09-30',
+    cifra: 85_000,
+    fecha: '2026-10-28',
+    etiquetaFecha: '28 oct',
+    faltante: 85_000,
+  },
+  {
+    ...base,
+    tipo: 'aumento',
+    clave: 'aumento:t9',
+    cifra: 24_900,
+    transaccionId: 't9',
+    nombre: 'Netflix',
+    anterior: 21_900,
+    actual: 24_900,
+  },
 ];
 
 /** Consejos, juicios, exclamaciones y tecnicismos (`02 §14`, `08 §1`). */
@@ -113,6 +132,8 @@ describe('principal/observaciones-textos · redacción (`02 §4.3`)', () => {
       'Hay dos gastos iguales de $80 («tacos») el mar 6.',
       'Va el 30 % de tu quincena y llevas el 55 % de lo libre ($2,340).',
       'Este mes van $348 en 2 suscripciones.',
+      'Con lo que tienes anotado y lo que sueles gastar, hacia el 28 oct te faltarían $850. Es una estimación.',
+      'Netflix subió: antes $219, ahora $249.',
     ]);
   });
 
@@ -149,6 +170,8 @@ describe('principal/observaciones-textos · redacción (`02 §4.3`)', () => {
       'Cargo repetido',
       'Gastado de lo libre',
       'Suscripciones este mes',
+      'Te faltarían',
+      'Último cargo de Netflix',
     ]);
   });
 });

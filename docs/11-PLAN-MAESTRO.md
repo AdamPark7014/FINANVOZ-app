@@ -84,7 +84,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 18 | Importar estados de cuenta en PDF y CFDI | Probada | `estados-cuenta.ts`, `packages/fiscal` |
 | 18 | Importar CSV del banco sin duplicar | Probada en Node; falta la pantalla y archivos reales de cada banco | `core/captura/csv.ts`, `servicios/importar.ts` |
 | 18 | Importar Excel y foto de ticket | Pendiente | Fase 9 |
-| 19 | Observaciones con explicación | Probada | `observaciones.ts`; falta ampliarlas (fase 8) |
+| 19 | Observaciones con explicación | Probada | `observaciones.ts`: ocho tipos, con el dinero que no alcanza en 30 días y la suscripción que subió |
 | 24 | Respuestas con tarjetas dentro de la plática | Implementada | `asistente/tipos.ts`; faltan las de lo nuevo |
 | 26 | Bienvenida conversada | Probada | `onboarding.ts` |
 | 28, 29 | Reglas automáticas y niveles de permiso | En desarrollo | Reglas de ingreso probadas (E23); lo demás, fase 9 |
@@ -105,11 +105,11 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 1 | Revisión automática en verde, modelo de amenazas, dependencias | En desarrollo |
 | 2 | E18 apartados, E19 presupuestos, E20 pronóstico, E21 patrimonio y autonomía, E22 deudas, E23 reglas | Probada en motores y servicios; las pantallas son del hilo de diseño |
 | 3 | Frases nuevas (`06 §9.6`) hechas: 174/174 en el teléfono, 169/176 en la nube con Haiku 5.5. Abrir pantallas, catálogo de acciones y memoria, en servicios. Falta la pantalla de memoria | Probada |
-| 4 | Conversación y voz: interrumpir, turnos continuos, estados completos | Pendiente |
+| 4 | Conversación y voz: interrumpir, turnos continuos, estados completos | Interrumpir y seguir la plática, listos; falta probar en un teléfono |
 | 5, 6, 12 | Diseño, pantallas y auditoría visual | Hilo de diseño |
-| 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Pendiente |
-| 8 | Simulador amplio y más observaciones | Pendiente |
-| 9 | Automatizaciones completas e importaciones | Pendiente |
+| 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Listo salvo adjuntos y monedas, que piden decisión |
+| 8 | Simulador amplio y más observaciones | Servicios y voz listos; falta la pantalla del simulador |
+| 9 | Automatizaciones completas e importaciones | CSV listo sin pantalla; faltan automatizaciones, Excel y tickets |
 | 10 | Rendimiento, accesibilidad, observabilidad | Pendiente |
 | 11 | Pruebas de punta a punta y auditoría de seguridad | Pendiente |
 | 13 | Documentación y preparación de salida | Pendiente; nada se publica sin el sí de Adam |
