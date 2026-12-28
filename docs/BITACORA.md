@@ -198,3 +198,9 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 
 - Corrida 52403574756: claro, letra grande y oscuro sin fallas; capturas de tienda en claro y oscuro completas; CI en verde. Los interruptores y la pista se ven bien.
 - Falta comprobar en un teléfono real: la voz (el emulador no trae reconocedor), la huella y el rendimiento. El recorrido de iPhone de este commit no se corrió.
+
+## 2026-12-28 23:58 UTC · iPhone: 8 de 9 recorridos y el plan al día (claude-code)
+
+- Corrida 52375483444 con la app de `665b9ed`: pasan 01, 02, 04, 05, 06, 07, 08 y 09. El 07 confirma en el simulador que el teclado ya no tapa «Continuar».
+- El 03 (Ajustes) falló por la prueba: buscaba «Datos de cobro» hacia abajo desde Respaldo y en el rediseño está arriba. Ahora sube primero; igual con Privacidad. **Falta verlo pasar.**
+- `11-PLAN-MAESTRO.md` decía «falta pantalla» en trece funciones que ya la tienen. Solo faltan tres: agregar un bien, una inversión o un préstamo; comparar las dos formas de pagar deudas; y el calendario con saldo.

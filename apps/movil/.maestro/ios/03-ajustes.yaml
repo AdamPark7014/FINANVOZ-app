@@ -137,7 +137,12 @@ tags:
     visible:
       id: ajustes
     timeout: 10000
-# Datos de cobro
+# Datos de cobro: está arriba, en «Tu dinero»; `tocar` solo busca hacia abajo y aquí la lista quedó en Respaldo
+- scrollUntilVisible:
+    element:
+      id: boton-editar-datos-cobro
+    direction: UP
+    timeout: 60000
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: boton-editar-datos-cobro } }
 - extendedWaitUntil:
     visible:
@@ -183,6 +188,12 @@ tags:
       id: ajustes
     timeout: 10000
 # Privacidad y «Revisar permisos en tu teléfono» (sale a Ajustes de iOS; va al final)
+# Privacidad también queda arriba de Ayuda y Términos
+- scrollUntilVisible:
+    element:
+      id: ajustes-privacidad
+    direction: UP
+    timeout: 60000
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-privacidad } }
 - extendedWaitUntil:
     visible:

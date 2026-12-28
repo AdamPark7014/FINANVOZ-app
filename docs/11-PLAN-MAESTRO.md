@@ -54,7 +54,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 |---|---|---|---|
 | 4 | Agente con herramientas de lectura | Probada | `packages/nlu/src/explicar`, `_shared/llm/*.test.ts` |
 | 4, 8 | Catálogo de herramientas de escritura (riesgo, confirmación, bitácora) | Probada | `servicios/acciones.ts` |
-| 4 | Memoria del agente que la persona ve y borra | Probada; falta pantalla | `servicios/memoria.ts` |
+| 4 | Memoria del agente que la persona ve y borra | Probada, con pantalla | `servicios/memoria.ts`, `app/memoria.tsx` |
 | 5 | Dictado parcial, nivel real, voz de respuesta | Probada | `apps/movil/src/voz`; sin validar en teléfono |
 | 5 | Conversación continua | Probada con micrófono simulado; sin validar en teléfono | `voz/useSeguirPlatica.ts`, Ajustes › Voz |
 | 5 | Interrumpir a Finanvoz | Un toque o el micrófono la callan; hablarle encima, pendiente: exige cancelar el eco y probarlo en teléfono | `voz/respuesta.ts` |
@@ -63,32 +63,32 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 6 | Abrir pantallas y filtrar por voz | Probada | `nlu/src/abrir.ts`, `asistente/abrir.ts` |
 | 7 | Libro inmutable e independiente de la IA | Probada | `packages/datos` |
 | 9 | Movimientos, búsqueda, corrección, duplicados | Probada | `servicios/movimientos.ts`, E9 |
-| 9 | Un gasto en varias categorías | Probada en Node, también por voz; falta la pantalla | `servicios/repartir.ts` |
-| 9 | Etiquetas y notas | Probada en Node, también por voz; falta la pantalla | `servicios/notas.ts`, migración 0007 |
-| 9 | Adjuntos (foto del ticket) | Probada en Node; faltan cámara y pantalla | `servicios/fotos.ts`, migración 0009, ADR-021 |
+| 9 | Un gasto en varias categorías | Probada, con pantalla y por voz | `servicios/repartir.ts`, `movimiento/RepartirGasto.tsx` |
+| 9 | Etiquetas y notas | Probada, con pantalla y por voz | `servicios/notas.ts`, migración 0007, `movimiento/FormularioNota.tsx` |
+| 9 | Adjuntos (foto del ticket) | Probada, con cámara y pantalla; sin verla en un teléfono | `servicios/fotos.ts`, migración 0009, ADR-021, `movimiento/CamaraTicket.tsx` |
 | 10 | Cuentas, efectivo, tarjetas, personas | Probada | `servicios/cuentas.ts` |
-| 10 | Patrimonio con bienes e inversiones | Probada; falta pantalla | `servicios/planeacion.ts` (E21) |
+| 10 | Patrimonio con bienes e inversiones | El total se ve en Cuentas; **falta dónde agregar un bien, una inversión o un préstamo** | `servicios/planeacion.ts` (E21), `cuentas/PlacaCuentas.tsx` |
 | 10 | Varias monedas | Decidido (ADR-022): se guarda su valor en pesos como patrimonio | Falta convertir solo con un tipo de cambio oficial |
 | 11 | Dinero libre explicable | Probada | E4 |
-| 11 | Presupuestos por periodo | Probada; falta pantalla | `servicios/presupuestos.ts` (E19) |
-| 11, 16 | Sobres y metas de ahorro (apartados virtuales) | Probada; falta pantalla | `servicios/apartados.ts` (E18) |
+| 11 | Presupuestos por periodo | Probada, con pantalla | `servicios/presupuestos.ts` (E19), `app/presupuestos` |
+| 11, 16 | Sobres y metas de ahorro (apartados virtuales) | Probada, con pantalla | `servicios/apartados.ts` (E18), `app/metas` |
 | 12 | Probabilidad de llegar a la quincena | Probada | E8 |
-| 12 | Pronóstico de 7 a 365 días con tres escenarios | Probada; falta pantalla | `servicios/planeacion.ts` (E20) |
+| 12 | Pronóstico de 7 a 365 días con tres escenarios | Probada, con pantalla | `servicios/planeacion.ts` (E20), `planear/PlacaPlan.tsx` |
 | 12 | Cuánto tiempo podrías vivir sin ingresos | Probada | `planear-voz.test.ts` (E21) |
 | 13 | Simular una compra | Probada | E8, `me-alcanza.ts` |
-| 13 | Simular ingreso, renta, crédito o gasto que cambia | Probada en Node, también por voz; falta la pantalla | `servicios/simular-cambios.ts` |
+| 13 | Simular ingreso, renta, crédito o gasto que cambia | Probada, con pantalla y por voz | `servicios/simular-cambios.ts`, `app/simulador.tsx` |
 | 14 | Tarjetas, cortes, meses, pago para no generar intereses | Probada | E5, E6 |
-| 14 | Préstamos: amortización, avalancha y bola de nieve | Probada; falta pantalla | `servicios/planeacion.ts` (E22) |
+| 14 | Préstamos: amortización, avalancha y bola de nieve | Probada, también por voz; **falta la pantalla que compara las dos formas de pagar** | `servicios/planeacion.ts` (E22) |
 | 15 | Suscripciones y aumentos | Probada | E14 |
-| 17 | Calendario con saldo proyectado | Probada; falta pantalla | `calendario` (E20) |
+| 17 | Calendario con saldo proyectado | Probada; **falta pantalla** | `calendario` (E20) |
 | 18 | Importar estados de cuenta en PDF y CFDI | Probada | `estados-cuenta.ts`, `packages/fiscal` |
-| 18 | Importar CSV o Excel del banco sin duplicar | Probada en Node; falta la pantalla y archivos reales de cada banco | `core/captura/csv.ts`, `servicios/importar.ts` |
+| 18 | Importar CSV o Excel del banco sin duplicar | Probada, con pantalla; faltan archivos reales de cada banco | `core/captura/csv.ts`, `servicios/importar.ts` |
 | 18 | Leer los datos de una foto de ticket | Pendiente | Fase 9: mandaría la foto a la IA; espera el sí de Adam |
 | 19 | Observaciones con explicación | Probada | `observaciones.ts`: nueve tipos, con el dinero que no alcanza en 30 días y la suscripción que subió |
 | 24 | Respuestas con tarjetas dentro de la plática | Implementada | `asistente/tipos.ts`; faltan las de lo nuevo |
 | 26 | Bienvenida conversada | Probada | `onboarding.ts` |
-| 28, 29 | Reglas automáticas y niveles de permiso | Probada en servicios y voz | Reglas de ingreso (E23), recordatorios y lista única para pausar o borrar (`servicios/recordatorios.ts`); avisos de presupuesto y pagos ya existían. Falta la pantalla. Lo que sobra la víspera del ingreso sale en «Lo que veo» |
-| 30 | Reportes PDF, CSV, Excel | Probada en Node; falta el botón en pantalla y verla en un teléfono | `apps/movil/src/reportes`, `privacidad/exportar.ts` |
+| 28, 29 | Reglas automáticas y niveles de permiso | Probada en servicios y voz | Reglas de ingreso (E23), recordatorios y lista única para pausar o borrar (`servicios/recordatorios.ts`); avisos de presupuesto y pagos ya existían. Pantalla: `app/automatizaciones.tsx`. Lo que sobra la víspera del ingreso sale en «Lo que veo» |
+| 30 | Reportes PDF, CSV, Excel | Probada, con pantalla (`app/reporte.tsx`); falta verla en un teléfono | `apps/movil/src/reportes`, `privacidad/exportar.ts` |
 | 31 | México: jerga, tandas, quincena | Probada | `fixtures/nlu`; aguinaldo en fase 8 |
 | 32 | Cifrado, aislamiento, idempotencia | Probada | Pruebas de seguridad por fila; modelo de amenazas en `13-SEGURIDAD.md` |
 | 33 | Proveedor de IA intercambiable | Probada | `_shared/nlu/proveedores.ts` |
@@ -103,13 +103,13 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 |---|---|---|
 | 0 | Auditoría, línea base, matriz, plan | Hecha con este documento |
 | 1 | Revisión automática en verde, modelo de amenazas, dependencias | En desarrollo |
-| 2 | E18 apartados, E19 presupuestos, E20 pronóstico, E21 patrimonio y autonomía, E22 deudas, E23 reglas | Probada en motores y servicios; las pantallas son del hilo de diseño |
-| 3 | Frases nuevas (`06 §9.6`) hechas: 174/174 en el teléfono, 169/176 en la nube con Haiku 5.5. Abrir pantallas, catálogo de acciones y memoria, en servicios. Falta la pantalla de memoria | Probada |
+| 2 | E18 apartados, E19 presupuestos, E20 pronóstico, E21 patrimonio y autonomía, E22 deudas, E23 reglas | Probada; faltan las pantallas de bienes, comparar deudas y calendario (hilo de diseño) |
+| 3 | Frases nuevas (`06 §9.6`) hechas: 174/174 en el teléfono, 169/176 en la nube con Haiku 5.5. Abrir pantallas, catálogo de acciones y memoria, con su pantalla | Probada |
 | 4 | Conversación y voz: interrumpir, turnos continuos, estados completos | Interrumpir y seguir la plática, listos; falta probar en un teléfono |
 | 5, 6, 12 | Diseño, pantallas y auditoría visual | Hilo de diseño |
-| 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Servicios listos; faltan pantallas y el tipo de cambio automático |
-| 8 | Simulador amplio y más observaciones | Servicios y voz listos; falta la pantalla del simulador |
-| 9 | Automatizaciones completas e importaciones | CSV y automatizaciones listos sin pantalla; falta la foto del ticket |
+| 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Listos con pantalla; falta el tipo de cambio automático |
+| 8 | Simulador amplio y más observaciones | Listos con pantalla y por voz |
+| 9 | Automatizaciones completas e importaciones | CSV y automatizaciones listos con pantalla; falta leer la foto del ticket |
 | 10 | Rendimiento, accesibilidad, observabilidad | En desarrollo: Movimientos y búsqueda con 25,000 movimientos, listos; falta medir en teléfono |
 | 11 | Pruebas de punta a punta y auditoría de seguridad | En desarrollo: almacenamiento del teléfono revisado; faltan servidor y controles restantes |
 | 13 | Documentación y preparación de salida | Pendiente; nada se publica sin el sí de Adam |
