@@ -27,7 +27,7 @@ def main() -> None:
 
     # Un aro suave a la derecha, fuera del centro (ahí Play pone el botón de reproducir si hay video).
     capa = Image.new("RGBA", (ANCHO * 2, ALTO * 2), (0, 0, 0, 0))
-    ImageDraw.Draw(capa).ellipse((1560, -520, 2560, 480), outline=(255, 255, 255, 34), width=120)
+    ImageDraw.Draw(capa).ellipse((1560, -520, 2560, 480), outline=(255, 255, 255, 16), width=120)
     lienzo.alpha_composite(capa.resize((ANCHO, ALTO), Image.Resampling.LANCZOS))
 
     icono = icono_redondeado(236)

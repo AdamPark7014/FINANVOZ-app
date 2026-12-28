@@ -21,9 +21,9 @@ RAIZ = Path(__file__).resolve().parents[2]
 MARCA = RAIZ / "assets" / "marca"
 
 # Colores de `assets/marca/README.md`.
-CLARO = (0x14, 0xA3, 0x7F)
-ACENTO = (0x0E, 0x8A, 0x6E)
-OSCURO = (0x0A, 0x6B, 0x57)
+CLARO = (0x0C, 0x75, 0x55)
+ACENTO = (0x0C, 0x75, 0x55)
+OSCURO = (0x06, 0x38, 0x2A)
 BLANCO = (0xFF, 0xFF, 0xFF)
 
 # Inter variable (opsz, wght), fijada a un commit de google/fonts y a su SHA-256.

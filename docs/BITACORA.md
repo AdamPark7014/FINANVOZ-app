@@ -146,3 +146,13 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Pruebas: `tienda.test.ts` 21/21; las que leen `app.json`, 33/33.
 - Falta: resultado del emulador, logo aprobado (ícono, gráfico y capturas nuevas), ficha y declaraciones en Play Console (inicio de sesión de Adam) y repasar los pasos de `ios/notas-revision.txt` contra las pantallas nuevas.
 - Paridad: Web y API no aplican; Android e iOS, textos y manifiesto listos, sin enviar.
+
+## 2026-12-28 19:50 UTC · Logo e ícono nuevos (hilo del logo, claude-code)
+
+- Adam: «Igual falta un logo enséñame uno súper pro» y, tras ver seis ideas, «Si yo creo la f».
+- La F de ondas de voz con moneda de oro, en marfil y oro sobre esmalte verde. Cambiados: íconos de iPhone y Android (primer plano, fondo y una tinta), tiendas, gráfico de Play, calculadora (favicon, manifiesto, cabecera, `og`) y los colores de `scripts/tienda/marca.py`. Ficha en `assets/marca/README.md`.
+- `app.json`: el fondo adaptativo ahora es `android-fondo.png`, con `#0A5B42` de respaldo (antes `#0A6B57`).
+- `iconos-tienda.py` ya no regresa el dibujo viejo: parte del render nuevo.
+- Verificado: `iconos-tienda.py --verificar`, tipos, lint y 40 pruebas de la calculadora; máscara redonda, cuadrada y una tinta a ojo. Falta: verlo en un teléfono con una compilación nueva y rehacer las capturas de tienda, que llevan el fondo de marca.
+- IMPI (MARCia, 28-12): sin resultados para «finan voz»; «finanvoz» no trae ninguna igual. La más cercana es FINANZO (registro 2523513, clase 42, software financiero, vigente a 2033). Falta la búsqueda por imagen y la opinión de un abogado de marcas.
+- Paridad: Web (calculadora) hecho, sin publicar; API no aplica; Android e iOS hechos, sin compilar.

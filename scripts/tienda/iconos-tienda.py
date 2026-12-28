@@ -5,9 +5,8 @@
 - `assets/marca/icono-512.png`: Google Play (PNG de 32 bits, 512 × 512, alfa opaco en todo el lienzo).
 - `assets/marca/icono-1024.png`: App Store (PNG RGB de 1024 × 1024, sin canal alfa: ITMS-90717).
 
-El glifo (globo y barras) sale del PNG de 1024 que ya está en `assets/marca`; el fondo es el degradado del SVG
-maestro (`#14A37F` → `#0A6B57`, diagonal), así que si el PNG ya es a sangre el script no cambia nada. Para
-rehacer el glifo desde `icono.svg`, renderízalo a 1024 con rsvg-convert o un navegador y vuelve a correr esto.
+Los dos salen de `assets/marca/icono-1024.png`, el render de la F en marfil y oro sobre esmalte verde, que ya va a
+sangre: volver a correr esto no cambia el dibujo. No lo rehagas desde `icono.svg`, que es la versión plana.
 `--verificar` solo comprueba (sale con 1 si algo no cumple): lo usa el pipeline de capturas.
 """
 

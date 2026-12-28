@@ -70,7 +70,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-primer-plano.png",
         "monochromeImage": "./assets/android-monocromo.png",
-        "backgroundColor": "#0A6B57"
+        "backgroundImage": "./assets/android-fondo.png",
+        "backgroundColor": "#0A5B42"
       },
       "permissions": [
         "android.permission.RECORD_AUDIO",
