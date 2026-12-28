@@ -1,16 +1,10 @@
 import { HeaderShownContext } from 'expo-router/react-navigation';
 import { useContext, type ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { Platform, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { useTema } from '../tema';
 import { espacio, margenPantalla } from '../tokens';
+import { EvitarTeclado } from './EvitarTeclado';
 
 export interface PantallaProps {
   children: ReactNode;
@@ -34,8 +28,7 @@ export interface PantallaProps {
  *
  * Teclado: se dibuja encima en los dos sistemas (en Android la app va de borde a borde y `adjustResize` ya no encoge
  * la ventana), así que:
- * - en Android, y en iPhone con pie fijo (o sin desplazamiento), todo va dentro de un `KeyboardAvoidingView` con
- *   `padding`: el área desplazable se encoge y el pie ("Continuar", "Registrar") queda justo arriba del teclado;
+ * - en Android, y en iPhone con pie fijo (o sin desplazamiento), todo va dentro de `EvitarTeclado`: el área desplazable se encoge y el pie ("Continuar", "Registrar") queda justo arriba del teclado;
  * - en iPhone sin pie, el `ScrollView` ajusta sus márgenes al teclado y desplaza el campo enfocado a la vista
  *   (`automaticallyAdjustKeyboardInsets`, solo existe en iOS). No se combinan: los dos sumarían el alto del teclado.
  * Arrastrar el contenido cierra el teclado (interactivo en iPhone) y un toque en un botón no se pierde
@@ -96,9 +89,7 @@ export function Pantalla({
     >
       {evitarTeclado ? (
         // Dentro del área segura: el pie queda pegado al teclado sin el hueco del indicador de inicio.
-        <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-          {cuerpo}
-        </KeyboardAvoidingView>
+        <EvitarTeclado>{cuerpo}</EvitarTeclado>
       ) : (
         cuerpo
       )}

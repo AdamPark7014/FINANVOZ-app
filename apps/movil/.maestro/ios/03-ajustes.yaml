@@ -39,17 +39,41 @@ tags:
     timeout: 5000
 - takeScreenshot: ajustes-colchon
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-colchon-cancelar } }
-# Interruptores (el bloqueo no se toca: pediría Face ID)
-- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-multitarea } }
+# Desde el rediseño Esfera (28-12-2026) voz, avisos y bloqueo tienen su propia pantalla
+# Bloqueo: el interruptor del bloqueo no se toca (pediría Face ID)
+- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-abrir-bloqueo } }
+- extendedWaitUntil:
+    visible:
+      id: ajustes-pantalla-bloqueo
+    timeout: 10000
+- takeScreenshot: ajustes-bloqueo
 - tapOn:
     id: ajustes-multitarea
-- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-voz-contestar } }
+- runFlow: subflujos/atras.yaml
+- extendedWaitUntil:
+    visible:
+      id: ajustes
+    timeout: 10000
+# Voz
+- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-abrir-voz } }
+- extendedWaitUntil:
+    visible:
+      id: ajustes-pantalla-voz
+    timeout: 10000
+- takeScreenshot: ajustes-voz
 - tapOn:
     id: ajustes-voz-contestar
+- runFlow: subflujos/atras.yaml
+- extendedWaitUntil:
+    visible:
+      id: ajustes
+    timeout: 10000
 # Avisos: «Permitir avisos» saca el aviso de iOS
-- scrollUntilVisible:
-    element:
-      id: ajustes-aviso-corte
+- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-abrir-avisos } }
+- extendedWaitUntil:
+    visible:
+      id: ajustes-pantalla-avisos
+    timeout: 10000
 - takeScreenshot: ajustes-avisos
 - runFlow:
     when:
@@ -64,23 +88,27 @@ tags:
             id: ajustes-avisos-permitir
           timeout: 10000
 # El horario de silencio se guarda al tocar el chip (B-2b): ya no hay botón «Guardar horario»
-- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: 'ajustes-silencio-inicio-23:00' } }
+- runFlow:
+    { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-seccion-frase, ID: 'ajustes-silencio-inicio-23:00' } }
 - extendedWaitUntil:
     visible:
       id: ajustes-avisos-mensaje
     timeout: 5000
-# Captura y widget: en iPhone no se muestran (#31, 02 §25); se revisa junto a Bloqueo, que sí está
+- runFlow: subflujos/atras.yaml
+- extendedWaitUntil:
+    visible:
+      id: ajustes
+    timeout: 10000
+# Captura y widget: en iPhone no se ofrecen (#31, 02 §25); se revisa junto a Bloqueo, que sí está
 - scrollUntilVisible:
     element:
-      id: ajustes-seccion-bloqueo
+      id: ajustes-abrir-bloqueo
     centerElement: true
     timeout: 30000
 - assertNotVisible:
-    id: ajustes-captura-estado
+    id: ajustes-abrir-captura
 - assertNotVisible:
-    id: ajustes-captura-activar
-- assertNotVisible:
-    id: ajustes-widget
+    id: ajustes-abrir-widget
 - takeScreenshot: ajustes-captura-iphone
 # Respaldo → Restaurar → Volver
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-abrir-respaldo } }

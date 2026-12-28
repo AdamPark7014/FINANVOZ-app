@@ -19,11 +19,11 @@ tags:
     id: pestana-movimientos
 - extendedWaitUntil:
     visible:
-      id: 'movimiento-fila-.*'
+      id: pantalla-movimientos
     timeout: 10000
 - takeScreenshot: movimientos
-- tapOn:
-    id: 'movimiento-fila-.*'
+# Desde el rediseño, arriba van la placa del mes y «En qué se fue»: la lista queda abajo de la primera pantalla
+- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: movimientos-titulo, ID: 'movimiento-fila-.*' } }
 - extendedWaitUntil:
     visible:
       id: 'detalle-.*'

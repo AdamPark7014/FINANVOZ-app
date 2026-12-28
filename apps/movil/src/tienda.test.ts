@@ -127,7 +127,9 @@ describe('reglas del texto', () => {
     expect(descripcionIos).toContain(RESPONSABLE.correo);
     expect(descripcionIos).toMatch(/No necesitas cuenta ni iniciar sesión/);
     expect(descripcionIos).toMatch(/movimientos se guardan cifrados en tu iPhone/);
-    expect(descripcionIos).toMatch(/proveedor de inteligencia artificial para interpretarlas, y no se guardan/);
+    expect(descripcionIos).toMatch(
+      /proveedor de inteligencia artificial para interpretarlas, y no se guardan/,
+    );
     expect(descripcionIos).toMatch(/reporte de error no lleva montos/);
     expect(descripcionIos).toMatch(/estadísticas de uso son opcionales/);
     // La build de tienda de iOS tiene nube y no compras (`IOS-APP-STORE.md` §0): si eso cambia, cambian el

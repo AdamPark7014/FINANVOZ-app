@@ -158,15 +158,15 @@ tags:
     visible:
       id: pantalla-planear
     timeout: 10000
-# Deducciones (Gratis en iPhone: puerta de Plus)
-- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: planear-titulo, ID: boton-deducciones } }
-- extendedWaitUntil:
-    visible:
-      id: '(puerta-plus|pantalla-deducciones)'
-    timeout: 10000
-- takeScreenshot: deducciones
-- runFlow: subflujos/atras.yaml
-- extendedWaitUntil:
-    visible:
-      id: pantalla-planear
-    timeout: 10000
+# Deducciones: es de Plus y en iPhone todavía no hay tienda, así que en Gratis no se ofrece (app/(tabs)/planear.tsx).
+# «Suscripciones» está a la vista y Deducciones iría justo debajo.
+- scrollUntilVisible:
+    element:
+      id: boton-suscripciones
+    centerElement: true
+    timeout: 8000
+    optional: true
+- assertVisible:
+    id: boton-suscripciones
+- assertNotVisible:
+    id: boton-deducciones

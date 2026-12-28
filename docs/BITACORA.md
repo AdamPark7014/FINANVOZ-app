@@ -147,6 +147,14 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Falta: resultado del emulador, logo aprobado (ícono, gráfico y capturas nuevas), ficha y declaraciones en Play Console (inicio de sesión de Adam) y repasar los pasos de `ios/notas-revision.txt` contra las pantallas nuevas.
 - Paridad: Web y API no aplican; Android e iOS, textos y manifiesto listos, sin enviar.
 
+## 2026-12-28 20:00 UTC · El teclado tapaba «Continuar» y recorridos de iPhone al día (claude-code)
+
+- Los recorridos de iPhone corrieron completos por fin: 5 de 9 en verde. El 07 encontró un error real: con el teclado abierto, «Continuar» del onboarding quedaba debajo. `KeyboardAvoidingView` no cuenta lo que mide la cabecera de encima (117 puntos). `EvitarTeclado` mide dónde empieza la pantalla; lo usa toda `Pantalla` con pie, en Android y iPhone.
+- Los recorridos 03, 04 y 05 no conocían el rediseño: voz, avisos y bloqueo en su pantalla; Deducciones no se ofrece en iPhone sin tienda; la lista de Análisis va más abajo. Se revisa lo mismo que antes, por el camino nuevo.
+- `modules/proteccion-ios` ya compila en iPhone (corrida 52342903607).
+- `tienda.test.ts` solo tenía formato: por eso `e4e73b0` salió en rojo.
+- Paridad: Android e iOS hechos; Web y API no aplican. Referencias: ninguna aplica.
+
 ## 2026-12-28 19:50 UTC · Logo e ícono nuevos (hilo del logo, claude-code)
 
 - Adam: «Igual falta un logo enséñame uno súper pro» y, tras ver seis ideas, «Si yo creo la f».

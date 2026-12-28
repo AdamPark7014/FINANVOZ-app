@@ -6,6 +6,7 @@ import {
   Platform,
   ScrollView,
   TextInput,
+  type View,
 } from 'react-native';
 import { Boton, CampoMonto, CampoTexto, Pantalla, Texto } from './index';
 
@@ -47,6 +48,24 @@ describe('Pantalla y el teclado', () => {
     expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
     // No se suman dos ajustes al teclado.
     expect(scroll.props.automaticallyAdjustKeyboardInsets).toBe(false);
+  });
+
+  it('con una cabecera encima, el pie cuenta desde donde empieza la pantalla y no queda bajo el teclado', () => {
+    enIphone();
+    conPie();
+    const evitar = () => screen.UNSAFE_getByType(KeyboardAvoidingView);
+    expect(evitar().props.keyboardVerticalOffset).toBe(0);
+    // La vista que rodea al `KeyboardAvoidingView` y que se mide en la ventana.
+    let caja = evitar().parent;
+    while (caja && !(caja.instance && 'measureInWindow' in caja.instance)) caja = caja.parent;
+    if (!caja) throw new Error('sin la vista que mide');
+    // 117 puntos: la cabecera «Paso 3 de 6» en un iPhone (recorrido 07, 28-12-2026).
+    const medir = jest
+      .spyOn(caja.instance as View, 'measureInWindow')
+      .mockImplementation((listo) => listo(0, 117, 402, 723));
+    fireEvent(caja, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 402, height: 723 } } });
+    expect(medir).toHaveBeenCalled();
+    expect(evitar().props.keyboardVerticalOffset).toBe(117);
   });
 
   it('Android sin pie: también se encoge con el teclado (no hay ajuste automático del desplazamiento)', () => {
