@@ -1,33 +1,29 @@
 # RELEVO
 
-- **Último turno:** claude (proyecto Finanvoz, cuenta nueva, en la nube)
-- **Fecha:** 2026-12-10 22:28 (hora de México)
+- **Último turno:** claude-code (hilo del documento maestro, en la PC)
+- **Fecha:** 2026-12-28 07:55 UTC
 - **Rama:** main
-- **Tarea:** Traspaso de contexto entre proyectos de Claude y creación de la bitácora.
+- **Tarea:** Sistema operativo financiero con IA, por fases (`docs/11-PLAN-MAESTRO.md`).
 
 ## Hecho
 
-- Nueva `docs/BITACORA.md` con la primera entrada (resumen del traspaso). Regla: una entrada por sesión o tarea, solo se agrega al final, se sube junto con el trabajo.
-- Sin cambios de código. PR #33 sin tocar.
+- Fase 2 completa en motores y servicios (E18–E23); Fase 3: frases y preguntas de planeación. Detalle en la última entrada de `docs/BITACORA.md`.
 
-## Antes de empezar cualquier tarea
+## Dos hilos en esta carpeta
 
-1. Lee las últimas entradas de `docs/BITACORA.md`, `docs/ESTADO.md` y este archivo.
-2. Al cerrar, agrega tu entrada al final de `docs/BITACORA.md` y actualiza este archivo.
-
-## A medias (del turno anterior, 22 nov)
-
-- PR #33 abierto (rama `claude/project-thread-d2uq2y`): Tú en subpantallas; espera revisión de Adam.
-- `HojaPerdido.tsx` suelto en la PC duplica la hoja inline de `Prospectos.tsx` (importar o borrar). No está en `main`.
+- El hilo de diseño cambia pantallas, tokens, navegación y fuentes. Sus archivos sin commit no se tocan ni se suben con otro trabajo: commits con rutas explícitas.
 
 ## Siguiente
 
-1. Adam decide: fusionar PR #33 y qué pulido sigue (admin módulo por módulo, Inicio, plática, Registrar).
-2. Adam: precios/comisión, dominio, OK migración admin + Edge `prospecto` + publicar web.
-3. Builds móvil TestFlight/AAB con plática.
+1. Fase 1: dependencias con aviso de seguridad y modelo de amenazas.
+2. Fase 3: catálogo de herramientas, abrir pantallas por voz, memoria visible.
+3. Fases 4, 7–11 y 13 según el plan.
+
+## Espera a Adam
+
+- Desplegar el proxy con el prompt nuevo; en qué plan van las preguntas nuevas.
+- De antes: PR #33, precios/comisión, dominio, migración del admin, Edge `prospecto`, publicar la web, builds de tiendas.
 
 ## No tocar
 
-- Solo `main`; sin push/deploy sin orden.
-- `packages/core` E*; `PreviaWidget`; secretos; tope puerta `pruebas`.
-- No matar Ollama.
+- Solo `main`; nada se despliega ni se publica sin su sí. `PreviaWidget`; secretos; tope de la puerta `pruebas`. No matar Ollama.
