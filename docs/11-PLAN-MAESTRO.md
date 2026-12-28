@@ -82,7 +82,8 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 15 | Suscripciones y aumentos | Probada | E14 |
 | 17 | Calendario con saldo proyectado | Probada; falta pantalla | `calendario` (E20) |
 | 18 | Importar estados de cuenta en PDF y CFDI | Probada | `estados-cuenta.ts`, `packages/fiscal` |
-| 18 | CSV, Excel y foto de ticket | Pendiente | Fase 9 |
+| 18 | Importar CSV del banco sin duplicar | Probada en Node; falta la pantalla y archivos reales de cada banco | `core/captura/csv.ts`, `servicios/importar.ts` |
+| 18 | Importar Excel y foto de ticket | Pendiente | Fase 9 |
 | 19 | Observaciones con explicación | Probada | `observaciones.ts`; falta ampliarlas (fase 8) |
 | 24 | Respuestas con tarjetas dentro de la plática | Implementada | `asistente/tipos.ts`; faltan las de lo nuevo |
 | 26 | Bienvenida conversada | Probada | `onboarding.ts` |

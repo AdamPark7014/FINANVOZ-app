@@ -206,3 +206,16 @@ iOS no permite leer notificaciones de otras apps. La captura automática en iPho
 - **Completar (uso 2):** cada renglón pasa por E9.3 contra los movimientos de la tarjeta, de `por_asignar` y de cuentas puente (uno a uno); los de antes del alta de la tarjeta no se proponen. Los nuevos se registran por `Libro.registrar` con `origen = 'estado_cuenta'`: cargo → gasto (categoría aprendida o del catálogo; si no, `otros_gastos`), comisión → `comisiones_intereses`, pago → `transferencia_pendiente` (en tránsito, como §5), abono → `reembolso`. Cada renglón deja una fila en `captura` (`fuente = 'estado_cuenta'`, huella `ec:{tarjeta}:{corte}:{indice}`, sin texto ni montos) para que compartir el mismo PDF otra vez no duplique.
 - **Conciliar (uso 1):** se compara el saldo al corte del banco con la deuda de Cartera al corte (contando los vinculados que el libro fechó después del corte y sin contar los movimientos del libro de los 2 días antes del corte que el banco aún no factura); si difiere, "Según tu banco debes $X; según Cartera, $Y. ¿Ajusto?" → `conciliacion` fechada al corte.
 - **Corregir MSI (uso 3):** no entra en M15 (pendiente en `ESTADO.md`): los MSI se leen y se prueban, pero el calendario no se toca.
+
+### 8.1 CSV del banco (28-12-2026, `packages/core/src/captura/csv.ts`, `servicios/importar.ts`)
+
+Para cuentas de débito, billetera, ahorro y tarjetas. Se deduce el separador y las columnas por su encabezado; si no se
+reconocen, las elige la persona. Lo que no se entiende se cuenta y no se adivina: fechas que sirven como día/mes y mes/día se
+toman como día/mes y se avisa; una sola columna de monto sin negativos se toma toda como gasto y se avisa (regla 12).
+
+- Pasa por E9.3 igual que un estado de cuenta: ya lo tenías, dudoso (se pregunta) o nuevo.
+- Lo anterior al alta de la cuenta ya está en su saldo inicial y no se agrega; una entrada del mismo día del alta, tampoco.
+- La huella es cuenta, día, monto y número de repetición ese día: archivos que se enciman no duplican, y dos compras iguales
+  siguen siendo dos. No guarda texto. Lo que se borró se vuelve a ofrecer; lo que la persona quitó de la lista, no.
+- Un retiro pasa a efectivo; una entrada a una cuenta es ingreso por revisar; en una tarjeta, un pago queda en tránsito y lo
+  demás es devolución. Se guarda todo o nada, y Deshacer lo quita completo. Hasta 5,000 movimientos.

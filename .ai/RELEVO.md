@@ -8,7 +8,7 @@
 ## Hecho
 
 - Fase 1: modelo de amenazas. Fase 2: motores y servicios E18–E23. Fase 3: frases de planeación, catálogo de acciones, memoria, abrir pantallas por voz.
-- Fase 4: «Seguir la plática». Fase 7: reportes PDF y Excel, gasto en varias categorías, notas y etiquetas (migración 0007). Fase 8: «¿qué pasa si…?».
+- Fase 4: «Seguir la plática». Fase 7: reportes PDF y Excel, gasto en varias categorías, notas y etiquetas (migración 0007). Fase 8: «¿qué pasa si…?». Fase 9: importar CSV.
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
 ## Dos hilos en esta carpeta
@@ -19,7 +19,7 @@
 
 1. Fase 1: subir dependencias con aviso de seguridad sin cambiar de versión mayor; las de salto mayor se evalúan aparte.
 2. Fase 7: adjuntos y monedas (piden decisión escrita). Fase 8: más observaciones.
-3. Fases 9 (automatizaciones, importar CSV), 10, 11 y 13 según el plan.
+3. Fases 9 (automatizaciones, importar Excel y tickets), 10, 11 y 13 según el plan.
 4. Probar la voz en un teléfono real: todo lo de voz se ha probado con micrófono simulado.
 
 ## Espera a Adam
