@@ -14,6 +14,7 @@ import {
 import { EJEMPLO_CAMPO_REGISTRAR, mensajeEsperandoConexion } from '../principal/textos';
 import { CapaPantallaCompleta } from '../navegacion/CapaPantalla';
 import { DockVoz } from '../navegacion/DockVoz';
+import { usePublicarMicrofono } from '../navegacion/MicrofonoBarra';
 import { TeEscucho } from './TeEscucho';
 import { MicrofonoAsistente } from './MicrofonoAsistente';
 import { OndaVoz, PuntosPensando } from './movimiento';
@@ -37,15 +38,28 @@ import type { Asistente } from './useAsistente';
 
 /**
  * Pie del asistente (dirección B): encima, lo que se va oyendo y el estado («Un segundo…») y el campo para escribir;
- * abajo, el dock de voz verde pino con «Escribir», el micrófono y «¿Me alcanza?». Los atajos de intención viven en
- * «Puedes decirme» del reposo.
+ * abajo, «Escribir» y «¿Me alcanza?» (con el micrófono en medio solo si la pantalla no lleva la barra de pestañas).
  */
-export function BarraVoz({ a, pantallaCompleta = false }: { a: Asistente; pantallaCompleta?: boolean }) {
+export function BarraVoz({
+  a,
+  pantallaCompleta = false,
+  enReposo = false,
+}: {
+  a: Asistente;
+  pantallaCompleta?: boolean;
+  /** Inicio en reposo: «Escribir» va en la pastilla de la placa y el pie queda libre hasta que se escribe. */
+  enReposo?: boolean;
+}) {
   const { c, esquema } = useTema();
   const { ctx } = useSesion();
   const m = a.microfono;
   // B+ (D2): mientras se mantiene el micrófono del dock, soltar registra y deslizar cancela.
   const [manteniendo, setManteniendo] = useState(false);
+  // En las pestañas el micrófono es el de la barra de abajo; suelto (otra pantalla), va aquí.
+  const enBarra = usePublicarMicrofono(pantallaCompleta, m.escuchando, m.boton, setManteniendo);
+  const microfono = enBarra ? null : (
+    <MicrofonoAsistente escuchando={m.escuchando} boton={m.boton} alManteniendo={setManteniendo} />
+  );
   const enCapa = pantallaCompleta && m.escuchando;
   // «Voy entendiendo»: el nivel 0 sobre la frase a medias, preparado una vez por escucha (sin red, sin registrar).
   const leer = useMemo(() => {
@@ -253,26 +267,30 @@ export function BarraVoz({ a, pantallaCompleta = false }: { a: Asistente; pantal
           <IndicadorVoz activo alto={20} testID="asistente-hablando" />
         </View>
       ) : null}
-      <DockVoz
-        izquierda={{
-          etiqueta: ETIQUETA_TECLADO,
-          icono: 'teclado',
-          alPresionar: () => a.setEscribiendo((v) => !v),
-          testID: 'boton-escribir',
-          etiquetaAccesible: a.escribiendo ? ETIQUETA_CERRAR_TECLADO : ETIQUETA_TECLADO,
-          ...(a.escribiendo ? {} : { pista: PISTA_TECLADO }),
-          abierto: a.escribiendo,
-        }}
-        centro={
-          <MicrofonoAsistente escuchando={m.escuchando} boton={m.boton} alManteniendo={setManteniendo} />
-        }
-        derecha={{
-          etiqueta: BTN_ME_ALCANZA,
-          alPresionar: a.preguntarMeAlcanza,
-          testID: 'dock-me-alcanza',
-          pista: PISTA_DOCK_ME_ALCANZA,
-        }}
-      />
+      {enReposo && !a.escribiendo ? (
+        microfono ? (
+          <View style={{ alignItems: 'center' }}>{microfono}</View>
+        ) : null
+      ) : (
+        <DockVoz
+          izquierda={{
+            etiqueta: ETIQUETA_TECLADO,
+            icono: 'teclado',
+            alPresionar: () => a.setEscribiendo((v) => !v),
+            testID: 'boton-escribir',
+            etiquetaAccesible: a.escribiendo ? ETIQUETA_CERRAR_TECLADO : ETIQUETA_TECLADO,
+            ...(a.escribiendo ? {} : { pista: PISTA_TECLADO }),
+            abierto: a.escribiendo,
+          }}
+          centro={microfono}
+          derecha={{
+            etiqueta: BTN_ME_ALCANZA,
+            alPresionar: a.preguntarMeAlcanza,
+            testID: 'dock-me-alcanza',
+            pista: PISTA_DOCK_ME_ALCANZA,
+          }}
+        />
+      )}
     </View>
   );
 }

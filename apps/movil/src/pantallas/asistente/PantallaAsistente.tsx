@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 import { dockVoz, espacio, margenPantalla, useTema } from '../../ui';
 import { useReservarEspacioAviso } from '../../ui/componentes/Aviso';
 import { InvitacionAvisos } from '../avisos/InvitacionAvisos';
 import { useMedidasDock } from '../navegacion/DockVoz';
+import { useAltoBarra } from '../navegacion/MicrofonoBarra';
 import { EnlaceAnaliticaCorreccion } from '../principal/ConfirmacionRegistro';
 import { AvisosUnaVez } from './AvisosUnaVez';
 import { BarraVoz } from './BarraVoz';
@@ -16,9 +17,9 @@ import { useAsistente, type Asistente, type OpcionesAsistente } from './useAsist
 
 /**
  * El asistente (dirección B «Plática», tableros B1–B3; testID `pantalla-hoy` para Maestro). Mientras no hay turnos de
- * esta sesión está en reposo (B1): el saludo, la cifra grande, lo pendiente y «Puedes decirme». Con conversación
- * (B2), una píldora arriba con la cifra del día y la conversación debajo. Abajo, siempre, el dock de voz. El teclado
- * empuja todo; el dock queda sobre él.
+ * esta sesión está en reposo: la Esfera con la cifra del día y las secciones de Inicio (`Reposo`). Con conversación, una
+ * píldora arriba con la cifra del día y la conversación debajo. El micrófono es el de la barra de abajo; el teclado empuja
+ * todo.
  */
 export function PantallaAsistente(props: OpcionesAsistente) {
   const a = useAsistente(props);
@@ -27,7 +28,7 @@ export function PantallaAsistente(props: OpcionesAsistente) {
     <SafeAreaView
       {...a.cortarAlTocar}
       testID="pantalla-hoy"
-      // Arriba manda la navegación (`NavegacionSuperior`, que ya cubre la barra de estado); abajo, el dock.
+      // Arriba, la placa o la píldora cubren la barra de estado; abajo, la barra de pestañas.
       edges={['left', 'right']}
       style={{ flex: 1, backgroundColor: c.fondo }}
     >
@@ -75,9 +76,13 @@ function Cuerpo({
 }) {
   const nav = props.navegacion;
   const { abajo } = useMedidasDock();
+  const arriba = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  // Con la barra de pestañas debajo, el pie no repite el área segura y el aviso sube también lo que mide la barra.
+  const altoBarra = useAltoBarra();
+  const enPestanas = altoBarra > 0;
   // El dock de voz va fijo al pie: el aviso inferior sube para no taparlo.
   const [altoPie, setAltoPie] = useState(0);
-  useReservarEspacioAviso(altoPie);
+  useReservarEspacioAviso(altoPie + altoBarra);
   // Reposo (B1) mientras no hay turnos de esta sesión; en panel (dentro de otra pantalla) siempre conversación.
   const enReposo = !enPanel && a.idsSesion.size === 0;
   // Cada turno nuevo del asistente se anuncia (también los que llegan mientras se ve el reposo).
@@ -89,6 +94,8 @@ function Cuerpo({
     </View>
   );
   const alAbrirArqueo = nav.alAbrirArqueo;
+  // Lo ya registrado hoy está en «Últimos movimientos»: en reposo solo se dice lo que pide algo.
+  const turnosReposo = a.turnos.filter((t) => t.de === 'persona' || t.clase !== 'registro');
   const desglose =
     a.verDesglose && a.vista.estado !== 'sin_ingreso' ? (
       <PanelDesglose
@@ -107,7 +114,7 @@ function Cuerpo({
       modo={modo}
       esNuevo={esNuevo}
       alEscribir={() => a.setEscribiendo(true)}
-      turnos={a.turnos}
+      turnos={modo === 'reposo' ? turnosReposo : a.turnos}
       idsSesion={a.idsSesion}
       tarjetasAccion={a.vista.tarjetasAccion}
       observaciones={a.observaciones}
@@ -125,19 +132,27 @@ function Cuerpo({
       {enReposo ? (
         <Reposo
           a={a}
-          alConfigurarIngreso={nav.alConfigurarIngreso}
-          desglose={desglose ? <View style={{ marginTop: espacio.m }}>{desglose}</View> : null}
+          navegacion={{
+            alConfigurarIngreso: nav.alConfigurarIngreso,
+            alVerMovimientos: () => nav.alVerMovimientos(),
+            alVerMovimiento: nav.alVerMovimiento,
+            ...(alAbrirArqueo ? { alAbrirArqueo: () => alAbrirArqueo() } : {}),
+            alAbrirRuta: nav.alAbrirRuta,
+          }}
+          desglose={desglose}
           pendientes={
             <View style={{ gap: espacio.l }}>
               {encabezado}
-              {a.turnos.length > 0 ? conversacion(enPanel ? 'panel' : 'reposo', false) : null}
+              {(enPanel ? a.turnos : turnosReposo).length > 0
+                ? conversacion(enPanel ? 'panel' : 'reposo', false)
+                : null}
             </View>
           }
         />
       ) : enPanel ? (
         conversacion(enPanel ? 'panel' : 'reposo', false)
       ) : (
-        <View style={{ flex: 1, paddingTop: espacio.m }}>
+        <View style={{ flex: 1, paddingTop: arriba + espacio.m }}>
           {a.vista.estado !== 'sin_ingreso' ? (
             <PildoraDia
               vista={a.vista}
@@ -154,15 +169,17 @@ function Cuerpo({
       )}
       <View
         testID="hoy-pie-registrar"
-        onLayout={(e) => setAltoPie(Math.round(e.nativeEvent.layout.height) + espacio.m)}
+        onLayout={(e) => setAltoPie(Math.round(e.nativeEvent.layout.height))}
         style={{
           paddingHorizontal: enPanel ? 0 : dockVoz.margenLateral,
-          paddingTop: espacio.s,
-          paddingBottom: enPanel ? 0 : abajo,
+          // En reposo y sin nada que decir, el pie no ocupa lugar.
+          ...(enReposo && enPestanas
+            ? {}
+            : { paddingTop: espacio.s, paddingBottom: enPanel ? 0 : enPestanas ? espacio.s : abajo }),
         }}
       >
         {/* B+ (D2): fuera de un panel, «Te escucho» tapa toda la pantalla mientras escucha. */}
-        <BarraVoz a={a} pantallaCompleta={!enPanel} />
+        <BarraVoz a={a} pantallaCompleta={!enPanel} enReposo={enReposo} />
       </View>
     </>
   );

@@ -22,6 +22,8 @@ import {
 import { abrirPruebaPantalla, conEscenario } from './__pruebas__/base';
 import { renderConSesion } from './__pruebas__/arnes';
 import { MenuAgregar } from '../cuentas/MenuAgregar';
+import { navegacionPlan } from '../planear/__pruebas__/navegacion';
+import { PantallaPlanear } from '../planear/PantallaPlanear';
 import { PantallaCuentas } from './PantallaCuentas';
 import { partesTotalesCuentas, PISTA_CONTAR_EFECTIVO } from './textos';
 
@@ -33,9 +35,6 @@ function navegacion() {
     alAbrirPersona: jest.fn(),
     alAgregarCuenta: jest.fn(),
     alAbrirCuenta: jest.fn(),
-    alAgregarPagoFijo: jest.fn(),
-    alAbrirPagoFijo: jest.fn(),
-    alVerPagosFijos: jest.fn(),
     alVerPersonas: jest.fn(),
   };
 }
@@ -55,7 +54,7 @@ describe('Cuentas después del onboarding (auditoría de botones)', () => {
     screen.unmount();
     renderConSesion(
       p.ctx,
-      <MenuAgregar abajo={0} alCerrar={jest.fn()} alAgregarCuenta={nav.alAgregarCuenta} />,
+      <MenuAgregar arriba={0} alCerrar={jest.fn()} alAgregarCuenta={nav.alAgregarCuenta} />,
     );
     const agregar = screen.getByTestId('boton-agregar-cuenta');
     expect(agregar.props.accessibilityLabel).toBe(BTN_AGREGAR_CUENTA);
@@ -103,10 +102,15 @@ describe('Cuentas después del onboarding (auditoría de botones)', () => {
     p.cerrar();
   });
 
-  it('Compromisos: cada pago abre su detalle y «Ver todos tus pagos fijos»; «Agregar pago fijo» va en el menú', () => {
+  it('«Lo que viene» en Plan: cada pago abre su detalle y «Ver todos tus pagos fijos»; «Agregar pago fijo» va en el menú', () => {
     const p = conEscenario('e4-01');
-    const nav = navegacion();
-    renderConSesion(p.ctx, <PantallaCuentas {...nav} />);
+    const nav = { alAbrirPagoFijo: jest.fn(), alVerPagosFijos: jest.fn(), alAgregarPagoFijo: jest.fn() };
+    renderConSesion(
+      p.ctx,
+      <PantallaPlanear
+        {...navegacionPlan({ alAbrirPagoFijo: nav.alAbrirPagoFijo, alVerPagosFijos: nav.alVerPagosFijos })}
+      />,
+    );
     const internet = listarCuentas(p.ctx).compromisos.find((c) => c.concepto === 'internet');
     if (!internet) throw new Error('e4-01 sin compromiso internet');
     const fila = screen.getByTestId(`compromiso-${internet.programadoId}-abrir`);
@@ -121,7 +125,7 @@ describe('Cuentas después del onboarding (auditoría de botones)', () => {
     screen.unmount();
     renderConSesion(
       p.ctx,
-      <MenuAgregar abajo={0} alCerrar={jest.fn()} alAgregarPagoFijo={nav.alAgregarPagoFijo} />,
+      <MenuAgregar arriba={0} alCerrar={jest.fn()} alAgregarPagoFijo={nav.alAgregarPagoFijo} />,
     );
     expect(screen.getByTestId('boton-agregar-pago-fijo').props.accessibilityLabel).toBe(
       BTN_AGREGAR_PAGO_FIJO,

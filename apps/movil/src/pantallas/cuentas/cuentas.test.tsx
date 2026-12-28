@@ -17,6 +17,8 @@ import { ProveedorDictado } from '../../voz';
 import { auditar } from '../__pruebas__/accesibilidad';
 import { RESPUESTAS_PAGO_INICIALES } from '../onboarding/pagos-fijos';
 import { FormularioPagoFijo } from '../pagos-fijos/FormularioPagoFijo';
+import { navegacionPlan } from '../planear/__pruebas__/navegacion';
+import { PantallaPlanear } from '../planear/PantallaPlanear';
 import { PantallaCuentas } from '../principal';
 import { MenuAgregar } from './MenuAgregar';
 import { crearMotorFalso, renderConSesion } from '../principal/__pruebas__/arnes';
@@ -267,7 +269,7 @@ describe('Formularios compartidos con el onboarding', () => {
     renderConSesion(
       p.ctx,
       <MenuAgregar
-        abajo={0}
+        arriba={0}
         alCerrar={alCerrar}
         alAgregarCuenta={alAgregarCuenta}
         alAgregarPagoFijo={alAgregarPagoFijo}
@@ -284,7 +286,7 @@ describe('Formularios compartidos con el onboarding', () => {
     expect(alAgregarPagoFijo).toHaveBeenCalled();
     expect(alCerrar).toHaveBeenCalledTimes(2);
     screen.unmount();
-    renderConSesion(p.ctx, <PantallaCuentas alAgregarCuenta={jest.fn()} alAgregarPagoFijo={jest.fn()} />);
+    renderConSesion(p.ctx, <PantallaCuentas alAgregarCuenta={jest.fn()} />);
     expect(screen.queryByTestId('boton-agregar-cuenta')).toBeNull();
     expect(screen.queryByTestId('boton-agregar-pago-fijo')).toBeNull();
     p.cerrar();
@@ -349,7 +351,7 @@ describe('Formularios compartidos con el onboarding', () => {
     );
     expect(screen.queryByTestId('onb-pago-formulario')).toBeNull();
     screen.unmount();
-    renderConSesion(p.ctx, <PantallaCuentas />);
+    renderConSesion(p.ctx, <PantallaPlanear {...navegacionPlan()} />);
     expect(screen.getByTestId('seccion-compromisos-lista')).toHaveTextContent(/renta/i);
     p.cerrar();
   });

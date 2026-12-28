@@ -5,7 +5,8 @@
 export { crearContexto, enTransaccion, type Contexto, type Reloj } from './contexto';
 export { relojDispositivo, relojFijo } from './reloj';
 export { crearGeneradorSecuencial, crearGeneradorUuidV7 } from './ids';
-export { etiquetaDiaMes, etiquetaFecha } from './formato';
+export { etiquetaDiaMes, etiquetaFecha, mesLargo } from './formato';
+export { ritmoDelMes, type RitmoMes } from './ritmo';
 export {
   aceptarConsentimiento,
   compararVersionAviso,

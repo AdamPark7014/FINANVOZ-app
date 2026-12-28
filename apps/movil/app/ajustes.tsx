@@ -58,7 +58,7 @@ export default function Ajustes() {
 }
 
 /**
- * `enPestana`: montada en Tú (`app/(tabs)/tu.tsx`, el círculo de arriba). Ahí no hay «Volver»: el selector de arriba es
+ * `enPestana`: montada en Tú (`app/(tabs)/tu.tsx`, el círculo de la cabecera). Ahí no hay «Volver»: la barra de abajo es
  * la salida.
  */
 export function PantallaAjustes({ enPestana = false }: { enPestana?: boolean }) {
@@ -83,9 +83,8 @@ export function PantallaAjustes({ enPestana = false }: { enPestana?: boolean }) 
       {enPestana ? null : <BarraNativa salida="/hoy" />}
       <Pantalla
         testID="ajustes"
-        // En Tú, la navegación de arriba ya cubre la barra de estado (dirección B) y no hay dock: el área segura de
-        // abajo la pone la pantalla.
-        bordes={enPestana ? ['left', 'right', 'bottom'] : ['top', 'left', 'right', 'bottom']}
+        // En Tú, la barra de pestañas ya cubre el área segura de abajo.
+        bordes={enPestana ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
         contenidoStyle={{ gap: espacio.xl }}
       >
         <TituloPantalla

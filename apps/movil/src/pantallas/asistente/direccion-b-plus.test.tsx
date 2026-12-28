@@ -67,12 +67,18 @@ describe('B+ · textos del inicio (D1)', () => {
 });
 
 describe('B+ · Inicio «Tablero vivo» (D1)', () => {
-  it('orbe y saludo, la cifra con «al día», la barra de tu dinero y la pista a la quincena', () => {
+  it('la Esfera y su cifra; al abrir «Cómo lo calculé», la barra de tu dinero; y la pista a la quincena', () => {
     const p = montar();
     const v = obtenerHoy(p.ctx);
-    expect(within(screen.getByTestId('cabecera-dia')).getByTestId('orbe')).toBeTruthy();
+    const placa = within(screen.getByTestId('cabecera-dia'));
+    expect(placa.getByTestId('esfera-aro')).toBeTruthy();
+    expect(placa.getByTestId('esfera-dia').props.accessibilityValue).toEqual({
+      text: 'Hoy puedes gastar doscientos catorce pesos',
+    });
     expect(screen.getByTestId('hoy-puedes')).toHaveTextContent('$214');
-    expect(screen.getByText('al día')).toBeTruthy();
+    // Tu dinero vive con el desglose: en reposo no se ve.
+    expect(screen.queryByTestId('barra-dinero-total')).toBeNull();
+    fireEvent.press(screen.getByTestId('boton-desglose'));
     // Tu dinero: «De tus $X» y cada parte con su cifra (las de E4 en VistaHoy).
     expect(screen.getByTestId('barra-dinero-total')).toHaveTextContent(
       `De tus ${formatearCentavos(v.liquidez, 'pesos')}`,
@@ -96,8 +102,8 @@ describe('B+ · Inicio «Tablero vivo» (D1)', () => {
     expect(screen.getByTestId('pista-dia-2026-10-13')).toHaveTextContent('MAR13Tanda−$500');
     expect(screen.getByTestId('pista-dia-2026-10-15')).toHaveTextContent('JUE15Quincena+$6,500');
     // «Cómo lo calculé ›» sigue abriendo y cerrando el desglose (Maestro 02 y 09).
-    fireEvent.press(screen.getByTestId('boton-desglose'));
     expect(screen.getByTestId('desglose')).toBeTruthy();
+    expect(auditar(screen.toJSON() as never)).toEqual([]);
     fireEvent.press(screen.getByTestId('boton-desglose'));
     expect(screen.queryByTestId('desglose')).toBeNull();
     expect(auditar(screen.toJSON() as never)).toEqual([]);
@@ -120,6 +126,11 @@ describe('B+ · Inicio «Tablero vivo» (D1)', () => {
       p.ctx,
       <PantallaAsistente navegacion={navegacionFalsa()} motor={crearMotorFalso().motor} />,
     );
+    // La placa lo dice sin tener que abrir nada.
+    expect(screen.getByTestId('hoy-secundario')).toHaveTextContent(
+      new RegExp(`${formatearCentavos(v.faltante).replace(/[$.]/g, '\\$&')}`),
+    );
+    fireEvent.press(screen.getByTestId('boton-desglose'));
     expect(fondo('barra-dinero-barra-faltante')).toBe(colores.claro.faltante);
     expect(screen.queryByTestId('barra-dinero-libre')).toBeNull();
     expect(screen.getByTestId('barra-dinero-faltante')).toHaveTextContent(

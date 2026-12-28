@@ -1,13 +1,12 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
+import { conLetraNormal } from '../__pruebas__/letra';
 import LayoutPestanas from '../../../app/(tabs)/_layout';
 import {
   ETIQUETA_ACCESIBILIDAD_PESTANA,
-  ETIQUETA_ACCESIBILIDAD_TU,
   ETIQUETA_PESTANA,
   RUTAS_PESTANAS,
   RUTAS_SEGMENTOS,
-  TEST_ID_CIRCULO_TU,
 } from '../../rutas/pestanas-textos';
 
 const RUTAS = {
@@ -15,23 +14,25 @@ const RUTAS = {
   '(tabs)/hoy': () => <Text testID="pantalla-hoy">Asistente</Text>,
   '(tabs)/movimientos': () => <Text testID="pantalla-movimientos">Movimientos</Text>,
   '(tabs)/cuentas': () => <Text testID="pantalla-cuentas">Cuentas</Text>,
+  '(tabs)/planear': () => <Text testID="pantalla-planear">Plan</Text>,
   '(tabs)/tu': () => <Text testID="ajustes">Tú</Text>,
   registrar: () => <Text testID="pantalla-registrar">R2</Text>,
   ajustes: () => <Text testID="ajustes-ruta">Ajustes</Text>,
 };
 
-describe('Navegación de la dirección B (02 §2; antes, pestañas de la Ola 7)', () => {
-  it('arriba, Asistente · Movimientos · Cuentas con etiqueta visible y nombre para el lector, y el círculo de Tú', () => {
+describe('Navegación de abajo (02 §2)', () => {
+  conLetraNormal();
+
+  it('Inicio · Análisis · Cuentas · Plan con etiqueta visible y nombre para el lector', () => {
     renderRouter(RUTAS, { initialUrl: '/hoy' });
-    expect(RUTAS_PESTANAS).toEqual(['hoy', 'movimientos', 'cuentas', 'tu']);
-    expect(RUTAS_SEGMENTOS).toEqual(['hoy', 'movimientos', 'cuentas']);
+    expect(RUTAS_PESTANAS).toEqual(['hoy', 'movimientos', 'cuentas', 'planear', 'tu']);
+    expect(RUTAS_SEGMENTOS).toEqual(['hoy', 'movimientos', 'cuentas', 'planear']);
     for (const ruta of RUTAS_SEGMENTOS) {
       const boton = screen.getByTestId(`pestana-${ruta}`);
       expect(boton.props.accessibilityLabel).toBe(ETIQUETA_ACCESIBILIDAD_PESTANA[ruta]);
       expect(screen.getAllByText(ETIQUETA_PESTANA[ruta]).length).toBeGreaterThan(0);
     }
-    expect(screen.getByTestId(TEST_ID_CIRCULO_TU).props.accessibilityLabel).toBe(ETIQUETA_ACCESIBILIDAD_TU);
-    expect(ETIQUETA_PESTANA.hoy).toBe('Asistente');
+    expect(ETIQUETA_PESTANA.hoy).toBe('Inicio');
     expect(ETIQUETA_PESTANA.tu).toBe('Tú');
   });
 

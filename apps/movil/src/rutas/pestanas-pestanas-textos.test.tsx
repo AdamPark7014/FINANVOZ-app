@@ -1,6 +1,6 @@
 import { readdirSync } from 'fs';
 import { join } from 'path';
-import { navegacionSuperior } from '../ui';
+import { barraInferior } from '../ui';
 import {
   ETIQUETA_ACCESIBILIDAD_CONTENIDO_PESTANA,
   ETIQUETA_ACCESIBILIDAD_PESTANA,
@@ -16,12 +16,12 @@ import {
 } from './pestanas-textos';
 
 describe('pestanas-textos', () => {
-  it('alinea las rutas con la navegación de arriba (selector y Tú), los botones y los contenedores', () => {
-    const rutasUi = [...navegacionSuperior.segmentos.map((s) => s.ruta), navegacionSuperior.tu.ruta];
+  it('alinea las rutas con la barra de abajo y Tú, los botones y los contenedores', () => {
+    const rutasUi = [...barraInferior.segmentos.map((s) => s.ruta), barraInferior.tu.ruta];
     expect(rutasUi).toEqual([...RUTAS_PESTANAS]);
-    expect(navegacionSuperior.segmentos.map((s) => s.ruta)).toEqual([...RUTAS_SEGMENTOS]);
+    expect(barraInferior.segmentos.map((s) => s.ruta)).toEqual([...RUTAS_SEGMENTOS]);
     expect(Object.keys(ETIQUETA_ACCESIBILIDAD_PESTANA).sort()).toEqual([...rutasUi].sort());
-    for (const { ruta, etiqueta } of [...navegacionSuperior.segmentos, navegacionSuperior.tu]) {
+    for (const { ruta, etiqueta } of [...barraInferior.segmentos, barraInferior.tu]) {
       expect(ETIQUETA_PESTANA[ruta]).toBe(etiqueta);
       expect(TEST_ID_PANTALLA_PESTANA[ruta]).toBe(`tab-${ruta}`);
       expect(testIdBotonPestana(ruta)).toBe(`pestana-${ruta}`);

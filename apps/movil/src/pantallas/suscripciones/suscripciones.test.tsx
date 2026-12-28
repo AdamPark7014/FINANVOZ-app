@@ -10,7 +10,8 @@ import { registrarGastosE14, type GastoVectorE14 } from '../../servicios/__prueb
 import { auditar } from '../__pruebas__/accesibilidad';
 import { conEscenario, vector } from '../principal/__pruebas__/base';
 import { renderConSesion } from '../principal/__pruebas__/arnes';
-import { PantallaCuentas } from '../principal/PantallaCuentas';
+import { navegacionPlan } from '../planear/__pruebas__/navegacion';
+import { PantallaPlanear } from '../planear/PantallaPlanear';
 import { PantallaSuscripciones } from './PantallaSuscripciones';
 import {
   BTN_SI_CANCELADA,
@@ -217,7 +218,7 @@ describe('Suscripciones (02 §20)', () => {
   it('Cuentas abre Suscripciones', () => {
     const p = conEscenario('e4-01');
     const alAbrir = jest.fn();
-    renderConSesion(p.ctx, <PantallaCuentas alAbrirSuscripciones={alAbrir} />);
+    renderConSesion(p.ctx, <PantallaPlanear {...navegacionPlan({ alAbrirSuscripciones: alAbrir })} />);
     expect(screen.getByTestId('seccion-suscripciones-titulo')).toHaveProp('accessibilityRole', 'header');
     expect(screen.getByTestId('boton-suscripciones').props.accessibilityLabel).toBe(
       BTN_SUSCRIPCIONES_CUENTAS,

@@ -67,7 +67,7 @@ function CuadroDia({ fecha, ingreso, ultimo }: { fecha: string; ingreso: boolean
             fontFamily: FUENTE,
             fontSize: 10,
             lineHeight: 13,
-            fontWeight: '700',
+            fontWeight: '600',
             color: ingreso ? verde.icono : c.textoSecundario,
           }}
         >
@@ -78,7 +78,7 @@ function CuadroDia({ fecha, ingreso, ultimo }: { fecha: string; ingreso: boolean
             fontFamily: FUENTE,
             fontSize: 17,
             lineHeight: 20,
-            fontWeight: '800',
+            fontWeight: '600',
             color: ingreso ? verde.icono : c.texto,
             fontVariant: ['tabular-nums'],
           }}
@@ -130,7 +130,7 @@ function Pago({ x, ultimo, alAbrir }: { x: ProximoMovimiento; ultimo: boolean; a
             fontFamily: FUENTE,
             fontSize: 16,
             lineHeight: 22,
-            fontWeight: '800',
+            fontWeight: '600',
             color: c.texto,
             fontVariant: ['tabular-nums'],
           }}
@@ -194,7 +194,7 @@ function Ingreso({ x, ultimo }: { x: ProximoMovimiento; ultimo: boolean }) {
             flexShrink: 1,
             fontSize: 16,
             lineHeight: 22,
-            fontWeight: '700',
+            fontWeight: '600',
             color: c.acentoTexto,
           }}
         >
@@ -205,7 +205,7 @@ function Ingreso({ x, ultimo }: { x: ProximoMovimiento; ultimo: boolean }) {
             fontFamily: FUENTE,
             fontSize: 16,
             lineHeight: 22,
-            fontWeight: '800',
+            fontWeight: '600',
             color: c.acentoTexto,
             fontVariant: ['tabular-nums'],
           }}

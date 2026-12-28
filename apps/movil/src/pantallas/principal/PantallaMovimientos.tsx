@@ -12,7 +12,6 @@ import {
   marcarExtraordinaria,
   mensajeError,
   pasarAMeses,
-  totalesDelMes,
   type FiltroMovimientos,
   type MovimientoVista,
 } from '../../servicios';
@@ -28,6 +27,7 @@ import {
   cifraEnPalabras,
   formatearCentavos,
   Icono,
+  margenPantalla,
   Mosaico,
   Pantalla,
   radio,
@@ -41,6 +41,7 @@ import { PorRevisarCapturas } from '../captura/PorRevisarCapturas';
 import { leerEntero } from '../onboarding/ingreso';
 import { capitalizar } from '../onboarding/pagos-fijos';
 import { mensajeCompraMsi } from '../tarjetas/textos';
+import { PlacaAnalisis } from '../analisis/PlacaAnalisis';
 import { GrupoChips, OCULTAR_ETIQUETA_VISIBLE } from './Chip';
 import { EnQueSeFue } from './EnQueSeFue';
 import { EstadoVacio } from './EstadoVacio';
@@ -79,7 +80,6 @@ import {
   TEXTO_BUSQUEDA_VACIA,
   etiquetaDiaLista,
   etiquetaPorRevisarResumen,
-  partesTotalesMes,
   PISTA_ABRIR_POR_REVISAR,
   PISTA_CERRAR_POR_REVISAR,
   textoPorRevisarResumen,
@@ -114,13 +114,10 @@ export function PantallaMovimientos({
   alAbrirPersona,
   detalleInicial = null,
   buscando = false,
-  espacioInferior = 0,
 }: {
   alRegistrar: () => void;
-  /** «Buscar» del dock (dirección B): muestra el campo de búsqueda arriba de la lista. */
+  /** «Buscar» de la cabecera: muestra el campo de búsqueda arriba de la lista. */
   buscando?: boolean;
-  /** Lo que tapa el dock al pie: la lista deja ese espacio para que lo último se pueda leer. */
-  espacioInferior?: number;
   /** Abre Registrar con una frase que la nube ya entendió pero necesita confirmación. */
   alRevisar?: (fraseId: string) => void;
   /** "Ver movimientos" de una consulta (`06 §6`): solo los movimientos que suman en la respuesta. */
@@ -138,7 +135,6 @@ export function PantallaMovimientos({
   const [busqueda, setBusqueda] = useState('');
   // B4: la frase por revisar es un renglón que se abre; sus botones viven adentro.
   const [revisarAbierto, setRevisarAbierto] = useState(false);
-  const totales = useVista(totalesDelMes);
   const porCategoria = useVista(enQueSeFue);
   const hoy = useVista((c) => c.reloj.hoy());
   const { c, esquema } = useTema();
@@ -202,39 +198,8 @@ export function PantallaMovimientos({
   );
 
   const encabezadoLista = (
-    <View style={{ gap: espacio.l, paddingBottom: espacio.s }}>
-      {/* B4: lo que salió y entró en el mes, en una frase (Registrar vive en el dock: Escribir o el micrófono). */}
-      <Text
-        testID="movimientos-titulo"
-        accessibilityRole="header"
-        accessibilityLabel={etiquetaHablada(partesTotalesMes(totales).join(''))}
-        style={{
-          fontFamily: FUENTE,
-          fontSize: 24,
-          lineHeight: 32,
-          fontWeight: '600',
-          color: c.texto,
-          paddingHorizontal: espacio.s,
-        }}
-      >
-        {partesTotalesMes(totales).map((parte, i, todas) =>
-          i % 2 === 1 ? (
-            <Text
-              key={i}
-              style={{
-                fontFamily: FUENTE,
-                fontWeight: '800',
-                // B+ (D5): lo que entró, en verde.
-                ...(todas[i - 1]?.endsWith('entraron ') ? { color: c.acentoTexto } : {}),
-              }}
-            >
-              {parte}
-            </Text>
-          ) : (
-            parte
-          ),
-        )}
-      </Text>
+    <View style={{ gap: espacio.xl, paddingBottom: espacio.s }}>
+      <PlacaAnalisis />
 
       {/* B+ (D5): en qué se fue lo que salió este mes, por categoría. */}
       {porCategoria.total > 0 ? <EnQueSeFue datos={porCategoria} /> : null}
@@ -454,36 +419,25 @@ export function PantallaMovimientos({
   return (
     <Pantalla
       testID="pantalla-movimientos"
-      // Arriba manda la navegación de la dirección B (ya cubre la barra de estado); abajo, el dock.
+      // Arriba, la cabecera de la sección ya cubre la barra de estado; abajo, la barra de pestañas.
       bordes={['left', 'right']}
       desplazable={false}
-      contenidoStyle={{ gap: espacio.xl, flex: 1, paddingBottom: 0, paddingTop: espacio.m }}
+      contenidoStyle={{ gap: espacio.xl, flex: 1, paddingBottom: 0, paddingTop: 0 }}
     >
       <SectionList
         testID="movimientos-section-list"
         accessibilityRole="list"
         sections={secciones}
         keyExtractor={(m) => m.id}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: espacio.xxxl + espacioInferior }}
+        // A sangre, para que la placa llegue a las orillas.
+        style={{ flex: 1, marginHorizontal: -margenPantalla }}
+        contentContainerStyle={{ paddingHorizontal: margenPantalla, paddingBottom: espacio.xxxl }}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={encabezadoLista}
         renderSectionHeader={({ section }) => (
-          // B4: cada día es una tarjeta; su encabezado (el día y lo que salió) es la parte de arriba.
-          <View
-            style={{
-              marginTop: espacio.m + 2,
-              backgroundColor: c.superficie,
-              borderTopLeftRadius: 24,
-              borderTopRightRadius: 24,
-              borderWidth: 1,
-              borderBottomWidth: 0,
-              borderColor: c.borde,
-              paddingHorizontal: espacio.l,
-              paddingTop: espacio.xs,
-            }}
-          >
+          // Cada día abre con su nombre y lo que salió; las filas van sobre el fondo, sin caja.
+          <View style={{ marginTop: espacio.xl }}>
             <View
               style={{
                 minHeight: 40,
@@ -500,9 +454,10 @@ export function PantallaMovimientos({
                 style={{
                   fontFamily: FUENTE,
                   flexShrink: 1,
-                  fontSize: 15,
-                  lineHeight: 20,
-                  fontWeight: '700',
+                  fontSize: 17,
+                  lineHeight: 24,
+                  fontWeight: '600',
+                  letterSpacing: -0.2,
                   color: c.texto,
                 }}
               >
@@ -534,28 +489,10 @@ export function PantallaMovimientos({
             />
           </View>
         )}
-        renderItem={({ item: m, index, section }) => (
-          <View
-            role="listitem"
-            testID={`movimiento-fila-${m.id}`}
-            style={{
-              backgroundColor: c.superficie,
-              borderLeftWidth: 1,
-              borderRightWidth: 1,
-              borderColor: c.borde,
-              paddingHorizontal: espacio.l,
-              ...(index === section.data.length - 1
-                ? {
-                    borderBottomWidth: 1,
-                    borderBottomLeftRadius: 24,
-                    borderBottomRightRadius: 24,
-                    paddingBottom: espacio.xs,
-                  }
-                : null),
-            }}
-          >
+        renderItem={({ item: m, index }) => (
+          <View role="listitem" testID={`movimiento-fila-${m.id}`}>
             {index > 0 ? (
-              <View style={{ height: 1, backgroundColor: c.superficieAlterna, marginLeft: 52 }} />
+              <View style={{ height: 1, backgroundColor: c.borde, opacity: 0.6, marginLeft: 52 }} />
             ) : null}
             <FilaMovimiento
               m={m}

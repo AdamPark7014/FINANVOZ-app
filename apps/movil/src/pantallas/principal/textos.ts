@@ -690,6 +690,7 @@ export function etiquetaIngresoQueViene(concepto: string, fecha: string, centavo
 export const TITULO_EN_QUE_SE_FUE = 'En qué se fue';
 
 /** Lo que viene en los próximos 30 días (antes «Compromisos»). */
+export const TITULO_TARJETAS_CREDITO = 'Tarjetas de crédito';
 export const TITULO_LO_QUE_VIENE = 'Lo que viene';
 
 /** Cuentas › «Más»: tandas, gastos con tu pareja, suscripciones y deducciones en una lista (pase de pulido, 22-11). */

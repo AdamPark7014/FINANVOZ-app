@@ -1,8 +1,10 @@
 import { screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { enQueSeFue, listarCuentas, registrarMovimiento, totalesDelMes } from '../../servicios';
-import { colores, coloresCategoria, coloresCuenta, formatearCentavos } from '../../ui';
+import { coloresCategoria, coloresCuenta, formatearCentavos, heroeDia } from '../../ui';
 import { auditar } from '../__pruebas__/accesibilidad';
+import { navegacionPlan } from '../planear/__pruebas__/navegacion';
+import { PantallaPlanear } from '../planear/PantallaPlanear';
 import { renderConSesion } from './__pruebas__/arnes';
 import { conEscenario } from './__pruebas__/base';
 import { PantallaCuentas } from './PantallaCuentas';
@@ -58,7 +60,7 @@ describe('B+ · Movimientos (D5)', () => {
     // Lo que entró, en verde (D5).
     const titulo = screen.getByTestId('movimientos-titulo');
     const entraron = within(titulo).getByText(formatearCentavos(totalesDelMes(p.ctx).entraron));
-    expect(StyleSheet.flatten(entraron.props.style)).toMatchObject({ color: colores.claro.acentoTexto });
+    expect(StyleSheet.flatten(entraron.props.style)).toMatchObject({ color: heroeDia.claro.entra });
     // Cada fila lleva el mosaico de su categoría.
     const [coca] = listarMovimientosDe(p);
     expect(estilo(`mosaico-${coca}`).backgroundColor).toBe(coloresCategoria.claro.antojos.mosaico);
@@ -87,7 +89,6 @@ describe('B+ · Cuentas (D6)', () => {
         alAbrirCuenta={jest.fn()}
         alAbrirTarjeta={jest.fn()}
         alPagarTarjeta={jest.fn()}
-        alAbrirPagoFijo={jest.fn()}
       />,
     );
     const t = coloresCuenta.claro;
@@ -102,7 +103,10 @@ describe('B+ · Cuentas (D6)', () => {
     expect(
       within(screen.getByTestId(`tarjeta-credito-${nu}`)).getByTestId(`cuenta-${nu}-anillo-uso`),
     ).toHaveTextContent(/^\d+ %$/);
-    // «Lo que viene»: los pagos con su día en un cuadro y la quincena en verde.
+    expect(auditar(screen.toJSON() as never)).toEqual([]);
+    screen.unmount();
+    // «Lo que viene» (en Plan desde el 28-12-2026): los pagos con su día en un cuadro y la quincena en verde.
+    renderConSesion(p.ctx, <PantallaPlanear {...navegacionPlan()} />);
     const quincena = listarCuentas(p.ctx).loQueViene.find((x) => x.tipo === 'ingreso');
     if (!quincena) throw new Error('e4-01 sin quincena en lo que viene');
     const fila = screen.getByTestId(`ingreso-${quincena.programadoId}-${quincena.fecha}`);

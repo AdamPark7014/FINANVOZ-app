@@ -296,6 +296,10 @@ function AppProtegida({
           <Stack.Screen name="tarjetas/nueva" />
           <Stack.Screen name="cuentas/nueva" />
           <Stack.Screen name="pagos-fijos/nuevo" />
+          <Stack.Screen name="metas/nueva" />
+          <Stack.Screen name="metas/[id]" />
+          <Stack.Screen name="presupuestos/nuevo" />
+          <Stack.Screen name="presupuestos/[id]" />
           <Stack.Screen name="persona/[id]" />
           <Stack.Screen name="tandas/index" />
           <Stack.Screen name="tandas/[id]" />

@@ -85,75 +85,91 @@ export interface Colores {
 }
 
 /**
- * Paleta de la dirección B «Plática» (`docs/diseno/direccion-b/B0-ficha.png`): Niebla, Tarjeta, Tinta, Pino, Menta y
- * Cifra en claro; en oscuro, el mismo pino y la menta sobre verdes casi negros. `acentoTexto` es la «Cifra» (la cifra
- * del día y los enlaces); `acento` es el pino de los botones y los chips elegidos.
+ * Paleta del rediseño del 28-12-2026 (`docs/diseno/esfera/README.md`): Obsidiana #0B1210, Bosque #102820, Esmeralda
+ * #0C7555, Menta #B5E9D1 y Marfil #F4F5F0. En claro manda el marfil con la esmeralda para actuar; en oscuro, la
+ * obsidiana con la menta. El dorado (`oro`) solo es metal: la Esfera, el grabado de las tarjetas y el botón de voz.
  */
 export const colores: Record<EsquemaColor, Colores> = {
   claro: {
-    /** Niebla. */
-    fondo: '#F3F5F1',
+    /** Marfil. */
+    fondo: '#F4F5F0',
     superficie: '#FFFFFF',
-    superficieAlterna: '#E5EBE6',
-    borde: '#C9D1CC',
-    bordeControl: '#7A8783',
-    /** Tinta. */
-    texto: '#12201B',
-    textoSecundario: '#52605A',
-    textoDeshabilitado: '#9AA5A1',
-    /** Pino. */
-    acento: '#0F3D32',
+    superficieAlterna: '#E7EBE4',
+    borde: '#CBD2CB',
+    bordeControl: '#75827C',
+    /** Obsidiana. */
+    texto: '#0B1210',
+    textoSecundario: '#4C5A54',
+    textoDeshabilitado: '#98A39E',
+    /** Esmeralda. */
+    acento: '#0C7555',
     sobreAcento: '#FFFFFF',
-    /** Cifra. */
-    acentoTexto: '#0B6B55',
+    acentoTexto: '#0A6448',
     faltante: '#B3261E',
-    aviso: '#12201B',
-    sobreAviso: '#F3F5F1',
-    avisoAccion: '#5EE0B0',
-    foco: marca.acento,
-    velo: 'rgba(0,0,0,0.45)',
-    dock: '#0F3D32',
-    dockBoton: '#1E5546',
-    sobreDock: '#FFFFFF',
-    /** Menta. */
-    microfono: '#5EE0B0',
-    sobreMicrofono: '#0F3D32',
-    segmento: '#E2E8E3',
+    aviso: '#102820',
+    sobreAviso: '#F4F5F0',
+    avisoAccion: '#B5E9D1',
+    foco: '#0C7555',
+    velo: 'rgba(11,18,16,0.5)',
+    dock: '#F4F5F0',
+    dockBoton: '#E7EBE4',
+    sobreDock: '#0B1210',
+    microfono: '#0C7555',
+    sobreMicrofono: '#FFFFFF',
+    segmento: '#E7EBE4',
     segmentoActivo: '#FFFFFF',
-    iconoFondo: '#E3F1EA',
-    atencion: '#FFF0C7',
-    sobreAtencion: '#5C4300',
+    iconoFondo: '#E1EEE7',
+    atencion: '#F7EBCB',
+    sobreAtencion: '#5A4310',
   },
   oscuro: {
-    fondo: '#0B1512',
-    superficie: '#13201C',
-    superficieAlterna: '#1C2A25',
-    borde: '#3A4C45',
-    bordeControl: '#6F7D79',
-    texto: '#EAF2EE',
-    textoSecundario: '#9DB0A8',
-    textoDeshabilitado: '#5E6A66',
-    acento: '#5EE0B0',
-    sobreAcento: '#0B1512',
-    acentoTexto: '#5EE0B0',
-    faltante: '#FF8A80',
-    aviso: '#E3EAE7',
-    sobreAviso: '#12201B',
-    avisoAccion: marca.oscuro,
-    foco: '#5EE0B0',
-    velo: 'rgba(0,0,0,0.6)',
-    dock: '#1C3A31',
-    dockBoton: '#2A5144',
-    sobreDock: '#EAF2EE',
-    microfono: '#5EE0B0',
-    sobreMicrofono: '#0B1512',
-    segmento: '#13201C',
-    segmentoActivo: '#26392F',
-    iconoFondo: '#1C3A31',
-    atencion: '#3A3010',
-    sobreAtencion: '#FFD970',
+    /** Obsidiana. */
+    fondo: '#0B1210',
+    superficie: '#131E1A',
+    superficieAlterna: '#1B2924',
+    borde: '#34453E',
+    bordeControl: '#6D7F77',
+    texto: '#F0F3EE',
+    textoSecundario: '#A2B4AC',
+    textoDeshabilitado: '#5F6C67',
+    /** Menta. */
+    acento: '#B5E9D1',
+    sobreAcento: '#0B1210',
+    acentoTexto: '#B5E9D1',
+    faltante: '#FF9A8F',
+    aviso: '#E7EBE4',
+    sobreAviso: '#0B1210',
+    avisoAccion: '#0A6448',
+    foco: '#B5E9D1',
+    velo: 'rgba(0,0,0,0.64)',
+    dock: '#0B1210',
+    dockBoton: '#1B2924',
+    sobreDock: '#F0F3EE',
+    microfono: '#10805E',
+    sobreMicrofono: '#EEF2EC',
+    segmento: '#131E1A',
+    segmentoActivo: '#263832',
+    iconoFondo: '#1A2F27',
+    atencion: '#33290F',
+    sobreAtencion: '#F0D595',
   },
 };
+
+/**
+ * El metal dorado, solo en objetos: la Esfera, el grabado de las tarjetas y el botón «Dime qué gastaste». Nunca es color
+ * de texto sobre marfil ni de estado.
+ */
+export const oro = {
+  /** Aro de los días que faltan sobre marfil u obsidiana; ≥ 3:1 en claro contra `fondo` no aplica: el texto lo dice. */
+  linea: '#C9A052',
+  claro: '#FBEECB',
+  medio: '#E3C486',
+  sombra: '#A98246',
+  /** Ícono sobre el metal. */
+  tinta: '#0B2A20',
+  /** Texto dorado sobre la placa oscura; ≥ 4.5:1 sobre `heroeDia.fondo`. */
+  sobreOscuro: '#F0D595',
+} as const;
 
 /** Degradado de marca (bienvenida, ícono, bloqueo). */
 export const degradadoMarca = [marca.claro, marca.oscuro] as const;
@@ -177,27 +193,27 @@ export interface PaletaCategoria {
 }
 
 /**
- * Colores exactos de `direccion-b-plus/README.md` en claro. En oscuro (sin tablero): mosaico casi negro teñido del
- * mismo tono, ícono claro y la misma barra, salvo Casa, cuyo pino desaparecería sobre la tarjeta oscura.
+ * Esmaltes: tonos hondos de la misma familia, con texto blanco legible encima de `barra` en claro (las piezas de «En qué
+ * se te va»). En oscuro, la barra sube de luz para separarse del fondo.
  */
 export const coloresCategoria: Record<EsquemaColor, Record<FamiliaCategoria, PaletaCategoria>> = {
   claro: {
-    antojos: { mosaico: '#FFF0D1', icono: '#7A4F00', barra: '#F2B33D' },
-    comidaFuera: { mosaico: '#FFE4DB', icono: '#9C3417', barra: '#EE7650' },
-    super: { mosaico: '#DDF5EA', icono: '#0B5E45', barra: '#2FB386' },
-    transporte: { mosaico: '#E1EBFF', icono: '#224C9E', barra: '#5B8DEF' },
-    salidas: { mosaico: '#EDE5FF', icono: '#5533A8', barra: '#9B7BF0' },
-    casa: { mosaico: '#E6ECE8', icono: '#0F3D32', barra: '#0F3D32' },
-    otros: { mosaico: '#EEEFEC', icono: '#4B5652', barra: '#A9B3AE' },
+    antojos: { mosaico: '#F5E9CF', icono: '#6B4A0C', barra: '#8F6A1E' },
+    comidaFuera: { mosaico: '#F6E2D8', icono: '#8A3D1F', barra: '#A8512F' },
+    super: { mosaico: '#DCEEE5', icono: '#0A5A42', barra: '#0C6B4E' },
+    transporte: { mosaico: '#DEE7F0', icono: '#214A6E', barra: '#28567D' },
+    salidas: { mosaico: '#EDE0EA', icono: '#5F3456', barra: '#6D3F63' },
+    casa: { mosaico: '#E1E8EA', icono: '#33505A', barra: '#3D5A63' },
+    otros: { mosaico: '#E9EBE6', icono: '#48544F', barra: '#5B6762' },
   },
   oscuro: {
-    antojos: { mosaico: '#3A2C0C', icono: '#FFD27A', barra: '#F2B33D' },
-    comidaFuera: { mosaico: '#40211A', icono: '#FFB199', barra: '#EE7650' },
-    super: { mosaico: '#0F3A2B', icono: '#7FE6BC', barra: '#2FB386' },
-    transporte: { mosaico: '#17284A', icono: '#ADC6FF', barra: '#5B8DEF' },
-    salidas: { mosaico: '#2A1F4A', icono: '#CDB9FF', barra: '#9B7BF0' },
-    casa: { mosaico: '#1C2E28', icono: '#B9D3C8', barra: '#5F9C88' },
-    otros: { mosaico: '#252B29', icono: '#C3CCC8', barra: '#7D8984' },
+    antojos: { mosaico: '#33290F', icono: '#F0D595', barra: '#AB8230' },
+    comidaFuera: { mosaico: '#3A2118', icono: '#F3B59B', barra: '#BF6440' },
+    super: { mosaico: '#12322A', icono: '#9ADFC0', barra: '#16835F' },
+    transporte: { mosaico: '#172A3B', icono: '#A9C9E6', barra: '#3F76A5' },
+    salidas: { mosaico: '#311F2D', icono: '#DDB4D2', barra: '#935888' },
+    casa: { mosaico: '#1C2A2F', icono: '#B4CBD3', barra: '#557C88' },
+    otros: { mosaico: '#222B28', icono: '#C0CBC6', barra: '#74827C' },
   },
 };
 
@@ -250,17 +266,17 @@ export interface ColoresDinero {
 }
 
 export const coloresDinero: Record<EsquemaColor, ColoresDinero> = {
-  claro: { apartado: '#0F3D32', colchon: '#9CC5B5', libre: '#5EE0B0', compra: '#EE7650', recorte: '#FFC9BC' },
+  claro: { apartado: '#102820', colchon: '#7DAE99', libre: '#0C7555', compra: '#A8512F', recorte: '#EBC7B8' },
   oscuro: {
-    apartado: '#3E7D6B',
+    apartado: '#5F8F7D',
     colchon: '#8FB3A6',
-    libre: '#5EE0B0',
-    compra: '#EE7650',
-    recorte: '#7A3B2C',
+    libre: '#B5E9D1',
+    compra: '#D07A55',
+    recorte: '#6B3B2A',
   },
 };
 
-/** Tus cuentas como tarjetas (D6): efectivo menta, débito azul, crédito violeta; sin logotipos de bancos. */
+/** Tus cuentas como tarjetas (D6): efectivo esmeralda, débito azul noche, crédito ciruela; sin logotipos de bancos. */
 export type ClaseCuenta = 'efectivo' | 'debito' | 'credito';
 
 export interface ColoresCuenta {
@@ -278,49 +294,49 @@ export interface ColoresCuenta {
 export const coloresCuenta: Record<EsquemaColor, Record<ClaseCuenta, ColoresCuenta>> = {
   claro: {
     efectivo: {
-      fondo: '#5EE0B0',
-      texto: '#0F3D32',
-      textoSecundario: '#1E5546',
-      adorno: '#4CCFA0',
-      acento: '#0B6B55',
+      fondo: '#0B5A43',
+      texto: '#FFFFFF',
+      textoSecundario: '#CFE6DB',
+      adorno: '#14694F',
+      acento: '#0C7555',
     },
     debito: {
-      fondo: '#1D3B6F',
+      fondo: '#143C5E',
       texto: '#FFFFFF',
-      textoSecundario: '#C9D6F0',
-      adorno: '#2D4C82',
-      acento: '#224C9E',
+      textoSecundario: '#CBDAE8',
+      adorno: '#1D4A70',
+      acento: '#28567D',
     },
     credito: {
-      fondo: '#5B2A86',
+      fondo: '#4C2459',
       texto: '#FFFFFF',
-      textoSecundario: '#E3D3F2',
-      adorno: '#6C3B98',
-      acento: '#7C4DB8',
+      textoSecundario: '#E2D0E8',
+      adorno: '#5B2F69',
+      acento: '#6D3F7C',
     },
   },
   oscuro: {
+    // Sin blanco puro (`02 §16`).
     efectivo: {
-      fondo: '#5EE0B0',
-      texto: '#0F3D32',
-      textoSecundario: '#1E5546',
-      adorno: '#4CCFA0',
-      acento: '#5EE0B0',
+      fondo: '#0B5A43',
+      texto: '#F4F5F0',
+      textoSecundario: '#CFE6DB',
+      adorno: '#14694F',
+      acento: '#5FBF9B',
     },
     debito: {
-      fondo: '#1D3B6F',
-      // En oscuro, sin blanco puro (`02 §16`: nada blanco en oscuro).
-      texto: '#F2F6FF',
-      textoSecundario: '#C9D6F0',
-      adorno: '#2D4C82',
-      acento: '#8FB0F5',
+      fondo: '#143C5E',
+      texto: '#F4F5F0',
+      textoSecundario: '#CBDAE8',
+      adorno: '#1D4A70',
+      acento: '#86B2D8',
     },
     credito: {
-      fondo: '#5B2A86',
-      texto: '#F8F2FF',
-      textoSecundario: '#E3D3F2',
-      adorno: '#6C3B98',
-      acento: '#B79CE8',
+      fondo: '#4C2459',
+      texto: '#F4F5F0',
+      textoSecundario: '#E2D0E8',
+      adorno: '#5B2F69',
+      acento: '#C79BD6',
     },
   },
 };
@@ -343,7 +359,10 @@ export interface ColoresEscucha {
   readonly linea: string;
 }
 
-/** La placa de arriba de Inicio (premium, 08-11): pino profundo con la cifra del día. */
+/**
+ * La placa de arriba de Inicio (28-12): bosque oscuro en los dos temas, donde vive la Esfera. `fondo` es el color en que
+ * termina el sombreado, para que la placa y lo que sigue sean una sola pieza.
+ */
 export const heroeDia: Record<
   EsquemaColor,
   {
@@ -352,58 +371,70 @@ export const heroeDia: Record<
     readonly textoSecundario: string;
     readonly faltante: string;
     readonly linea: string;
+    /** La ventanilla de la fecha en la Esfera, como la de un reloj (con `oro.tinta` encima). */
+    readonly ventana: string;
+    /** La pastilla para decir un gasto. */
+    readonly pastilla: string;
+    /** Lo que entra y las líneas de las gráficas; ≥ 4.5:1 sobre `fondo`. */
+    readonly entra: string;
   }
 > = {
   claro: {
-    fondo: '#0B2A23',
+    fondo: '#14211D',
     texto: '#FFFFFF',
-    textoSecundario: '#B5CCC3',
+    textoSecundario: '#C5D6CE',
     faltante: '#FFB4A2',
-    linea: '#3A5A50',
+    linea: '#4A6058',
+    ventana: '#F4F5F0',
+    pastilla: '#1B2C27',
+    entra: '#8FE3C2',
   },
   oscuro: {
-    fondo: '#12322A',
-    texto: '#EAF2EE',
-    textoSecundario: '#B5CCC3',
+    fondo: '#14211D',
+    texto: '#EEF2EC',
+    textoSecundario: '#C5D6CE',
     faltante: '#FFB4A2',
-    linea: '#3A5A50',
+    linea: '#4A6058',
+    ventana: '#E6E3D6',
+    pastilla: '#1B2C27',
+    entra: '#8FE3C2',
   },
 };
 
 export const coloresEscucha: Record<EsquemaColor, ColoresEscucha> = {
   claro: {
-    linea: '#2A4A40',
-    fondo: '#0B2A23',
+    linea: '#2C4239',
+    fondo: '#0B1210',
     texto: '#FFFFFF',
-    textoSecundario: '#A8CFC0',
-    chip: '#1E5546',
-    chipListo: '#5EE0B0',
-    sobreChipListo: '#0F3D32',
+    textoSecundario: '#A9C2B7',
+    chip: '#1A2F27',
+    chipListo: '#B5E9D1',
+    sobreChipListo: '#0B1210',
     filoTentativo: '#8FB3A6',
   },
   oscuro: {
-    linea: '#2A4A40',
-    fondo: '#0E2B23',
-    texto: '#EAF2EE',
-    textoSecundario: '#A8CFC0',
-    chip: '#1C4136',
-    chipListo: '#5EE0B0',
-    sobreChipListo: '#0B1512',
+    linea: '#2C4239',
+    fondo: '#0B1210',
+    texto: '#F4F5F0',
+    textoSecundario: '#A9C2B7',
+    chip: '#1A2F27',
+    chipListo: '#B5E9D1',
+    sobreChipListo: '#0B1210',
     filoTentativo: '#8FB3A6',
   },
 };
 
 /**
- * El orbe (D0): menta con una sombra interior abajo a la derecha y un halo. Respira en reposo (escala del halo 1 →
+ * El orbe (D0): esmeralda con una sombra interior abajo a la derecha y un halo. Respira en reposo (escala del halo 1 →
  * 1.22 en 3.2 s) y lanza ondas al escuchar; quieto con «Reducir movimiento».
  */
 export const orbe = {
-  luz: '#B6F5DC',
-  profundo: '#38BE91',
-  sombraMicrofono: '#0B2A23',
-  nucleo: '#5EE0B0',
-  sombra: '#3FC895',
-  halo: '#5EE0B0',
+  luz: '#1C9A73',
+  profundo: '#085A41',
+  sombraMicrofono: '#0B1210',
+  nucleo: '#0C7555',
+  sombra: '#085A41',
+  halo: '#7CCBAA',
   /** Opacidad del halo en claro y en oscuro. */
   opacidadHalo: { claro: 0.3, oscuro: 0.22 },
   escalaRespiro: 1.22,
@@ -495,12 +526,12 @@ export const hitSlopTactil = {
 export const DURACION_AVISO_MS = 10_000;
 
 /**
- * Familia de la dirección B (B0: Figtree 400–800). Va enlazada en la build con el plugin `expo-font` de `app.json`
+ * Geist 300–800 (rediseño del 28-12-2026). Va enlazada en la build con el plugin `expo-font` de `app.json`
  * (`assets/fuentes`, licencia OFL): en iOS la familia sale del archivo y en Android es una familia XML con sus
  * pesos, así que basta `fontFamily` + `fontWeight`. Un `Text` no hereda la familia de otro que no lo contenga:
  * todo estilo de texto la lleva, por eso vive en `tipo` y en las etiquetas de abajo.
  */
-export const FUENTE = 'Figtree';
+export const FUENTE = 'Geist';
 
 /**
  * Escala tipográfica. Tamaños en sp: escalan con la preferencia del sistema (texto al 200 %);
@@ -509,33 +540,75 @@ export const FUENTE = 'Figtree';
 export const tipo = {
   cifraHeroe: {
     fontFamily: FUENTE,
-    fontSize: 48,
+    fontSize: 50,
     lineHeight: 58,
-    fontWeight: '700' as const,
-    letterSpacing: -0.5,
+    fontWeight: '400' as const,
+    letterSpacing: -2,
   },
   cifraGrande: {
     fontFamily: FUENTE,
-    fontSize: 32,
+    fontSize: 34,
     lineHeight: 40,
-    fontWeight: '700' as const,
-    letterSpacing: -0.3,
+    fontWeight: '500' as const,
+    letterSpacing: -1.1,
   },
   titulo: {
     fontFamily: FUENTE,
-    fontSize: 24,
-    lineHeight: 34,
-    fontWeight: '700' as const,
+    fontSize: 26,
+    lineHeight: 32,
+    fontWeight: '600' as const,
+    letterSpacing: -0.7,
+  },
+  subtitulo: {
+    fontFamily: FUENTE,
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: '600' as const,
+    letterSpacing: -0.4,
+  },
+  /** Lo que dice el asistente: texto grande, sin burbuja. */
+  voz: {
+    fontFamily: FUENTE,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '400' as const,
+    letterSpacing: -0.3,
+  },
+  cuerpo: {
+    fontFamily: FUENTE,
+    fontSize: 17,
+    lineHeight: 25,
+    fontWeight: '400' as const,
     letterSpacing: -0.2,
   },
-  subtitulo: { fontFamily: FUENTE, fontSize: 18, lineHeight: 28, fontWeight: '600' as const },
-  /** Lo que dice el asistente (dirección B): texto grande, sin burbuja. */
-  voz: { fontFamily: FUENTE, fontSize: 20, lineHeight: 28, fontWeight: '500' as const },
-  cuerpo: { fontFamily: FUENTE, fontSize: 16, lineHeight: 26, fontWeight: '400' as const },
-  cuerpoFuerte: { fontFamily: FUENTE, fontSize: 16, lineHeight: 26, fontWeight: '600' as const },
-  secundario: { fontFamily: FUENTE, fontSize: 14, lineHeight: 22, fontWeight: '400' as const },
-  etiqueta: { fontFamily: FUENTE, fontSize: 14, lineHeight: 20, fontWeight: '600' as const },
-  pequeno: { fontFamily: FUENTE, fontSize: 12, lineHeight: 18, fontWeight: '400' as const },
+  cuerpoFuerte: {
+    fontFamily: FUENTE,
+    fontSize: 17,
+    lineHeight: 25,
+    fontWeight: '500' as const,
+    letterSpacing: -0.2,
+  },
+  secundario: {
+    fontFamily: FUENTE,
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '400' as const,
+    letterSpacing: -0.1,
+  },
+  etiqueta: {
+    fontFamily: FUENTE,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '500' as const,
+    letterSpacing: -0.1,
+  },
+  pequeno: {
+    fontFamily: FUENTE,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '400' as const,
+    letterSpacing: 0,
+  },
 } as const;
 
 export type VarianteTexto = keyof typeof tipo;
@@ -544,22 +617,29 @@ export type VarianteTexto = keyof typeof tipo;
 export const NUMEROS_TABULARES = ['tabular-nums'] as const;
 
 /**
- * Navegación de arriba (dirección B, `02 §2`): el selector Asistente · Movimientos · Cuentas y el círculo de Tú. La
- * ruta del asistente sigue siendo `hoy` (enlaces, widget y Maestro); Tú no es segmento: la abre el círculo.
+ * Barra de abajo (`02 §2`, rediseño del 28-12-2026): Inicio · Análisis · micrófono · Cuentas · Plan. «Tú» se abre desde
+ * el círculo de la cabecera.
  */
-export const navegacionSuperior = {
+export const barraInferior = {
   segmentos: [
-    { ruta: 'hoy', etiqueta: 'Asistente' },
-    { ruta: 'movimientos', etiqueta: 'Movimientos' },
+    { ruta: 'hoy', etiqueta: 'Inicio' },
+    { ruta: 'movimientos', etiqueta: 'Análisis' },
     { ruta: 'cuentas', etiqueta: 'Cuentas' },
+    { ruta: 'planear', etiqueta: 'Plan' },
   ],
   tu: { ruta: 'tu', etiqueta: 'Tú' },
-  /** Alto del selector y diámetro del círculo de Tú (B1: 48). */
-  alto: 48,
-  /** Separación del selector con la barra de estado (B1: 52 − 44 del área segura ≈ 8). */
-  margenSuperior: espacio.s,
-  etiqueta: { fontFamily: FUENTE, fontSize: 15, lineHeight: 20 },
+  altoBoton: 56,
+  icono: 24,
+  microfono: 56,
+  margenSuperior: 6,
+  margenLateral: espacio.s,
+  /** El indicador de inicio del iPhone ya trae aire: la barra se acerca un poco para no verse alta. */
+  recorteInferior: espacio.s,
+  etiqueta: { fontFamily: FUENTE, fontSize: 12, lineHeight: 16 },
 } as const;
+
+/** Cabecera de cada pestaña: título, acción y el círculo de Tú. */
+export const cabeceraSeccion = { alto: 56, circulo: 44 } as const;
 
 /** Medidas del dock de voz (B1: 84 de alto, radio 32, botones de 118 × 52 y micrófono de 68). */
 export const dockVoz = {

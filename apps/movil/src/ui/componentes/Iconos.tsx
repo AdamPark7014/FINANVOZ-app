@@ -57,7 +57,9 @@ export type NombreIcono =
   | 'flechaArriba'
   | 'flechaAbajo'
   | 'lapiz'
-  | 'grafica';
+  | 'grafica'
+  | 'tendencia'
+  | 'diana';
 
 /** SF Symbols de cada ícono (iPhone). */
 const SIMBOLO_IOS: Record<NombreIcono, SFSymbol> = {
@@ -108,6 +110,8 @@ const SIMBOLO_IOS: Record<NombreIcono, SFSymbol> = {
   flechaAbajo: 'arrow.down.left',
   lapiz: 'pencil',
   grafica: 'chart.bar',
+  tendencia: 'chart.line.uptrend.xyaxis',
+  diana: 'target',
 };
 
 function trazos(nombre: NombreIcono): ReactNode {
@@ -384,6 +388,16 @@ function trazos(nombre: NombreIcono): ReactNode {
           <Path d="M18 17V9M13 17V5M8 17v-3" />
         </>
       );
+    case 'tendencia':
+      return <Path d="M3 17.5 9 11l4 3.6L21 6M15.5 6H21v5.5" />;
+    case 'diana':
+      return (
+        <>
+          <Circle cx={12} cy={12} r={9} />
+          <Circle cx={12} cy={12} r={5} />
+          <Circle cx={12} cy={12} r={1} />
+        </>
+      );
     case 'porcentaje':
       return (
         <>
@@ -401,10 +415,13 @@ export function Icono({
   color,
   tamano = 20,
   grosor = 1.8,
+  relleno = 'none',
   testID,
 }: {
   nombre: NombreIcono;
   color: string;
+  /** Color por dentro del trazo (la pestaña elegida); en iPhone el símbolo sube de peso. */
+  relleno?: string;
   tamano?: number;
   grosor?: number;
   testID?: string;
@@ -414,7 +431,7 @@ export function Icono({
       width={tamano}
       height={tamano}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={relleno}
       stroke={color}
       strokeWidth={grosor}
       strokeLinecap="round"

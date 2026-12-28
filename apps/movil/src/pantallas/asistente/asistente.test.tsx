@@ -10,7 +10,6 @@ import {
 import { crearMotorFalso, navegacionFalsa, renderConSesion } from '../principal/__pruebas__/arnes';
 import { PantallaAsistente } from './PantallaAsistente';
 import { avisarGuardadoR2, reiniciarR2 } from './r2';
-import { saludoPorHora } from './textos';
 import { etiquetaHablada } from '../../ui';
 import type { NavegacionAsistente } from './useAsistente';
 
@@ -66,29 +65,27 @@ async function hablar(
 beforeEach(() => reiniciarR2());
 
 describe('Asistente · pantalla (Ola 7, criterio 1)', () => {
-  it('en reposo (B1): saludo, «Hoy puedes gastar», hasta cuándo, «Cómo lo calculé», «Puedes decirme» y el dock', () => {
+  it('en reposo: la fecha, «Hoy puedes gastar», hasta cuándo, «Cómo lo calculé», la pastilla, «Puedes decirme» y el micrófono', () => {
     const { p } = montar();
     expect(screen.getByTestId('pantalla-hoy')).toBeTruthy();
     expect(screen.getByTestId('reposo')).toBeTruthy();
-    expect(screen.getByTestId('hoy-fecha')).toHaveTextContent(
-      saludoPorHora(new Date(p.ctx.reloj.ahora()).getHours()),
-    );
+    expect(screen.getByTestId('hoy-fecha')).toHaveTextContent('Domingo 11');
     expect(screen.getByTestId('hoy-puedes-etiqueta')).toHaveTextContent('Hoy puedes gastar');
     expect(screen.getByTestId('hoy-puedes')).toHaveTextContent('$214');
-    expect(screen.getByTestId('hoy-secundario')).toHaveTextContent(
-      'hasta tu quincena del jue 15, en 4 días.',
-    );
+    expect(screen.getByTestId('hoy-secundario')).toHaveTextContent('$856 hasta el jue 15, que te pagan');
     expect(screen.getByTestId('boton-desglose')).toHaveTextContent('Cómo lo calculé');
-    // «Puedes decirme»: tres frases que también se tocan (los atajos de intención de antes).
+    // «Gasté» va en la pastilla de la placa; «Puedes decirme» trae las otras dos frases, que también se tocan.
+    const placa = within(screen.getByTestId('cabecera-dia'));
+    expect(placa.getByTestId('chip-intencion-gaste')).toBeTruthy();
+    expect(placa.getByText('Dime qué gastaste')).toBeTruthy();
     const ejemplos = within(screen.getByTestId('puedes-decirme')).getAllByTestId(/^chip-intencion-/);
     expect(ejemplos.map((e) => e.props.testID)).toEqual([
-      'chip-intencion-gaste',
       'chip-intencion-puedo_gastar',
       'chip-intencion-me_pagaron',
     ]);
-    expect(screen.getByText('«coca 25 en efectivo»')).toBeTruthy();
-    // El micrófono vive en el dock de voz (dirección B) y es el único (Maestro toca `boton-hablar`).
-    expect(within(screen.getByTestId('dock-voz')).getByTestId('boton-hablar')).toBeTruthy();
+    // El micrófono vive en la barra de abajo; sin barra (como aquí), va al pie. Siempre es el único (Maestro toca
+    // `boton-hablar`).
+    expect(within(screen.getByTestId('barra-voz')).getByTestId('boton-hablar')).toBeTruthy();
     expect(screen.getAllByTestId('boton-hablar')).toHaveLength(1);
     p.cerrar();
   });
@@ -154,7 +151,7 @@ describe('Asistente · pantalla (Ola 7, criterio 1)', () => {
     p.cerrar();
   });
 
-  it('al abrir, los movimientos de hoy ya son turnos «Registré…» (sin Deshacer) y no hay estado vacío', () => {
+  it('al abrir, los movimientos de hoy están en «Últimos movimientos» (sin Deshacer), una sola vez, y no hay estado vacío', () => {
     const p = conEscenario('e4-01');
     registrarMovimiento(p.ctx, {
       tipo: 'gasto',
@@ -165,10 +162,12 @@ describe('Asistente · pantalla (Ola 7, criterio 1)', () => {
     } as never);
     montar(p);
     expect(screen.queryByTestId('estado-vacio')).toBeNull();
-    const turno = screen.getAllByTestId(/^turno-registro:/)[0];
-    expect(within(turno as never).getByText(/^Registré Tacos \$80/)).toBeTruthy();
-    expect(within(turno as never).queryByText('Deshacer')).toBeNull();
-    // La barra de voz trae su micrófono de 72 pt.
+    const ultimos = within(screen.getByTestId('inicio-movimientos'));
+    expect(ultimos.getByText('Tacos')).toBeTruthy();
+    expect(ultimos.getByText('−$80')).toBeTruthy();
+    expect(screen.queryByText('Deshacer')).toBeNull();
+    // No se repite como turno «Registré…» mientras no hay conversación.
+    expect(screen.queryAllByTestId(/^turno-registro:/)).toHaveLength(0);
     expect(within(screen.getByTestId('barra-voz')).getByTestId('boton-hablar')).toBeTruthy();
     p.cerrar();
   });

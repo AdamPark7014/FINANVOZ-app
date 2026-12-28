@@ -24,6 +24,8 @@ import {
 import { ProveedorControlApp, type ControlApp } from '../sesion/ControlApp';
 import { ProveedorSesion } from '../sesion/ProveedorSesion';
 import { ProveedorPlan } from '../suscripciones/ProveedorPlan';
+import { navegacionPlan } from './planear/__pruebas__/navegacion';
+import { PantallaPlanear } from './planear/PantallaPlanear';
 import { auditar, type Hallazgo } from './__pruebas__/accesibilidad';
 import { PantallaArqueo } from './arqueo/PantallaArqueo';
 import { PantallaAyuda } from './ayuda';
@@ -146,19 +148,29 @@ describe('recorrido de accesibilidad (M13, RNF-08)', () => {
     r.push(revisar('Movimientos'));
     mov.unmount();
 
-    montar(
+    const cuentas = montar(
       p.ctx,
       <PantallaCuentas
         alAbrirTarjeta={jest.fn()}
         alAgregarTarjeta={jest.fn()}
         alAbrirPersona={jest.fn()}
         alContarEfectivo={jest.fn()}
-        alAbrirTandas={jest.fn()}
-        alAbrirSuscripciones={jest.fn()}
-        alAbrirDeducciones={jest.fn()}
       />,
     );
     r.push(revisar('Cuentas'));
+    cuentas.unmount();
+
+    montar(
+      p.ctx,
+      <PantallaPlanear
+        {...navegacionPlan({
+          alMeAlcanza: jest.fn(),
+          alAbrirCompartidos: jest.fn(),
+          alAbrirDeducciones: jest.fn(),
+        })}
+      />,
+    );
+    r.push(revisar('Plan'));
     expect(r.filter(([, h]) => h.length > 0)).toEqual([]);
     p.cerrar();
   });

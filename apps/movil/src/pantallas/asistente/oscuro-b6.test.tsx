@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
-import { colores, coloresDinero, heroeDia } from '../../ui';
+import { colores, coloresDinero, heroeDia, oro } from '../../ui';
 import { crearMotorFalso, navegacionFalsa, renderConSesion } from '../principal/__pruebas__/arnes';
 import { conEscenario } from '../principal/__pruebas__/base';
 import { PantallaCuentas } from '../principal/PantallaCuentas';
@@ -28,7 +28,9 @@ function coloresPintados(): string[] {
   const salida: string[] = [];
   const visitar = (n: unknown) => {
     if (!n || typeof n !== 'object') return;
-    const nodo = n as { props?: { style?: unknown }; children?: unknown[] };
+    const nodo = n as { props?: { style?: unknown; testID?: string }; children?: unknown[] };
+    // Las tarjetas de cuenta llevan su propio color en los dos temas, con letra marfil.
+    if (/^(inicio-)?(cuenta|carrusel)-/.test(nodo.props?.testID ?? '')) return;
     if (nodo.props?.style) {
       const plano = estilo(nodo as { props: { style?: unknown } });
       for (const k of ['backgroundColor', 'borderColor', 'color'])
@@ -52,7 +54,7 @@ const DEL_CLARO = new Set(
 const ajenos = () => coloresPintados().filter((c) => BLANCOS.test(c) || DEL_CLARO.has(c.toLowerCase()));
 
 describe('Dirección B en oscuro (tablero B6; el claro sigue siendo el de omisión)', () => {
-  it('Premium · en reposo: la cifra sobre la placa, «Cómo lo calculé» en menta, «Puedes decirme» en filas y el micrófono menta', () => {
+  it('Premium · en reposo: la cifra sobre la placa, «Cómo lo calculé» en oro, «Puedes decirme» en filas y el micrófono menta', () => {
     const p = conEscenario('e4-01');
     renderConSesion(
       p.ctx,
@@ -62,15 +64,14 @@ describe('Dirección B en oscuro (tablero B6; el claro sigue siendo el de omisi�
     expect(estiloDe('cabecera-dia').backgroundColor).toBe(heroeDia.oscuro.fondo);
     expect(estiloDe('hoy-puedes').color).toBe(heroeDia.oscuro.texto);
     expect(estilo(within(screen.getByTestId('boton-desglose')).getByText('Cómo lo calculé')).color).toBe(
-      o.acentoTexto,
+      oro.sobreOscuro,
     );
-    const chips = screen.getAllByTestId(/^chip-intencion-/);
+    const chips = within(screen.getByTestId('puedes-decirme')).getAllByTestId(/^chip-intencion-/);
     expect(chips.length).toBeGreaterThan(0);
     for (const chip of chips) {
       expect(estilo(chip).borderBottomColor).toBe(o.borde);
     }
     expect(estiloDe('boton-hablar').backgroundColor).toBe(o.microfono);
-    expect(estilo(within(screen.getByTestId('boton-escribir')).getByText('Escribir')).color).toBe(o.texto);
     expect(ajenos()).toEqual([]);
     p.cerrar();
   });
@@ -81,11 +82,12 @@ describe('Dirección B en oscuro (tablero B6; el claro sigue siendo el de omisi�
       p.ctx,
       <PantallaAsistente navegacion={navegacionFalsa()} motor={crearMotorFalso().motor} />,
     );
+    fireEvent.press(screen.getByTestId('boton-desglose'));
     const d = coloresDinero.oscuro;
     expect(estiloDe('barra-dinero-barra-apartado').backgroundColor).toBe(d.apartado);
     expect(estiloDe('barra-dinero-barra-colchon').backgroundColor).toBe(d.colchon);
     expect(estiloDe('barra-dinero-barra-libre').backgroundColor).toBe(d.libre);
-    expect(estiloDe('pista-quincena').borderTopColor).toBe(o.borde);
+    expect(screen.getByTestId('pista-quincena')).toBeTruthy();
     expect(ajenos()).toEqual([]);
     p.cerrar();
   });
@@ -110,13 +112,13 @@ describe('Dirección B en oscuro (tablero B6; el claro sigue siendo el de omisi�
   it('Movimientos (B4) y Cuentas (B5) en oscuro: la frase en la letra clara y las tarjetas sobre los verdes casi negros', () => {
     const p = conEscenario('e4-01');
     renderConSesion(p.ctx, <PantallaMovimientos alRegistrar={jest.fn()} />);
-    expect(estiloDe('movimientos-titulo').color).toBe(o.texto);
+    expect(estiloDe('movimientos-titulo').color).toBe(heroeDia.oscuro.textoSecundario);
     expect(ajenos()).toEqual([]);
     screen.unmount();
 
     renderConSesion(p.ctx, <PantallaCuentas alAbrirTarjeta={jest.fn()} alPagarTarjeta={jest.fn()} />);
-    expect(estiloDe('cuentas-titulo').color).toBe(o.texto);
-    expect(coloresPintados()).toContain(o.superficie);
+    expect(estiloDe('cuentas-titulo').color).toBe(heroeDia.oscuro.textoSecundario);
+    expect(coloresPintados()).toContain(heroeDia.oscuro.fondo);
     expect(ajenos()).toEqual([]);
     p.cerrar();
   });

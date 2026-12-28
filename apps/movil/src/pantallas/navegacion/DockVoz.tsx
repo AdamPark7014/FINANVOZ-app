@@ -22,11 +22,10 @@ export interface BotonDock {
  * Distancia del dock al borde de abajo: 22 pt en un iPhone con indicador de inicio (34 − 12, tablero B1) y nunca
  * menos de 12. Sin `SafeAreaProvider` (pruebas de una pantalla) cuenta como 0 de área segura.
  */
-export function useMedidasDock(): { abajo: number; ocupado: number } {
+export function useMedidasDock(): { abajo: number } {
   const inferior = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const abajo = Math.max(espacio.m, inferior - espacio.m);
-  // Lo que tapa el dock al pie de una lista: su alto, su margen y un respiro para que lo último no quede pegado.
-  return { abajo, ocupado: dockVoz.alto + abajo + espacio.l };
+  return { abajo };
 }
 
 /**
@@ -42,7 +41,8 @@ export function DockVoz({
   testID = 'dock-voz',
 }: {
   izquierda: BotonDock;
-  centro: ReactNode;
+  /** El micrófono; en las pestañas vive en la barra de abajo y aquí no se repite. */
+  centro?: ReactNode;
   derecha: BotonDock;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -54,7 +54,7 @@ export function DockVoz({
       testID={testID}
       style={[
         {
-          minHeight: dockVoz.alto,
+          minHeight: centro ? dockVoz.alto : dockVoz.altoBoton + espacio.s,
           borderRadius: dockVoz.radio,
           flexDirection: 'row',
           alignItems: 'center',

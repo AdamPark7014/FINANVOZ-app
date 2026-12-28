@@ -20,7 +20,8 @@ import {
   renderConSesion,
   fraseRegistro,
 } from '../principal/__pruebas__/arnes';
-import { PantallaCuentas } from '../principal/PantallaCuentas';
+import { navegacionPlan } from '../planear/__pruebas__/navegacion';
+import { PantallaPlanear } from '../planear/PantallaPlanear';
 import { PantallaHoy } from '../principal/PantallaHoy';
 import type { ArchivosFacturas } from './archivos';
 import { ImportarCompartidas, PantallaDeducciones } from './PantallaDeducciones';
@@ -339,7 +340,7 @@ describe('Deducciones (02 §24, CA-M12-03)', () => {
   it('Cuentas abre Deducciones', () => {
     const ctx = preparar();
     const alAbrir = jest.fn();
-    renderConSesion(ctx, <PantallaCuentas alAbrirDeducciones={alAbrir} />);
+    renderConSesion(ctx, <PantallaPlanear {...navegacionPlan({ alAbrirDeducciones: alAbrir })} />);
     expect(screen.getByTestId('boton-deducciones').props.accessibilityLabel).toBe(BTN_DEDUCCIONES_CUENTAS);
     expect(screen.getByTestId('seccion-deducciones-titulo')).toHaveProp('accessibilityRole', 'header');
     fireEvent.press(screen.getByTestId('boton-deducciones'));

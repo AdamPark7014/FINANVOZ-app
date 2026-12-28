@@ -1,6 +1,7 @@
 import { Tabs, type BottomTabNavigationOptions } from 'expo-router/js-tabs';
 import { AnfitrionCapa } from '../../src/pantallas/navegacion/CapaPantalla';
-import { NavegacionSuperior } from '../../src/pantallas/navegacion/NavegacionSuperior';
+import { BarraInferior } from '../../src/pantallas/navegacion/BarraInferior';
+import { ProveedorMicrofonoBarra } from '../../src/pantallas/navegacion/MicrofonoBarra';
 import { ProveedorTonoNavegacion } from '../../src/pantallas/navegacion/TonoNavegacion';
 import { ProveedorAvisos } from '../../src/pantallas/principal';
 import { useTema } from '../../src/ui';
@@ -17,32 +18,34 @@ function opcionesPestana(ruta: RutaPestanaVisible): BottomTabNavigationOptions {
 }
 
 /**
- * Dirección B (`02 §2`): la navegación va arriba (`NavegacionSuperior`: el selector Asistente · Movimientos · Cuentas
- * y el círculo de Tú) y abajo nunca hay pestañas; ahí vive el dock de voz de cada pantalla. Registrar no es pestaña:
- * `/registrar` es la hoja modal R2 (`app/registrar.tsx`). El aviso con "Deshacer" vive aquí para sobrevivir al
- * cambio de pantalla; los docks le reservan su espacio (`useReservarEspacioAviso`).
+ * La navegación (`02 §2`): abajo, `BarraInferior` con Inicio · Análisis · micrófono · Cuentas · Plan; Tú no lleva botón en
+ * la barra, se abre desde el círculo de la cabecera. Registrar no es pestaña: `/registrar` es la hoja modal R2
+ * (`app/registrar.tsx`). El aviso con "Deshacer" vive aquí para sobrevivir al cambio de pantalla; la barra le reserva su
+ * espacio (`useReservarEspacioAviso`).
  */
 export default function LayoutPestanas() {
   const { c } = useTema();
   return (
     <ProveedorAvisos>
-      {/* B+ (D2): «Te escucho» tapa también la navegación de arriba. */}
+      {/* B+ (D2): «Te escucho» tapa también la barra de abajo. */}
       <AnfitrionCapa>
         <ProveedorTonoNavegacion>
-          <Tabs
-            backBehavior="history"
-            tabBar={(props) => <NavegacionSuperior {...props} />}
-            screenOptions={{
-              headerShown: false,
-              tabBarPosition: 'top',
-              sceneStyle: { backgroundColor: c.fondo },
-            }}
-          >
-            <Tabs.Screen name="hoy" options={opcionesPestana('hoy')} />
-            <Tabs.Screen name="movimientos" options={opcionesPestana('movimientos')} />
-            <Tabs.Screen name="cuentas" options={opcionesPestana('cuentas')} />
-            <Tabs.Screen name="tu" options={opcionesPestana('tu')} />
-          </Tabs>
+          <ProveedorMicrofonoBarra>
+            <Tabs
+              backBehavior="history"
+              tabBar={(props) => <BarraInferior {...props} />}
+              screenOptions={{
+                headerShown: false,
+                sceneStyle: { backgroundColor: c.fondo },
+              }}
+            >
+              <Tabs.Screen name="hoy" options={opcionesPestana('hoy')} />
+              <Tabs.Screen name="movimientos" options={opcionesPestana('movimientos')} />
+              <Tabs.Screen name="cuentas" options={opcionesPestana('cuentas')} />
+              <Tabs.Screen name="planear" options={opcionesPestana('planear')} />
+              <Tabs.Screen name="tu" options={opcionesPestana('tu')} />
+            </Tabs>
+          </ProveedorMicrofonoBarra>
         </ProveedorTonoNavegacion>
       </AnfitrionCapa>
     </ProveedorAvisos>

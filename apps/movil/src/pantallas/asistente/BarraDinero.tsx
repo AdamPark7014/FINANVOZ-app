@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { barraDinero, type VistaHoy } from '../../servicios';
 import {
   BarraApilada,
@@ -7,34 +7,22 @@ import {
   espacio,
   FUENTE,
   formatearCentavos,
-  Icono,
-  OBJETIVO_TACTIL_MIN,
   useTema,
 } from '../../ui';
-import { PISTA_OCULTAR_DESGLOSE, PISTA_VER_DESGLOSE, PISTA_VER_QUE_VIENE } from '../principal/textos';
-import { BTN_COMO_LO_CALCULE, ETIQUETA_PARTE_DINERO, textoDeTus } from './textos';
+import { ETIQUETA_PARTE_DINERO, textoDeTus } from './textos';
 
 /**
  * Tu dinero en una barra (dirección B+, D1 y D7): «De tus $5,249», la barra apartado · colchón · libre y su leyenda
  * con cada cifra. Si lo apartado y el colchón no caben en lo que tienes, la barra pinta lo cubierto y el faltante en
- * rojo («Faltan $700»). «Cómo lo calculé ›» (`boton-desglose`) abre y cierra el mismo desglose de siempre. El reparto
+ * rojo («Faltan $700»). Se abre con «Cómo lo calculé» (`boton-desglose`, en la placa), sobre el desglose. El reparto
  * sale de `barraDinero` (el desglose de E4 en `VistaHoy`, regla 4): aquí solo se dibuja a lo ancho.
  */
-export function BarraDinero({
-  vista,
-  abierto,
-  alPresionar,
-}: {
-  vista: VistaHoy;
-  abierto: boolean;
-  alPresionar: () => void;
-}) {
+export function BarraDinero({ vista }: { vista: VistaHoy }) {
   const { c, esquema } = useTema();
   const dinero = coloresDinero[esquema];
   const color = (clave: 'apartado' | 'colchon' | 'libre' | 'faltante') =>
     clave === 'faltante' ? c.faltante : dinero[clave];
   const { total, tramos, leyenda } = barraDinero(vista);
-  const negativo = vista.estado === 'libre_negativo';
   const deTus = textoDeTus(formatearCentavos(total, 'pesos'));
   return (
     <View testID="barra-dinero" style={{ gap: espacio.m }}>
@@ -61,41 +49,6 @@ export function BarraDinero({
         >
           {deTus}
         </Text>
-        <Pressable
-          testID="boton-desglose"
-          onPress={alPresionar}
-          // D1: la cabecera es baja; el área de toque llega a 48 con `hitSlop`.
-          hitSlop={{ top: espacio.s, bottom: espacio.s, left: espacio.s, right: espacio.s }}
-          accessibilityRole="button"
-          accessibilityLabel={BTN_COMO_LO_CALCULE}
-          accessibilityHint={
-            abierto ? PISTA_OCULTAR_DESGLOSE : negativo ? PISTA_VER_QUE_VIENE : PISTA_VER_DESGLOSE
-          }
-          accessibilityState={{ expanded: abierto }}
-          style={({ pressed }) => ({
-            minHeight: OBJETIVO_TACTIL_MIN - espacio.l,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: espacio.xxs,
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Text
-            importantForAccessibility="no"
-            style={{
-              fontFamily: FUENTE,
-              fontSize: 15,
-              lineHeight: 20,
-              fontWeight: '700',
-              color: c.acentoTexto,
-            }}
-          >
-            {BTN_COMO_LO_CALCULE}
-          </Text>
-          <View style={{ transform: [{ rotate: abierto ? '90deg' : '0deg' }] }}>
-            <Icono nombre="chevronDerecha" color={c.acentoTexto} tamano={18} grosor={2.4} />
-          </View>
-        </Pressable>
       </View>
       <BarraApilada
         testID="barra-dinero-barra"

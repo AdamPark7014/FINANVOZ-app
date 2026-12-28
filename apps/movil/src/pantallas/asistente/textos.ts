@@ -103,8 +103,7 @@ export const PISTA_DOCK_AGREGAR = 'Agrega una cuenta, una tarjeta de crédito o 
 export const ETIQUETA_CERRAR_AGREGAR = 'Cerrar las opciones para agregar';
 /** Escribir y el micrófono fuera del asistente: llevan a él, que es quien contesta. */
 export const PISTA_DOCK_ESCRIBIR_FUERA = 'Abre el asistente con el campo para escribir';
-export const ETIQUETA_DOCK_HABLAR_MOVIMIENTOS = 'Toca para preguntar o registrar';
-export const ETIQUETA_DOCK_HABLAR_CUENTAS = 'Toca para hablar, por ejemplo «traigo 300 en efectivo»';
+export const ETIQUETA_DOCK_HABLAR_FUERA = 'Toca para preguntar o registrar';
 export const PISTA_DOCK_HABLAR_FUERA = 'Abre el asistente escuchando';
 
 // ——— R2 (formulario corto, modal) ———
@@ -200,6 +199,34 @@ export function textoHastaIngreso(
   if (v.estadoHorizonte !== 'normal' || !v.proximoIngreso) return null;
   return `hasta tu ${v.proximoIngreso.concepto} del ${v.proximoIngreso.etiqueta}, en ${textoDias(v.dias)}.`;
 }
+
+/** Bajo la Esfera: «$3,963 hasta el jue 15, que te pagan»; `null` si el día no se reparte hasta un ingreso conocido. */
+export function textoLibreHasta(
+  v: Pick<VistaHoy, 'estadoHorizonte' | 'proximoIngreso'>,
+  libre: string,
+): string | null {
+  if (v.estadoHorizonte !== 'normal' || !v.proximoIngreso) return null;
+  return `${libre} hasta el ${v.proximoIngreso.etiqueta}, que te pagan`;
+}
+
+/** Lo que dice el centro de la Esfera al elegir otro día: lo pasado es un hecho y lo que sigue, lo que podrías gastar. */
+export function textoDiaEsfera(d: {
+  readonly tipo: 'antes' | 'hoy' | 'despues';
+  readonly nombre: string;
+  readonly dia: number;
+}): string {
+  return `El ${d.nombre} ${d.dia} ${d.tipo === 'antes' ? 'gastaste' : 'puedes'}`;
+}
+
+export const ETIQUETA_DIAS_ESFERA = 'Tus días, de un pago al siguiente';
+export const PISTA_DIAS_ESFERA = 'Desliza hacia arriba o hacia abajo para ver otro día';
+export const TITULO_PASTILLA_VOZ = 'Dime qué gastaste';
+export const EJEMPLO_PASTILLA_VOZ = '«Tacos, 80 pesos»';
+export const TITULO_TUS_CUENTAS = 'Tus cuentas';
+export const TITULO_EN_QUE_SE_TE_VA = 'En qué se te va';
+export const TITULO_ULTIMOS_MOVIMIENTOS = 'Últimos movimientos';
+export const BTN_VER_TODOS = 'Ver todos';
+export const PISTA_VER_TODOS = 'Abre Análisis con todos tus movimientos';
 
 /** Libre negativo: «Te faltan $374 para cubrir lo que viene antes del jue 15.» */
 export function textoFaltanteHoy(faltante: string, etiqueta: string | null): string {

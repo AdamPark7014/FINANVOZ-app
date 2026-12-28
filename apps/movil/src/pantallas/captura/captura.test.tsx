@@ -300,7 +300,8 @@ describe('arqueo (CA-M5-05)', () => {
     expect(screen.getByText('Deberías traer $1,140 en efectivo. ¿Cuánto traes?')).toBeTruthy();
     fireEvent.press(screen.getByText('Otra cantidad'));
     expect(navegacion.alAbrirArqueo).toHaveBeenCalled();
-    fireEvent.press(screen.getByText('$1,140'));
+    // La misma cifra está en la tarjeta de la cuenta: aquí se toca el chip de la pregunta.
+    fireEvent.press(screen.getByTestId('tarjeta-accion-0-exacto'));
     expect(screen.queryByText(/Deberías traer/)).toBeNull();
     expect(obtenerHoy(p.ctx).tarjetasAccion.map((t) => t.tipo)).not.toContain('arqueo');
     p.cerrar();

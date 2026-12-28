@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import type { CuentaDebes, CuentaTienes } from '../../servicios';
 import {
   Cifra,
@@ -17,6 +17,11 @@ import {
 import { etiquetaContarEnCuenta } from '../arqueo/textos';
 import { etiquetaFila, etiquetaVerCuenta, PISTA_ABRIR_CUENTA, PISTA_ABRIR_EFECTIVO } from '../cuentas/textos';
 import { PISTA_ABRIR_DETALLE_TARJETA } from '../tarjetas/textos';
+import grabado0 from '../../../assets/grabado/grabado-0.webp';
+import grabado1 from '../../../assets/grabado/grabado-1.webp';
+import grabado2 from '../../../assets/grabado/grabado-2.webp';
+import grabado3 from '../../../assets/grabado/grabado-3.webp';
+import grabado4 from '../../../assets/grabado/grabado-4.webp';
 import {
   contextoSaldoTarjeta,
   contextoSaldoTienes,
@@ -27,7 +32,8 @@ import {
 } from './textos';
 
 const SEPARACION = espacio.m;
-const ALTO = 136;
+const ALTO = 168;
+const GRABADOS = [grabado0, grabado1, grabado2, grabado3, grabado4] as const;
 
 /** Lo que va en el carrusel: tus cuentas (efectivo, débito, billetera, ahorro) y tus tarjetas de crédito. */
 export type CuentaCarrusel =
@@ -41,7 +47,7 @@ export type CuentaCarrusel =
 
 /**
  * Tus cuentas como tarjetas (dirección B+, D6): efectivo en menta, débito (y billetera o ahorro) en azul y crédito en
- * violeta, sin logotipos de bancos, una tras otra a lo ancho con su indicador de página. El efectivo se toca para
+ * violeta, con su grabado dorado y sin logotipos de bancos, una tras otra a lo ancho con su indicador de página. El efectivo se toca para
  * contarlo (y «⋯» abre su detalle); las demás abren su detalle. Cifras ya calculadas por `servicios/`.
  */
 export function CarruselCuentas({
@@ -49,21 +55,24 @@ export function CarruselCuentas({
   alContarEfectivo,
   alAbrirCuenta,
   alAbrirTarjeta,
+  prefijoTestID = '',
 }: {
   cuentas: readonly CuentaCarrusel[];
+  /** Inicio y Cuentas lo montan a la vez: cada uno lleva sus propios ids de prueba. */
+  prefijoTestID?: string;
   alContarEfectivo?: (cuentaId: string) => void;
   alAbrirCuenta?: (cuentaId: string) => void;
   alAbrirTarjeta?: (tarjetaId: string) => void;
 }) {
   const { c } = useTema();
   const { width } = useWindowDimensions();
-  const ancho = Math.round(Math.min(260, Math.max(200, (width - margenPantalla * 2) * 0.58)));
+  const ancho = Math.round(Math.min(300, Math.max(232, (width - margenPantalla * 2) * 0.76)));
   const [pagina, setPagina] = useState(0);
   return (
     <View style={{ gap: espacio.s }}>
       <ScrollView
         horizontal
-        testID="seccion-tienes-lista"
+        testID={`${prefijoTestID}seccion-tienes-lista`}
         accessibilityRole="list"
         showsHorizontalScrollIndicator={false}
         snapToInterval={ancho + SEPARACION}
@@ -76,11 +85,13 @@ export function CarruselCuentas({
           setPagina(Math.max(0, Math.round(e.nativeEvent.contentOffset.x / (ancho + SEPARACION))))
         }
       >
-        {cuentas.map((x) =>
+        {cuentas.map((x, i) =>
           x.tipo === 'tienes' ? (
             <TarjetaTienes
               key={x.c.id}
               c={x.c}
+              prefijo={prefijoTestID}
+              grabado={i}
               subtitulo={x.subtitulo}
               ancho={ancho}
               {...(alContarEfectivo ? { alContar: () => alContarEfectivo(x.c.id) } : {})}
@@ -90,6 +101,8 @@ export function CarruselCuentas({
             <TarjetaCredito
               key={x.d.id}
               x={x}
+              prefijo={prefijoTestID}
+              grabado={i}
               ancho={ancho}
               {...(alAbrirTarjeta ? { alAbrir: () => alAbrirTarjeta(x.d.id) } : {})}
             />
@@ -98,7 +111,7 @@ export function CarruselCuentas({
       </ScrollView>
       {cuentas.length > 1 ? (
         <View
-          testID="carrusel-paginas"
+          testID={`${prefijoTestID}carrusel-paginas`}
           accessible
           accessibilityLabel={etiquetaPaginaCarrusel(
             Math.min(pagina, cuentas.length - 1) + 1,
@@ -147,20 +160,6 @@ function Cuerpo({
   const t = coloresCuenta[esquema][clase];
   return (
     <View style={{ flex: 1, justifyContent: 'space-between', gap: espacio.s }}>
-      {/* Los círculos de la esquina son solo adorno (D6). */}
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          right: -54,
-          top: -54,
-          width: 132,
-          height: 132,
-          borderRadius: 66,
-          borderWidth: 20,
-          borderColor: t.adorno,
-        }}
-      />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingRight: espacio.xl }}>
         {clase === 'efectivo' ? <Icono nombre={ICONO[clase]} color={t.texto} tamano={20} grosor={2} /> : null}
         <Text
@@ -169,7 +168,7 @@ function Cuerpo({
             flexShrink: 1,
             fontSize: 16,
             lineHeight: 21,
-            fontWeight: '700',
+            fontWeight: '500',
             color: t.texto,
           }}
         >
@@ -183,9 +182,8 @@ function Cuerpo({
           <Text
             style={{
               fontFamily: FUENTE,
-              fontSize: 13,
-              lineHeight: 18,
-              fontWeight: '600',
+              fontSize: 14,
+              lineHeight: 19,
               color: t.textoSecundario,
             }}
           >
@@ -197,11 +195,23 @@ function Cuerpo({
   );
 }
 
+/** El grabado de máquina de cada tarjeta, distinto entre vecinas; se recorta contra la esquina. */
+function Grabado({ n }: { n: number }) {
+  return (
+    <Image
+      source={GRABADOS[n % GRABADOS.length] ?? grabado0}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ position: 'absolute', right: -96, top: -84, width: 280, height: 280, opacity: 0.55 }}
+    />
+  );
+}
+
 function estiloTarjeta(fondo: string, ancho: number) {
   return {
     width: ancho,
     minHeight: ALTO,
-    borderRadius: 24,
+    borderRadius: 20,
     backgroundColor: fondo,
     padding: espacio.l,
     overflow: 'hidden' as const,
@@ -210,12 +220,16 @@ function estiloTarjeta(fondo: string, ancho: number) {
 
 function TarjetaTienes({
   c,
+  grabado,
   subtitulo,
   ancho,
   alContar,
   alAbrir,
+  prefijo,
 }: {
+  prefijo: string;
   c: CuentaTienes;
+  grabado: number;
   subtitulo: string | null;
   ancho: number;
   alContar?: () => void;
@@ -231,18 +245,26 @@ function TarjetaTienes({
     <Cifra
       centavos={c.saldo}
       contexto={contexto}
-      testID={`cuenta-${c.id}-saldo`}
-      style={{ fontFamily: FUENTE, fontSize: 34, lineHeight: 40, fontWeight: '800', color: t.texto }}
+      testID={`${prefijo}cuenta-${c.id}-saldo`}
+      style={{
+        fontFamily: FUENTE,
+        fontSize: 34,
+        lineHeight: 40,
+        fontWeight: '500',
+        letterSpacing: -1,
+        color: t.texto,
+      }}
     />
   );
   const cuerpo = <Cuerpo clase={clase} nombre={c.nombre} cifra={cifra} abajo={abajo} />;
   // Efectivo: tocarla es contarlo (`02 §7`); «⋯» abre su detalle. Las demás abren su detalle.
   const principal = efectivo ? alContar : alAbrir;
   return (
-    <View role="listitem" testID={`cuenta-${c.id}`} style={estiloTarjeta(t.fondo, ancho)}>
+    <View role="listitem" testID={`${prefijo}cuenta-${c.id}`} style={estiloTarjeta(t.fondo, ancho)}>
+      <Grabado n={grabado} />
       {principal ? (
         <Pressable
-          testID={efectivo ? `cuenta-${c.id}-accion` : `cuenta-${c.id}-abrir`}
+          testID={efectivo ? `${prefijo}cuenta-${c.id}-accion` : `${prefijo}cuenta-${c.id}-abrir`}
           onPress={principal}
           accessibilityRole="button"
           accessibilityLabel={
@@ -266,7 +288,7 @@ function TarjetaTienes({
       )}
       {efectivo && alAbrir ? (
         <Pressable
-          testID={`cuenta-${c.id}-ver`}
+          testID={`${prefijo}cuenta-${c.id}-ver`}
           onPress={alAbrir}
           accessibilityRole="button"
           accessibilityLabel={etiquetaVerCuenta(c.nombre)}
@@ -297,10 +319,14 @@ function TarjetaTienes({
 
 function TarjetaCredito({
   x,
+  grabado,
   ancho,
   alAbrir,
+  prefijo,
 }: {
+  prefijo: string;
   x: Extract<CuentaCarrusel, { tipo: 'credito' }>;
+  grabado: number;
   ancho: number;
   alAbrir?: () => void;
 }) {
@@ -311,8 +337,15 @@ function TarjetaCredito({
     <Cifra
       centavos={aFavor ? -x.d.saldo : x.d.saldo}
       contexto={contextoSaldoTarjeta(x.d.nombre, aFavor)}
-      testID={`cuenta-${x.d.id}-saldo`}
-      style={{ fontFamily: FUENTE, fontSize: 34, lineHeight: 40, fontWeight: '800', color: t.texto }}
+      testID={`${prefijo}cuenta-${x.d.id}-saldo`}
+      style={{
+        fontFamily: FUENTE,
+        fontSize: 34,
+        lineHeight: 40,
+        fontWeight: '500',
+        letterSpacing: -1,
+        color: t.texto,
+      }}
     />
   );
   const cuerpo = (
@@ -324,10 +357,11 @@ function TarjetaCredito({
     />
   );
   return (
-    <View role="listitem" testID={`carrusel-${x.d.id}`} style={estiloTarjeta(t.fondo, ancho)}>
+    <View role="listitem" testID={`${prefijo}carrusel-${x.d.id}`} style={estiloTarjeta(t.fondo, ancho)}>
+      <Grabado n={grabado} />
       {alAbrir ? (
         <Pressable
-          testID={`carrusel-${x.d.id}-abrir`}
+          testID={`${prefijo}carrusel-${x.d.id}-abrir`}
           onPress={alAbrir}
           accessibilityRole="button"
           accessibilityLabel={x.etiqueta}

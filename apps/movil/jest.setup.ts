@@ -19,6 +19,13 @@ jest.mock('./src/ui/componentes/OrbeVivo', () => {
   return { OrbeVivo: ({ testID }: { testID?: string }) => createElement(View, { testID }) };
 });
 
+// La Esfera de Inicio también dibuja con Skia: en las pruebas es una vista; su cifra, su fecha y sus días son texto real.
+jest.mock('./src/ui/componentes/Esfera', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return { Esfera: () => createElement(View, { testID: 'esfera' }) };
+});
+
 // Las animaciones infinitas (el orbe que respira, sus ondas, la onda de voz y «pensando») no corren en las pruebas:
 // solo gastarían CPU en cada pantalla del asistente y nada las mide. Las finitas (entrada de turnos, la barra del día)
 // sí corren. Se asigna sin `jest.spyOn` para que `restoreAllMocks` de una prueba no las vuelva a encender.

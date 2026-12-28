@@ -80,13 +80,7 @@ export function TarjetaCreditoLista({
     <View
       testID={`tarjeta-credito-${d.id}`}
       style={{
-        backgroundColor: c.superficie,
-        borderRadius: 24,
-        borderWidth: 1,
-        borderColor: c.borde,
-        paddingHorizontal: espacio.l,
-        paddingVertical: espacio.m,
-        gap: 10,
+        gap: espacio.s,
       }}
     >
       {alAbrir ? (
@@ -125,7 +119,9 @@ export function TarjetaCreditoLista({
             flexDirection: 'row',
             alignItems: 'center',
             gap: espacio.m,
-            backgroundColor: c.fondo,
+            backgroundColor: c.superficie,
+            borderWidth: 1,
+            borderColor: c.borde,
             borderRadius: 18,
             paddingVertical: espacio.m,
             paddingLeft: espacio.l,
@@ -154,7 +150,7 @@ export function TarjetaCreditoLista({
                 fontFamily: FUENTE,
                 fontSize: 26,
                 lineHeight: 32,
-                fontWeight: '800',
+                fontWeight: '600',
                 color: c.texto,
                 fontVariant: ['tabular-nums'],
               }}

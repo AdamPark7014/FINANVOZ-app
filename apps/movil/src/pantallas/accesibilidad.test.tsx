@@ -4,6 +4,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { CUENTAS_SISTEMA } from '@cartera/datos';
 import { cargarEscenario, registrarMovimiento } from '../servicios';
 import { auditar, ordenDeLectura } from './__pruebas__/accesibilidad';
+import { conLetraNormal } from './__pruebas__/letra';
 import { PantallaArqueo } from './arqueo/PantallaArqueo';
 import { PantallaR2 } from './asistente/PantallaR2';
 import { crearMotorFalso, navegacionFalsa, renderConSesion } from './principal/__pruebas__/arnes';
@@ -39,33 +40,39 @@ describe('accesibilidad (CA-M7-05)', () => {
     expect(conProblema).toEqual([]);
   });
 
-  it('Hoy (e4-01): la cifra principal se lee primero, en palabras, y el desglose agrupa concepto y monto', () => {
-    const p = conEscenario('e4-01');
-    renderConSesion(p.ctx, <PantallaHoy navegacion={navegacionFalsa()} motor={crearMotorFalso().motor} />);
-    sinHallazgos();
-    fireEvent.press(screen.getByTestId('boton-desglose'));
-    sinHallazgos();
+  describe('con la letra normal', () => {
+    conLetraNormal();
+    it('Hoy (e4-01): la cifra principal se lee primero, en palabras, y el desglose agrupa concepto y monto', () => {
+      const p = conEscenario('e4-01');
+      renderConSesion(p.ctx, <PantallaHoy navegacion={navegacionFalsa()} motor={crearMotorFalso().motor} />);
+      sinHallazgos();
+      fireEvent.press(screen.getByTestId('boton-desglose'));
+      sinHallazgos();
 
-    const orden = ordenDeLectura(screen.toJSON());
-    const i = (t: string | RegExp) => orden.findIndex((x) => (typeof t === 'string' ? x === t : t.test(x)));
-    // Dirección B (reposo, B1): el saludo y enseguida la cifra principal en palabras (la etiqueta visible «Hoy puedes
-    // gastar» no se lee aparte), hasta cuándo, «Cómo lo calculé» y sus filas, y al final el dock de voz.
-    const cifra = i('Hoy puedes gastar doscientos catorce pesos');
-    expect(cifra).toBe(1);
-    expect(orden.filter((x) => x === 'Hoy puedes gastar')).toHaveLength(0);
-    expect(i('hasta tu quincena del jue 15, en 4 días.')).toBeGreaterThan(cifra);
-    const comoLoCalcule = i('Cómo lo calculé');
-    expect(comoLoCalcule).toBeGreaterThan(i('hasta tu quincena del jue 15, en 4 días.'));
-    const libre = i('Libre ochocientos cincuenta y seis pesos entre 4 días: doscientos catorce pesos al día');
-    expect(libre).toBeGreaterThan(comoLoCalcule);
-    expect(i('Toca para hablar')).toBeGreaterThan(libre);
-    // Cada fila del desglose es un solo elemento: concepto y monto juntos, sin repetir. B+ (D1): la leyenda de la
-    // barra de tu dinero también agrupa cada parte con su cifra, una vez, entre «Cómo lo calculé» y el desglose.
-    expect(orden.filter((x) => x.startsWith('Colchón: menos'))).toHaveLength(1);
-    expect(orden.filter((x) => x === 'Colchón: doscientos pesos')).toHaveLength(1);
-    expect(i('Colchón: doscientos pesos')).toBeGreaterThan(comoLoCalcule);
-    expect(i('Colchón: doscientos pesos')).toBeLessThan(libre);
-    p.cerrar();
+      const orden = ordenDeLectura(screen.toJSON());
+      const i = (t: string | RegExp) => orden.findIndex((x) => (typeof t === 'string' ? x === t : t.test(x)));
+      // La fecha y enseguida la cifra principal en palabras (la etiqueta visible «Hoy puedes gastar» no se lee aparte),
+      // hasta cuándo, «Cómo lo calculé» y sus filas, y al final el micrófono.
+      const hasta = 'ochocientos cincuenta y seis pesos hasta el jue 15, que te pagan';
+      const cifra = i('Hoy puedes gastar doscientos catorce pesos');
+      expect(cifra).toBe(1);
+      expect(orden.filter((x) => x === 'Hoy puedes gastar')).toHaveLength(0);
+      expect(i(hasta)).toBeGreaterThan(cifra);
+      const comoLoCalcule = i('Cómo lo calculé');
+      expect(comoLoCalcule).toBeGreaterThan(i(hasta));
+      const libre = i(
+        'Libre ochocientos cincuenta y seis pesos entre 4 días: doscientos catorce pesos al día',
+      );
+      expect(libre).toBeGreaterThan(comoLoCalcule);
+      expect(i('Toca para hablar')).toBeGreaterThan(libre);
+      // Cada fila del desglose es un solo elemento: concepto y monto juntos, sin repetir. B+ (D1): la leyenda de la
+      // barra de tu dinero también agrupa cada parte con su cifra, una vez, entre «Cómo lo calculé» y el desglose.
+      expect(orden.filter((x) => x.startsWith('Colchón: menos'))).toHaveLength(1);
+      expect(orden.filter((x) => x === 'Colchón: doscientos pesos')).toHaveLength(1);
+      expect(i('Colchón: doscientos pesos')).toBeGreaterThan(comoLoCalcule);
+      expect(i('Colchón: doscientos pesos')).toBeLessThan(libre);
+      p.cerrar();
+    });
   });
 
   it('Hoy con tarjetas de acción (arqueo pendiente) se lee completo', () => {

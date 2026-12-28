@@ -53,7 +53,7 @@ export function AnilloUso({
           />
         ) : null}
       </Svg>
-      <Text style={{ fontFamily: FUENTE, fontSize: 13, lineHeight: 16, fontWeight: '800', color: tinta }}>
+      <Text style={{ fontFamily: FUENTE, fontSize: 13, lineHeight: 16, fontWeight: '600', color: tinta }}>
         {texto}
       </Text>
     </View>

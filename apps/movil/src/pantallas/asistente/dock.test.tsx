@@ -24,12 +24,24 @@ function montar() {
   return { p, motor, emitir };
 }
 
+/** Un gasto escrito: con el primer turno empieza la conversación. */
+async function registrar() {
+  fireEvent.press(screen.getByTestId('boton-escribir'));
+  fireEvent.changeText(screen.getByTestId('campo-registrar'), 'coca 25 en efectivo');
+  await act(async () => {
+    fireEvent.press(screen.getByTestId('boton-enviar-registro'));
+  });
+}
+
 beforeEach(() => reiniciarR2());
 
 /** Dock de voz del asistente (dirección B, `02 §2`): «Escribir», el micrófono y «¿Me alcanza?». */
 describe('Asistente · dock de voz', () => {
-  it('trae «Escribir», el micrófono y «¿Me alcanza?» con nombre para el lector y sin hallazgos', () => {
+  it('trae «Escribir», el micrófono y «¿Me alcanza?» con nombre para el lector y sin hallazgos', async () => {
     const { p } = montar();
+    // En reposo, «Escribir» va en la placa; el dock aparece con la conversación.
+    expect(screen.queryByTestId('dock-voz')).toBeNull();
+    await registrar();
     const dock = screen.getByTestId('dock-voz');
     const escribir = within(dock).getByTestId('boton-escribir');
     expect(escribir.props.accessibilityLabel).toBe(ETIQUETA_TECLADO);
@@ -45,6 +57,7 @@ describe('Asistente · dock de voz', () => {
 
   it('«¿Me alcanza?» escucha con «me alcanza para…» y contesta en la conversación', async () => {
     const { p, motor, emitir } = montar();
+    await registrar();
     await act(async () => {
       fireEvent.press(screen.getByTestId('dock-me-alcanza'));
     });

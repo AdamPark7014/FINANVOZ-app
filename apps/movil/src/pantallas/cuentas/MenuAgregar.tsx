@@ -1,9 +1,9 @@
 import { Pressable, Text, View } from 'react-native';
 import {
   FUENTE,
-  dockVoz,
   espacio,
   Icono,
+  margenPantalla,
   OBJETIVO_TACTIL_MIN,
   radio,
   sombra,
@@ -30,20 +30,20 @@ interface OpcionAgregar {
 }
 
 /**
- * «Agregar» del dock de Cuentas (dirección B): una cuenta (débito, billetera o ahorro), una tarjeta de crédito o un
- * pago fijo. Flota sobre el dock; elegir una opción lo cierra y abre su formulario. Conserva los testID de los
+ * «Agregar» de la cabecera de Cuentas: una cuenta (débito, billetera o ahorro), una tarjeta de crédito o un pago fijo.
+ * Flota bajo la cabecera; elegir una opción lo cierra y abre su formulario. Conserva los testID de los
  * botones que antes vivían en cada sección (`boton-agregar-cuenta`, `boton-agregar-tarjeta`,
  * `boton-agregar-pago-fijo`).
  */
 export function MenuAgregar({
-  abajo,
+  arriba,
   alCerrar,
   alAgregarCuenta,
   alAgregarTarjeta,
   alAgregarPagoFijo,
 }: {
-  /** Distancia del dock al borde (`useMedidasDock`): el menú va justo encima. */
-  abajo: number;
+  /** Donde termina la cabecera (`useAltoCabecera`): el menú va justo debajo. */
+  arriba: number;
   alCerrar: () => void;
   alAgregarCuenta?: () => void;
   alAgregarTarjeta?: () => void;
@@ -79,9 +79,11 @@ export function MenuAgregar({
       testID="menu-agregar"
       style={{
         position: 'absolute',
-        left: dockVoz.margenLateral,
-        right: dockVoz.margenLateral,
-        bottom: abajo + dockVoz.alto + espacio.s,
+        zIndex: 1,
+        right: margenPantalla,
+        width: 300,
+        maxWidth: '90%',
+        top: arriba + espacio.xs,
         backgroundColor: c.superficie,
         borderRadius: radio.l + 4,
         borderWidth: 1,

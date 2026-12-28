@@ -334,9 +334,12 @@ export function agruparPorCategoria(
 }
 
 /** «En qué se fue» del mes en curso (B+, D5): del día 1 a hoy, con el mismo criterio que `totalesDelMes`. */
-export function enQueSeFue(ctx: Contexto): EnQueSeFue {
+export function enQueSeFue(ctx: Contexto, max?: number): EnQueSeFue {
   const hoy = ctx.reloj.hoy();
   const { anio, mes } = partes(hoy);
   const desde = `${anio}-${String(mes).padStart(2, '0')}-01` as PlainDate;
-  return agruparPorCategoria(listarMovimientos(ctx, { desde, hasta: hoy }).flatMap((d) => d.movimientos));
+  return agruparPorCategoria(
+    listarMovimientos(ctx, { desde, hasta: hoy }).flatMap((d) => d.movimientos),
+    max,
+  );
 }

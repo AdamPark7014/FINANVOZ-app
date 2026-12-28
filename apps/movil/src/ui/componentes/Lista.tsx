@@ -27,7 +27,7 @@ const ICONO = 32;
 export const ESTILO_TITULO_PANTALLA = {
   fontSize: 30,
   lineHeight: 38,
-  fontWeight: '800',
+  fontWeight: '600',
   letterSpacing: -0.6,
 } as const;
 

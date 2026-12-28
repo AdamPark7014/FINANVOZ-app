@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { DiaPista, PistaQuincena as DatosPista } from '../../servicios';
 import { coloresCategoria, espacio, FUENTE, useTema } from '../../ui';
 import {
@@ -23,15 +23,7 @@ export function PistaQuincena({ pista }: { pista: DatosPista }) {
   const { c, esquema } = useTema();
   const insignia = coloresCategoria[esquema].super;
   return (
-    <View
-      testID="pista-quincena"
-      style={{
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: c.borde,
-        paddingTop: espacio.l,
-        gap: espacio.m,
-      }}
-    >
+    <View testID="pista-quincena" style={{ gap: espacio.l }}>
       <View
         style={{
           flexDirection: 'row',
@@ -45,10 +37,12 @@ export function PistaQuincena({ pista }: { pista: DatosPista }) {
           accessibilityRole="header"
           style={{
             fontFamily: FUENTE,
-            fontSize: 15,
-            lineHeight: 20,
+            flexShrink: 1,
+            fontSize: 22,
+            lineHeight: 28,
             fontWeight: '600',
-            color: c.textoSecundario,
+            letterSpacing: -0.4,
+            color: c.texto,
           }}
         >
           {tituloPista(pista.concepto)}

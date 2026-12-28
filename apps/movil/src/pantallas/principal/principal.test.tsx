@@ -21,6 +21,8 @@ import { listarCuentas } from '../../servicios/cuentas';
 import { etiquetaHablada, formatearCentavos } from '../../ui';
 import { cifraEnPalabras } from '../../ui/formato';
 import { BTN_TANDAS_CUENTAS } from '../tandas/textos';
+import { navegacionPlan } from '../planear/__pruebas__/navegacion';
+import { PantallaPlanear } from '../planear/PantallaPlanear';
 import { abrirPruebaPantalla, conEscenario, vector } from './__pruebas__/base';
 import {
   TEXTO_CUENTAS_COMPROMISOS_VACIO,
@@ -74,7 +76,6 @@ import {
   oidaDesde,
 } from './__pruebas__/arnes';
 import { MenuAgregar } from '../cuentas/MenuAgregar';
-import { saludoPorHora } from '../asistente/textos';
 import { PantallaCuentas } from './PantallaCuentas';
 import { PantallaHoy } from './PantallaHoy';
 import { PantallaMovimientos } from './PantallaMovimientos';
@@ -144,7 +145,7 @@ describe('Hoy', () => {
     p.cerrar();
   });
 
-  it('CA-M2-03 · con la semilla e4-01 muestra $214, "hasta tu quincena del jue 15, en 4 días." y el desglose de E4-01', () => {
+  it('CA-M2-03 · con la semilla e4-01 muestra $214, "$856 hasta el jue 15, que te pagan" y el desglose de E4-01', () => {
     const p = conEscenario('e4-01');
     const v = vector<VectorE4>('E4-01');
     renderConSesion(p.ctx, <PantallaHoy navegacion={navegacionFalsa()} motor={crearMotorFalso().motor} />);
@@ -154,9 +155,9 @@ describe('Hoy', () => {
     expect(screen.getByTestId('hoy-puedes').props.accessibilityLabel).toBe(
       'Hoy puedes gastar doscientos catorce pesos',
     );
-    // Dirección B (B1): hasta cuándo, en una frase; arriba, el saludo según la hora.
-    expect(textoDe('hoy-secundario')).toBe('hasta tu quincena del jue 15, en 4 días.');
-    expect(textoDe('hoy-fecha')).toBe(saludoPorHora(new Date(p.ctx.reloj.ahora()).getHours()));
+    // Hasta cuándo y con cuánto, en una frase; arriba, el día.
+    expect(textoDe('hoy-secundario')).toBe('$856 hasta el jue 15, que te pagan');
+    expect(textoDe('hoy-fecha')).toBe('Domingo 11');
     expect(screen.queryByTestId('desglose')).toBeNull();
 
     // «Cómo lo calculé»: tienes − reservado − colchón = libre, entre los días que faltan.
@@ -210,8 +211,10 @@ describe('Hoy', () => {
     expect(within(tarjeta).getByText('Hoy es día de pago. ¿Ya te llegó tu quincena?')).toBeTruthy();
 
     fireEvent.press(within(tarjeta).getByText('Sí, ya llegó'));
-    expect(textoDe('hoy-secundario')).toBe('hasta tu quincena del vie 30, en 15 días.');
     const hoy = obtenerHoy(p.ctx);
+    expect(textoDe('hoy-secundario')).toBe(
+      `${formatearCentavos(hoy.libre, 'pesos')} hasta el vie 30, que te pagan`,
+    );
     expect(hoy.finEfectivo).toBe('2026-10-30');
     expect(textoDe('hoy-puedes')).toBe(formatearCentavos(hoy.hoyPuedesCentavos, 'pesos'));
     expect(screen.getByText('Deshacer')).toBeTruthy();
@@ -258,7 +261,7 @@ describe('Hoy', () => {
     p.reloj.fijar('2026-10-15');
     todas(p.ctx);
     const antes = obtenerHoy(p.ctx);
-    expect(screen.getAllByText('Tanda').length).toBeGreaterThan(0); // en «Lo que viene» (D6, con mayúscula)
+    expect(antes.desglose.compromisos).toBeGreaterThanOrEqual(50_000);
     fireEvent.press(screen.getByTestId('tarjeta-accion-0-ya-no-aplica'));
     expect(screen.queryByText('¿Ya pagaste la tanda?')).toBeNull();
     const despues = obtenerHoy(p.ctx);
@@ -513,6 +516,8 @@ describe('Cuentas', () => {
     expect(screen.getByTestId('cuentas-debes-vacio').props.accessibilityLabel).toBe(
       etiquetaVacioCuentasDebes(),
     );
+    screen.unmount();
+    renderConSesion(p.ctx, <PantallaPlanear {...navegacionPlan()} />);
     expect(screen.getByTestId('cuentas-compromisos-vacio')).toHaveTextContent(
       TEXTO_CUENTAS_COMPROMISOS_VACIO,
     );
@@ -532,7 +537,7 @@ describe('Cuentas', () => {
     );
     screen.unmount();
     // «Agregar tarjeta de crédito» vive en el menú «Agregar» del dock (dirección B).
-    renderConSesion(p.ctx, <MenuAgregar abajo={0} alCerrar={jest.fn()} alAgregarTarjeta={jest.fn()} />);
+    renderConSesion(p.ctx, <MenuAgregar arriba={0} alCerrar={jest.fn()} alAgregarTarjeta={jest.fn()} />);
     expect(screen.getByTestId('boton-agregar-tarjeta')).toHaveProp(
       'accessibilityHint',
       PISTA_AGREGAR_TARJETA_CREDITO,
@@ -606,6 +611,8 @@ describe('Cuentas', () => {
     );
     const internet = vista.compromisos.find((c) => c.concepto === 'internet');
     if (!internet) throw new Error('e4-01 sin compromiso internet');
+    screen.unmount();
+    renderConSesion(p.ctx, <PantallaPlanear {...navegacionPlan()} />);
     expect(screen.getByTestId(`compromiso-${internet.programadoId}-saldo`).props.accessibilityLabel).toBe(
       `${contextoSaldoCompromiso(internet.concepto, etiquetaFecha(internet.fecha))} ${cifraEnPalabras(internet.monto)}`,
     );
@@ -617,6 +624,10 @@ describe('Cuentas', () => {
     const p = conEscenario('e4-01');
     renderConSesion(p.ctx, <PantallaCuentas />);
     expect(textoDe(`cuenta-${p.e.cuentas.nu}-saldo`)).toBe('$2,000');
+    expect(screen.queryByTestId('boton-ajustes')).toBeNull();
+    screen.unmount();
+    // «Lo que viene» vive en Plan desde el rediseño del 28-12-2026.
+    renderConSesion(p.ctx, <PantallaPlanear {...navegacionPlan()} />);
     expect(screen.getByText('Internet')).toBeTruthy();
     // B+ (D6): «Lo que viene» es una línea de tiempo con el día en un cuadro («MIÉ» · «14»).
     expect(within(screen.getByTestId('seccion-compromisos-lista')).getByText('MIÉ')).toBeTruthy();
@@ -626,11 +637,11 @@ describe('Cuentas', () => {
     expect(screen.queryByTestId('boton-ajustes')).toBeNull();
   });
 
-  it('CTA Tandas en Cuentas usa copy centralizado y abre la ruta', () => {
+  it('CTA Tandas en Plan usa copy centralizado y abre la ruta', () => {
     const p = abrirPruebaPantalla();
     aceptarConsentimiento(p.ctx, { datosFinancieros: true });
     const alAbrirTandas = jest.fn();
-    renderConSesion(p.ctx, <PantallaCuentas alAbrirTandas={alAbrirTandas} />);
+    renderConSesion(p.ctx, <PantallaPlanear {...navegacionPlan({ alAbrirTandas })} />);
     expect(screen.getByTestId('boton-tandas').props.accessibilityLabel).toBe(BTN_TANDAS_CUENTAS);
     expect(screen.getByTestId('seccion-tandas-titulo')).toHaveProp('accessibilityRole', 'header');
     fireEvent.press(screen.getByTestId('boton-tandas'));

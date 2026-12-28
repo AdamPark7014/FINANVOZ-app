@@ -1,8 +1,9 @@
 import { Stack, useNavigation, useRouter, type Href } from 'expo-router';
 import { Pressable } from 'react-native';
 import { Texto } from './componentes/Texto';
+import { StatusBar } from 'expo-status-bar';
 import { useTema } from './tema';
-import { espacio, OBJETIVO_TACTIL_MIN, type Colores } from './tokens';
+import { espacio, heroeDia, OBJETIVO_TACTIL_MIN, type Colores } from './tokens';
 
 /** Lo que dice el lector de pantalla en el botón de atrás (nativo o el de salida sin historial). */
 export const ETIQUETA_ATRAS = 'Atrás';
@@ -35,7 +36,7 @@ export function opcionesBarraNativa(c: Colores) {
 }
 
 /** Botón de salida cuando la pantalla se abrió sin historial (un aviso, un enlace): reemplaza el chevron nativo. */
-function BotonSalida({ alPresionar, c }: { alPresionar: () => void; c: Colores }) {
+function BotonSalida({ alPresionar, color }: { alPresionar: () => void; color: string }) {
   return (
     <Pressable
       testID="barra-salida"
@@ -50,12 +51,7 @@ function BotonSalida({ alPresionar, c }: { alPresionar: () => void; c: Colores }
         justifyContent: 'center',
       }}
     >
-      <Texto
-        variante="titulo"
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-        style={{ color: c.acentoTexto }}
-      >
+      <Texto variante="titulo" accessibilityElementsHidden importantForAccessibility="no" style={{ color }}>
         ‹
       </Texto>
     </Pressable>
@@ -67,22 +63,40 @@ function BotonSalida({ alPresionar, c }: { alPresionar: () => void; c: Colores }
  * sin historial (se abrió en frío desde un aviso o un enlace, `PLAN-UX-VOZ` 1.10) muestra un botón que va a
  * `salida`. `Pantalla` ve la barra (`HeaderShownContext`) y ya no suma el área segura de arriba.
  */
-export function BarraNativa({ salida }: { salida: Href }) {
-  const { c } = useTema();
+export function BarraNativa({
+  salida,
+  placa = false,
+}: {
+  salida: Href;
+  /** La pantalla empieza con una `PlacaSeccion`: la barra sigue su verde oscuro. */
+  placa?: boolean;
+}) {
+  const { c, esquema } = useTema();
+  const h = heroeDia[esquema];
   const router = useRouter();
   const navigation = useNavigation();
-  const opciones = opcionesBarraNativa(c);
+  const opciones = placa
+    ? { ...opcionesBarraNativa(c), headerTintColor: h.texto, headerStyle: { backgroundColor: h.fondo } }
+    : opcionesBarraNativa(c);
   const conHistorial = navigation.canGoBack();
   return (
-    <Stack.Screen
-      options={
-        conHistorial
-          ? opciones
-          : {
-              ...opciones,
-              headerLeft: () => <BotonSalida c={c} alPresionar={() => router.replace(salida)} />,
-            }
-      }
-    />
+    <>
+      {placa ? <StatusBar style="light" /> : null}
+      <Stack.Screen
+        options={
+          conHistorial
+            ? opciones
+            : {
+                ...opciones,
+                headerLeft: () => (
+                  <BotonSalida
+                    color={placa ? h.texto : c.acentoTexto}
+                    alPresionar={() => router.replace(salida)}
+                  />
+                ),
+              }
+        }
+      />
+    </>
   );
 }
