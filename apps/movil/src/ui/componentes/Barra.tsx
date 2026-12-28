@@ -25,7 +25,15 @@ export interface BarraProps {
 const acotar = (bp: number) => Math.max(0, Math.min(10000, bp)) / 100;
 
 /** Barra horizontal sobria (`02 §16`: las barras viven en Tarjetas y Cuentas). Solo dibuja lo que recibe. */
-export function Barra({ llenoBp, marcaBp, desdeBp, etiquetaAccesible, alto = 12, colores, testID }: BarraProps) {
+export function Barra({
+  llenoBp,
+  marcaBp,
+  desdeBp,
+  etiquetaAccesible,
+  alto = 12,
+  colores,
+  testID,
+}: BarraProps) {
   const { c } = useTema();
   const reducir = useReducirMovimiento();
   const porcentaje = Math.round(acotar(llenoBp));

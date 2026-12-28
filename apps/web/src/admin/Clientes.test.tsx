@@ -79,11 +79,14 @@ describe('Clientes', () => {
 
   it('error con Reintentar', async () => {
     const datos = capaParcial({
-      listarClientes: vi.fn(async () => ({ ok: false as const, error: 'Falló la red', codigo: 'red' as const })),
+      listarClientes: vi.fn(async () => ({
+        ok: false as const,
+        error: 'Falló la red',
+        codigo: 'red' as const,
+      })),
     });
     render(<Clientes datos={datos} sesion={sesion} onRegistrarVenta={vi.fn()} />);
     await waitFor(() => expect(screen.getByText(/falló la red/i)).toBeTruthy());
     expect(screen.getByRole('button', { name: /reintentar/i })).toBeTruthy();
   });
 });
-

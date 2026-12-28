@@ -247,9 +247,7 @@ function HojaPerdido({
             <Icono nombre="cerrar" />
           </button>
         </div>
-        <p className="hoja-entrada">
-          Queda en Perdidos y en la bitácora. El motivo es opcional.
-        </p>
+        <p className="hoja-entrada">Queda en Perdidos y en la bitácora. El motivo es opcional.</p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
