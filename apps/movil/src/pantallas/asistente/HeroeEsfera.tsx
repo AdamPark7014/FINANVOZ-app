@@ -21,6 +21,7 @@ import {
 } from '../../ui';
 import { Esfera } from '../../ui/componentes/Esfera';
 import { indiceEnAro } from '../../ui/componentes/esfera-sksl';
+import { ETIQUETA_BUSCAR, PISTA_BUSCAR } from '../buscar/textos';
 import { BotonTu } from '../navegacion/BotonTu';
 import { OCULTAR_ETIQUETA_VISIBLE } from '../principal/Chip';
 import {
@@ -71,6 +72,7 @@ export function HeroeEsfera({
   arriba,
   chipGaste,
   alAbrirTu,
+  alBuscar,
   alGirar,
 }: {
   a: Asistente;
@@ -78,6 +80,7 @@ export function HeroeEsfera({
   arriba: number;
   chipGaste: ChipIntencion | null;
   alAbrirTu: (() => void) | null;
+  alBuscar: (() => void) | null;
   /** Mientras se gira el aro la pantalla no se desplaza. */
   alGirar: (girando: boolean) => void;
 }) {
@@ -275,7 +278,27 @@ export function HeroeEsfera({
         >
           {fechaHoy ? `${mayuscula(fechaHoy.nombre)} ${fechaHoy.dia}` : ''}
         </Text>
-        {alAbrirTu ? <BotonTu alPresionar={alAbrirTu} sobrePlaca /> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
+          {alBuscar ? (
+            <Pressable
+              testID="boton-buscar-todo"
+              onPress={alBuscar}
+              accessibilityRole="button"
+              accessibilityLabel={ETIQUETA_BUSCAR}
+              accessibilityHint={PISTA_BUSCAR}
+              style={({ pressed }) => ({
+                width: OBJETIVO_TACTIL_MIN,
+                height: OBJETIVO_TACTIL_MIN,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.6 : 1,
+              })}
+            >
+              <Icono nombre="buscar" color={h.texto} tamano={22} />
+            </Pressable>
+          ) : null}
+          {alAbrirTu ? <BotonTu alPresionar={alAbrirTu} sobrePlaca /> : null}
+        </View>
       </View>
 
       <View style={{ height: diametro + espacio.xs, alignItems: 'center', paddingTop: espacio.xs }}>

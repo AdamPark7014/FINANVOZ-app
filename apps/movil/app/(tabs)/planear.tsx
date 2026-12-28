@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 import { useConfirmacionAlVolver } from '../../src/pantallas/ajustes/confirmacion';
+import { ETIQUETA_BUSCAR, PISTA_BUSCAR } from '../../src/pantallas/buscar/textos';
 import { abrirMeAlcanza } from '../../src/pantallas/me-alcanza';
 import { CabeceraSeccion } from '../../src/pantallas/navegacion/CabeceraSeccion';
 import { PantallaPlanear, type NavegacionPlanear } from '../../src/pantallas/planear/PantallaPlanear';
@@ -48,7 +49,17 @@ export default function Planear() {
   const hayTienda = compras !== null;
   return (
     <View style={{ flex: 1 }} {...propsContenedorPestana('planear')}>
-      <CabeceraSeccion titulo={ETIQUETA_PESTANA.planear} alAbrirTu={() => router.navigate('/tu')} />
+      <CabeceraSeccion
+        titulo={ETIQUETA_PESTANA.planear}
+        alAbrirTu={() => router.navigate('/tu')}
+        accion={{
+          etiqueta: ETIQUETA_BUSCAR,
+          pista: PISTA_BUSCAR,
+          icono: 'buscar',
+          alPresionar: () => router.push('/buscar'),
+          testID: 'boton-buscar-todo',
+        }}
+      />
       <PantallaPlanear
         {...navegacionDesdePlanear(router, {
           compartidos: nube !== null,

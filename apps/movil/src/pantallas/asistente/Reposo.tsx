@@ -91,6 +91,7 @@ export function Reposo({
   useHeroeEnNavegacion(conPlaca && !pasada);
   const abrirRuta = nav.alAbrirRuta;
   const alAbrirTu = abrirRuta ? () => abrirRuta('/tu') : null;
+  const alBuscar = abrirRuta ? () => abrirRuta('/buscar') : null;
   const chipDe = (clave: ChipIntencion['clave']) => a.chips.find((ch) => ch.clave === clave) ?? null;
   const chipGaste = conPlaca ? chipDe('gaste') : null;
   const ejemplos = EJEMPLOS.flatMap((clave) =>
@@ -127,6 +128,7 @@ export function Reposo({
               arriba={arriba}
               chipGaste={chipGaste}
               alAbrirTu={alAbrirTu}
+              alBuscar={alBuscar}
               alGirar={setGirando}
             />
           </View>
