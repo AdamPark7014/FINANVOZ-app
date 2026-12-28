@@ -20,6 +20,8 @@
 - [`docs/08-CUMPLIMIENTO.md`](../docs/08-CUMPLIMIENTO.md) — 08 · Cumplimiento, privacidad y tiendas
 - [`docs/09-ROADMAP.md`](../docs/09-ROADMAP.md) — 09 · Hitos de implementación
 - [`docs/10-NEGOCIO.md`](../docs/10-NEGOCIO.md) — 10 · Perfil de negocio y contador
+- [`docs/11-PLAN-MAESTRO.md`](../docs/11-PLAN-MAESTRO.md) — 11 · Plan maestro: auditoría, matriz y fases
+- [`docs/12-CONTRATO-PANTALLAS.md`](../docs/12-CONTRATO-PANTALLAS.md) — 12 · Contrato de datos para las pantallas
 - [`docs/ESTADO.md`](../docs/ESTADO.md) — Estado del proyecto
 - [`docs/LANZAMIENTO.md`](../docs/LANZAMIENTO.md) — Lanzamiento — checklist por sentadas
 - [`docs/PLAN-MEJORA-2026-10.md`](../docs/PLAN-MEJORA-2026-10.md) — Plan de mejora de Finanvoz (octubre 2026)

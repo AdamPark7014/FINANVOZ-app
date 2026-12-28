@@ -90,12 +90,7 @@ describe('Ventas', () => {
     const datos = capaParcial({
       listarVentas: vi.fn(async () => ({ ok: true as const, datos: [venta] })),
     });
-    render(
-      <Ventas
-        datos={datos}
-        sesion={{ ...sesion, rol: 'vendedor', nombre: 'Vendedor 1' }}
-      />,
-    );
+    render(<Ventas datos={datos} sesion={{ ...sesion, rol: 'vendedor', nombre: 'Vendedor 1' }} />);
     await waitFor(() => expect(screen.getByText('Estética Lupita')).toBeTruthy());
     expect(screen.queryByRole('button', { name: /marcar pagada/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /^cancelar$/i })).toBeNull();
@@ -112,7 +107,11 @@ describe('Ventas', () => {
 
   it('error con Reintentar', async () => {
     const datos = capaParcial({
-      listarVentas: vi.fn(async () => ({ ok: false as const, error: 'Falló la red', codigo: 'red' as const })),
+      listarVentas: vi.fn(async () => ({
+        ok: false as const,
+        error: 'Falló la red',
+        codigo: 'red' as const,
+      })),
     });
     render(<Ventas datos={datos} sesion={sesion} />);
     await waitFor(() => expect(screen.getByText(/falló la red/i)).toBeTruthy());
@@ -133,7 +132,9 @@ describe('Ventas', () => {
     fireEvent.click(screen.getByRole('button', { name: /^cancelar$/i }));
     const dialog = await waitFor(() => screen.getByRole('dialog'));
     fireEvent.change(screen.getByLabelText(/motivo/i), { target: { value: 'Cliente pidió esperar' } });
-    fireEvent.click(dialog.querySelector('button.btn-peligro')!);
+    const peligro = dialog.querySelector('button.btn-peligro');
+    if (!peligro) throw new Error('falta el botón de cancelar la venta');
+    fireEvent.click(peligro);
     await waitFor(() => expect(cancelar).toHaveBeenCalledWith('v1', 'Cliente pidió esperar'));
   });
 });
