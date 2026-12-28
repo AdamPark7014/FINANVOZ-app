@@ -6,6 +6,7 @@ import { enTransaccion, type Contexto } from './contexto';
 import { deshacerCompromiso, deshacerCorreccion, restaurarAnulado } from './correcciones';
 import { anularMovimiento } from './formulario';
 import { deshacerLiquidacion, deshacerPasarAMeses } from './msi';
+import { deshacerAnotacion } from './notas';
 import { archivarPartida, deshacerValuacion } from './planeacion';
 import { deshacerAjustePresupuesto, deshacerPresupuesto } from './presupuestos';
 
@@ -25,6 +26,7 @@ import { deshacerAjustePresupuesto, deshacerPresupuesto } from './presupuestos';
  * - `i:<regla>:<estado>`: regla de ingreso → vuelve a ese estado.
  * - `u:<nuevo>:<anterior>`: presupuesto fijado o quitado → vuelve el anterior. `j:<ajuste>`: su ajuste del periodo.
  * - `v:<partida>:<valor>`: valor declarado → vuelve el anterior. `w:<partida>:<0|1>`: partida quitada o agregada.
+ * - `o:<movimiento original>:<estado>`: nota o etiquetas → vuelven como estaban.
  * Una compra a meses se deshace con su id (anularla anula también el plan y sus cuotas facturadas).
  * El libro nunca se edita: deshacer siempre escribe transacciones nuevas (regla 2).
  */
@@ -50,6 +52,7 @@ export function deshacer(ctx: Contexto, token: string): void {
       else if (prefijo === 'j' && a) deshacerAjustePresupuesto(ctx, a);
       else if (prefijo === 'v' && a && b) deshacerValuacion(ctx, a, b);
       else if (prefijo === 'w' && a) archivarPartida(ctx, a, b === '1');
+      else if (prefijo === 'o' && a && b) deshacerAnotacion(ctx, a, b);
       else anularMovimiento(ctx, parte);
     }
   });

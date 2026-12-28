@@ -62,7 +62,11 @@ describe('MASVS L1 verificable en código', () => {
 
   it('NETWORK: todo sale por https; nada de tráfico en claro', () => {
     expect(appJson.expo.android.usesCleartextTraffic).not.toBe(true);
-    const conHttp = codigoDeLaApp().filter((a) => /['"`]http:\/\//.test(a.texto));
+    // Única excepción: el espacio de nombres de OOXML, un identificador que el formato de Excel exige tal cual y que
+    // nadie visita. Cualquier otro `http://`, también en ese archivo, sigue fallando.
+    const conHttp = codigoDeLaApp().filter((a) =>
+      /['"`]http:\/\/(?!schemas\.openxmlformats\.org[/'"`])/.test(a.texto),
+    );
     expect(conHttp.map((a) => a.ruta)).toEqual([]);
     expect(leerConfigNube({ supabaseUrl: 'http://abc.supabase.co', supabaseAnonKey: 'x' })).toBeNull();
     expect(

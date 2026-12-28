@@ -64,7 +64,8 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 7 | Libro inmutable e independiente de la IA | Probada | `packages/datos` |
 | 9 | Movimientos, búsqueda, corrección, duplicados | Probada | `servicios/movimientos.ts`, E9 |
 | 9 | Un gasto en varias categorías | Probada en Node, también por voz; falta la pantalla | `servicios/repartir.ts` |
-| 9 | Etiquetas, notas, adjuntos | Pendiente | Fase 7 |
+| 9 | Etiquetas y notas | Probada en Node, también por voz; falta la pantalla | `servicios/notas.ts`, migración 0007 |
+| 9 | Adjuntos (foto del ticket) | Pendiente | Fase 7: exige decidir dónde viven los archivos cifrados |
 | 10 | Cuentas, efectivo, tarjetas, personas | Probada | `servicios/cuentas.ts` |
 | 10 | Patrimonio con bienes e inversiones | Probada; falta pantalla | `servicios/planeacion.ts` (E21) |
 | 10 | Varias monedas | Pendiente | Fase 7; requiere decisión de modelo (ADR) |

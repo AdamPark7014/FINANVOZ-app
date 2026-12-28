@@ -645,6 +645,12 @@ gasto diario («gasto 10 % menos») y un crédito («pido 50,000 a 12 meses al 3
 dio `null`; las compras siguen en `simular`. Compara E20 a 90 días con y sin el cambio y no escribe nada. «Sube 500» no
 dice si es el total o la diferencia: no se adivina. A un crédito sin plazo o tasa se le piden.
 
+### 9.10 Notas y etiquetas (28-12-2026, `packages/nlu/src/anotar.ts`)
+
+«Ponle la etiqueta viaje», «agrégale una nota: era para la oficina», «quítale la etiqueta viaje» y «¿cuánto llevo en la
+etiqueta viaje?». Corre en el teléfono, sobre lo último que se registró, y se deshace. La bitácora del asistente anota la
+acción sin la nota ni la etiqueta.
+
 ## 10. Prompt del nivel nube (plantilla)
 
 ```

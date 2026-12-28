@@ -462,6 +462,33 @@ export const TABLAS_0006 = {
   valuacion,
 } as const;
 
+/** Nota de un movimiento (`0007_notas`), con el id de la versión original para que sobreviva a sus correcciones. */
+export const notaMovimiento = sqliteTable('nota_movimiento', {
+  raizId: text('raiz_id')
+    .primaryKey()
+    .references(() => transaccion.id),
+  nota: text('nota').notNull(),
+  actualizadaEn: integer('actualizada_en').notNull(),
+});
+
+export const etiquetaMovimiento = sqliteTable(
+  'etiqueta_movimiento',
+  {
+    raizId: text('raiz_id')
+      .notNull()
+      .references(() => transaccion.id),
+    etiqueta: text('etiqueta').notNull(),
+    creadaEn: integer('creada_en').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.raizId, t.etiqueta] })],
+);
+
+/** Tablas de `0007_notas`, por nombre SQL. */
+export const TABLAS_0007 = {
+  nota_movimiento: notaMovimiento,
+  etiqueta_movimiento: etiquetaMovimiento,
+} as const;
+
 /** Tablas de `0001_inicial`, por nombre SQL. */
 export const TABLAS_0001 = {
   contacto,

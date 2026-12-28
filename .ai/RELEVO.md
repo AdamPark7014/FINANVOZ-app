@@ -1,13 +1,15 @@
 # RELEVO
 
 - **Último turno:** claude-code (hilo del documento maestro, en la PC)
-- **Fecha:** 2026-12-28 07:55 UTC
+- **Fecha:** 2026-12-28 09:25 UTC
 - **Rama:** main
 - **Tarea:** Sistema operativo financiero con IA, por fases (`docs/11-PLAN-MAESTRO.md`).
 
 ## Hecho
 
-- Fase 2 completa en motores y servicios (E18–E23); Fase 3: frases y preguntas de planeación. Detalle en la última entrada de `docs/BITACORA.md`.
+- Fase 1: modelo de amenazas. Fase 2: motores y servicios E18–E23. Fase 3: frases de planeación, catálogo de acciones, memoria, abrir pantallas por voz.
+- Fase 4: «Seguir la plática». Fase 7: reportes PDF y Excel, gasto en varias categorías, notas y etiquetas (migración 0007). Fase 8: «¿qué pasa si…?».
+- Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
 ## Dos hilos en esta carpeta
 
@@ -15,9 +17,10 @@
 
 ## Siguiente
 
-1. Fase 1: dependencias con aviso de seguridad y modelo de amenazas.
-2. Fase 3: catálogo de herramientas, abrir pantallas por voz, memoria visible.
-3. Fases 4, 7–11 y 13 según el plan.
+1. Fase 1: subir dependencias con aviso de seguridad sin cambiar de versión mayor; las de salto mayor se evalúan aparte.
+2. Fase 7: adjuntos y monedas (piden decisión escrita). Fase 8: más observaciones.
+3. Fases 9 (automatizaciones, importar CSV), 10, 11 y 13 según el plan.
+4. Probar la voz en un teléfono real: todo lo de voz se ha probado con micrófono simulado.
 
 ## Espera a Adam
 

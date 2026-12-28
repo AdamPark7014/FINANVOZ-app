@@ -48,6 +48,7 @@ import {
   obtenerPlan,
   registrarTexto,
   registrarTextoLocal,
+  anotarPorVoz,
   repartirPorVoz,
   simularPorVoz,
   revisarPorInterpretar,
@@ -516,6 +517,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         local =
           registrarTextoLocal(ctx, limpio, origen, conversacion) ??
           repartirPorVoz(ctx, limpio, origen) ??
+          anotarPorVoz(ctx, limpio, origen) ??
           simularPorVoz(ctx, limpio);
       } catch (e) {
         agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) });

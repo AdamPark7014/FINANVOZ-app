@@ -8,8 +8,9 @@ import type { OrigenDictado, ResultadoTexto } from './registrar';
 const { auditoria } = esquema;
 
 type Ajuste = Extract<Interpretacion, { intencion: 'configurar' }>['ajuste'];
-/** Una acción del asistente: la intención o, al configurar, el tipo de ajuste; `repartir` solo existe en el teléfono (§9.8). */
-export type ClaveAccion = Exclude<Interpretacion['intencion'], 'configurar'> | Ajuste['tipo'] | 'repartir';
+/** Una acción del asistente: la intención o, al configurar, el tipo de ajuste; `repartir` y `anotar` solo existen en el teléfono (§9.8 y 9.10). */
+export type ClaveAccion =
+  Exclude<Interpretacion['intencion'], 'configurar'> | Ajuste['tipo'] | 'repartir' | 'anotar';
 
 export interface PoliticaAccion {
   /**
@@ -42,6 +43,7 @@ export const CATALOGO_ACCIONES: Readonly<Record<ClaveAccion, PoliticaAccion>> = 
   corregir: PASADO,
   anular: PASADO,
   repartir: PASADO,
+  anotar: { ...VIRTUAL, enCola: false },
   revisar_duplicados: { ...PASADO, confirma: 'siempre' },
   arqueo: PREGUNTA,
   gasto_compartido: PREGUNTA,

@@ -674,3 +674,12 @@ export {
 export { repartirPorVoz } from './repartir-voz';
 export { simularCambio, type CambioSimulado, type Simulacion } from './simular-cambios';
 export { simularPorVoz, textoSimulacion } from './simular-voz';
+export {
+  anotacionesDe,
+  anotarMovimiento,
+  listarEtiquetas,
+  movimientosConEtiqueta,
+  type Anotaciones,
+  type EtiquetaUsada,
+} from './notas';
+export { anotarPorVoz } from './notas-voz';

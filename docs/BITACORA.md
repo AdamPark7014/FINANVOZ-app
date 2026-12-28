@@ -69,7 +69,8 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Pedido de Adam: «Continúa mejorando y perfeccionando cada aspecto de la app, por favor.»
 - Fase 1: modelo de amenazas (`docs/13-SEGURIDAD.md`). Fase 3: catálogo de acciones con riesgo y confirmación, anotadas sin frase, montos ni nombres; memoria que se ve y se borra; abrir pantallas y filtrar por voz.
 - Fase 4: «Seguir la plática» (Ajustes › Voz, apagada por omisión). Fase 7: reportes en PDF y Excel armados en el teléfono, y repartir un gasto entre categorías. Fase 8: «¿qué pasa si…?» con sueldo, un pago, el gasto diario o un crédito. Todo también por voz y sin internet (`06 §9.7–9.9`).
+- Fase 7 también: notas y etiquetas (`0007_notas`, solo agrega tablas y un índice), que siguen puestas al corregir un movimiento.
 - El PDF se revisó a ojo y el Excel se abrió con openpyxl. Lo de voz se probó con micrófono simulado: falta un teléfono real. Reportes, reparto y simulador todavía no tienen pantalla; sus datos están en `docs/12-CONTRATO-PANTALLAS.md`.
 - La prueba de velocidad `rendimiento.test.ts` falla por poco con la PC saturada (61 ms contra 50; 100.3 contra 100) y se queda sin tocar: hay que verla pasar en GitHub.
 - Paridad: Web no aplica; API sin cambios; Android e iOS comparten el código. Referencias: ninguna aplica (formatos PDF y OOXML escritos a mano, sin dependencia nueva).
-- Sigue: notas y etiquetas, dependencias con aviso de seguridad, automatizaciones e importar CSV.
+- Sigue: dependencias con aviso de seguridad, automatizaciones e importar CSV.

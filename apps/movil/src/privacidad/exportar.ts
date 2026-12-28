@@ -35,6 +35,8 @@ const TABLAS = [
   'ejecucion_regla',
   'partida_patrimonio',
   'valuacion',
+  'nota_movimiento',
+  'etiqueta_movimiento',
 ] as const;
 
 export const FORMATO_EXPORTACION = 'finanvoz-exportacion';

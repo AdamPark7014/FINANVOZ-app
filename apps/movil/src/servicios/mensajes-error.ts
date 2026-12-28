@@ -35,6 +35,9 @@ const POR_CODIGO: ReadonlyMap<string, string> = new Map([
   ['monto_invalido', MENSAJE_MONTO_INVALIDO],
   ['correccion_no_soportada', MENSAJE_CORRECCION_NO_SOPORTADA],
   ['reparto_no_cuadra', 'Las partes tienen que sumar lo que pagaste. Revisa los montos.'],
+  ['etiqueta_invalida', 'Usa una etiqueta corta, de hasta 30 letras.'],
+  ['nota_larga', 'La nota es muy larga. Déjala en 500 letras o menos.'],
+  ['demasiadas_etiquetas', 'Un movimiento lleva hasta 10 etiquetas. Quita una para agregar otra.'],
   ['meses_sin_tarjeta', MENSAJE_MESES_SIN_TARJETA],
   ['movimiento_compartido', MENSAJE_MOVIMIENTO_COMPARTIDO],
   [

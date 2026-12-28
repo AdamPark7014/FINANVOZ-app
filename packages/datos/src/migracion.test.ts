@@ -4,7 +4,15 @@ import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { getTableConfig } from 'drizzle-orm/sqlite-core';
 import { ErrorDominio } from '@cartera/core';
 import { abrirBase, C, migrar } from './__pruebas__/base';
-import { TABLAS_0001, TABLAS_0002, TABLAS_0003, TABLAS_0004, TABLAS_0005, TABLAS_0006 } from './esquema';
+import {
+  TABLAS_0001,
+  TABLAS_0002,
+  TABLAS_0003,
+  TABLAS_0004,
+  TABLAS_0005,
+  TABLAS_0006,
+  TABLAS_0007,
+} from './esquema';
 import {
   CATEGORIAS_GASTO_FIJO,
   CATEGORIAS_GASTO_VARIABLE,
@@ -21,6 +29,7 @@ const TODAS = {
   ...TABLAS_0004,
   ...TABLAS_0005,
   ...TABLAS_0006,
+  ...TABLAS_0007,
 };
 const TABLAS = Object.keys(TODAS).sort();
 
@@ -482,5 +491,21 @@ describe('Plan maestro · migración 0006_planeacion', () => {
         `INSERT INTO regla_ingreso (id, apartado_id, accion, valor, alcance, desde, creado_en) VALUES ('r', 'a1', 'porcentaje', 10001, 'pago', '2026-10-01', 0)`,
       ),
     ).toThrow(/CHECK/);
+  });
+});
+
+describe('Plan maestro · migración 0007_notas', () => {
+  it('una nota por movimiento, sin vacías; una etiqueta no se repite en el mismo', () => {
+    const { cliente, tx } = conGasto();
+    const correr = (consulta: string) => cliente.prepare(consulta).run();
+    const nota = (texto: string) => `INSERT INTO nota_movimiento VALUES ('${tx.id}', '${texto}', 0)`;
+    const etiqueta = (texto: string) => `INSERT INTO etiqueta_movimiento VALUES ('${tx.id}', '${texto}', 0)`;
+    expect(() => correr(nota(''))).toThrow(/CHECK/);
+    correr(nota('para la oficina'));
+    expect(() => correr(nota('otra'))).toThrow(/UNIQUE/);
+    correr(etiqueta('viaje'));
+    expect(() => correr(etiqueta('viaje'))).toThrow(/UNIQUE/);
+    expect(() => correr(etiqueta('x'.repeat(31)))).toThrow(/CHECK/);
+    expect(() => correr(`INSERT INTO nota_movimiento VALUES ('nadie', 'x', 0)`)).toThrow(/FOREIGN KEY/);
   });
 });
