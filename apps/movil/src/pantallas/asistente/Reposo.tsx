@@ -22,6 +22,7 @@ import {
   Texto,
   useTema,
 } from '../../ui';
+import { RecordatoriosDeHoy } from '../automatizaciones/RecordatoriosDeHoy';
 import { BotonTu } from '../navegacion/BotonTu';
 import { SeccionAbierta, TituloSeccion } from '../navegacion/TituloSeccion';
 import { useHeroeEnNavegacion } from '../navegacion/TonoNavegacion';
@@ -158,6 +159,9 @@ export function Reposo({
               {desglose}
             </View>
           ) : null}
+
+          {/* Primero lo que la persona pidió que le recordara. */}
+          <RecordatoriosDeHoy alAbrir={abrirRuta ? () => abrirRuta('/automatizaciones') : undefined} />
 
           {/* Sin nada pendiente, su hueco no se suma al de las secciones. */}
           <View

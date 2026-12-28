@@ -77,6 +77,13 @@ const PANTALLAS: readonly Pantalla[] = [
   }),
   p('/suscripciones', 'Suscripciones', 'repetir', 'salidas', 'streaming cargos cada mes', { comun: true }),
   p('/personas', 'Personas', 'personas', 'transporte', 'me deben les debo prestamos deudas', { comun: true }),
+  p(
+    '/automatizaciones',
+    'Automatizaciones',
+    'campana',
+    'transporte',
+    'recordatorios recuerdame apartar solo reglas',
+  ),
   p('/tandas', 'Tandas', 'repetir', 'antojos', 'ahorro grupo turno'),
   p('/compartido', 'Gastos compartidos', 'personas', 'antojos', 'dividir cuenta grupo roomies viaje', {
     solo: 'compartidos',

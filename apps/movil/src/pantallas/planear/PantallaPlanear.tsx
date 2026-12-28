@@ -20,6 +20,10 @@ import {
   TEXTO_CUENTAS_COMPROMISOS_VACIO,
   TITULO_LO_QUE_VIENE,
 } from '../principal/textos';
+import {
+  APOYO_PLAN as APOYO_AUTOMATIZACIONES,
+  TITULO as TITULO_AUTOMATIZACIONES,
+} from '../automatizaciones/textos';
 import { BTN_SUSCRIPCIONES_CUENTAS } from '../suscripciones/textos';
 import { BTN_TANDAS_CUENTAS } from '../tandas/textos';
 import { Metas, Presupuestos } from './Metas';
@@ -35,6 +39,7 @@ export interface NavegacionPlanear {
   readonly alNuevoPresupuesto: () => void;
   readonly alAbrirPagoFijo: (programadoId: string) => void;
   readonly alVerPagosFijos: () => void;
+  readonly alAbrirAutomatizaciones: () => void;
   readonly alAbrirTandas: () => void;
   readonly alAbrirSuscripciones: () => void;
   /** Gastos compartidos necesitan el proxy. */
@@ -93,6 +98,14 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
               alPresionar={nav.alMeAlcanza}
             />
           ) : null}
+          <Fila
+            testID="boton-automatizaciones"
+            icono="campana"
+            familia="transporte"
+            titulo={TITULO_AUTOMATIZACIONES}
+            apoyo={APOYO_AUTOMATIZACIONES}
+            alPresionar={nav.alAbrirAutomatizaciones}
+          />
           <View testID="seccion-tandas">
             <Fila
               testID="boton-tandas"
