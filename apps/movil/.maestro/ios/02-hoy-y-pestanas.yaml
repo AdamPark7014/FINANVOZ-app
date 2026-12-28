@@ -97,10 +97,8 @@ tags:
       id: campo-registrar
     timeout: 5000
 - takeScreenshot: hoy-escribir-con-teclado
-- runFlow:
-    file: subflujos/cerrar-teclado.yaml
-    env: { ANCLA: hoy-fecha }
-- takeScreenshot: hoy-escribir-sin-teclado
+# «Registrar con formulario» queda arriba del teclado: se toca con él abierto, como lo haría una persona. Con el
+# rediseño Esfera la fecha ya no se ve en ese momento y deslizar sobre el teclado no mueve la página.
 - tapOn:
     id: boton-formulario
 - extendedWaitUntil:

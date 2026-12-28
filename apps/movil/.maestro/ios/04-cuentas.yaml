@@ -1,5 +1,5 @@
 appId: com.finanvoz.app
-name: iOS · 04 Cuentas
+name: iOS · 04 Cuentas y Plan
 tags:
   - ios
   - recorrido
@@ -49,8 +49,16 @@ tags:
     visible:
       id: pantalla-cuentas
     timeout: 10000
+# Plan: tandas, gastos compartidos, suscripciones y deducciones viven aquí desde el rediseño Esfera (28-12-2026)
+- tapOn:
+    id: pestana-planear
+- extendedWaitUntil:
+    visible:
+      id: pantalla-planear
+    timeout: 10000
+- takeScreenshot: plan
 # Tandas
-- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: cuentas-titulo, ID: boton-tandas } }
+- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: planear-titulo, ID: boton-tandas } }
 - extendedWaitUntil:
     visible:
       id: pantalla-tandas
@@ -59,10 +67,10 @@ tags:
 - runFlow: subflujos/atras.yaml
 - extendedWaitUntil:
     visible:
-      id: pantalla-cuentas
+      id: pantalla-planear
     timeout: 10000
 # Gastos compartidos: sin cliente de la nube la entrada no se muestra (PLAN-UX 1.5); si está, debe decir por qué
-- runFlow: { file: subflujos/cerrar-teclado.yaml, env: { ANCLA: cuentas-titulo } }
+- runFlow: { file: subflujos/cerrar-teclado.yaml, env: { ANCLA: planear-titulo } }
 - scrollUntilVisible:
     element:
       id: boton-compartidos
@@ -74,7 +82,7 @@ tags:
       visible:
         id: boton-compartidos
     commands:
-      - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: cuentas-titulo, ID: boton-compartidos } }
+      - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: planear-titulo, ID: boton-compartidos } }
       - extendedWaitUntil:
           visible:
             id: pantalla-compartidos
@@ -136,10 +144,10 @@ tags:
             - runFlow: subflujos/atras.yaml
       - extendedWaitUntil:
           visible:
-            id: pantalla-cuentas
+            id: pantalla-planear
           timeout: 10000
 # Suscripciones
-- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: cuentas-titulo, ID: boton-suscripciones } }
+- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: planear-titulo, ID: boton-suscripciones } }
 - extendedWaitUntil:
     visible:
       id: pantalla-suscripciones
@@ -148,10 +156,10 @@ tags:
 - runFlow: subflujos/atras.yaml
 - extendedWaitUntil:
     visible:
-      id: pantalla-cuentas
+      id: pantalla-planear
     timeout: 10000
 # Deducciones (Gratis en iPhone: puerta de Plus)
-- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: cuentas-titulo, ID: boton-deducciones } }
+- runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: planear-titulo, ID: boton-deducciones } }
 - extendedWaitUntil:
     visible:
       id: '(puerta-plus|pantalla-deducciones)'
@@ -160,5 +168,5 @@ tags:
 - runFlow: subflujos/atras.yaml
 - extendedWaitUntil:
     visible:
-      id: pantalla-cuentas
+      id: pantalla-planear
     timeout: 10000

@@ -103,3 +103,9 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Probado con las pruebas de cada pantalla y con capturas en la galería web. **Falta:** verlo en teléfonos reales (cámara, selector de archivos y vibración), la corrida completa de pruebas, las rutas de Maestro y las capturas de tienda.
 - Commits locales sin subir hasta que termine la comprobación del otro hilo. Nada se publicó ni se desplegó.
 - Paridad: Web y API no aplican (solo pantallas); Android e iOS comparten el código, sin probar en teléfono.
+
+## 2026-12-28 14:20 UTC · Subido a main y recorridos de iPhone al día (claude-code)
+
+- `origin/main` en `aba6a29` con lo de voz y lo de diseño: CI en verde.
+- Maestro de iPhone falló en 2 de 7 recorridos sobre `0007727`. No era la app: el 02 buscaba la fecha con el teclado abierto y el 04 buscaba Tandas en Cuentas, que ahora vive en Plan. Corregidos; falta verlos pasar en GitHub.
+- Sigue detenido por el límite de gasto de la cuenta de Claude: medir la nube y desplegar la IA.
