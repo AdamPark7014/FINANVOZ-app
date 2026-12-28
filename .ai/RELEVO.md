@@ -1,7 +1,7 @@
 # RELEVO
 
 - **Último turno:** claude-code (hilo del documento maestro, en la PC)
-- **Fecha:** 2026-12-28 11:15 UTC
+- **Fecha:** 2026-12-28 12:40 UTC
 - **Rama:** main
 - **Tarea:** Sistema operativo financiero con IA, por fases (`docs/11-PLAN-MAESTRO.md`).
 
@@ -9,6 +9,7 @@
 
 - Fase 1: modelo de amenazas. Fase 2: motores y servicios E18–E23. Fase 3: frases de planeación, catálogo de acciones, memoria, abrir pantallas por voz.
 - Fase 4: «Seguir la plática». Fase 7: reportes PDF y Excel, gasto en varias categorías, notas y etiquetas (migración 0007). Fase 8: «¿qué pasa si…?». Fase 9: importar CSV y Excel, recordatorios y lista de automatizaciones (migración 0008). Fotos de tickets (migración 0009, ADR-021) y monedas decididas (ADR-022). Dependencias al día sin salto mayor.
+- Voz: paráfrasis en el teléfono, prompt afinado y candado contra montos inventados. La grabación de la nube en disco está incompleta: no subirla.
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
 ## Dos hilos en esta carpeta
@@ -24,7 +25,8 @@
 
 ## Espera a Adam
 
-- Desplegar el proxy con el prompt nuevo; en qué plan van las preguntas nuevas.
+- Subir el límite de gasto de la cuenta de Claude (agotado hasta el 1-01; afecta a todos los productos). Después: medir con `--grabar` y desplegar la IA, **ya autorizado** por Adam el 28-12 (pasos en `docs/BITACORA.md`, 12:40).
+- En qué plan van las preguntas nuevas.
 - De antes: PR #33, precios/comisión, dominio, migración del admin, Edge `prospecto`, publicar la web, builds de tiendas.
 
 ## No tocar

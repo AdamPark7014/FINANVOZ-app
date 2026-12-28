@@ -156,3 +156,13 @@ export function cargarContexto(): { cuentas: CuentaResolutor[]; contexto: Contex
     },
   };
 }
+
+/** Frases naturales con su lectura correcta (`evaluar-natural.ts`); `grupo` separa las de ajuste de las de reserva. */
+export function cargarGoldenNatural(): (CasoGolden & { grupo: 'ajuste' | 'reserva' })[] {
+  return leerJsonl('fixtures/nlu/golden-natural.jsonl');
+}
+
+/** Frases engañosas que el teléfono nunca debe leer por su cuenta: negaciones, planes, otra persona, dos lecturas. */
+export function cargarTrampasTelefono(): { id: string; texto: string }[] {
+  return leerJsonl('fixtures/nlu/trampas-telefono.jsonl');
+}

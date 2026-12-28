@@ -56,6 +56,7 @@ import {
   cargarContexto,
   cargarContextoOnboarding,
   cargarGolden,
+  cargarGoldenNatural,
   cargarGoldenConfirmacion,
   cargarGoldenConversaciones,
   cargarGoldenPasos,
@@ -367,12 +368,15 @@ async function nivelNube(argumentos: readonly string[]): Promise<number> {
           ];
         }),
       )
-    : cargarGolden();
+    : argumentos.includes('--naturales')
+      ? // Las de un lector del teléfono (abrir, recordar…) no existen en el esquema de la nube.
+        cargarGoldenNatural().filter((c) => !('lector' in c.esperado))
+      : cargarGolden();
   const filtrados = fuente.filter(
     (c) => (!soloNube || c.reglas !== true) && (soloIds.size === 0 || soloIds.has(c.id)),
   );
   const casos = limite > 0 ? filtrados.slice(0, limite) : filtrados;
-  if ((soloNube || soloIds.size > 0 || conversacion) && grabar) {
+  if ((soloNube || soloIds.size > 0 || conversacion || argumentos.includes('--naturales')) && grabar) {
     console.error('eval:nlu: --grabar exige el golden set completo (sin --solo ni --solo-nube); no se escribió nada.');
     return 2;
   }
@@ -412,6 +416,11 @@ async function nivelNube(argumentos: readonly string[]): Promise<number> {
     if (limite > 0) {
       console.error('eval:nlu: --grabar exige el golden set completo (sin --limite); no se escribió nada.');
       return 2;
+    }
+    const caidas = grabaciones.filter((g) => g.interpretacion === null).length;
+    if (caidas > 0) {
+      console.error(`eval:nlu: ${caidas} casos sin respuesta del proveedor; no se grabó nada.`);
+      return 1;
     }
     const ruta = escribirGrabaciones(grabaciones, DIRECTORIO_GRABACIONES);
     console.log(`Grabado en ${ruta}`);

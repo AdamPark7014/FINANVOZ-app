@@ -5,6 +5,7 @@
 // Cada intento tiene su tope (`TIEMPO_INTENTO_INTERPRETAR_MS`, ~4 s) y todos descuentan de un presupuesto total
 // (`PRESUPUESTO_TOTAL_MS`) menor que el tiempo máximo del cliente: un intento que ya no cabe no se inicia.
 // No registra nada: devuelve metadatos para que el manejador los registre (regla 9).
+import { montoInventado } from './cifras.ts';
 import type { ContextoMinimo } from './contrato.ts';
 import { construirPrompt, MENSAJE_CORTADA, mensajeCorreccion, type Prompt } from './prompt.ts';
 import {
@@ -170,6 +171,12 @@ export async function interpretar(
     inicio,
   );
   const prompt: Prompt = construirPrompt(texto, contexto);
+  // El esquema y, además, que ningún monto registrado sea de más.
+  const validar: Validador = (valor) => {
+    const r = opciones.validar(valor);
+    const error = r.ok ? montoInventado(texto, r.valor, contexto.anterior !== undefined) : null;
+    return error === null ? r : { ok: false, error };
+  };
   const [principal, alterno] = opciones.adaptadores;
   // Sin alterno (p. ej. `NLU_PROVEEDORES=anthropic`), el segundo intento es con el mismo proveedor.
   const candidatos = principal ? [principal, alterno ?? principal] : [];
@@ -197,7 +204,7 @@ export async function interpretar(
     sumarUso(uso, respuesta);
 
     const base = { proveedor: adaptador.nombre, modelo: adaptador.modelo };
-    const primera = leer(respuesta.texto, adaptador, opciones.validar);
+    const primera = leer(respuesta.texto, adaptador, validar);
     if (primera.ok) {
       return {
         ok: true,
@@ -222,7 +229,7 @@ export async function interpretar(
         };
         const r = await conTiempo(tiempoReintento, (senal) => adaptador.llamar({ prompt, reintento, senal }));
         sumarUso(uso, r);
-        segunda = leer(r.texto, adaptador, opciones.validar);
+        segunda = leer(r.texto, adaptador, validar);
       } catch {
         // Si el reintento falla, se responde no_entendi: ya hubo una respuesta del proveedor.
       }

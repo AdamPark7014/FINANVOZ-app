@@ -26,6 +26,8 @@ const NOTA = new RegExp(
   `^(?:ponle|agr[eé]gale|a[nñ][aá]dele|agrega|pon)${DONDE} (?:una |la )?nota(?: que diga| de que)?[:,]? (.+)$`,
   'iu',
 );
+/** «Agrégale que fue para la oficina»: lo que sigue es la nota. */
+const NOTA_QUE = /^(?:agr[eé]gale|a[nñ][aá]dele|an[oó]tale|ap[uú]ntale|ponle) que (.+)$/iu;
 const QUITAR_NOTA = /^(?:qu[ií]tale|b[oó]rrale) la nota$/iu;
 
 export function leerAnotar(texto: string): LecturaAnotar | null {
@@ -34,7 +36,7 @@ export function leerAnotar(texto: string): LecturaAnotar | null {
     .replace(/^[¿¡\s]+|[?!.\s]+$/gu, '')
     .replace(/\s+/gu, ' ');
   if (QUITAR_NOTA.test(frase)) return { accion: 'quitar_nota' };
-  const nota = NOTA.exec(frase)?.[1]?.trim();
+  const nota = (NOTA.exec(frase) ?? NOTA_QUE.exec(frase))?.[1]?.trim();
   if (nota) return { accion: 'nota', nota };
   for (const [accion, patron] of [
     ['poner', PONER],

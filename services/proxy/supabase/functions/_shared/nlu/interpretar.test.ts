@@ -48,7 +48,7 @@ function preparar(
 describe('interpretar (06 §2, §10.1; 03 §6)', () => {
   it('respuesta válida del principal', async () => {
     const { opciones, alterno } = preparar([json(respuestaAnthropic(salida(INTERPRETACION)))]);
-    const r = await interpretar('tacos', CONTEXTO, opciones);
+    const r = await interpretar('tacos de 80', CONTEXTO, opciones);
     expect(r).toMatchObject({
       ok: true,
       interpretacion: INTERPRETACION,
@@ -74,7 +74,7 @@ describe('interpretar (06 §2, §10.1; 03 §6)', () => {
       [json({}, 529)],
       [json(respuestaOpenAI(JSON.stringify(conNulos)))],
     );
-    const r = await interpretar('tacos', CONTEXTO, opciones);
+    const r = await interpretar('tacos de 80', CONTEXTO, opciones);
     expect(r).toMatchObject({ ok: true, proveedor: 'openai', interpretacion: INTERPRETACION, llamadas: 2 });
     expect(principal.peticiones).toHaveLength(1);
     expect(alterno.peticiones).toHaveLength(1);
@@ -82,10 +82,13 @@ describe('interpretar (06 §2, §10.1; 03 §6)', () => {
 
   it('tiempo agotado (8 s en producción) → alterno; si también se agota → tiempo_agotado', async () => {
     const uno = preparar(['colgar'], [json(respuestaOpenAI(salida(INTERPRETACION)))]);
-    expect(await interpretar('x', CONTEXTO, uno.opciones)).toMatchObject({ ok: true, proveedor: 'openai' });
+    expect(await interpretar('tacos de 80', CONTEXTO, uno.opciones)).toMatchObject({
+      ok: true,
+      proveedor: 'openai',
+    });
 
     const dos = preparar(['colgar'], ['colgar']);
-    expect(await interpretar('x', CONTEXTO, dos.opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, dos.opciones)).toMatchObject({
       ok: false,
       codigo: 'tiempo_agotado',
       llamadas: 2,
@@ -94,7 +97,7 @@ describe('interpretar (06 §2, §10.1; 03 §6)', () => {
 
   it('los dos fallan con 5xx → proveedor_fallo con el estado del último', async () => {
     const { opciones } = preparar([json({}, 500)], [json({}, 502)]);
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
       ok: false,
       codigo: 'proveedor_fallo',
       proveedor: 'openai',
@@ -104,7 +107,7 @@ describe('interpretar (06 §2, §10.1; 03 §6)', () => {
 
   it('un 4xx no intenta el alterno', async () => {
     const { opciones, alterno } = preparar([json({}, 400)]);
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
       ok: false,
       codigo: 'proveedor_fallo',
     });
@@ -120,7 +123,7 @@ describe('interpretar (06 §2, §10.1; 03 §6)', () => {
       json(respuestaAnthropic(salida(invalida))),
       json(respuestaAnthropic(salida(INTERPRETACION))),
     ]);
-    const r = await interpretar('x', CONTEXTO, opciones);
+    const r = await interpretar('tacos de 80', CONTEXTO, opciones);
     expect(r).toMatchObject({
       ok: true,
       desenlace: 'reintento_validacion',
@@ -146,7 +149,7 @@ describe('interpretar (06 §2, §10.1; 03 §6)', () => {
       json(cortada),
       json(respuestaAnthropic(salida(INTERPRETACION))),
     ]);
-    const r = await interpretar('x', CONTEXTO, opciones);
+    const r = await interpretar('tacos de 80', CONTEXTO, opciones);
     expect(r).toMatchObject({ ok: true, desenlace: 'reintento_validacion', interpretacion: INTERPRETACION });
     const mensajes = en(principal.peticiones, 1).cuerpo.messages as { role: string; content: string }[];
     expect(en(mensajes, 2).content).toBe(MENSAJE_CORTADA);
@@ -157,7 +160,7 @@ describe('interpretar (06 §2, §10.1; 03 §6)', () => {
       json(respuestaAnthropic('no es json')),
       json(respuestaAnthropic(salida({ intencion: 'inventada' }))),
     ]);
-    const r = await interpretar('x', CONTEXTO, opciones);
+    const r = await interpretar('tacos de 80', CONTEXTO, opciones);
     expect(r).toMatchObject({ ok: true, desenlace: 'no_entendi', interpretacion: NO_ENTENDI });
     expect(validarInterpretacion(NO_ENTENDI).ok).toBe(true);
   });
@@ -167,12 +170,17 @@ describe('interpretar (06 §2, §10.1; 03 §6)', () => {
       json(respuestaAnthropic(JSON.stringify(INTERPRETACION))),
       json(respuestaAnthropic(salida(INTERPRETACION))),
     ]);
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({ desenlace: 'reintento_validacion' });
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
+      desenlace: 'reintento_validacion',
+    });
   });
 
   it('si el reintento por validación falla en red, responde no_entendi', async () => {
     const { opciones } = preparar([json(respuestaAnthropic('{}')), json({}, 500)]);
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({ ok: true, desenlace: 'no_entendi' });
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
+      ok: true,
+      desenlace: 'no_entendi',
+    });
   });
 });
 
@@ -239,7 +247,7 @@ describe('presupuesto total de la petición (P1: el teléfono no se rinde antes 
           return new Promise<never>(() => undefined);
         },
       };
-      const promesa = interpretar('x', CONTEXTO, {
+      const promesa = interpretar('tacos de 80', CONTEXTO, {
         adaptadores: [colgado],
         validar: validarInterpretacion,
         ahora: () => Date.now(),
@@ -263,7 +271,7 @@ describe('presupuesto total de la petición (P1: el teléfono no se rinde antes 
       ],
       null,
     );
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
       ok: true,
       proveedor: 'anthropic',
       interpretacion: INTERPRETACION,
@@ -282,11 +290,14 @@ describe('presupuesto total de la petición (P1: el teléfono no se rinde antes 
       ],
       null,
     );
-    expect(await interpretar('x', CONTEXTO, cinco.opciones)).toMatchObject({ ok: true, llamadas: 2 });
+    expect(await interpretar('tacos de 80', CONTEXTO, cinco.opciones)).toMatchObject({
+      ok: true,
+      llamadas: 2,
+    });
     expect(cinco.llamadas).toEqual(['anthropic', 'anthropic']);
 
     const cuatro = armar([{ ms: 200, falla: new FallaProveedor('cliente', 400) }], null);
-    expect(await interpretar('x', CONTEXTO, cuatro.opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, cuatro.opciones)).toMatchObject({
       ok: false,
       codigo: 'proveedor_fallo',
       llamadas: 1,
@@ -302,7 +313,7 @@ describe('presupuesto total de la petición (P1: el teléfono no se rinde antes 
       ],
       null,
     );
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
       ok: false,
       codigo: 'tiempo_agotado',
       llamadas: 2,
@@ -315,7 +326,7 @@ describe('presupuesto total de la petición (P1: el teléfono no se rinde antes 
       [{ ms: PRESUPUESTO_TOTAL_MS - TIEMPO_MINIMO_INTENTO_MS + 1, falla: new FallaProveedor('tiempo') }],
       [{ ms: 100, texto: salida(INTERPRETACION) }],
     );
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
       ok: false,
       codigo: 'tiempo_agotado',
       proveedor: 'anthropic',
@@ -329,7 +340,7 @@ describe('presupuesto total de la petición (P1: el teléfono no se rinde antes 
       [{ ms: 300, falla: new FallaProveedor('servidor', 503) }],
       [{ ms: 1200, texto: salida(INTERPRETACION) }],
     );
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
       ok: true,
       proveedor: 'openai',
       interpretacion: INTERPRETACION,
@@ -344,7 +355,7 @@ describe('presupuesto total de la petición (P1: el teléfono no se rinde antes 
       { ms: 6000, texto: 'no es json' },
       { ms: 100, texto: salida(INTERPRETACION) },
     ]);
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
       ok: true,
       desenlace: 'no_entendi',
       interpretacion: NO_ENTENDI,
@@ -358,7 +369,7 @@ describe('presupuesto total de la petición (P1: el teléfono no se rinde antes 
       { ms: 2000, texto: 'no es json' },
       { ms: 1000, texto: salida(INTERPRETACION) },
     ]);
-    expect(await interpretar('x', CONTEXTO, opciones)).toMatchObject({
+    expect(await interpretar('tacos de 80', CONTEXTO, opciones)).toMatchObject({
       ok: true,
       desenlace: 'reintento_validacion',
       llamadas: 2,
@@ -377,7 +388,7 @@ describe('presupuesto total de la petición (P1: el teléfono no se rinde antes 
       };
       const nube = crearClienteNube({ url: 'https://x', obtenerToken: async () => 'jwt', transporte });
       const turno = crearClienteTurno({ url: 'https://x', obtenerToken: async () => 'jwt', transporte });
-      void nube.interpretar('x', CONTEXTO as never);
+      void nube.interpretar('tacos de 80', CONTEXTO as never);
       void turno.turno([{ rol: 'usuario', texto: 'x' }], HERRAMIENTAS_EXPLICAR);
       await vi.advanceTimersByTimeAsync(PRESUPUESTO_TOTAL_MS + margenRedMs);
       expect(senales).toHaveLength(2);

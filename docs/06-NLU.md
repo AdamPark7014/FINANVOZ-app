@@ -307,6 +307,7 @@ pnpm eval:nlu --nivel reglas                 # sin red
 pnpm eval:nlu --nivel nube --proveedor X     # requiere proxy local y llave
 pnpm eval:nlu --offline                      # reproduce respuestas grabadas en fixtures/nlu/grabaciones/
 pnpm eval:nlu --pasos                        # lectores por paso del onboarding (§13), sin red
+pnpm eval:nlu --nivel nube --proveedor X --naturales   # frases naturales (§9.12) en la nube
 ```
 
 El reporte incluye, por proveedor y modelo: aciertos por campo, latencia p50/p95, tokens promedio y **costo por caso completo correcto** (costo total ÷ casos correctos). Las grabaciones se actualizan solo con `--grabar`.
@@ -657,6 +658,25 @@ acción sin la nota ni la etiqueta.
 recordatorio del seguro». Corre en el teléfono. Entiende una fecha, una semana, un día del mes, la quincena o el año; sin día,
 lo pregunta. Es desde mañana, a la hora de los avisos: una hora dicha no se interpreta y se queda en el texto.
 
+### 9.12 Paráfrasis (28-12-2026, `packages/nlu/src/reglas/parafrasis.ts`)
+
+La gente no habla como la gramática: «oye, se me fueron 85 en el Oxxo». Cuando la frase literal da `null`, `aclarar` o
+`explicar`, `parafrasear` quita muletillas y cortesías y reescribe giros comunes a una forma que la gramática sí conoce
+(«se me fueron 85 en…» → «gasté 85 en…»). La forma nueva pasa por las mismas reglas, que siguen exigiendo entender la frase
+completa: si sobra una palabra, no hay lectura. La frase literal siempre gana.
+
+- `fixtures/nlu/golden-natural.jsonl`: 133 frases (`NT*`). Las de `ajuste` sirvieron para escribir reglas; las de `reserva`
+  miden. Una lectura equivocada hace fallar la prueba en cualquiera de los dos grupos.
+- `fixtures/nlu/trampas-telefono.jsonl`: 33 frases que el teléfono no debe leer (negaciones, planes, otra persona).
+- Medido el 28-12: 127/133 (antes 48), ninguna mal leída. Las reglas generales se ampliaron después de la primera medida de
+  reserva (56/66), así que su 60/66 final ya no es una medida ciega.
+
+### 9.13 Candado contra montos inventados (28-12-2026, `_shared/nlu/cifras.ts`)
+
+En una corrida el modelo registró una coca en $25 sin que nadie dijera el precio. El proxy cuenta las cifras de la frase (con
+números o palabras) y no acepta más movimientos que cifras: pide de nuevo y, si insiste, contesta `no_entendi`. No aplica con
+turno anterior («otra igual»). Límite: no detecta un monto cambiado, solo uno de más; por eso la tarjeta sigue enseñando todo.
+
 ## 10. Prompt del nivel nube (plantilla)
 
 ```
@@ -879,7 +899,7 @@ monto; elegirla registra por la vía normal (`registrarTexto`), y sin frase abre
    `interpretarReglas` la entiende como ese tipo con ese monto. El nombre pierde el artículo («los 300 del Beto» →
    «le presté 300 a Beto») y «me pagó» agrega «de lo que me debía» para que se lea como cobro y no como ingreso.
 
-`fixtures/nlu/golden-reparacion.jsonl`: 52 casos (`REP*`) con las opciones en orden y su frase; `pnpm eval:nlu
+`fixtures/nlu/golden-reparacion.jsonl`: 53 casos (`REP*`) con las opciones en orden y su frase; `pnpm eval:nlu
 --reparacion` exige 100 %, y cada frase esperada se vuelve a interpretar con el nivel 0; medido el 2026-10-23: 52/52 y 52/52.
 
 ## 15. Conversación: el turno anterior (28-10-2026)

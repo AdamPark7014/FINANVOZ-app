@@ -213,6 +213,26 @@ export function leerPeriodo(l: Lector, hoy: string, ultimoIngreso: string | unde
     const n = leerEntero(l, 90);
     if (n !== null && l.palabra('dias')) return { desde: hoy, hasta: sumarDias(hoy, n - 1) };
   }
+  // «en los últimos 15 días», contando hoy.
+  if (l.alguna(['los', 'ultimos'], ['estos', 'ultimos'])) {
+    const n = leerEntero(l, 365);
+    if (n !== null && l.palabra('dias')) return { desde: sumarDias(hoy, 1 - n), hasta: hoy };
+    l.volver(inicio);
+    return null;
+  }
+  // «en septiembre»: el más reciente que ya empezó; el mes en curso, hasta hoy.
+  l.secuencia('el', 'mes', 'de');
+  const dicho = MESES[l.ver() ?? ''];
+  if (dicho !== undefined) {
+    l.pos++;
+    const a = dicho > mes ? anio - 1 : anio;
+    const hasta = conDia(a, dicho, diasDelMes(a, dicho));
+    return { desde: conDia(a, dicho, 1), hasta: hasta < hoy ? hasta : hoy };
+  }
+  l.volver(inicio);
+  // «¿cuánto gasté el viernes?», «hace 3 días»: un solo día.
+  const dia = leerFechaRegistro(l, hoy);
+  if (dia !== null) return { desde: dia, hasta: dia };
   l.volver(inicio);
   return null;
 }

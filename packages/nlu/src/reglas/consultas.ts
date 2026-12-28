@@ -217,6 +217,13 @@ export function consulta(tokens: Tokens, env: Entorno): Interpretacion | null {
     return consultar({ tipo: 'mayores_gastos', ...rango(ultimosTreintaDias(env.hoy)), limite: 5 });
   if (env.negocio && completa(...PUEDO_RETIRAR)) return consultar({ tipo: 'puedo_retirar' });
 
+  // ¿cuánto me debe Juan? → por_cobrar de esa persona
+  l.volver(inicio);
+  if (l.alguna(['cuanto', 'me', 'debe'], ['que', 'tanto', 'me', 'debe'], ['me', 'debe', 'algo'])) {
+    const persona = env.persona(l);
+    if (persona && l.fin) return consultar({ tipo: 'por_cobrar', contraparte: persona.contraparte });
+  }
+
   // ¿cuánto tengo en BBVA? → saldo
   l.volver(inicio);
   if (l.alguna(['cuanto', 'tengo'], ['cuanto', 'hay'], ['cuanto', 'me', 'queda'], ['cuanto', 'queda'])) {

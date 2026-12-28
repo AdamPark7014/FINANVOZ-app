@@ -1,0 +1,445 @@
+/**
+ * PARÁFRASIS del nivel 0 (docs/06-NLU.md §9.12): cómo lo dice la gente → la forma que la gramática ya entiende. No
+ * interpreta nada: reescribe la frase y la gramática estricta decide, con la frase completa o `null`. Solo entran
+ * equivalencias que no cambian el sentido; una duda se deja fuera y la frase sigue su camino (nube o pregunta).
+ *
+ * Se prueba únicamente cuando la frase tal cual no se entendió (`interpretarReglas`), así que nunca cambia una lectura
+ * que ya era buena.
+ */
+import type { Interpretacion } from '../esquema';
+
+export interface Parafrasis {
+  readonly texto: string;
+  /** Lo único que puede salir de esta reescritura («le aboné 500 a la tele» no es un pago de tarjeta). */
+  readonly solo?: (i: Interpretacion) => boolean;
+}
+
+const MAX_CANDIDATAS = 12;
+
+/** Minúsculas y sin acentos, letra por letra: conserva las posiciones para recortar el texto original. */
+const plano = (s: string) =>
+  Array.from(s, (c) => {
+    const n = c
+      .normalize('NFD')
+      .replace(/\p{Mn}/gu, '')
+      .toLowerCase();
+    return n.length === c.length ? n : c;
+  }).join('');
+
+/** Muletillas y cortesía: no dicen nada del dinero. */
+const INICIO =
+  /^(?:oye|hey|hola|mira|dale|ok|okey|okay|bueno|a ver|fijate(?: que)?|por favor|porfa(?:vor)?|este|pues|sabes que|disculpa|perdon)(?:[, ]+)(?=\S)/;
+const ANTES =
+  /^(?:(?:me )?(?:puedes|podrias) decir(?:me)? |dime |quiero saber |quisiera saber |me dices )(?=\S)/;
+const FINAL = /[, ]+(?:por favor|porfa(?:vor)?|gracias)$/;
+/** «ayer en la noche» es ayer; la hora no se guarda. «Hoy» a secas ya es la fecha de siempre. */
+const PARTE_DEL_DIA =
+  /(^|\s)(ayer|hoy|antier|(?:el )?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)) (?:en|por) la (?:manana|tarde|noche)(?=[, ]|$)/;
+
+function recortar(texto: string): string {
+  let s = texto.normalize('NFC').replace(/\s+/g, ' ').trim();
+  for (let i = 0; i < 4; i++) {
+    const p = plano(s);
+    const inicio = INICIO.exec(p) ?? ANTES.exec(p);
+    if (inicio) {
+      s = s.slice(inicio[0].length);
+      continue;
+    }
+    const final = FINAL.exec(p.replace(/[?!.]+$/, ''));
+    if (final && final.index > 0) {
+      s = s.slice(0, final.index);
+      continue;
+    }
+    break;
+  }
+  const dia = PARTE_DEL_DIA.exec(plano(s));
+  if (dia) {
+    const corte = dia.index + (dia[1] ?? '').length + (dia[2] ?? '').length;
+    s = s.slice(0, corte) + s.slice(dia.index + dia[0].length);
+  }
+  return s;
+}
+
+/** Una cifra con números o de una palabra («mil», «quinientos»); la gramática la vuelve a leer completa. */
+const C =
+  '((?:como )?\\$?(?:\\d[\\d.,]*(?: mil(?: \\d{3})?)?|(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) mil|mil|cien|quinientos|setecientos|novecientos|[a-z]+cientos)(?: pesos| varos)?)';
+/** Fecha opcional al inicio. */
+const F =
+  '((?:hoy|ayer|antier|anteayer|anoche|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)(?: pasado)?|hace \\S+ dias),? )?';
+const DIA = '(lunes|martes|miercoles|jueves|viernes|sabado|domingo)';
+const PAGAN = '(?:me paguen|me pagan|cobre|cobro|me depositen|me depositan|me caiga la quincena)';
+
+const esTarjeta = (i: Interpretacion) =>
+  i.intencion === 'registrar' && i.movimientos.every((m) => m.tipo === 'pago_tarjeta');
+const es =
+  (...intenciones: readonly Interpretacion['intencion'][]) =>
+  (i: Interpretacion) =>
+    intenciones.includes(i.intencion);
+
+type Regla = readonly [patron: string, forma: string, solo?: (i: Interpretacion) => boolean];
+
+/** `$1`, `$2`… son lo dicho por la persona, con sus mayúsculas y acentos. */
+const REGLAS: readonly Regla[] = [
+  // Registrar -------------------------------------------------------------------------------------------------------
+  // «anota que pagué…», «apunta que gasté…»
+  ['(?:anota|apunta|registra|agrega|pon|anotame|apuntame|registrame|agregame) que (.+)', '$1'],
+  // «apúntame 85 pesos de un café», «agrega 50 de propina», «gasto de 75 en papitas»
+  [
+    `(?:anota|apunta|registra|agrega|pon|mete|anotame|apuntame|registrame|agregame|ponme|(?:agrega|registra|anota|pon) (?:un|otro|el) gasto(?: de)?|(?:un )?gasto de) ${C} ((?:de|en|por|para) .+)`,
+    'gasté $1 $2',
+  ],
+  [`${F}(?:ya |acabo de |acabamos de )?(?:pagar|gastar|gastarme) (.+)`, '$1gasté $2'],
+  [`${F}(?:acabo|acabamos) de comprar(?:me|nos)? (.+)`, '$1compré $2'],
+  [`${F}(?:compramos|nos compramos) (.+)`, '$1compré $2'],
+  [`${F}(?:gastamos|nos gastamos) (.+)`, '$1gasté $2'],
+  [`${F}(?:pagamos) (.+)`, '$1pagué $2'],
+  [`${F}ya (pague|compre|gaste) (.+)`, '$1$2 $3'],
+  [
+    `${F}(?:se me fueron|se me fue|me gaste|le meti|le eche|le puse|me avente|tuve que pagar|me cobraron|me quitaron) ${C} (?!de mas)((?:de|del|en|por) .+)`,
+    '$1gasté $2 $3',
+    es('registrar'),
+  ],
+  // «en la farmacia se me fueron 145», «en el súper gasté 300»
+  [
+    `${F}en (?!total)(.+?),? (?:se me fueron|se me fue|me gaste|gaste|pague|me cobraron) ${C}( (?:con|en) .+)?`,
+    '$1gasté $3 en $2$4',
+  ],
+  // «fui al cine y gasté 180»
+  [
+    `${F}(?:fui|fuimos) al (?!cajero|banco)(.+?) y (?:gaste|pague|me gaste|gastamos|pagamos|fueron) ${C}( (?:con|en) .+)?`,
+    '$1gasté $3 en el $2$4',
+  ],
+  [
+    `${F}(?:fui|fuimos) a (la|los|las) (.+?) y (?:gaste|pague|me gaste|gastamos|pagamos|fueron) ${C}( (?:con|en) .+)?`,
+    '$1gasté $4 en $2 $3$5',
+  ],
+  [`${F}cene (?!\\d )${C}( (?:con|en) .+)?`, '$1gasté $2 en la cena$3'],
+  [`${F}desayune (?!\\d )${C}( (?:con|en) .+)?`, '$1gasté $2 en el desayuno$3'],
+  [`${F}(?:comi|almorce) (?!\\d )${C}( (?:con|en) .+)?`, '$1gasté $2 en la comida$3'],
+  [`${F}(?:eche|cargue|puse) (gas|gasolina),? (?:fueron )?${C}( .+)?`, '$1$2, $3$4'],
+  [`${F}(?:agarre|pedi) (.+?) (?:en|de|por) ${C}( (?:con|en) .+)?`, '$1compré $2 de $3$4'],
+  [`${F}(?:tome|pedi|agarre) (?:un |una )?(uber|didi|taxi) (?:de|por) ${C}( .+)?`, '$1$2 $3$4'],
+
+  // Ingresos, retiros y tarjetas ------------------------------------------------------------------------------------
+  [
+    `${F}(?:ya )?(?:me llego|me cayo|me depositaron|me pagaron|cobre|recibi) (?:la|mi|el) (?:nomina|quincena|sueldo|salario)(?: de|,| por)? (?:fueron |son )?${C}`,
+    '$1me cayó la quincena, $2',
+  ],
+  [
+    `${F}(?:ya )?me (?:pagaron|depositaron|cayo la quincena),? (?:y )?me (?:cayeron|llegaron|depositaron) ${C}`,
+    '$1me cayó la quincena, $2',
+  ],
+  [
+    `${F}me (?:regresaron|devolvieron) ${C} (?:de|por) (?:una|la|mi) (?:compra|devolucion)(?: .+)?`,
+    '$1me reembolsaron $2 de una compra',
+  ],
+  [`${F}cobre ${C} (?:de|por) (.+)`, '$1me pagaron $2 por $3', es('registrar')],
+  [
+    `${F}(?:fui|pase) al (?:cajero|banco) (?:y|a) (?:saque|sacar|retire|retirar) ${C}`,
+    '$1saqué $2 del cajero',
+  ],
+  [`${F}(saque|retire) ${C} del cajero (?:para|por) .+`, '$1$2 $3 del cajero'],
+  [
+    `${F}(?:le )?(?:abone|pague|deposite) ${C} (?:a|de) (?:la|mi) (?:tarjeta )?(.+)`,
+    '$1pagué $2 de la $3',
+    esTarjeta,
+  ],
+  [`${F}le (?:abone|pague|deposite) a (?:la|mi) (?:tarjeta )?(.+?),? ${C}`, '$1pagué $3 de la $2', esTarjeta],
+
+  // Corregir y borrar -----------------------------------------------------------------------------------------------
+  [
+    `(?:me equivoque|corrige|corrigelo|esta mal),? (?:en realidad )?(?:fueron|eran|era|fue|son) (.+)`,
+    'no, fueron $1',
+    es('corregir'),
+  ],
+  [
+    `(?:cambia|corrige|pon|modifica) (?:el ultimo (?:gasto|movimiento|registro|ingreso)|lo ultimo) (?:a|en|por|como) (.+)`,
+    'no, fueron $1',
+    es('corregir'),
+  ],
+  [
+    `(?:ese|el ultimo) (?:gasto|cargo|pago|movimiento) (?:era|fue|es|va en) (?:de |en )?(.+)`,
+    'no, era $1',
+    es('corregir'),
+  ],
+  [
+    `(?:conte|acabo de contar) (?:mi|el) (?:efectivo|dinero|cartera),? (?:y )?(?:son|hay|tengo|traigo|fueron) ${C}`,
+    'traigo $1 en efectivo',
+    es('arqueo'),
+  ],
+  [`(?:en realidad|mas bien) (?:fueron|eran|era|fue) (.+)`, 'no, fueron $1', es('corregir')],
+  [
+    `(?:el (?:gasto|cargo|pago|movimiento)|la compra) de (.+? (?:fue|fueron|era|eran) .+)`,
+    'lo de $1',
+    es('corregir'),
+  ],
+  [
+    `(?:el (?:gasto|cargo|pago|movimiento)|la compra) del (.+? (?:fue|fueron|era|eran) .+)`,
+    'lo del $1',
+    es('corregir'),
+  ],
+  [
+    `(lo del? .+?) (?:ponlo|ponla|pasalo|cambialo|muevelo|va|metelo) (?:en|a|como) (.+)`,
+    '$1 era $2',
+    es('corregir'),
+  ],
+  [`(?:pon|cambia|pasa|mueve) (lo del? .+?) (?:en|a|como) (.+)`, '$1 era $2', es('corregir')],
+  [
+    `(borra|elimina|quita|cancela)(?:me)? el (?:gasto|cargo|pago|movimiento|registro) (del? .+)`,
+    '$1 lo $2',
+    es('anular'),
+  ],
+  [
+    `(?:borra|elimina|quita|cancela)(?:me)? (?:lo ultimo que (?:anote|registre|puse|dije)|el ultimo (?:que anote|que registre))`,
+    'borra el último',
+    es('anular'),
+  ],
+
+  // Preguntas -------------------------------------------------------------------------------------------------------
+  [
+    `¿?(?:cuanto|que tanto) (?:me queda|tengo|me sobra)(?: disponible| libre)? (?:para )?hoy`,
+    'cuánto puedo gastar hoy',
+  ],
+  [`¿?(?:cuanto|que tanto) (?:puedo|podria) gastarme( .+)?`, 'cuánto puedo gastar$1'],
+  [
+    `¿?(?:cuanto|que tanto) (?:me he gastado|hemos gastado|me gaste|gastamos|me he ido gastando)( .+)?`,
+    'cuánto gasté$1',
+  ],
+  [
+    `¿?(?:cuanto|que tanto) (?:se me ha ido|se me fue|se me va|he pagado|pague) en (.+)`,
+    'cuánto gasté en $1',
+    es('consultar', 'aclarar'),
+  ],
+  [
+    `¿?(?:gaste|he gastado|estoy gastando|voy gastando|llevo) mas (?:este mes|ahora|ahorita) que (?:el|el mes) (?:pasado|anterior)`,
+    'estoy gastando más que el mes pasado',
+  ],
+  [
+    `¿?(?:gaste|he gastado|estoy gastando|voy gastando|llevo) mas (en .+?) (?:este mes )?que el (?:mes )?(?:pasado|anterior)`,
+    'estoy gastando más $1 que el mes pasado',
+  ],
+  [`¿?por que (.*)\\bpoquito\\b(.*)`, 'por qué $1poco$2'],
+  [
+    `¿?por que (?:nada mas|solo) (?:puedo gastar|me toca|tengo) (?:eso|tan poco)( hoy)?`,
+    'por qué tan poco$1',
+  ],
+  [
+    `¿?(?:que|cuales) (?:pagos|cuentas|recibos) (?:tengo pendientes|me faltan|tengo por pagar)( .+)?`,
+    'qué me falta pagar$1',
+  ],
+  [
+    `¿?(?:con cuanto|como|cuanto) (?:voy a|vamos a) (?:terminar|cerrar|acabar|llegar a?|quedar(?: a)?)(?: el| al| a fin de| este) mes`,
+    'cómo voy a cerrar el mes',
+  ],
+  [
+    `¿?(?:me va a alcanzar|me alcanza|la libro|llego|voy a llegar)(?: el dinero| la lana)? (?:para (?:terminar|acabar|llegar a fin de)|a fin de|al fin de|hasta fin de) (?:el )?mes`,
+    'llego a fin de mes',
+  ],
+  [
+    `¿?(?:cuanto|que tanto) (?:me queda|tengo)(?: libre| disponible)? (?:de aqui|desde hoy|de hoy) (?:a|hasta) (.+)`,
+    'cuánto me queda hasta $1',
+  ],
+  [
+    `¿?(?:como le hago|como le puedo hacer|que hago|como puedo hacer) para (?:salir de|pagar|quitarme|liquidar) (?:mis |las )?deudas`,
+    'cómo salgo de mis deudas',
+  ],
+  [
+    `¿?(?:como puedo|como podria) (?:salir de|pagar|liquidar) (?:mis |las )?deudas`,
+    'cómo salgo de mis deudas',
+  ],
+  [
+    `¿?(?:que|cual) (?:tarjeta|deuda) (?:pago|debo pagar|deberia pagar|liquido|conviene pagar|me conviene pagar) (?:primero|antes)`,
+    'qué deuda pago primero',
+  ],
+  [
+    `¿?(?:cuanto me falta|como voy|voy bien|cuanto he juntado|cuanto llevo juntado) (?:para|con) (?:la meta del? |mi meta del? |lo del? )?(?:el |la |mi |mis |las |los )?(.+)`,
+    'cuánto llevo para $1',
+    es('consultar'),
+  ],
+  [
+    `¿?(?:ya )?me (?:pase|estoy pasando|voy a pasar) (?:del|de mi|de mis|de los) presupuestos?`,
+    'cómo van mis presupuestos',
+  ],
+  [
+    `¿?(?:ya )?me (?:pase|estoy pasando|voy a pasar) (?:en|del presupuesto de|de mi presupuesto de) (.+)`,
+    'cómo va mi presupuesto de $1',
+    es('consultar'),
+  ],
+  [
+    `¿?(?:cuanto|que tanto) (?:aguanto|aguantaria|duro|me dura el dinero|tiempo aguanto) si (?:me corren|me despiden|me quedo sin (?:trabajo|chamba)|dejo de trabajar|pierdo (?:el|mi) trabajo)`,
+    'cuánto aguanto sin trabajar',
+  ],
+  [
+    `¿?si (?:me corren|me despiden|me quedo sin (?:trabajo|chamba)|dejo de trabajar|pierdo (?:el|mi) trabajo),? ¿?cuanto (?:tiempo )?(?:aguanto|duro|puedo vivir|me dura el dinero)`,
+    'cuánto aguanto sin trabajar',
+  ],
+  [
+    `¿?si (?:sumas|juntas|sumo|junto) (?:todo )?lo que tengo (?:y (?:le )?(?:quitas|restas|quito|resto)|menos) (?:todo )?lo que debo,? ¿?(?:cuanto (?:es|queda|me queda|da)|que queda)`,
+    'cuál es mi patrimonio',
+  ],
+  [
+    `¿?cuanto (?:tengo|me queda) (?:en total )?(?:menos lo que debo|quitando (?:lo que debo|mis deudas))`,
+    'cuál es mi patrimonio',
+  ],
+
+  // Comprar ---------------------------------------------------------------------------------------------------------
+  [
+    `¿?(?:me puedo|podria|puedo) (?:comprar|comprarme|dar el lujo de comprar) (.+)`,
+    'puedo comprar $1',
+    es('simular'),
+  ],
+  [
+    `¿?(?:me puedo|puedo|podria) gastar(?:me)? ${C} (?:en|para) (.+?)( (?:hoy|manana|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)))?`,
+    'me alcanza para $2 de $1$3',
+    es('simular'),
+  ],
+  [
+    `¿?me alcanza para (?:ir al?|comprar(?:me)?|pagar|invitar) (?:la |el |los |las )?(.+?)[?]?,? (?:son|cuesta|cuestan|vale|valen|sale en|esta en|estan en|es de) ${C}`,
+    'me alcanza para $1 de $2',
+    es('simular'),
+  ],
+  [
+    `¿?me alcanza para (.+?)[?]?,? (?:son|que cuesta|que cuestan|cuesta|cuestan|vale|valen|que vale|sale en|esta en) ${C}`,
+    'me alcanza para $1 de $2',
+    es('simular'),
+  ],
+  [
+    `(?:quiero|quisiera|me gustaria|estoy pensando en|pienso) comprar(?:me)? (.+? (?:de|en|por) .+?),? ¿?(?:me alcanza|puedo|como ves|se puede|la libro|conviene|me conviene)`,
+    'me alcanza para $1',
+    es('simular'),
+  ],
+  [`¿?que (?:pasa|pasaria) si (?:me )?(?:compro|comprara) (.+)`, 'si me compro $1', es('simular')],
+
+  // Planear ---------------------------------------------------------------------------------------------------------
+  [
+    `(?:quiero gastar menos|no me dejes gastar mas|que no gaste mas|no gastar mas|no debo gastar mas) (?:de|que) (.+)`,
+    'no quiero gastar más de $1',
+    es('configurar'),
+  ],
+  [
+    `(?:maximo|tope de|limite de|a lo mucho|cuando mucho) ${C} (?:en|para|de) (.+)`,
+    'no quiero gastar más de $1 en $2',
+    es('configurar'),
+  ],
+  [
+    `(?:ponme|pon|quiero|dame|fija) un (?:limite|tope|presupuesto) (?:para|en|de) ([a-z ]+?) de ${C}( .+)?`,
+    'ponme un presupuesto de $2 para $1$3',
+    es('configurar'),
+  ],
+  [
+    `(?:cada|en cada|todas las) quincenas?,? (?:aparta|guarda|separa|ahorra)(?:me)? (.+)`,
+    'cada que me paguen aparta $1',
+    es('configurar'),
+  ],
+  [
+    `(?:cuando ${PAGAN},? siempre|siempre que ${PAGAN},?|cada vez que ${PAGAN},?) (?:aparta|guarda|separa|ahorra)(?:me)? (.+)`,
+    'cada que me paguen aparta $1',
+    es('configurar'),
+  ],
+  [
+    `(?:aparta|guarda|separa|ahorra)(?:me)? (.+?) (?:cada vez que|cada que|siempre que) ${PAGAN}`,
+    'cada que me paguen aparta $1',
+    es('configurar'),
+  ],
+  [
+    `(?:aparta|guarda|separa|mete|pon)(?:me|le)? ${C} (?:a|en|para) (?:la meta del? |lo del? |el ahorro del? |el sobre del? )(.+)`,
+    'aparta $1 para $2',
+    es('configurar'),
+  ],
+  [
+    `(?:saca|sacale|quita|quitale|toma|agarra) ${C} (?:de|del|a|al) (?:la )?(?:lo del?|meta del?|ahorro del?|sobre del?|ahorro para|dinero del?) (?:el |la |mi )?(.+)`,
+    'saca $1 de $2',
+    es('configurar'),
+  ],
+  [
+    `(?:ayudame a|necesito|tengo que|me gustaria|quisiera) (?:ahorrar|juntar|guardar|reunir) (.+)`,
+    'quiero juntar $1',
+    es('configurar'),
+  ],
+  [
+    `avisame (?:si|cuando) (?:me (?:este|estoy|esté) pasando|me pase|gaste de mas|ya no me quede) (?:en|de|del presupuesto de|para) (.+)`,
+    'avísame cuando mi presupuesto de $1 esté por agotarse',
+    es('configurar'),
+  ],
+
+  // Configurar ------------------------------------------------------------------------------------------------------
+  [
+    `(?:pago|me cobran) ${C} (?:de|del|por|para) (.+?) (cada .+|todos los .+|el \\S+ de cada mes)`,
+    '$2 son $1 $3',
+    es('configurar'),
+  ],
+  [
+    `(?:cada mes|mensualmente) (?:pago|me cobran) ${C} (?:de|del|por) (.+?) el (?:dia )?(\\d{1,2}|primero)`,
+    '$2 son $1 cada día $3',
+    es('configurar'),
+  ],
+  [`(me pagan|cobro|gano|me depositan) (?:los|cada) ${DIA},? ${C}`, '$1 $3 cada $2', es('configurar')],
+  [`(me pagan|cobro|gano|me depositan) ${C} (?:los|por) ${DIA}`, '$1 $2 cada $3', es('configurar')],
+  [
+    `(me pagan|cobro|gano|me depositan) ${C} (?:a la quincena|por quincena|quincenales|quincenal)`,
+    '$1 $2 cada quincena',
+    es('configurar'),
+  ],
+  [
+    `(?:siempre )?quiero (?:siempre )?(?:que (?:siempre )?me (?:sobren|queden)|tener guardados|dejar) ${C}(?: siempre| de reserva)?`,
+    'quiero tener siempre $1 de colchón',
+    es('configurar'),
+  ],
+  [
+    `en (?:mi |la )?(?:cuenta (?:de |del )?)?(.+?) (?:hay|tengo|traigo|quedan|me quedan) ${C}`,
+    'tengo $2 en $1',
+    es('configurar', 'arqueo'),
+  ],
+  [`(?:mi |la )?(?:tarjeta )?(.+?) corta el dia (.+)`, 'la $1 corta el $2', es('configurar')],
+];
+
+const COMPILADAS = REGLAS.map(
+  ([patron, forma, solo]) => [new RegExp(`^${patron}[?.!]*$`), forma, solo] as const,
+);
+
+/** Los grupos de `m` recortados del texto original (la vista plana conserva las posiciones). */
+function dichos(texto: string, vista: string, m: RegExpExecArray): string[] {
+  let desde = 0;
+  return m.slice(1).map((g: string | undefined) => {
+    if (!g) return '';
+    const en = vista.indexOf(g, desde);
+    if (en < 0) return g;
+    desde = en + g.length;
+    return texto.slice(en, desde);
+  });
+}
+
+/** Las formas equivalentes de `texto`, de la más parecida a la más reescrita. Nunca incluye la frase tal cual. */
+export function parafrasear(texto: string): Parafrasis[] {
+  const limpio = recortar(texto);
+  const salida: Parafrasis[] = [];
+  const vistas = new Set([texto]);
+  const agregar = (p: Parafrasis) => {
+    if (vistas.has(p.texto) || salida.length >= MAX_CANDIDATAS) return;
+    vistas.add(p.texto);
+    salida.push(p);
+  };
+  agregar({ texto: limpio });
+  let ronda: Parafrasis[] = [{ texto: limpio }];
+  // Dos vueltas: «anota que se me fueron 200 en el uber» necesita quitar «anota que» y luego cambiar el verbo.
+  for (let vuelta = 0; vuelta < 2; vuelta++) {
+    const siguiente: Parafrasis[] = [];
+    for (const base of ronda) {
+      const vista = plano(base.texto);
+      for (const [patron, forma, solo] of COMPILADAS) {
+        const m = patron.exec(vista);
+        if (!m) continue;
+        const grupos = dichos(base.texto, vista, m);
+        const nuevo = forma
+          .replace(/\$(\d)/g, (_, n: string) => grupos[Number(n) - 1] ?? '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const limite = solo ?? base.solo;
+        siguiente.push(limite ? { texto: nuevo, solo: limite } : { texto: nuevo });
+      }
+    }
+    for (const p of siguiente) agregar(p);
+    ronda = siguiente;
+  }
+  return salida;
+}

@@ -36,6 +36,8 @@ const INICIO =
 
 const monto = (s: string) =>
   interpretarMonto(s.replace(/ pesos$/, ''), { admiteCero: false })?.centavos ?? null;
+const PALABRA_NUMERO = ['un', 'dos', 'tres', 'cuatro', 'cinco', 'seis'];
+const numeroDicho = (s: string | undefined) => PALABRA_NUMERO.indexOf(s ?? '') + 1 || Number(s);
 const PORCENTAJE = /^(?:un |el )?(\d{1,3}(?:\.\d{1,2})?) %$/;
 const porcentaje = (s: string): number | null => {
   const m = PORCENTAJE.exec(s);
@@ -56,7 +58,7 @@ const CANCELO =
 const GASTO =
   /^(?:gasto|gastara|gasto cada dia|gastara cada dia) (?:un )?(\d{1,3}(?:\.\d{1,2})?) % (menos|mas)$/;
 const CREDITO =
-  /^(?:pido|pidiera|saco|sacara|tomo|tomara|me prestan|me prestaran) (?:un )?(?:prestamo|credito)?(?: ?(?:de|por))? ?([\d.]+(?: mil| millones| millon)?)(?: pesos)?(?: (.*))?$/;
+  /^(?:pido|pidiera|saco|sacara|tomo|tomara|me prestan|me prestaran) (?:un )?(?:prestamo|credito)?(?: ?(?:de|por))? ?([\d.]+(?: mil| millones| millon)?)(?: pesos)?(?: prestados)?(?: (.*))?$/;
 
 function nuevo(verboBaja: boolean, absoluto: boolean, cuanto: string): NuevoDicho | null {
   const bp = porcentaje(cuanto);
@@ -82,13 +84,13 @@ export function leerCambio(texto: string): CambioDicho | null {
     const cuanto = monto(c[1]);
     if (cuanto === null) return null;
     const cola = c[2] ?? '';
-    const plazo = /(?:a|en) (\d{1,3}) (mes(?:es)?|anos?)\b/.exec(cola);
+    const plazo = /(?:a|en) (\d{1,3}|un|dos|tres|cuatro|cinco|seis) (mes(?:es)?|anos?)\b/.exec(cola);
     const tasa = /(\d{1,3}(?:\.\d{1,2})?) %/.exec(cola);
     const mensual = /% (?:mensual|al mes)/.test(cola);
     return {
       tipo: 'credito',
       monto: cuanto,
-      meses: plazo ? Number(plazo[1]) * (plazo[2]?.startsWith('ano') ? 12 : 1) : null,
+      meses: plazo ? numeroDicho(plazo[1]) * (plazo[2]?.startsWith('ano') ? 12 : 1) : null,
       tasaAnualBp: tasa ? Math.round(Number(tasa[1]) * 100) * (mensual ? 12 : 1) : null,
     };
   }

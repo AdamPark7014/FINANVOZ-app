@@ -86,6 +86,8 @@ export function esComercio(tokens: Tokens, inicio: number, fin: number, env: Ent
 
 function categoriaUnica(palabras: readonly string[], exigirTodas: boolean): Categoria | null {
   const { categorias, cubiertas } = buscarEnDiccionario(palabras);
+  // «la consulta del veterinario» es de la mascota, no de salud.
+  if (palabras.some((p) => p === 'veterinario' || p === 'veterinaria')) categorias.delete('salud');
   const [categoria] = categorias;
   if (exigirTodas && !cubiertas.every(Boolean)) return null;
   return categorias.size === 1 && categoria ? categoria : null;
@@ -151,6 +153,9 @@ export function leerDesc(
   }
   // La descripción va sin el artículo inicial ("unos tenis" → "tenis").
   const descripcion = tokens.o.slice(desde, fin).join(' ');
+  const sinArticulo = palabras.join(' ');
+  const recibo = FRASES_CONOCIDAS.find(([f]) => f === sinArticulo);
+  if (recibo) return { descripcion, categoria: recibo[1] };
   if (opciones.recibo && palabras.length === 1 && palabras[0] === 'agua') {
     return { descripcion, categoria: 'servicios' };
   }

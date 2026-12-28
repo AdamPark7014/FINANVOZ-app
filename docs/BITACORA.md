@@ -82,3 +82,13 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Fase 7: foto del ticket dentro de la base cifrada, sin datos de lugar (`0009_fotos`, ADR-021); no va en el respaldo de la nube. Otras monedas: ADR-022. Faltan la cámara y su pantalla.
 - Fase 9: la víspera del ingreso, «Lo que veo» dice cuánto quedó libre y ofrece apartarlo.
 - Sigue: las fases 10, 11 y 13.
+
+## 2026-12-28 12:40 UTC · Entender mejor lo que se dice, en el teléfono y en la nube (claude-code)
+
+- Adam: «Sí, actualízala» (la IA en el servidor de Finanvoz) y «Sí, pule mucho su funcionalidad, ¿vale?».
+- Teléfono: capa de paráfrasis (`06 §9.12`), periodos con nombre («en septiembre», «los últimos 10 días»), más formas de abrir, anotar, recordar y corregir. 127 de 133 frases naturales (antes 48) y ninguna mal leída.
+- Nube: prompt afinado con las 7 fallas conocidas; 111 de 111 naturales, 165 de 165 en pláticas, 173 y 175 de 176 en el golden. Candado contra montos inventados (`06 §9.13`).
+- **Sin desplegar.** La cuenta de Claude llegó a su límite de gasto a las 12:21 UTC y rechaza todo hasta el 1 de enero; toca a todos los productos que pasan por la puerta. Adam debe subir el límite. No se tocó ningún tope.
+- Al volver: repetir `pnpm eval:nlu --nivel nube --proveedor anthropic --grabar`, comprobar que cumple y desplegar solo `_shared/nlu` (con `cifras.ts` e `interpretar.ts`) y `_shared/esquema-proveedor.json`, sin `prospecto` ni la migración del admin, con respaldo antes.
+- `eval:nlu --grabar` ya no guarda si faltan respuestas: la corrida cortada había pisado la grabación. En disco sigue la incompleta, sin subir; no hay que subirla.
+- Paridad: Web no aplica; API lista sin desplegar; Android e iOS comparten el código. Referencias: ninguna aplica (gramática propia).

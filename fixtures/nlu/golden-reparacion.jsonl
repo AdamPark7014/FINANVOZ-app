@@ -50,3 +50,4 @@
 {"id":"REP50","texto":"no sé","esperado":[{"tipo":"gasto"},{"tipo":"ingreso"},{"tipo":"otra"}]}
 {"id":"REP51","texto":"cuéntame un chiste","esperado":[{"tipo":"gasto"},{"tipo":"ingreso"},{"tipo":"otra"}]}
 {"id":"REP52","texto":"   ","esperado":[],"nota":"Nada oído: ninguna opción"}
+{"id":"REP53","texto":"me gané 800 en una rifa","esperado":[{"tipo":"ingreso","frase":"me depositaron 800"},{"tipo":"gasto","frase":"gasté 800 en una rifa"},{"tipo":"otra"}],"nota":"Un ingreso que el nivel 0 no reconoce"}

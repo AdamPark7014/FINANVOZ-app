@@ -245,8 +245,10 @@ export function fueraDeAlcance(tokens: Tokens): Interpretacion | null {
   }
   let i = 0;
   while (i < t.length - 1 && RELLENO_INICIO.has(t[i] ?? '')) i++;
+  // «Mándame a ajustes» pide abrir una pantalla, no mover dinero.
+  const mandaAPantalla = t[i] === 'mandame' && t[i + 1] === 'a' && !tieneCifra(t);
   if (
-    MOVER_DINERO.has(t[i] ?? '') ||
+    (MOVER_DINERO.has(t[i] ?? '') && !mandaAPantalla) ||
     contiene(t, 'haz', 'una', 'transferencia') ||
     contiene(t, 'hazme', 'una', 'transferencia')
   ) {

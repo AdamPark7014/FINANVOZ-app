@@ -147,11 +147,16 @@ export function corregirFrase(tokens: Tokens, env: Entorno): Interpretacion | nu
     l.sep();
     const despuesDeNo = l.marca();
     if (l.palabra(...FUE)) {
+      const despuesDeFue = l.marca();
       l.palabra('de');
       const monto = montoPositivo(l);
       if (monto !== null && l.fin) return corregir({ ultimo: true }, { monto });
       const origen = env.metodo(l);
       if (origen && l.fin) return corregir({ ultimo: true }, { origen });
+      l.volver(despuesDeFue);
+      l.palabra('de');
+      const categoria = leerCategoria(l);
+      if (categoria !== null && l.fin) return corregir({ ultimo: true }, { categoria });
       return null;
     }
     l.volver(despuesDeNo);

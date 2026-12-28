@@ -53,7 +53,7 @@ const normalizar = (s: string) =>
 
 const CORTESIA = /^(?:(?:oye|por favor|puedes|podrias|me puedes) )+| (?:por favor|porfa|gracias)$/g;
 const VERBO =
-  /^(?:abre|abreme|abrir|muestrame|muestra|mostrar|mostrarme|ensename|ensenarme|llevame a|llevarme a|ve a|vamos a|ir a|vete a|entra a|quiero ver|dejame ver|quiero ir a|ver) (.+)$/;
+  /^(?:abre|abreme|abrir|muestrame|muestra|mostrar|mostrarme|ensename|ensenarme|llevame a|llevarme a|ve a|vamos a|ir a|vete a|entra a|entra en|metete a|mandame a|pasame a|regresame a|pasame|ponme|checar|checa|revisar|revisa|quiero ver|quisiera ver|dejame ver|dejame checar|quiero ir a|ver) (.+)$/;
 const ARTICULO =
   /^(?:(?:la|el) (?:pantalla|seccion|apartado|pestana) (?:de|del) )?(?:(?:mis|mi|las|los|la|el) )?/;
 
@@ -75,6 +75,10 @@ const PANTALLAS: Readonly<Record<string, PantallaVoz>> = {
   suscripciones: 'suscripciones',
   deducciones: 'deducciones',
   'deducciones de impuestos': 'deducciones',
+  'mis datos': 'tu',
+  opciones: 'ajustes',
+  avisos: 'ajustes',
+  'recibos y pagos fijos': 'pagos_fijos',
   'estado de cuenta': 'estado_cuenta',
   'estados de cuenta': 'estado_cuenta',
   arqueo: 'arqueo',
@@ -122,7 +126,10 @@ export function leerAbrir(texto: string): Abrir | null {
   if (r) return { clase: 'reporte', preguntas: r[1] ? formas(r[1]) : [] };
   const m = VERBO.exec(frase);
   if (!m?.[1]) return null;
-  const cosa = m[1].replace(ARTICULO, '');
+  // «lo que gasté ayer» son los gastos de ayer.
+  const cosa = m[1]
+    .replace(/^(?:todo )?(?:lo que|en que) (?:he gastado|gaste|llevo gastado)\b/, 'gastos')
+    .replace(ARTICULO, '');
   if (Object.hasOwn(PANTALLAS, cosa)) return { clase: 'pantalla', pantalla: PANTALLAS[cosa] as PantallaVoz };
   if (Object.hasOwn(PREGUNTAS, cosa)) return { clase: 'pregunta', frase: PREGUNTAS[cosa] as string };
   const l = LISTA.exec(cosa);

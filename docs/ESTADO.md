@@ -408,6 +408,7 @@ Detalle en [`docs/PROGRESO-70.md`](PROGRESO-70.md). HEAD: `b852b4a`.
 | 2026-12-28 | Plan maestro · 9 | «Lo que veo» ofrece apartar lo que sobra la víspera del ingreso; nunca aparta solo ni dice cuánto conviene | El documento maestro pide sugerir qué hacer con el sobrante; `02 §4.3` no da consejos, así que solo dice la cifra y qué se puede hacer | `servicios/observaciones.ts` |
 | 2026-12-28 | Plan maestro · 7 | **Foto del ticket** en la base cifrada (ADR-021) y **otras monedas** como patrimonio en pesos (ADR-022). Al quitar una foto se borra de verdad; su copia para Deshacer vive solo en memoria | Una sola llave y un solo borrado. El dinero libre no depende del tipo de cambio | `servicios/fotos.ts`, `servicios/jpeg.ts` |
 | 2026-12-28 | Plan maestro · 7 | **Notas y etiquetas** cuelgan de la primera versión del movimiento; se pueden editar y borrar de verdad, y el estado anterior viaja solo en el token de Deshacer | No son del libro: son texto personal, y si la persona lo borra no debe quedar guardado en otra tabla | `04 §3.2`, `06 §9.10` |
+| 2026-12-28 | Plan maestro · 4 | El proxy rechaza una interpretación con más movimientos que cifras dichas (`06 §9.13`) | Una instrucción en el prompt no basta: el modelo inventó un precio en 1 de 3 corridas |
 
 ## Pendientes
 
@@ -932,3 +933,5 @@ Corridas al cerrar: `pnpm lint`, `pnpm typecheck`, `pnpm test` (122 archivos, 19
 | 2026-10-28 | 2 · nube, 85 seguimientos sin turno anterior (antes) | anthropic / claude-haiku-5-5 | 34/85 (40.0 %); intención 48/85 | 9/30 | 18/52 | 6/23 | 12/35 | 2.2 s | US$0.000729 (0.000255 por frase) |
 | 2026-10-28 | 2 · nube, 85 seguimientos con turno anterior (después) | anthropic / claude-haiku-5-5 | **85/85 (100 %)** en dos corridas (la primera, antes de ajustar el prompt con lo que falló, 80/85) | 30/30 | 52/52 | 23/23 | 35/35 | 1.5–1.9 s | US$0.000279–0.000317 por frase |
 | 2026-10-28 | 2 · nube, golden principal con el prompt nuevo | anthropic / claude-haiku-5-5 | 160/164 (97.6 %; el 26-10, 163/164); GC02, C01, Q08 y Z04 dieron 11/12 al repetirlos 3 veces con el prompt final (C01 pedía aclarar que «no, los tacos…» nombra lo que corrige). Los cuatro los resuelve el nivel 0 en producción | 125/125 | 113/115 | 51/51 | 73/73 | 2.4 s | US$0.000293 |
+| 2026-12-28 | 0 · reglas, frases naturales | — | 127/133 (antes 48/133), ninguna mal leída; golden principal 174/174 | — | — | — | — | < 1 ms | 0 |
+| 2026-12-28 | 2 · nube, prompt afinado | anthropic / claude-haiku-5-5 | Dos corridas del golden: 175/176 y 173/176 (antes 169/176); naturales 111/111 (antes 102/111); conversaciones 165/165. Falta medir el último ajuste (C01, Z03): la cuenta de Claude llegó a su límite de gasto | 130/130 | 116/116 | 51/51 | 76/76 | 1.2 s | US$0.000325 |

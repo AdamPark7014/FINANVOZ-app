@@ -15,6 +15,7 @@ import {
   construirPrompt,
   EJEMPLOS,
   EJEMPLOS_CONVERSACION,
+  haceDias,
   FORMATO_JSON,
   mesAnterior,
   semanaPasada,
@@ -73,7 +74,7 @@ describe('prompt del nivel nube (06 §10)', () => {
 
   it('el turno del usuario trae el mes anterior ya resuelto para "el N" (sin que el modelo cuente)', () => {
     expect(construirPrompt('x', CONTEXTO).usuario).toContain(
-      'Hoy es 2026-10-11 (domingo); mes anterior: 2026-09 (30 días); semana pasada: del 2026-09-28 al 2026-10-04.',
+      'Hoy es 2026-10-11 (domingo); mes anterior: 2026-09 (30 días); semana pasada: del 2026-09-28 al 2026-10-04; hace 29 días: 2026-09-12.',
     );
     expect(mesAnterior('2026-01-05')).toEqual({ mes: '2025-12', dias: 31 });
     expect(mesAnterior('2028-03-01')).toEqual({ mes: '2028-02', dias: 29 });
@@ -85,6 +86,8 @@ describe('prompt del nivel nube (06 §10)', () => {
     expect(semanaPasada('2026-01-01')).toEqual({ desde: '2025-12-22', hasta: '2025-12-28' });
     expect(semanaPasada('2024-03-03')).toEqual({ desde: '2024-02-19', hasta: '2024-02-25' });
     expect(semanaPasada('2026-02-30')).toBeNull();
+    expect(haceDias('2026-03-01', 29)).toBe('2026-01-31');
+    expect(haceDias('2026-02-30', 29)).toBeNull();
   });
 
   it('la forma del modo texto es fija y nombra todos los tipos del esquema', () => {

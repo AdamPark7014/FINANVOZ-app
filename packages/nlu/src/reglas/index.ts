@@ -18,6 +18,7 @@ import { anular, corregirFrase, duplicados } from './correcciones';
 import { Entorno } from './entorno';
 import { gastos, gastoSinMonto } from './gasto';
 import { aclaracionLocal, fueraDeAlcance, preguntaPorQue } from './sin-nube';
+import { parafrasear } from './parafrasis';
 import { planear } from './planear';
 import { simular } from './simular';
 import {
@@ -76,15 +77,32 @@ const PRODUCCIONES: readonly Produccion[] = [
   (t) => aclaracionLocal(t),
 ];
 
-/** Interpreta `texto` con la gramática del nivel 0. Devuelve `null` si no está seguro. */
+/** Una pregunta o el modo explicar ceden ante una paráfrasis que sí se entiende completa. */
+const cede = (i: Interpretacion | null) =>
+  i === null || i.intencion === 'aclarar' || (i.intencion === 'consultar' && i.consulta.tipo === 'explicar');
+
+/**
+ * Interpreta `texto` con la gramática del nivel 0; si así no se entiende, con sus paráfrasis (§9.12). Devuelve `null`
+ * si no está seguro.
+ */
 export function interpretarReglas(texto: string, contexto: ContextoInterprete): Interpretacion | null {
+  const directa = interpretarFrase(texto, contexto);
+  if (!cede(directa)) return directa;
+  for (const otra of parafrasear(texto)) {
+    const salida = interpretarFrase(otra.texto, contexto);
+    if (!cede(salida) && salida !== null && (otra.solo?.(salida) ?? true)) return salida;
+  }
+  return directa;
+}
+
+function interpretarFrase(texto: string, contexto: ContextoInterprete): Interpretacion | null {
   const tokens = tokenizar(texto);
   if (tokens.t.length === 0) return null;
   const env = new Entorno(contexto);
   // Lo que se vuelve a leer (la frase de antes con la respuesta, lo que sigue a una conjunción) va sin turno anterior.
   const { anterior: _anterior, ...sinAnterior } = contexto;
   void _anterior;
-  const reinterpretar: Reinterpretar = (otro) => interpretarReglas(otro, sinAnterior);
+  const reinterpretar: Reinterpretar = (otro) => interpretarFrase(otro, sinAnterior);
   // La respuesta a una aclaración va primero: «unos tenis de 1,200» tras «¿me alcanza?» es la compra.
   const respuesta = respuestaAclaracion(tokens, env, reinterpretar);
   if (respuesta) return respuesta;

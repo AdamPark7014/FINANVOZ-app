@@ -122,7 +122,15 @@ function monto(l: Lector): Centavos | null {
 /** «mi meta de», «el sobre de», «mis», «un»… antes del nombre. */
 function saltarPosesivo(l: Lector): void {
   l.palabra('mi', 'mis', 'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas');
-  l.alguna(['meta', 'de'], ['objetivo', 'de'], ['sobre', 'de'], ['apartado', 'de'], ['apartado', 'para']);
+  l.alguna(
+    ['meta', 'de'],
+    ['objetivo', 'de'],
+    ['sobre', 'de'],
+    ['apartado', 'de'],
+    ['apartado', 'para'],
+    ['lo', 'del'],
+    ['lo', 'de'],
+  );
 }
 
 /** Nombre de una meta en `[cursor, fin)`, de 1 a 5 palabras; lo consume completo o devuelve `null`. */

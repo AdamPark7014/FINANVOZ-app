@@ -346,10 +346,11 @@ const ENTRADAS: readonly (readonly [readonly string[], Categoria])[] = Object.en
  * ganan sobre las sueltas que contienen ("youtube premium" es suscripción, no gasolina).
  * Devuelve las categorías encontradas y qué posiciones quedaron cubiertas por alguna entrada.
  */
-export function buscarEnDiccionario(palabras: readonly string[]): {
+export function buscarEnDiccionario(dichas: readonly string[]): {
   categorias: Set<Categoria>;
   cubiertas: boolean[];
 } {
+  const palabras = dichas.map(sinDiminutivo);
   const cubiertas = palabras.map(() => false);
   const categorias = new Set<Categoria>();
   const ordenadas = [...ENTRADAS].sort((a, b) => b[0].length - a[0].length);
@@ -362,6 +363,21 @@ export function buscarEnDiccionario(palabras: readonly string[]): {
     }
   }
   return { categorias, cubiertas };
+}
+
+const PALABRAS = new Set(ENTRADAS.flatMap(([entrada]) => entrada));
+
+/** «papitas» → «papas», «taquitos» → «tacos», «cafecito» → «cafe»: solo si la palabra base está en el diccionario. */
+function sinDiminutivo(p: string): string {
+  const m = PALABRAS.has(p) ? null : /^([a-zñ]{2,}?)(?:c)?it([oa]s?)$/.exec(p);
+  const raiz = m?.[1];
+  if (!m || raiz === undefined) return p;
+  const cola = m[2] ?? '';
+  const bases = [raiz, raiz.replace(/qu$/, 'c'), raiz.replace(/gu$/, 'g')].flatMap((b) => [
+    b + cola,
+    b + cola.replace(/^[oa]/, 'e'),
+  ]);
+  return bases.find((b) => PALABRAS.has(b)) ?? p;
 }
 
 /** Todas las palabras son del diccionario o de `CONOCIDAS_SIN_CATEGORIA` (DESC_CONOCIDA). */

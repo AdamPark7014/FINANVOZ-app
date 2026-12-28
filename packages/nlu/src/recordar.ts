@@ -73,7 +73,9 @@ function reglaValida(r: Regla | null): Regla | null {
 }
 
 const INICIO =
-  /^(?:por favor,? )?(?:recuerdame|(?:ponme|hazme|crea|creame|agrega|pon) un recordatorio)(?: (?:para|de))?,?(?: |$)/;
+  /^(?:por favor,? )?(?:recuerdame|acuerdame|recordarme|hazme acordar|(?:no (?:dejes|permitas) que )?(?:no )?se me (?:vaya a )?olvid[ea]r?|que no se me olvide|no me dejes olvidar|(?:ponme|hazme|crea|creame|agrega|agregame|pon|quiero) (?:un|otro) recordatorio)(?: (?:para|de))?,?(?: |$)/;
+/** «Avísame cada día 5 que pague la renta»: solo con la fecha, para no confundirlo con un aviso de presupuesto. */
+const AVISAME = /^(?:por favor,? )?avisame (?=(?:cada|todos los|el|manana|pasado manana|en \d) ?)/;
 const LISTAR =
   /^(?:(?:que|cuales) recordatorios (?:tengo|hay)|(?:cuales son |dime |muestrame |ver )?mis recordatorios)$/;
 const BORRAR =
@@ -90,7 +92,7 @@ export function leerRecordar(texto: string, hoy: string): LecturaRecordar | null
   if (LISTAR.test(p)) return { accion: 'listar' };
   const borrar = BORRAR.exec(p)?.[1];
   if (borrar) return { accion: 'borrar', texto: frase.slice(-borrar.length) };
-  const inicio = INICIO.exec(p)?.[0];
+  const inicio = (INICIO.exec(p) ?? AVISAME.exec(p))?.[0];
   if (inicio === undefined) return null;
   const resto = frase.slice(inicio.length);
   const r = p.slice(inicio.length);
@@ -106,6 +108,7 @@ export function leerRecordar(texto: string, hoy: string): LecturaRecordar | null
     const que = limpiar(alInicio ? resto.slice(m[0].length) : resto.slice(0, m.index));
     return que === '' ? null : { accion: 'crear', texto: que, regla };
   }
+  if (AVISAME.test(p)) return null;
   const que = limpiar(resto);
   return que === '' ? null : { accion: 'sin_fecha', texto: que };
 }
