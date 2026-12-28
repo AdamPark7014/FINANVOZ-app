@@ -18,6 +18,7 @@ export default function Captura() {
     >
       <ActivarCaptura
         testID="onb-captura"
+        sinTitulo
         pistaAhoraNo={PISTA_CAPTURA_AHORA_NO}
         alTerminar={() => router.push('/onboarding/colchon')}
       />

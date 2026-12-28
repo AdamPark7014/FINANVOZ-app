@@ -66,6 +66,6 @@ describe('tips de onboarding', () => {
 
   it('TIP_PAGOS_SALTAR menciona «Saltar por ahora»', () => {
     expect(TIP_PAGOS_SALTAR).toMatch(/«Saltar por ahora»/);
-    expect(TIP_PAGOS_SALTAR).toMatch(/Hoy/);
+    expect(TIP_PAGOS_SALTAR).toMatch(/en Plan/);
   });
 });

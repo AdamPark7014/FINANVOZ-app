@@ -163,3 +163,70 @@ jobs:
           path: capturas-enmarcadas-android
           retention-days: 30
           if-no-files-found: warn
+
+  # Todas las pantallas por enlace, con tema oscuro, letra grande, archivo, micrófono y cámara (sin Maestro).
+  recorrido:
+    name: Recorrido de todas las pantallas
+    needs: apk
+    if: ${{ !cancelled() && (needs.apk.result == 'success' || needs.apk.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SALIDA: ${{ github.workspace }}/recorrido-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bajar el APK compilado aquí
+        if: ${{ inputs.run_id == '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: finanvoz-apk-x86_64
+          path: ${{ runner.temp }}/apk
+
+      - name: Bajar el APK de «APK Android»
+        if: ${{ inputs.run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: finanvoz-apk
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/apk
+
+      - name: Revisar el APK (debe traer lib/x86_64)
+        run: |
+          set -euo pipefail
+          APK="$(ls "$RUNNER_TEMP"/apk/*.apk | head -n 1)"
+          unzip -l "$APK" | grep -q 'lib/x86_64/' || { echo "::error::El APK no trae lib/x86_64: corre «APK Android» con arquitecturas=x86_64 o deja run_id vacío"; exit 1; }
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+      - name: KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Emulador Pixel 7 y recorrido
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-boot-timeout: 900
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -timezone America/Mexico_City
+          script: APK="$APK" SALIDA="$SALIDA" python3 -u scripts/tienda/recorrido_android.py
+
+      - name: Subir el recorrido
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: recorrido-android
+          path: recorrido-android
+          retention-days: 14
+          if-no-files-found: warn

@@ -17,7 +17,7 @@ export const TIP_CUENTAS_MINIMO =
 
 /** O5 · Pagos fijos: saltar sin registrar compromisos mensuales hoy. */
 export const TIP_PAGOS_SALTAR =
-  'Si hoy no quieres registrar pagos fijos, toca «Saltar por ahora»; los agregas cuando quieras desde Hoy.';
+  'Si hoy no quieres registrar pagos fijos, toca «Saltar por ahora»; los agregas cuando quieras en Plan.';
 
 /** O6 · Captura automática: permiso de notificaciones — salir del flujo sin activarlo hoy. */
 export const TIP_CAPTURA_AHORA_NO =

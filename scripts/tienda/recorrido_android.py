@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""Recorrido de TODAS las pantallas de la app en un emulador Android ya arrancado, sin Maestro (adb + uiautomator).
+
+  APK=finanvoz.apk SALIDA=recorrido python3 scripts/tienda/recorrido_android.py
+
+Hace la bienvenida, registra movimientos por texto, abre cada ruta por enlace (`finanvoz://…`), prueba el importador con
+un archivo del teléfono, el micrófono y la cámara del QR, y repite con tema oscuro y letra grande. Por pantalla guarda la
+captura (arriba y abajo) y revisa: que la app siga viva, que no salga `pantalla-error`, que esté el testID esperado y que
+los botones midan al menos 48 dp. Sale con error si algo falla. Solo datos inventados.
+"""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+ADB = os.environ.get('ADB', 'adb')
+PAQUETE = 'com.finanvoz.app'
+SALIDA = os.environ.get('SALIDA', 'recorrido')
+fallas, avisos = [], []
+lote = 'claro'
+
+
+def adb(*a, binario=False):
+    r = subprocess.run([ADB, *a], capture_output=True, timeout=120)
+    return r.stdout if binario else r.stdout.decode('utf8', 'replace')
+
+
+def sh(c):
+    return adb('shell', c)
+
+
+def nodos():
+    for _ in range(5):
+        sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml')
+        x = adb('exec-out', 'cat', '/sdcard/u.xml')
+        if '<hierarchy' in x:
+            r = []
+            for n in ET.fromstring(x[x.index('<hierarchy'):x.rindex('>') + 1]).iter('node'):
+                a = n.attrib
+                b = tuple(map(int, re.findall(r'-?\d+', a['bounds'])))
+                r.append({'id': a['resource-id'].split('/')[-1], 't': a['text'], 'd': a['content-desc'], 'b': b,
+                          'clic': a['clickable'] == 'true', 'p': a['package'], 'clase': a['class']})
+            return r
+        time.sleep(1)
+    return []
+
+
+def busca(q, ns=None):
+    ns = nodos() if ns is None else ns
+    vis = [n for n in ns if n['b'][2] > n['b'][0] and n['b'][3] > n['b'][1]]
+    p = re.compile(q)
+    for f in (lambda n: p.fullmatch(n['id']), lambda n: p.fullmatch(n['t']) or p.fullmatch(n['d'])):
+        r = [n for n in vis if f(n)]
+        if r:
+            return r[0]
+    return None
+
+
+def espera(q, seg=15):
+    t = time.time()
+    while time.time() - t < seg:
+        n = busca(q)
+        if n:
+            return n
+        time.sleep(0.5)
+    return None
+
+
+def desliza(arriba=False, tramo=900):
+    y1, y2 = (800, 800 + tramo) if arriba else (1600, 1600 - tramo)
+    sh(f'input swipe 540 {y1} 540 {y2} 450')
+    time.sleep(0.9)
+
+
+def toca(q, seg=10, bajar=0):
+    n = espera(q, seg if not bajar else 3)
+    while bajar and (not n or n['b'][3] > 2050):
+        desliza(tramo=600)
+        bajar -= 1
+        n = busca(q)
+    if not n:
+        raise RuntimeError(f'no aparece «{q}»')
+    x, y = (n['b'][0] + n['b'][2]) // 2, (n['b'][1] + n['b'][3]) // 2
+    sh(f'input tap {x} {y}')
+    time.sleep(1)
+    return n
+
+
+def escribe(t):
+    for i in range(0, len(t), 5):
+        sh("input text '" + t[i:i + 5].replace(' ', '%s') + "'")
+    time.sleep(0.6)
+
+
+def teclado():
+    return 'mInputShown=true' in sh('dumpsys input_method')
+
+
+def cierra_teclado():
+    if teclado():
+        sh('input keyevent 111')
+        time.sleep(0.8)
+        if teclado():
+            sh('input keyevent 4')
+            time.sleep(0.8)
+
+
+def foto(n):
+    d = os.path.join(SALIDA, lote)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, n + '.png'), 'wb') as f:
+        f.write(adb('exec-out', 'screencap', '-p', binario=True))
+
+
+def revisa(nombre, id_=None):
+    ns = nodos()
+    if not sh(f'pidof {PAQUETE}').strip():
+        fallas.append(f'{lote}/{nombre}: la app se cerró')
+        sh(f'monkey -p {PAQUETE} -c android.intent.category.LAUNCHER 1')
+        time.sleep(6)
+        return ns
+    if busca('pantalla-error', ns):
+        fallas.append(f'{lote}/{nombre}: salió la pantalla de error')
+    if any('Unmatched Route' in n['t'] or 'Unmatched' in n['t'] for n in ns):
+        fallas.append(f'{lote}/{nombre}: la ruta no existe')
+    if id_ and not busca(id_, ns):
+        fallas.append(f'{lote}/{nombre}: no está «{id_}»; se ve: ' + ', '.join(dict.fromkeys(n['id'] for n in ns if n['id']))[:300])
+    for n in ns:
+        an, al = n['b'][2] - n['b'][0], n['b'][3] - n['b'][1]
+        if n['clic'] and n['p'] == PAQUETE and 300 < n['b'][1] and n['b'][3] < 2050 and (an < 124 or al < 124) and an > 0 and al > 0:
+            avisos.append(f"{lote}/{nombre}: toque chico {an * 160 // 420}x{al * 160 // 420} dp «{n['id'] or n['d'] or n['t']}»")
+        if n['t'] and (n['b'][2] > 1080 or n['b'][0] < 0) and n['p'] == PAQUETE:
+            avisos.append(f"{lote}/{nombre}: texto fuera del ancho «{n['id']}» {n['b']}")
+    return ns
+
+
+def paso(nombre, f):
+    try:
+        f()
+        print('ok   ', lote, nombre, flush=True)
+    except Exception as e:  # un paso roto no detiene los demás
+        fallas.append(f'{lote}/{nombre}: {e}')
+        print('FALLA', lote, nombre, e, flush=True)
+        foto('falla-' + nombre)
+
+
+def abre(ruta):
+    sh(f"am start -W -a android.intent.action.VIEW -d 'finanvoz://{ruta}' {PAQUETE}")
+    time.sleep(2)
+
+
+def pantalla(nombre, ruta, id_, abajo=2):
+    def f():
+        abre(ruta)
+        espera(id_, 8)
+        time.sleep(0.8)
+        revisa(nombre, id_)
+        foto(nombre)
+        for i in range(abajo):
+            desliza(tramo=1100)
+        if abajo:
+            revisa(nombre + '-abajo')
+            foto(nombre + '-abajo')
+        cierra_teclado()
+    paso(nombre, f)
+
+
+def bienvenida():
+    sh(f'pm clear {PAQUETE}')
+    sh(f'monkey -p {PAQUETE} -c android.intent.category.LAUNCHER 1')
+    if not espera('onb-bienvenida', 90):
+        raise RuntimeError('no abrió la bienvenida')
+    foto('o1')
+    toca('onb-empezar')
+    espera('onb-consentimiento')
+    toca('onb-casilla-datos', bajar=6)
+    toca('onb-aceptar')
+    espera('onb-ingreso', 30)
+    toca('onb-frecuencia-quincena')
+    toca('onb-ingreso-monto')
+    escribe('13000')
+    foto('o3-con-teclado')
+    cierra_teclado()
+    toca('onb-ingreso-continuar')
+    espera('onb-cuentas', 20)
+    toca('onb-efectivo')
+    escribe('5600')
+    cierra_teclado()
+    toca('onb-cuentas-continuar')
+    espera('onb-pagos-fijos')
+    toca('onb-pago-renta')
+    foto('o5-renta')
+    cierra_teclado()
+    toca('onb-pagos-continuar', bajar=8)
+    n = espera('onb-captura-pronto|onb-captura-ahora-no|onb-colchon', 15)
+    foto('o6')
+    if n and n['id'] != 'onb-colchon':
+        toca('onb-captura-continuar|onb-captura-ahora-no', bajar=6)
+    espera('onb-colchon')
+    toca('onb-ver-mi-dia')
+    if not espera('pantalla-hoy', 25):
+        raise RuntimeError('no llegó a Inicio')
+    if busca('boton-aviso-entendido'):
+        toca('boton-aviso-entendido')
+    foto('hoy')
+
+
+def di(frase):
+    if not busca('campo-registrar'):
+        toca('boton-escribir')
+    toca('campo-registrar')
+    escribe(frase)
+    toca('boton-enviar-registro')
+    time.sleep(3)
+
+
+FRASES = ['coca 25 en efectivo', 'tacos 80 en efectivo', 'gasolina 500 en efectivo', 'super 640 en efectivo',
+          'me pagaron 2000 en efectivo', 'le preste 300 a Ana']
+
+
+def registra():
+    for i, f in enumerate(FRASES):
+        di(f)
+        revisa(f'frase-{i}')
+        foto(f'frase-{i}')
+        if i == 0:
+            cierra_teclado()
+            foto('conversacion')
+
+
+def desglose():
+    abre('hoy')
+    if busca('boton-volver-inicio'):
+        toca('boton-volver-inicio')
+    toca('boton-desglose')
+    time.sleep(1)
+    n = busca('desglose')
+    foto('desglose')
+    if not n or n['b'][1] > 2000:
+        raise RuntimeError('el desglose no queda a la vista')
+    toca('boton-desglose')
+
+
+RUTAS = [
+    ('inicio', 'hoy', 'pantalla-hoy', 3), ('analisis', 'movimientos', 'pantalla-movimientos', 3),
+    ('cuentas', 'cuentas', 'pantalla-cuentas', 2), ('plan', 'planear', 'pantalla-planear', 3), ('tu', 'tu', 'ajustes', 3),
+    ('buscar', 'buscar', 'pantalla-buscar', 0), ('registrar', 'registrar', 'pantalla-registrar|pantalla-formulario-largo', 1),
+    ('arqueo', 'arqueo', 'pantalla-arqueo', 1), ('me-alcanza', 'me-alcanza', 'pantalla-me-alcanza|puerta-plus', 1),
+    ('simulador', 'simulador', 'pantalla-simulador|puerta-plus', 1), ('cuenta-nueva', 'cuentas/nueva', 'cuenta-nueva', 1),
+    ('tarjeta-nueva', 'tarjetas/nueva', 'pantalla-tarjeta-nueva', 2), ('meta-nueva', 'metas/nueva', 'meta-nueva', 1),
+    ('presupuesto-nuevo', 'presupuestos/nuevo', None, 1), ('pagos-fijos', 'pagos-fijos', None, 1),
+    ('pago-fijo-nuevo', 'pagos-fijos/nuevo', None, 1), ('personas', 'personas', None, 0),
+    ('tandas', 'tandas', 'pantalla-tandas', 1), ('suscripciones', 'suscripciones', 'pantalla-suscripciones', 1),
+    ('compartidos', 'compartido', 'pantalla-compartidos', 1), ('deducciones', 'deducciones', 'pantalla-deducciones|puerta-plus', 1),
+    ('estado-cuenta', 'estado-cuenta', None, 1), ('importar', 'importar', 'pantalla-importar', 1),
+    ('reporte', 'reporte', 'pantalla-reporte|puerta-plus', 1), ('automatizaciones', 'automatizaciones', 'automatizaciones', 1),
+    ('memoria', 'memoria', 'pantalla-memoria', 1), ('plan-precios', 'plan', 'pantalla-plan', 2),
+    ('respaldo', 'respaldo', 'respaldo', 1), ('restaurar', 'restaurar', 'restaurar', 1),
+    ('privacidad', 'privacidad', 'privacidad', 2), ('aviso', 'aviso-privacidad', 'aviso-privacidad', 1),
+    ('terminos', 'terminos', 'terminos', 1), ('ayuda', 'ayuda', 'ayuda', 2), ('ingreso', 'ajustes/ingreso', 'editar-ingreso', 1),
+    ('ajustes-voz', 'ajustes/voz', None, 1), ('ajustes-avisos', 'ajustes/avisos', None, 2),
+    ('ajustes-captura', 'ajustes/captura', None, 1), ('ajustes-widget', 'ajustes/widget', None, 1),
+    ('ajustes-bloqueo', 'ajustes/bloqueo', None, 1),
+]
+
+
+def detalles():
+    abre('movimientos')
+    toca('movimiento-fila-.*', bajar=8)
+    revisa('movimiento-detalle', 'detalle-.*')
+    foto('movimiento-detalle')
+    sh('input keyevent 4')
+    abre('personas')
+    if busca('Ana.*|.*Ana.*'):
+        toca('.*Ana.*')
+        revisa('persona', 'pantalla-persona')
+        foto('persona')
+
+
+def tarjeta():
+    abre('tarjetas/nueva')
+    for campo, valor in (('tarjeta-nombre', 'Oro'), ('tarjeta-ultimos4', '8812'), ('tarjeta-corte', '28')):
+        toca(campo, bajar=5)
+        escribe(valor)
+        cierra_teclado()
+    foto('tarjeta-llena')
+    toca('tarjeta-modo-limite-dias', bajar=5)
+    for campo, valor in (('tarjeta-limite-pago', '20'), ('tarjeta-limite-credito', '30000')):
+        toca(campo, bajar=5)
+        escribe(valor)
+        cierra_teclado()
+    toca('tarjeta-completa-si', bajar=5)
+    toca('tarjeta-saldo', bajar=5)
+    escribe('8000')
+    cierra_teclado()
+    foto('tarjeta-llena-abajo')
+    toca('tarjeta-guardar', bajar=8)
+    time.sleep(2)
+    foto('tarjeta-guardada')
+    abre('cuentas')
+    desliza()
+    foto('cuentas-con-tarjeta')
+    toca('cuenta-[0-9a-f-]{36}', bajar=4)
+    revisa('tarjeta-detalle')
+    foto('tarjeta-detalle')
+    desliza(tramo=1100)
+    foto('tarjeta-detalle-abajo')
+
+
+def archivo():
+    csv = 'Fecha,Descripcion,Cargo,Abono,Saldo\\n05/12/2026,OXXO PRUEBA,85.50,,4914.50\\n09/12/2026,DEPOSITO PRUEBA,,1200.00,6114.50\\n'
+    sh(f"printf '{csv}' > /sdcard/Download/movimientos-prueba.csv")
+    sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/movimientos-prueba.csv')
+    abre('importar')
+    toca('importar-elegir', bajar=4)
+    time.sleep(3)
+    foto('selector-archivos')
+    if not espera('movimientos-prueba.csv', 6):
+        raise RuntimeError('el selector del teléfono no muestra el archivo')
+    toca('movimientos-prueba.csv')
+    time.sleep(4)
+    ns = revisa('importar-leido')
+    foto('importar-leido')
+    if busca('importar-error', ns):
+        raise RuntimeError('el archivo no se pudo leer')
+    desliza()
+    foto('importar-leido-abajo')
+
+
+def voz():
+    abre('hoy')
+    toca('boton-hablar')
+    time.sleep(2)
+    foto('voz-1')
+    revisa('voz')
+    if busca('Mientras (la app está en uso|se usa la app)|While using the app'):
+        toca('Mientras (la app está en uso|se usa la app)|While using the app')
+        time.sleep(3)
+        foto('voz-2')
+    time.sleep(6)
+    revisa('voz-fin')
+    foto('voz-3')
+    sh('input keyevent 4')
+
+
+def camara():
+    abre('compartido')
+    if not busca('compartidos-escanear'):
+        print('      compartidos sin servicio en esta compilación: no hay cámara que abrir')
+        return
+    toca('compartidos-escanear', bajar=3)
+    toca('compartidos-nombre')
+    escribe('Luz')
+    cierra_teclado()
+    toca('compartidos-abrir-escaner', bajar=3)
+    time.sleep(3)
+    foto('camara')
+    if busca('Mientras (la app está en uso|se usa la app)|While using the app'):
+        toca('Mientras (la app está en uso|se usa la app)|While using the app')
+        time.sleep(3)
+    revisa('camara', 'escaner-qr')
+    foto('camara-abierta')
+    toca('escaner-cancelar')
+
+
+def icono():
+    sh('input keyevent 3')
+    time.sleep(2)
+    sh('input swipe 540 1900 540 500 300')
+    time.sleep(2)
+    foto('icono')
+
+
+def tema_oscuro():
+    abre('tu')
+    toca('ajustes-cambiar-apariencia', bajar=8)
+    toca('ajustes-apariencia-oscuro', bajar=3)
+    time.sleep(1)
+
+
+def main():
+    global lote
+    apk = os.environ.get('APK')
+    if apk:
+        sh(f'pm uninstall {PAQUETE}')
+        print(adb('install', apk))  # sin -g: los permisos se piden como a una persona
+    if 'es-MX' not in sh('getprop persist.sys.locale'):  # la imagen google_apis deja ser root
+        adb('root')
+        time.sleep(3)
+        adb('wait-for-device')
+        sh('setprop persist.sys.locale es-MX; setprop persist.sys.timezone America/Mexico_City; setprop ctl.restart zygote')
+        time.sleep(20)
+        while sh('getprop sys.boot_completed').strip() != '1':
+            time.sleep(2)
+        time.sleep(15)
+    sh('logcat -c')
+    paso('bienvenida', bienvenida)
+    paso('desglose', desglose)
+    paso('frases', registra)
+    paso('tarjeta', tarjeta)
+    for r in RUTAS:
+        pantalla(*r)
+    paso('detalles', detalles)
+    paso('archivo', archivo)
+    paso('voz', voz)
+    paso('camara', camara)
+    paso('icono', icono)
+    lote = 'letra-grande'
+    sh('settings put system font_scale 1.5')
+    time.sleep(3)
+    for r in RUTAS:
+        pantalla(*r)
+    sh('settings put system font_scale 1.0')
+    time.sleep(3)
+    lote = 'oscuro'
+    paso('tema', tema_oscuro)
+    for r in RUTAS:
+        pantalla(*r)
+    log = adb('logcat', '-d')
+    with open(os.path.join(SALIDA, 'logcat.txt'), 'w', encoding='utf8') as f:
+        f.write(log)
+    for l in log.splitlines():
+        if 'FATAL EXCEPTION' in l or ('ReactNativeJS' in l and ' E ' in l.replace('E/', ' E ')) or ('ANR in ' + PAQUETE) in l:
+            fallas.append('registro: ' + l[:220])
+    print('\n== Avisos')
+    for a in dict.fromkeys(avisos):
+        print('-', a)
+    print('\n== Fallas')
+    for a in dict.fromkeys(fallas):
+        print('-', a)
+    print(f'\n{len(set(fallas))} fallas, {len(set(avisos))} avisos')
+    sys.exit(1 if fallas else 0)
+
+
+main()

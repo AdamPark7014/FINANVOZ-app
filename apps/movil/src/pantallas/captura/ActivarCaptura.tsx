@@ -54,12 +54,15 @@ export function ActivarCaptura({
   testID,
   alTerminar,
   pistaAhoraNo = PISTA_AHORA_NO_ACTIVAR_CAPTURA,
+  sinTitulo = false,
 }: {
   testID: string;
   /** "Continuar" / "Ahora no": la captura quedó activa o no. */
   alTerminar: (activada: boolean) => void;
   /** TalkBack en «Ahora no» (O6 onboarding usa `PISTA_CAPTURA_AHORA_NO`). */
   pistaAhoraNo?: string;
+  /** La pantalla ya lleva el título de la divulgación (paso 6 de la bienvenida). */
+  sinTitulo?: boolean;
 }) {
   const { ctx, refrescar } = useSesion();
   const { puente } = useCaptura();
@@ -177,9 +180,11 @@ export function ActivarCaptura({
 
       {paso.tipo === 'divulgacion' ? (
         <>
-          <Texto variante="subtitulo" accessibilityRole="header">
-            {DIVULGACION_CAPTURA.titulo}
-          </Texto>
+          {sinTitulo ? null : (
+            <Texto variante="subtitulo" accessibilityRole="header">
+              {DIVULGACION_CAPTURA.titulo}
+            </Texto>
+          )}
           <Tarjeta testID={`${testID}-divulgacion`}>
             {DIVULGACION_CAPTURA.parrafos.map((p) => (
               <Texto key={p} variante="cuerpo">
