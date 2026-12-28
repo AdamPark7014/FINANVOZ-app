@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { CambioRegistro, Turno } from '../../../asistente/tipos';
+import type { CambioRegistro, MovimientoRegistrado, Turno } from '../../../asistente/tipos';
 import { mensajeError, RACHA_MINIMA, rachaAnotando } from '../../../servicios';
 import {
   FUENTE,
@@ -17,7 +17,7 @@ import {
   Icono,
   Mosaico,
   OBJETIVO_TACTIL_MIN,
-  Orbe,
+  radio,
   Texto,
   useTema,
   type NombreIcono,
@@ -33,6 +33,7 @@ import {
   TEXTO_TU_DIA,
   textoRacha,
   tituloRegistro,
+  tituloRegistroVarios,
 } from '../textos';
 import { Burbuja } from './Burbuja';
 
@@ -40,10 +41,11 @@ import { Burbuja } from './Burbuja';
 const PASO_ANILLO_MS = 250;
 
 /**
- * Lo que se acaba de registrar. Con los datos del movimiento (tablero B2 con los chips de C2, vivo en B+ D3): el orbe
- * con «Listo, lo registré.» y la tarjeta con el mosaico de la categoría, qué y cuánto, «Hoy, 9:41», «Tu día $275 →
+ * Lo que se acaba de registrar. Con los datos del movimiento (rediseño del 28-12-2026): el comprobante,
+ * con su sello «Listo, lo registré.», el mosaico de la categoría, qué y cuánto, «Hoy, 9:41», «Tu día $275 →
  * $268» con la barra que se recorta (y «Tu día pasa de $275 a $268.» para el lector), los chips de un toque (categoría · cuenta · día: elegir otra opción corrige el movimiento, regla 2)
- * y «Deshacer» con su anillo de tiempo. Sin esos datos (varios movimientos, un ajuste, los del libro), la frase
+ * y «Deshacer» con su anillo de tiempo. Varios movimientos de una frase son
+ * renglones del mismo comprobante. Sin esos datos (un ajuste, los del libro), la frase
  * «Registré…» con Deshacer. Tocar la frase abre el movimiento. Si Deshacer o un cambio fallan, el error se queda.
  */
 export function TurnoRegistro({
@@ -68,7 +70,7 @@ export function TurnoRegistro({
       .catch((e: unknown) => setError(mensajeError(e)));
   };
   if (compacto) return <TurnoCompacto texto={turno.texto} testID={testID} />;
-  if (turno.movimiento) {
+  if (turno.movimiento || turno.varios) {
     return (
       <TarjetaRegistro
         turno={turno}
@@ -171,40 +173,52 @@ function TarjetaRegistro({
   const [abierto, setAbierto] = useState<CambioRegistro['clave'] | null>(null);
   // B+ (D3): la racha se dice bajo el último registro, desde 3 días seguidos.
   const racha = useVista(rachaAnotando);
-  if (!m) return null;
+  const varios = turno.varios ?? [];
+  if (!m && varios.length === 0) return null;
   const cambios = turno.cambios ?? [];
   const elegido = cambios.find((x) => x.clave === abierto) ?? null;
   const partesCambio = turno.cambioDia ? separarCambioDia(turno.cambioDia) : null;
-  const cuenta = m.cuenta ? [m.cuenta] : [];
-  const subtitulo = m.cuandoHora ?? [m.categoria, ...cuenta, m.cuando].filter(Boolean).join(' · ');
+  const subtitulo = m ? (m.cuandoHora ?? [m.categoria, m.cuenta, m.cuando].filter(Boolean).join(' · ')) : '';
   const dia = turno.dia;
   const dinero = coloresDinero[esquema];
   const conRacha = ultimo && racha >= RACHA_MINIMA;
   return (
-    <View style={{ gap: espacio.s }}>
-      {/* D3: el orbe contesta. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
-        <Orbe tamano={20} estado={ultimo ? 'reposo' : 'quieto'} testID={`${testID}-orbe`} />
-        <Texto
-          variante="secundario"
-          tono="secundario"
-          accessibilityRole="text"
-          style={{ flexShrink: 1, fontSize: 15, lineHeight: 20 }}
-        >
-          {tituloRegistro(turno.corregido === true)}
-        </Texto>
-      </View>
-      <View>
-        <View
-          testID={testID}
-          accessibilityRole="summary"
-          style={{
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderBottomColor: c.borde,
-            paddingBottom: conRacha ? espacio.xl : espacio.m,
-            gap: espacio.s,
-          }}
-        >
+    <View style={{ gap: espacio.m }}>
+      <View
+        testID={testID}
+        accessibilityRole="summary"
+        style={{
+          backgroundColor: c.superficie,
+          borderRadius: radio.xl,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: c.borde,
+          padding: espacio.l,
+          gap: espacio.m,
+        }}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
+          <View
+            testID={`${testID}-orbe`}
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: c.acento,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icono nombre="palomita" color={c.sobreAcento} tamano={14} grosor={2.6} />
+          </View>
+          <Texto
+            variante="secundario"
+            accessibilityRole="text"
+            style={{ flexShrink: 1, fontSize: 15, lineHeight: 20, color: c.acentoTexto, fontWeight: '600' }}
+          >
+            {m ? tituloRegistro(turno.corregido === true) : tituloRegistroVarios(varios.length)}
+          </Texto>
+        </View>
+        {m ? (
           <Pressable
             testID={`${testID}-texto`}
             disabled={!turno.abrir}
@@ -212,259 +226,324 @@ function TarjetaRegistro({
             accessibilityRole={turno.abrir ? 'button' : 'text'}
             accessibilityLabel={etiquetaHablada(turno.texto)}
             {...(turno.abrir ? { accessibilityHint: 'Abre el movimiento' } : {})}
-            style={{
+            style={({ pressed }) => ({
               flexDirection: 'row',
               alignItems: 'center',
               gap: espacio.m,
               minHeight: OBJETIVO_TACTIL_MIN,
-            }}
+              opacity: pressed ? 0.7 : 1,
+            })}
           >
-            {/* B+ (D3): el mosaico de color de la categoría. */}
-            <Mosaico slug={m.categoriaSlug} tamano={36} testID={`${testID}-mosaico`} />
-            <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flex: 1 }}>
               <Text
                 style={{
                   fontFamily: FUENTE,
                   fontSize: 17,
                   lineHeight: 22,
-                  fontWeight: '500',
+                  fontWeight: '600',
                   color: c.texto,
                 }}
               >
                 {m.descripcion}
               </Text>
+              <Text
+                style={{
+                  fontFamily: FUENTE,
+                  fontSize: 40,
+                  lineHeight: 48,
+                  letterSpacing: -1.6,
+                  color: c.texto,
+                  fontVariant: ['tabular-nums'],
+                }}
+              >
+                {m.montoTexto}
+              </Text>
               {subtitulo ? (
-                <Text style={{ fontFamily: FUENTE, fontSize: 13, lineHeight: 18, color: c.textoSecundario }}>
+                <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: c.textoSecundario }}>
                   {subtitulo}
                 </Text>
               ) : null}
             </View>
-            <Text
-              style={{
-                fontFamily: FUENTE,
-                fontSize: 26,
-                lineHeight: 32,
-                fontWeight: '300',
-                color: c.texto,
-                fontVariant: ['tabular-nums'],
-              }}
-            >
-              {m.montoTexto}
-            </Text>
+            {/* B+ (D3): el mosaico de color de la categoría. */}
+            <Mosaico slug={m.categoriaSlug} tamano={52} testID={`${testID}-mosaico`} />
           </Pressable>
-          {cambios.length > 0 ? (
-            <View style={{ gap: espacio.s }}>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: espacio.l }}>
-                {cambios.map((x) => (
-                  <Pressable
-                    key={x.clave}
-                    testID={`${testID}-chip-${x.clave}`}
-                    onPress={() => setAbierto(abierto === x.clave ? null : x.clave)}
-                    hitSlop={{ top: 2, bottom: 2, left: 0, right: 0 }}
-                    accessibilityRole="button"
-                    accessibilityLabel={etiquetaChipRegistro(NOMBRE_CAMBIO_REGISTRO[x.clave], x.actual)}
-                    accessibilityState={{ expanded: abierto === x.clave }}
-                    style={({ pressed }) => ({
-                      minHeight: 44,
-                      borderRadius: 22,
-                      paddingHorizontal: abierto === x.clave ? espacio.m : 0,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: espacio.xs,
-                      borderWidth: abierto === x.clave ? 1 : 0,
-                      borderColor: c.acento,
-                      opacity: pressed ? 0.6 : 1,
-                    })}
-                  >
-                    {x.clave === 'categoria' ? (
-                      // D3: el punto del color de la categoría.
-                      <View
-                        style={{
-                          width: 9,
-                          height: 9,
-                          borderRadius: 5,
-                          backgroundColor: coloresCategoria[esquema][familiaDeCategoria(x.valor)].barra,
-                        }}
-                      />
-                    ) : x.clave === 'cuenta' ? (
-                      <Icono nombre={iconoDeCuenta(m.cuentaClase ?? null)} color={c.texto} tamano={17} />
-                    ) : null}
-                    <Text
-                      style={{
-                        fontFamily: FUENTE,
-                        fontSize: 14,
-                        lineHeight: 20,
-                        fontWeight: '500',
-                        color: c.texto,
-                      }}
-                    >
-                      {x.actual}
-                    </Text>
-                    <View style={{ transform: [{ rotate: abierto === x.clave ? '180deg' : '0deg' }] }}>
-                      <Icono nombre="chevronAbajo" color={c.textoSecundario} tamano={13} grosor={2} />
-                    </View>
-                  </Pressable>
-                ))}
-              </View>
-              {elegido ? (
-                <ScrollView
-                  horizontal={elegido.opciones.length > 6}
-                  showsHorizontalScrollIndicator={false}
-                  keyboardShouldPersistTaps="handled"
-                  contentContainerStyle={{
+        ) : (
+          <View testID={`${testID}-varios`}>
+            {varios.map((x, i) => (
+              <RenglonVarios key={i} movimiento={x} conLinea={i > 0} />
+            ))}
+          </View>
+        )}
+        {cambios.length > 0 ? (
+          <View style={{ gap: espacio.s }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {cambios.map((x) => (
+                <Pressable
+                  key={x.clave}
+                  testID={`${testID}-chip-${x.clave}`}
+                  onPress={() => setAbierto(abierto === x.clave ? null : x.clave)}
+                  hitSlop={{ top: 2, bottom: 2, left: 0, right: 0 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={etiquetaChipRegistro(NOMBRE_CAMBIO_REGISTRO[x.clave], x.actual)}
+                  accessibilityState={{ expanded: abierto === x.clave }}
+                  style={({ pressed }) => ({
+                    minHeight: 44,
+                    borderRadius: 22,
+                    paddingHorizontal: 10,
                     flexDirection: 'row',
-                    flexWrap: elegido.opciones.length > 6 ? 'nowrap' : 'wrap',
-                    gap: espacio.s,
-                  }}
-                  testID={`${testID}-opciones-${elegido.clave}`}
-                >
-                  {elegido.opciones.map((o) => {
-                    const actual = o.valor === elegido.valor;
-                    return (
-                      <Pressable
-                        key={o.valor}
-                        testID={`${testID}-opcion-${elegido.clave}-${o.valor}`}
-                        hitSlop={{ top: 2, bottom: 2, left: 0, right: 0 }}
-                        onPress={() => {
-                          setAbierto(null);
-                          if (!actual) alCambiar(elegido, o.valor);
-                        }}
-                        accessibilityRole="button"
-                        accessibilityLabel={o.etiqueta}
-                        accessibilityState={{ selected: actual }}
-                        style={({ pressed }) => ({
-                          minHeight: 44,
-                          borderRadius: 22,
-                          paddingHorizontal: espacio.l,
-                          justifyContent: 'center',
-                          backgroundColor: actual ? c.acento : c.superficie,
-                          borderWidth: 1,
-                          borderColor: actual ? c.acento : c.bordeControl,
-                          opacity: pressed ? 0.8 : 1,
-                        })}
-                      >
-                        <Text
-                          style={{
-                            fontFamily: FUENTE,
-                            fontSize: 15,
-                            lineHeight: 20,
-                            fontWeight: actual ? '700' : '600',
-                            color: actual ? c.sobreAcento : c.texto,
-                          }}
-                        >
-                          {o.etiqueta}
-                        </Text>
-                      </Pressable>
-                    );
+                    alignItems: 'center',
+                    gap: espacio.xs,
+                    borderWidth: 1,
+                    borderColor: abierto === x.clave ? c.acento : c.bordeControl,
+                    opacity: pressed ? 0.6 : 1,
                   })}
-                </ScrollView>
-              ) : null}
+                >
+                  {x.clave === 'categoria' ? (
+                    // D3: el punto del color de la categoría.
+                    <View
+                      style={{
+                        width: 9,
+                        height: 9,
+                        borderRadius: 5,
+                        backgroundColor: coloresCategoria[esquema][familiaDeCategoria(x.valor)].barra,
+                      }}
+                    />
+                  ) : x.clave === 'cuenta' ? (
+                    <Icono nombre={iconoDeCuenta(m?.cuentaClase ?? null)} color={c.texto} tamano={17} />
+                  ) : null}
+                  <Text
+                    style={{
+                      fontFamily: FUENTE,
+                      fontSize: 14,
+                      lineHeight: 20,
+                      fontWeight: '500',
+                      color: c.texto,
+                    }}
+                  >
+                    {x.actual}
+                  </Text>
+                  <View style={{ transform: [{ rotate: abierto === x.clave ? '180deg' : '0deg' }] }}>
+                    <Icono nombre="chevronAbajo" color={c.textoSecundario} tamano={13} grosor={2} />
+                  </View>
+                </Pressable>
+              ))}
             </View>
-          ) : null}
-          {dia ? (
-            // B+ (D3): «Tu día $275 → $268» y la barra que se recorta; la cifra nueva cuenta hasta su valor.
+            {elegido ? (
+              <ScrollView
+                horizontal={elegido.opciones.length > 6}
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{
+                  flexDirection: 'row',
+                  flexWrap: elegido.opciones.length > 6 ? 'nowrap' : 'wrap',
+                  gap: espacio.s,
+                }}
+                testID={`${testID}-opciones-${elegido.clave}`}
+              >
+                {elegido.opciones.map((o) => {
+                  const actual = o.valor === elegido.valor;
+                  return (
+                    <Pressable
+                      key={o.valor}
+                      testID={`${testID}-opcion-${elegido.clave}-${o.valor}`}
+                      hitSlop={{ top: 2, bottom: 2, left: 0, right: 0 }}
+                      onPress={() => {
+                        setAbierto(null);
+                        if (!actual) alCambiar(elegido, o.valor);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={o.etiqueta}
+                      accessibilityState={{ selected: actual }}
+                      style={({ pressed }) => ({
+                        minHeight: 44,
+                        borderRadius: 22,
+                        paddingHorizontal: espacio.l,
+                        justifyContent: 'center',
+                        backgroundColor: actual ? c.acento : c.superficie,
+                        borderWidth: 1,
+                        borderColor: actual ? c.acento : c.bordeControl,
+                        opacity: pressed ? 0.8 : 1,
+                      })}
+                    >
+                      <Text
+                        style={{
+                          fontFamily: FUENTE,
+                          fontSize: 15,
+                          lineHeight: 20,
+                          fontWeight: actual ? '700' : '600',
+                          color: actual ? c.sobreAcento : c.texto,
+                        }}
+                      >
+                        {o.etiqueta}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
+          </View>
+        ) : null}
+        {dia ? (
+          // B+ (D3): «Tu día $275 → $268» y la barra que se recorta; la cifra nueva cuenta hasta su valor.
+          <View
+            testID={`${testID}-cambio`}
+            accessible
+            accessibilityLabel={etiquetaHablada(turno.cambioDia ?? '')}
+            style={{
+              gap: espacio.s,
+            }}
+          >
             <View
-              testID={`${testID}-cambio`}
-              accessible
-              accessibilityLabel={etiquetaHablada(turno.cambioDia ?? '')}
               style={{
-                gap: espacio.s,
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                columnGap: espacio.s,
               }}
             >
-              <View
+              <Text
                 style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  columnGap: espacio.s,
+                  fontFamily: FUENTE,
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color: c.textoSecundario,
                 }}
               >
+                {TEXTO_TU_DIA}
+              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text
                   style={{
                     fontFamily: FUENTE,
-                    fontSize: 13,
-                    lineHeight: 18,
+                    fontSize: 15,
+                    lineHeight: 20,
                     color: c.textoSecundario,
+                    fontVariant: ['tabular-nums'],
                   }}
                 >
-                  {TEXTO_TU_DIA}
+                  {formatearCentavos(dia.antes, 'pesos')}
                 </Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text
-                    style={{
-                      fontFamily: FUENTE,
-                      fontSize: 15,
-                      lineHeight: 20,
-                      color: c.textoSecundario,
-                      fontVariant: ['tabular-nums'],
-                    }}
-                  >
-                    {formatearCentavos(dia.antes, 'pesos')}
-                  </Text>
-                  <Text
-                    style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: c.textoSecundario }}
-                  >
-                    →
-                  </Text>
-                  <CifraQueCuenta
-                    testID={`${testID}-cambio-despues`}
-                    desde={dia.antes}
-                    hasta={dia.despues}
-                    style={{
-                      fontFamily: FUENTE,
-                      fontSize: 15,
-                      lineHeight: 20,
-                      fontWeight: '600',
-                      color: c.acentoTexto,
-                    }}
-                  />
-                </View>
+                <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: c.textoSecundario }}>
+                  →
+                </Text>
+                <CifraQueCuenta
+                  testID={`${testID}-cambio-despues`}
+                  desde={dia.antes}
+                  hasta={dia.despues}
+                  style={{
+                    fontFamily: FUENTE,
+                    fontSize: 15,
+                    lineHeight: 20,
+                    fontWeight: '600',
+                    color: c.acentoTexto,
+                  }}
+                />
               </View>
-              <BarraDelDia
-                testID={`${testID}-barra-dia`}
-                antes={dia.antes}
-                despues={dia.despues}
-                lleno={dinero.libre}
-                recorte={dinero.recorte}
-                riel={c.superficieAlterna}
-              />
             </View>
-          ) : partesCambio ? (
-            <Text
-              testID={`${testID}-cambio`}
-              accessibilityLabel={etiquetaHablada(turno.cambioDia ?? '')}
-              style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 24, color: c.texto }}
-            >
-              {partesCambio.antes}
-              <Text style={{ fontFamily: FUENTE, fontWeight: '700', color: c.acentoTexto }}>
-                {partesCambio.despues}
-              </Text>
-              {partesCambio.final}
+            <BarraDelDia
+              testID={`${testID}-barra-dia`}
+              antes={dia.antes}
+              despues={dia.despues}
+              lleno={dinero.libre}
+              recorte={dinero.recorte}
+              riel={c.superficieAlterna}
+            />
+          </View>
+        ) : partesCambio ? (
+          <Text
+            testID={`${testID}-cambio`}
+            accessibilityLabel={etiquetaHablada(turno.cambioDia ?? '')}
+            style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 24, color: c.texto }}
+          >
+            {partesCambio.antes}
+            <Text style={{ fontFamily: FUENTE, fontWeight: '700', color: c.acentoTexto }}>
+              {partesCambio.despues}
             </Text>
-          ) : turno.cambioDia ? (
-            <Text
-              testID={`${testID}-cambio`}
-              accessibilityLabel={etiquetaHablada(turno.cambioDia ?? '')}
-              style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 24, color: c.texto }}
-            >
-              {turno.cambioDia}
-            </Text>
-          ) : null}
-          {alDeshacer ? <BotonDeshacer testID={`${testID}-deshacer`} alPresionar={alDeshacer} /> : null}
-          {error ? (
-            <Texto variante="secundario" tono="faltante" accessibilityRole="alert">
-              {error}
-            </Texto>
-          ) : null}
-        </View>
-        {conRacha ? <Racha dias={racha} testID={`${testID}-racha`} /> : null}
+            {partesCambio.final}
+          </Text>
+        ) : turno.cambioDia ? (
+          <Text
+            testID={`${testID}-cambio`}
+            accessibilityLabel={etiquetaHablada(turno.cambioDia ?? '')}
+            style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 24, color: c.texto }}
+          >
+            {turno.cambioDia}
+          </Text>
+        ) : null}
+        {alDeshacer ? <BotonDeshacer testID={`${testID}-deshacer`} alPresionar={alDeshacer} /> : null}
+        {error ? (
+          <Texto variante="secundario" tono="faltante" accessibilityRole="alert">
+            {error}
+          </Texto>
+        ) : null}
       </View>
+      {conRacha ? <Racha dias={racha} testID={`${testID}-racha`} /> : null}
       {ultimo && turno.pista ? (
-        <Texto variante="cuerpo" tono="secundario" testID={`${testID}-pista`} style={{ fontWeight: '500' }}>
+        <Texto
+          variante="cuerpo"
+          tono="secundario"
+          testID={`${testID}-pista`}
+          style={{ fontSize: 15, lineHeight: 21 }}
+        >
           {turno.pista}
         </Texto>
       ) : null}
+    </View>
+  );
+}
+
+/** Un movimiento de los varios que se dijeron en una frase. */
+function RenglonVarios({ movimiento: m, conLinea }: { movimiento: MovimientoRegistrado; conLinea: boolean }) {
+  const { c } = useTema();
+  const detalle = [m.categoria, m.cuenta].filter(Boolean).join(' · ');
+  return (
+    <View
+      accessible
+      accessibilityLabel={etiquetaHablada(`${m.descripcion} ${m.montoTexto}. ${detalle}`)}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: espacio.m,
+        paddingVertical: espacio.m,
+        borderTopWidth: conLinea ? StyleSheet.hairlineWidth : 0,
+        borderTopColor: c.borde,
+      }}
+    >
+      <Mosaico slug={m.categoriaSlug} tamano={40} />
+      <View
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          columnGap: espacio.m,
+        }}
+      >
+        <View style={{ flexShrink: 1 }}>
+          <Text
+            style={{ fontFamily: FUENTE, fontSize: 16, lineHeight: 22, fontWeight: '600', color: c.texto }}
+          >
+            {m.descripcion}
+          </Text>
+          <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: c.textoSecundario }}>
+            {detalle}
+          </Text>
+        </View>
+        <Text
+          style={{
+            fontFamily: FUENTE,
+            fontSize: 22,
+            lineHeight: 28,
+            letterSpacing: -0.6,
+            color: c.texto,
+            fontVariant: ['tabular-nums'],
+          }}
+        >
+          {m.montoTexto}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -474,7 +553,7 @@ function iconoDeCuenta(clase: 'efectivo' | 'liquida' | 'tarjeta' | null): Nombre
   return clase === 'efectivo' ? 'billete' : clase === 'tarjeta' ? 'tarjeta' : 'banco';
 }
 
-/** «6 días seguidos anotando todo» con la llama (D3): una píldora ámbar montada en el borde de abajo de la tarjeta. */
+/** «6 días seguidos anotando todo» con la llama (D3), debajo del comprobante. */
 function Racha({ dias, testID }: { dias: number; testID: string }) {
   const { esquema } = useTema();
   const p = coloresCategoria[esquema].antojos;
@@ -483,20 +562,13 @@ function Racha({ dias, testID }: { dias: number; testID: string }) {
     <View
       testID={testID}
       style={{
-        alignSelf: 'flex-start',
-        marginTop: -18,
-        marginLeft: espacio.s,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        backgroundColor: p.mosaico,
-        borderRadius: 999,
-        paddingHorizontal: espacio.m,
-        paddingVertical: 6,
       }}
     >
       <Icono nombre="llama" color={fuego} tamano={16} grosor={2.2} />
-      <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, fontWeight: '700', color: p.icono }}>
+      <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, fontWeight: '600', color: p.icono }}>
         {textoRacha(dias)}
       </Text>
     </View>

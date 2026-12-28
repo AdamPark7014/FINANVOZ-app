@@ -225,7 +225,9 @@ export function turnoRegistro(
 }
 
 type TurnoRegistroB = Extract<Turno, { clase: 'registro' }>;
-type DatosTarjetaRegistro = Partial<Pick<TurnoRegistroB, 'movimiento' | 'cambios' | 'pista' | 'corregido'>>;
+type DatosTarjetaRegistro = Partial<
+  Pick<TurnoRegistroB, 'movimiento' | 'varios' | 'cambios' | 'pista' | 'corregido'>
+>;
 
 /** «9:41»: la hora del teléfono en que se registró (solo para mostrarla). */
 function horaDe(ms: number): string {
@@ -324,6 +326,17 @@ export function tarjetaRegistro(
     pista: pistaCorregirRegistro(otra?.nombre ?? null),
     ...(corregido ? { corregido: true } : {}),
   };
+}
+
+/** Varios movimientos de una frase: sus renglones. Si alguno no se puede leer, el turno se queda con su frase. */
+function tarjetaVarios(
+  ctx: Contexto,
+  ids: readonly string[],
+  o: Pick<AccionesRegistro, 'mostrar'>,
+  idTurno: string,
+): DatosTarjetaRegistro {
+  const varios = ids.flatMap((id) => tarjetaRegistro(ctx, id, o, idTurno).movimiento ?? []);
+  return varios.length === ids.length ? { varios } : {};
 }
 
 function turnoTexto(
@@ -1024,7 +1037,7 @@ export function turnosDesdeResultado(
           ...(aplicadas.length > 0 ? { detalle: textoReglasAplicadas(aplicadas) } : {}),
           deshacer: r.deshacer,
           ...(ids[0] ? { transaccionId: ids[0] } : {}),
-          ...(unico ? { tarjeta: tarjetaRegistro(ctx, unico, o, id) } : {}),
+          tarjeta: unico ? tarjetaRegistro(ctx, unico, o, id) : tarjetaVarios(ctx, ids, o, id),
         }),
       ];
       if (r.movimientos.some((m) => m.avisoDeducible)) {

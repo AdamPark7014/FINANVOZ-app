@@ -160,7 +160,7 @@ export function TeEscucho({
             lineHeight: Math.round(letra * 1.28),
             letterSpacing: -0.4,
             textAlign: 'center',
-            maxWidth: 420,
+            maxWidth: grande ? 420 : 310,
             color: e.texto,
           }}
         >

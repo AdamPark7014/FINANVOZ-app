@@ -47,7 +47,9 @@ export function BarraInferior({ state, navigation, insets }: BottomTabBarProps) 
     const destino = state.routes.find((r) => r.name === ruta);
     if (!destino) return;
     const evento = navigation.emit({ type: 'tabPress', target: destino.key, canPreventDefault: true });
-    if (activa !== ruta && !evento.defaultPrevented) navigation.navigate(destino.name, destino.params);
+    if (evento.defaultPrevented) return;
+    if (activa !== ruta) navigation.navigate(destino.name, destino.params);
+    else if (ruta === 'hoy') mic?.alTocarInicio.current?.();
   };
 
   const enInicio = activa === 'hoy' && mic?.listo === true;

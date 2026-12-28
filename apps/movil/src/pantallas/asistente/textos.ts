@@ -270,6 +270,11 @@ export function tituloRegistro(corregido: boolean): string {
   return corregido ? 'Listo, lo corregí.' : 'Listo, lo registré.';
 }
 
+/** Varios de una frase: «Listo, registré 2 movimientos.». */
+export function tituloRegistroVarios(n: number): string {
+  return `Listo, registré ${n} movimientos.`;
+}
+
 /** Nombre de cada chip de la tarjeta de registro para el lector. */
 export const NOMBRE_CAMBIO_REGISTRO = { categoria: 'Categoría', cuenta: 'Cuenta', dia: 'Cuándo' } as const;
 
@@ -611,3 +616,7 @@ export function lineaDivision(
 ): { cuenta: string; resultado: string } {
   return { cuenta: `${libre} libres ÷ ${textoDias(dias)} = `, resultado: `${alDia} ${TEXTO_AL_DIA}` };
 }
+
+/** La X de la placa mientras hay conversación. */
+export const BTN_VOLVER_INICIO = 'Cerrar la conversación';
+export const PISTA_VOLVER_INICIO = 'Regresa a Inicio. Lo que registraste se queda.';

@@ -127,8 +127,8 @@ describe('Asistente · pantalla (Ola 7, criterio 1)', () => {
       'accessibilityLabel',
       etiquetaHablada('Registré Coca $25 · Antojos · Cartera.'),
     );
-    // B+ (D3): bajo el nombre, «Hoy, 9:41» (la hora en que se registró); categoría, cuenta y día van en los chips.
-    expect(within(aviso).getByTestId('aviso-texto')).toHaveTextContent(/^CocaHoy, \d{1,2}:\d{2}\$25$/);
+    // B+ (D3): el monto va grande bajo el nombre y luego «Hoy, 9:41» (la hora en que se registró); categoría, cuenta y día van en los chips.
+    expect(within(aviso).getByTestId('aviso-texto')).toHaveTextContent(/^Coca\$25Hoy, \d{1,2}:\d{2}$/);
     expect(within(aviso).getByTestId('aviso-chip-categoria')).toHaveTextContent('Antojos');
     expect(within(aviso).getByTestId('aviso-chip-cuenta')).toHaveTextContent('Cartera');
     expect(within(aviso).getByTestId('aviso-chip-dia')).toHaveTextContent('Hoy');

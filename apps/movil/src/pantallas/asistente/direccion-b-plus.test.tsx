@@ -326,6 +326,19 @@ describe('B+ · Registro (D3) y «¿Me alcanza?» (D4)', () => {
     p.cerrar();
   });
 
+  it('varios gastos de una frase: un renglón cada uno en el mismo comprobante, y la X regresa a Inicio', async () => {
+    const p = montar();
+    await escribir('tacos 80 en efectivo y coca 25 en efectivo');
+    const varios = screen.getByTestId('aviso-varios');
+    expect(varios).toHaveTextContent(/Tacos.*\$80.*Coca.*\$25/);
+    expect(screen.getByTestId('aviso')).toHaveTextContent(/registré 2 movimientos/);
+    expect(screen.getByTestId('aviso-deshacer')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('boton-volver-inicio'));
+    expect(screen.queryByTestId('aviso')).toBeNull();
+    expect(screen.queryByTestId('placa-dia')).toBeNull();
+    p.cerrar();
+  });
+
   it('D4: veredicto con orbe, las dos opciones lado a lado y «Cómo lo calculé» como barra apilada', async () => {
     const p = montar();
     await escribir('¿me alcanza para unos tenis de 100?');

@@ -21,6 +21,8 @@ interface Valor {
   readonly actual: RefObject<MicrofonoPublicado | null>;
   /** Cambia el botón publicado (se lee al tocar, sin volver a pintar la barra). */
   readonly publicar: (m: MicrofonoPublicado | null) => void;
+  /** Qué hace «Inicio» en la barra cuando ya se está en Inicio. */
+  readonly alTocarInicio: RefObject<(() => void) | null>;
   /** Hay un asistente montado que atiende el micrófono de la barra. */
   readonly listo: boolean;
   readonly escuchando: boolean;
@@ -39,6 +41,7 @@ const Contexto = createContext<Valor | null>(null);
  */
 export function ProveedorMicrofonoBarra({ children }: { children: ReactNode }) {
   const actual = useRef<MicrofonoPublicado | null>(null);
+  const alTocarInicio = useRef<(() => void) | null>(null);
   const [listo, setListo] = useState(false);
   const [escuchando, setEscuchando] = useState(false);
   const [alto, setAlto] = useState(0);
@@ -46,7 +49,7 @@ export function ProveedorMicrofonoBarra({ children }: { children: ReactNode }) {
     actual.current = m;
   }, []);
   const valor = useMemo(
-    () => ({ actual, publicar, listo, escuchando, setListo, setEscuchando, alto, setAlto }),
+    () => ({ actual, publicar, alTocarInicio, listo, escuchando, setListo, setEscuchando, alto, setAlto }),
     [publicar, listo, escuchando, alto],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
@@ -59,6 +62,19 @@ export function useMicrofonoBarra(): Valor | null {
 /** Alto de la barra de pestañas; 0 si la pantalla no la lleva. */
 export function useAltoBarra(): number {
   return useContext(Contexto)?.alto ?? 0;
+}
+
+/** Tocar «Inicio» estando en Inicio: cierra la conversación (`null`, nada que cerrar). */
+export function useAlTocarInicio(accion: (() => void) | null): void {
+  const ref = useContext(Contexto)?.alTocarInicio;
+  useEffect(() => {
+    if (!ref) return;
+    // eslint-disable-next-line react-hooks/immutability -- es un ref compartido por contexto; no se lee al pintar
+    ref.current = accion;
+    return () => {
+      ref.current = null;
+    };
+  }, [ref, accion]);
 }
 
 /** Desde el asistente. Devuelve `true` si la barra lleva el micrófono (entonces la pantalla no pone otro). */

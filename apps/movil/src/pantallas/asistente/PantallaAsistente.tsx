@@ -1,3 +1,4 @@
+import { indiceTarjetaAccion } from '../../asistente/conversacion';
 import { useContext, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, View } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
@@ -5,7 +6,7 @@ import { dockVoz, espacio, margenPantalla, useTema } from '../../ui';
 import { useReservarEspacioAviso } from '../../ui/componentes/Aviso';
 import { InvitacionAvisos } from '../avisos/InvitacionAvisos';
 import { useMedidasDock } from '../navegacion/DockVoz';
-import { useAltoBarra } from '../navegacion/MicrofonoBarra';
+import { useAlTocarInicio, useAltoBarra } from '../navegacion/MicrofonoBarra';
 import { EnlaceAnaliticaCorreccion } from '../principal/ConfirmacionRegistro';
 import { AvisosUnaVez } from './AvisosUnaVez';
 import { BarraVoz } from './BarraVoz';
@@ -17,8 +18,8 @@ import { useAsistente, type Asistente, type OpcionesAsistente } from './useAsist
 
 /**
  * El asistente (dirección B «Plática», tableros B1–B3; testID `pantalla-hoy` para Maestro). Mientras no hay turnos de
- * esta sesión está en reposo: la Esfera con la cifra del día y las secciones de Inicio (`Reposo`). Con conversación, una
- * píldora arriba con la cifra del día y la conversación debajo. El micrófono es el de la barra de abajo; el teclado empuja
+ * esta sesión está en reposo: la Esfera con la cifra del día y las secciones de Inicio (`Reposo`). Con conversación, la
+ * placa arriba con la cifra del día y la conversación debajo; la X o «Inicio» en la barra regresan a la Esfera. El micrófono es el de la barra de abajo; el teclado empuja
  * todo.
  */
 export function PantallaAsistente(props: OpcionesAsistente) {
@@ -84,7 +85,25 @@ function Cuerpo({
   const [altoPie, setAltoPie] = useState(0);
   useReservarEspacioAviso(altoPie + altoBarra);
   // Reposo (B1) mientras no hay turnos de esta sesión; en panel (dentro de otra pantalla) siempre conversación.
-  const enReposo = !enPanel && a.idsSesion.size === 0;
+  // Al cerrar la conversación, lo dicho hasta ahí ya no la vuelve a abrir; un turno nuevo sí.
+  const [cerrados, setCerrados] = useState<ReadonlySet<string>>(() => new Set());
+  const abiertos = a.turnos.filter((t) => a.idsSesion.has(t.id) && !cerrados.has(t.id));
+  // Una frase que no entendió queda guardada: su aviso acompaña a la plática (lo demás del día espera en Inicio).
+  const dichos = abiertos.some((t) => t.de === 'asistente' && t.clase === 'no_entendi')
+    ? a.turnos.filter((t) => abiertos.includes(t) || esAvisoPorRevisar(a, t.id))
+    : abiertos;
+  const enReposo = !enPanel && abiertos.length === 0;
+  // Mientras algo espera respuesta no se cierra: se perdería a medias.
+  const ultimo = abiertos.filter((t) => t.de === 'asistente').at(-1);
+  const esperaRespuesta =
+    a.interpretando ||
+    (ultimo?.de === 'asistente' &&
+      (ultimo.clase === 'entendi' || ultimo.clase === 'pregunta' || ultimo.clase === 'tarjeta'));
+  const volver = () => {
+    setCerrados(new Set(a.idsSesion));
+    a.setVerDesglose(() => false);
+  };
+  useAlTocarInicio(!enPanel && !enReposo && !esperaRespuesta ? volver : null);
   // Cada turno nuevo del asistente se anuncia (también los que llegan mientras se ve el reposo).
   const esNuevo = useTurnosNuevos(a.turnos);
   const encabezado = enPanel ? null : (
@@ -95,7 +114,9 @@ function Cuerpo({
   );
   const alAbrirArqueo = nav.alAbrirArqueo;
   // Lo ya registrado hoy está en «Últimos movimientos»: en reposo solo se dice lo que pide algo.
-  const turnosReposo = a.turnos.filter((t) => t.de === 'persona' || t.clase !== 'registro');
+  const turnosReposo = a.turnos.filter(
+    (t) => !a.idsSesion.has(t.id) && (t.de === 'persona' || t.clase !== 'registro'),
+  );
   const desglose =
     a.verDesglose && a.vista.estado !== 'sin_ingreso' ? (
       <PanelDesglose
@@ -114,7 +135,7 @@ function Cuerpo({
       modo={modo}
       esNuevo={esNuevo}
       alEscribir={() => a.setEscribiendo(true)}
-      turnos={modo === 'reposo' ? turnosReposo : a.turnos}
+      turnos={modo === 'reposo' ? turnosReposo : modo === 'panel' ? a.turnos : dichos}
       idsSesion={a.idsSesion}
       tarjetasAccion={a.vista.tarjetasAccion}
       observaciones={a.observaciones}
@@ -152,13 +173,15 @@ function Cuerpo({
       ) : enPanel ? (
         conversacion(enPanel ? 'panel' : 'reposo', false)
       ) : (
-        <View style={{ flex: 1, paddingTop: arriba + espacio.m }}>
+        <View style={{ flex: 1, paddingTop: a.vista.estado === 'sin_ingreso' ? arriba + espacio.m : 0 }}>
           {a.vista.estado !== 'sin_ingreso' ? (
             <PildoraDia
+              arriba={arriba}
+              alCerrar={esperaRespuesta ? null : volver}
               vista={a.vista}
               abierto={a.verDesglose}
               alPresionar={() => a.setVerDesglose((v) => !v)}
-              delta={deltaDelDia(a)}
+              delta={deltaDelDia(abiertos)}
             />
           ) : null}
           {desglose ? (
@@ -185,11 +208,17 @@ function Cuerpo({
   );
 }
 
+/** El aviso «Tienes 1 frase por revisar.» entre los turnos del día. */
+function esAvisoPorRevisar(a: Asistente, id: string): boolean {
+  const i = indiceTarjetaAccion(id);
+  return i !== null && a.vista.tarjetasAccion[i]?.tipo === 'por_interpretar';
+}
+
 /** B+ (D3): lo que cambió el día con el último registro de esta sesión (el «−$7» de la píldora); `null` si no hay. */
-function deltaDelDia(a: Asistente): number | null {
-  for (let i = a.turnos.length - 1; i >= 0; i--) {
-    const t = a.turnos[i];
-    if (!t || !a.idsSesion.has(t.id) || t.de !== 'asistente' || t.clase !== 'registro') continue;
+function deltaDelDia(turnos: Asistente['turnos']): number | null {
+  for (let i = turnos.length - 1; i >= 0; i--) {
+    const t = turnos[i];
+    if (!t || t.de !== 'asistente' || t.clase !== 'registro') continue;
     return t.dia ? t.dia.delta : null;
   }
   return null;

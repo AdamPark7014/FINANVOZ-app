@@ -49,6 +49,8 @@ export type Turno =
       readonly abrir?: () => void;
       /** Un solo movimiento simple: se pinta como la tarjeta de B2 (con sus chips de un toque). */
       readonly movimiento?: MovimientoRegistrado;
+      /** Varios movimientos de una sola frase: un renglón cada uno en el mismo comprobante. */
+      readonly varios?: readonly MovimientoRegistrado[];
       readonly cambios?: readonly CambioRegistro[];
       /** «Si oí mal, solo dime «eran 30» o «fue con la Nu».» (solo bajo el último registro). */
       readonly pista?: string;
