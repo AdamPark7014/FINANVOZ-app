@@ -80,4 +80,5 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Fase 9: el archivo del banco también puede ser Excel (`servicios/archivo-banco.ts`), sin dependencia nueva.
 - Fase 4: si cierras la pantalla mientras contesta, «Seguir la plática» ya no intenta abrir el micrófono (lo descubrió GitHub en `plan.test.tsx`).
 - Fase 7: foto del ticket dentro de la base cifrada, sin datos de lugar (`0009_fotos`, ADR-021); no va en el respaldo de la nube. Otras monedas: ADR-022. Faltan la cámara y su pantalla.
+- Fase 9: la víspera del ingreso, «Lo que veo» dice cuánto quedó libre y ofrece apartarlo.
 - Sigue: las fases 10, 11 y 13.

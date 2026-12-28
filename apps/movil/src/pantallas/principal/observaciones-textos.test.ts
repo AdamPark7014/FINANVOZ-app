@@ -116,6 +116,7 @@ const MUESTRAS: Observacion[] = [
     anterior: 21_900,
     actual: 24_900,
   },
+  { ...base, tipo: 'sobrante', clave: 'sobrante:2026-09-30', cifra: 125_000, concepto: 'quincena' },
 ];
 
 /** Consejos, juicios, exclamaciones y tecnicismos (`02 §14`, `08 §1`). */
@@ -134,6 +135,7 @@ describe('principal/observaciones-textos · redacción (`02 §4.3`)', () => {
       'Este mes van $348 en 2 suscripciones.',
       'Con lo que tienes anotado y lo que sueles gastar, hacia el 28 oct te faltarían $850. Es una estimación.',
       'Netflix subió: antes $219, ahora $249.',
+      'Mañana llega tu quincena y te quedan $1,250 libres. Puedes apartar una parte: dime cuánto y para qué.',
     ]);
   });
 
@@ -172,6 +174,7 @@ describe('principal/observaciones-textos · redacción (`02 §4.3`)', () => {
       'Suscripciones este mes',
       'Te faltarían',
       'Último cargo de Netflix',
+      'Te quedan libres',
     ]);
   });
 });

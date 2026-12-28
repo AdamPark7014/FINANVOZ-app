@@ -84,10 +84,10 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 18 | Importar estados de cuenta en PDF y CFDI | Probada | `estados-cuenta.ts`, `packages/fiscal` |
 | 18 | Importar CSV o Excel del banco sin duplicar | Probada en Node; falta la pantalla y archivos reales de cada banco | `core/captura/csv.ts`, `servicios/importar.ts` |
 | 18 | Leer los datos de una foto de ticket | Pendiente | Fase 9: mandaría la foto a la IA; espera el sí de Adam |
-| 19 | Observaciones con explicación | Probada | `observaciones.ts`: ocho tipos, con el dinero que no alcanza en 30 días y la suscripción que subió |
+| 19 | Observaciones con explicación | Probada | `observaciones.ts`: nueve tipos, con el dinero que no alcanza en 30 días y la suscripción que subió |
 | 24 | Respuestas con tarjetas dentro de la plática | Implementada | `asistente/tipos.ts`; faltan las de lo nuevo |
 | 26 | Bienvenida conversada | Probada | `onboarding.ts` |
-| 28, 29 | Reglas automáticas y niveles de permiso | Probada en servicios y voz | Reglas de ingreso (E23), recordatorios y lista única para pausar o borrar (`servicios/recordatorios.ts`); avisos de presupuesto y pagos ya existían. Falta la pantalla y sugerir qué hacer con lo que sobra |
+| 28, 29 | Reglas automáticas y niveles de permiso | Probada en servicios y voz | Reglas de ingreso (E23), recordatorios y lista única para pausar o borrar (`servicios/recordatorios.ts`); avisos de presupuesto y pagos ya existían. Falta la pantalla. Lo que sobra la víspera del ingreso sale en «Lo que veo» |
 | 30 | Reportes PDF, CSV, Excel | Probada en Node; falta el botón en pantalla y verla en un teléfono | `apps/movil/src/reportes`, `privacidad/exportar.ts` |
 | 31 | México: jerga, tandas, quincena | Probada | `fixtures/nlu`; aguinaldo en fase 8 |
 | 32 | Cifrado, aislamiento, idempotencia | Probada | Pruebas de seguridad por fila; modelo de amenazas en `13-SEGURIDAD.md` |

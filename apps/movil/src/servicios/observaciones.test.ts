@@ -532,3 +532,33 @@ describe('observaciones · el dinero no alcanza en 30 días', () => {
     expect(buscar(obtenerObservaciones(pocos.ctx), 'pronostico')).toBeNull();
   });
 });
+
+describe('observaciones · lo que sobra', () => {
+  it('sale la víspera del ingreso con lo libre de Hoy, y no antes ni ese día', () => {
+    const { ctx } = libro({ hoy: '2026-10-14' });
+    expect(buscar(obtenerObservaciones(ctx), 'sobrante')).toMatchObject({
+      clave: 'sobrante:2026-09-30',
+      concepto: 'quincena',
+      cifra: calcularLibre(ctx).r.libre,
+    });
+    for (const hoy of ['2026-10-13', '2026-10-15'] as const) {
+      expect(buscar(obtenerObservaciones(libro({ hoy }).ctx), 'sobrante')).toBeNull();
+    }
+  });
+
+  it('no sale si queda poco, sin ingreso fijo o si el pronóstico dice que faltará', () => {
+    const poco = libro({ hoy: '2026-10-14' });
+    fijarColchon(poco.ctx, 20_000 + calcularLibre(poco.ctx).r.libre - 19_999);
+    expect(calcularLibre(poco.ctx).r.libre).toBe(19_999);
+    expect(buscar(obtenerObservaciones(poco.ctx), 'sobrante')).toBeNull();
+    expect(
+      buscar(obtenerObservaciones(libro({ hoy: '2026-10-14', conIngreso: false }).ctx), 'sobrante'),
+    ).toBeNull();
+    const falta = libro({ hoy: '2026-10-14' });
+    for (let i = 1; i <= 42; i++) falta.gasto(sumarDias('2026-09-01', i), 76_000, 'super');
+    expect(calcularLibre(falta.ctx).r.libre).toBeGreaterThanOrEqual(20_000);
+    const lista = obtenerObservaciones(falta.ctx);
+    expect(buscar(lista, 'pronostico')).not.toBeNull();
+    expect(buscar(lista, 'sobrante')).toBeNull();
+  });
+});

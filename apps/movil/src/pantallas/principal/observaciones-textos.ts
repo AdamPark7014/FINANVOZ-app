@@ -41,6 +41,8 @@ export function textoObservacion(o: Observacion): string {
       return `Con lo que tienes anotado y lo que sueles gastar, hacia el ${o.etiquetaFecha} te faltarían ${formatearCentavos(o.faltante)}. Es una estimación.`;
     case 'aumento':
       return `${o.nombre} subió: antes ${formatearCentavos(o.anterior)}, ahora ${formatearCentavos(o.actual)}.`;
+    case 'sobrante':
+      return `Mañana llega tu ${o.concepto} y te quedan ${formatearCentavos(o.cifra)} libres. Puedes apartar una parte: dime cuánto y para qué.`;
   }
 }
 
@@ -63,6 +65,8 @@ export function contextoCifraObservacion(o: Observacion): string {
       return 'Te faltarían';
     case 'aumento':
       return `Último cargo de ${o.nombre}`;
+    case 'sobrante':
+      return 'Te quedan libres';
   }
 }
 

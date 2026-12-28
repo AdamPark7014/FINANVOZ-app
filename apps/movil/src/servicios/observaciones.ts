@@ -63,12 +63,14 @@ export const PRONOSTICO_DIAS = 30;
 export const AUMENTO_DIAS = 30;
 export const AUMENTO_MIN_PORCENTAJE = 5;
 export const AUMENTO_MIN_DIFERENCIA: Centavos = 1_000;
+/** Lo que sobra: la víspera del ingreso, con ≥ $200 libres. */
+export const SOBRANTE_MIN: Centavos = 20_000;
 /** "Ya lo vi" se recuerda 90 días (ninguna clave vive más que eso). */
 const DIAS_VISTAS = 90;
 
 const CLAVE_VISTAS = 'observaciones_vistas';
 const Vistas = z.record(z.string(), z.string());
-const PREFIJOS = /^(comparativa|inusual|doble|ritmo|suscripciones|presupuesto|pronostico|aumento):/;
+const PREFIJOS = /^(comparativa|inusual|doble|ritmo|suscripciones|presupuesto|pronostico|aumento|sobrante):/;
 
 /** Periodo del que habla una observación: desde el último ingreso recibido o desde el día 1 del mes. */
 export interface PeriodoObservacion {
@@ -84,7 +86,7 @@ interface Base {
   readonly cifra: Centavos;
   /** "Ver movimientos" con este filtro; `null` cuando no aplica. */
   readonly filtro: FiltroMovimientos | null;
-  /** 7 = pronóstico, 6 = presupuesto, 5 = cargo doble, 4 = inusual y aumento … 1 = suscripciones; en empate gana la cifra mayor. */
+  /** 7 = pronóstico, 6 = presupuesto, 5 = cargo doble, 4 = inusual y aumento, 3 = ritmo y sobrante … 1 = suscripciones; en empate gana la cifra mayor. */
   readonly relevancia: number;
 }
 
@@ -167,6 +169,11 @@ export type Observacion =
       readonly nombre: string;
       readonly anterior: Centavos;
       readonly actual: Centavos;
+    })
+  | (Base & {
+      readonly tipo: 'sobrante';
+      /** Nombre del ingreso que llega mañana ("quincena"). */
+      readonly concepto: string;
     });
 
 // ——— Lectura del libro ———
@@ -620,6 +627,22 @@ function pronosticoCorto(ctx: Contexto, c: CalculoLibre, periodo: PeriodoActual)
   ];
 }
 
+/** 9. La víspera del ingreso todavía queda dinero libre (ya sin pagos, tarjetas, metas ni colchón). */
+function sobrante(c: CalculoLibre, periodo: PeriodoActual): Observacion[] {
+  if (periodo.concepto === null || c.h.estado !== 'normal' || c.h.dias !== 1) return [];
+  if (c.r.libre < SOBRANTE_MIN) return [];
+  return [
+    {
+      tipo: 'sobrante',
+      clave: `sobrante:${periodo.inicio}`,
+      cifra: c.r.libre,
+      relevancia: 3,
+      filtro: null,
+      concepto: periodo.concepto,
+    },
+  ];
+}
+
 /** 8. Una suscripción detectada (E14) cuyo último cargo salió más caro que el anterior. */
 function suscripcionQueSubio(ctx: Contexto, gastos: readonly GastoSimple[], hoy: PlainDate): Observacion[] {
   const detectadas = suscripcionesDetectadas(ctx);
@@ -698,12 +721,15 @@ export function obtenerObservaciones(ctx: Contexto): Observacion[] {
   const desde = minFecha(sumarDias(hoy, -VENTANA_OBSERVACIONES_DIAS), anterior ?? hoy);
   const filas = filasGasto(ctx, desde, hoy);
   const gastos = gastosSimples(filas);
+  const faltara = pronosticoCorto(ctx, c, periodo);
   const todas: Observacion[] = [
-    ...pronosticoCorto(ctx, c, periodo),
+    ...faltara,
     ...presupuestosEnRiesgo(ctx),
     ...cargoDoble(ctx, gastos, hoy),
     ...inusual(gastos, hoy),
     ...suscripcionQueSubio(ctx, gastos, hoy),
+    // Si el pronóstico dice que faltará, ese dinero no sobra.
+    ...(faltara.length === 0 ? sobrante(c, periodo) : []),
     ...ritmo(ctx, c, periodo, inicio),
     ...comparativa(filas, hoy, periodo, anterior, inicio),
     ...suscripcionesDelMes(ctx, gastos, hoy),
