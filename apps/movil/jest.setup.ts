@@ -12,11 +12,23 @@ if (typeof (globalThis as { dispatchEvent?: unknown }).dispatchEvent !== 'functi
   delete (globalThis as { ErrorEvent?: unknown }).ErrorEvent;
 }
 
-// El orbe de «Te escucho» dibuja con Skia y Reanimated, que no existen en las pruebas: aquí es una vista con su testID.
-jest.mock('./src/ui/componentes/OrbeVivo', () => {
-  const { createElement } = jest.requireActual<typeof import('react')>('react');
+// La Esfera de «Te escucho» dibuja con Skia y Reanimated, que no existen en las pruebas: aquí es una vista que sí pide el
+// volumen, como la real.
+jest.mock('./src/ui/componentes/EsferaVoz', () => {
+  const { createElement, useEffect } = jest.requireActual<typeof import('react')>('react');
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  return { OrbeVivo: ({ testID }: { testID?: string }) => createElement(View, { testID }) };
+  return {
+    EsferaVoz: ({
+      testID,
+      suscribirVolumen,
+    }: {
+      testID?: string;
+      suscribirVolumen: ((alNivel: (n: number) => void) => () => void) | null;
+    }) => {
+      useEffect(() => suscribirVolumen?.(() => undefined), [suscribirVolumen]);
+      return createElement(View, { testID });
+    },
+  };
 });
 
 // La Esfera de Inicio también dibuja con Skia: en las pruebas es una vista; su cifra, su fecha y sus días son texto real.

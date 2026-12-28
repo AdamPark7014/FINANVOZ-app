@@ -53,7 +53,7 @@ const LUZ = { x: 0.55, y: 0.75 } as const;
 /** Lo que se queda a la vista un día elegido antes de volver a hoy. */
 const REGRESO_MS = 2600;
 /** El centro liso mide 0.575 del radio; el texto usa un poco menos para no tocar el filo. */
-const CENTRO = 0.52;
+export const CENTRO_ESFERA = 0.52;
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'] as const;
 
 /** La cifra cabe siempre en el centro: entre más larga, más chica. */
@@ -190,7 +190,7 @@ export function HeroeEsfera({
       ? textoDiaEsfera(dia)
       : '';
   const contexto = enHoy ? (negativo ? CONTEXTO_CIFRA_LIBRE_NEGATIVO : CONTEXTO_CIFRA_HOY_PUEDES) : etiqueta;
-  const anchoCentro = radio * CENTRO * 2;
+  const anchoCentro = radio * CENTRO_ESFERA * 2;
   // Con la letra grande del teléfono, la cifra sale del centro y va debajo de la Esfera, a todo su tamaño (`02 §15`).
   const grande = fontScale > 1.3;
   const letra = tamanoCifraEsfera(cifraTexto, grande ? width - margenPantalla * 2 : anchoCentro, fontScale);

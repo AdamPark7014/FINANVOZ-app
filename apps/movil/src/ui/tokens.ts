@@ -404,7 +404,7 @@ export const heroeDia: Record<
 export const coloresEscucha: Record<EsquemaColor, ColoresEscucha> = {
   claro: {
     linea: '#2C4239',
-    fondo: '#0B1210',
+    fondo: '#14211D',
     texto: '#FFFFFF',
     textoSecundario: '#A9C2B7',
     chip: '#1A2F27',
@@ -414,7 +414,7 @@ export const coloresEscucha: Record<EsquemaColor, ColoresEscucha> = {
   },
   oscuro: {
     linea: '#2C4239',
-    fondo: '#0B1210',
+    fondo: '#14211D',
     texto: '#F4F5F0',
     textoSecundario: '#A9C2B7',
     chip: '#1A2F27',

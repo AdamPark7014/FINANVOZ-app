@@ -1,22 +1,24 @@
 import { StatusBar } from 'expo-status-bar';
-import { useContext, useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useContext } from 'react';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { LoEntendido } from '../../servicios';
 import {
+  cabeceraSeccion,
   coloresEscucha,
   espacio,
   formatearCentavos,
   FUENTE,
   Icono,
+  margenPantalla,
   OBJETIVO_TACTIL_MIN,
-  useCiclo,
-  useReducirMovimiento,
+  oro,
   useTema,
 } from '../../ui';
-import { OrbeVivo } from '../../ui/componentes/OrbeVivo';
+import { EsferaVoz } from '../../ui/componentes/EsferaVoz';
 import { ETIQUETA_ESCUCHANDO, PISTA_ESCUCHANDO, type BotonHablar } from '../../voz';
 import { useMedidasDock } from '../navegacion/DockVoz';
+import { CENTRO_ESFERA, tamanoCifraEsfera } from './HeroeEsfera';
 import {
   BTN_CANCELAR_ESCUCHA,
   BTN_LISTO_ESCUCHA,
@@ -31,19 +33,15 @@ import {
   CHIP_ME_ALCANZA_ENTENDIDO,
 } from './textos';
 
-/** Barras de la onda de voz (D2) y su alto relativo: más altas al centro. */
-const ONDA = [
-  0.25, 0.45, 0.7, 0.4, 0.85, 0.55, 1, 0.65, 0.9, 0.5, 1, 0.7, 0.95, 0.45, 0.8, 0.6, 0.35, 0.75, 0.5, 0.3,
-];
-const ALTO_ONDA = 28;
-const ORBE = 104;
+/** La Esfera nunca pasa de esta parte del alto: abajo caben la frase y «Listo» también en un teléfono chico. */
+const PARTE_ALTO = { normal: 0.4, grande: 0.24 } as const;
+const LETRA_FRASE = { normal: 28, grande: 22 } as const;
 
 /**
- * «Te escucho» (premium, 08-11): la pantalla completa en pino profundo mientras escucha. Arriba «Te escucho» y la X
- * (cancela); la frase en vivo, grande y ligera; debajo «Voy entendiendo» en una fila con lo que el nivel 0 ya sacó de
- * la frase a medias (la cuenta que todavía no termina con «…»); la onda y el orbe (GPU) siguen el volumen si el
- * reconocedor lo da y, si no, se animan solos; abajo «Listo», que termina al soltarlo (mantener) o al tocarlo.
- * Nada de esto va a logs (regla 9).
+ * «Te escucho» (rediseño del 28-12-2026): la Esfera de Inicio a pantalla completa, con cada índice siguiendo tu voz
+ * (`EsferaVoz`). Al centro aparece lo que ya entendió de la frase a medias (nivel 0: categoría, cifra y cuenta; la que
+ * todavía no termina va con «…»); debajo, la frase en vivo; abajo «Listo», que termina al soltarlo (mantener) o al
+ * tocarlo. La X cancela. Nada de esto va a logs (regla 9).
  */
 export function TeEscucho({
   parcial,
@@ -63,27 +61,50 @@ export function TeEscucho({
 }) {
   const { esquema } = useTema();
   const e = coloresEscucha[esquema];
+  const { width, height, fontScale } = useWindowDimensions();
   // Sin `SafeAreaProvider` (una pantalla suelta en pruebas) cuenta como 0.
   const arriba = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const { abajo } = useMedidasDock();
   const frase = ultimoTramo(parcial);
+  // Con la letra grande del teléfono lo entendido no cabe en el centro: va debajo de la Esfera (`02 §15`).
+  const grande = fontScale > 1.3;
+  const tamano = grande ? 'grande' : 'normal';
+  const diametro = Math.min(width - margenPantalla * 2, 372, height * PARTE_ALTO[tamano]);
+  const radio = diametro / 2;
+  const anchoCentro = diametro * CENTRO_ESFERA;
+  const letra = LETRA_FRASE[tamano];
+  const loEntendido = (
+    <LoQueVoyEntendiendo entendido={entendido} ancho={grande ? width - margenPantalla * 2 : anchoCentro} />
+  );
   return (
     <View
       testID="hoja-escuchando"
       accessibilityViewIsModal
-      style={{
-        flex: 1,
-        backgroundColor: e.fondo,
-        paddingTop: arriba + espacio.m,
-        paddingBottom: abajo,
-        paddingHorizontal: espacio.xl,
-      }}
+      style={{ flex: 1, backgroundColor: e.fondo, paddingTop: arriba, paddingBottom: abajo }}
     >
       <StatusBar style="light" />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View testID="onda-voz" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+        <EsferaVoz
+          testID="orbe-escucha"
+          ancho={width}
+          alto={height}
+          centro={{ x: width / 2, y: arriba + cabeceraSeccion.alto + espacio.s + radio }}
+          radio={radio}
+          suscribirVolumen={suscribirVolumen}
+        />
+      </View>
+      <View
+        style={{
+          minHeight: cabeceraSeccion.alto,
+          paddingHorizontal: margenPantalla,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
         <Text
           accessibilityRole="header"
-          style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: e.textoSecundario }}
+          style={{ fontFamily: FUENTE, fontSize: 20, lineHeight: 26, fontWeight: '500', color: e.texto }}
         >
           {ETIQUETA_TE_ESCUCHO}
         </Text>
@@ -108,72 +129,83 @@ export function TeEscucho({
         </Pressable>
       </View>
 
-      <View style={{ flex: 1, paddingTop: espacio.l, gap: espacio.xl }}>
+      <View
+        style={{
+          height: diametro,
+          marginTop: espacio.s,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {grande ? null : loEntendido}
+      </View>
+
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: margenPantalla,
+          paddingTop: espacio.xl,
+          paddingBottom: espacio.m,
+          gap: espacio.l,
+          alignItems: 'center',
+        }}
+      >
         <Text
           accessibilityLiveRegion="polite"
           accessibilityLabel={parcial === '' ? ETIQUETA_ESCUCHANDO : parcial}
           style={{
             fontFamily: FUENTE,
-            fontSize: 34,
-            lineHeight: 42,
-            fontWeight: '300',
-            letterSpacing: -0.5,
+            fontSize: letra,
+            lineHeight: Math.round(letra * 1.28),
+            letterSpacing: -0.4,
+            textAlign: 'center',
+            maxWidth: 420,
             color: e.texto,
           }}
         >
           <Text testID="transcripcion-en-vivo">{frase}</Text>
           {/* La frase sigue creciendo. */}
-          <Text style={{ fontFamily: FUENTE, fontWeight: '300', color: e.chipListo }}>|</Text>
+          {parcial === '' ? null : (
+            <Text style={{ fontFamily: FUENTE, fontWeight: '300', color: oro.sobreOscuro }}>|</Text>
+          )}
           {/* Sin palabras todavía, una invitación tenue en lugar de la pantalla vacía. */}
           {parcial === '' ? (
-            <Text
-              testID="invitacion-escucha"
-              style={{ fontFamily: FUENTE, fontWeight: '300', color: e.filoTentativo }}
-            >
-              {` ${INVITACION_ESCUCHA}`}
+            <Text testID="invitacion-escucha" style={{ fontFamily: FUENTE, color: e.textoSecundario }}>
+              {INVITACION_ESCUCHA}
             </Text>
           ) : null}
         </Text>
-        <LoQueVoyEntendiendo entendido={entendido} />
-      </View>
+        {grande ? loEntendido : null}
+      </ScrollView>
 
-      <OndaDeVoz suscribirVolumen={suscribirVolumen} />
-
-      <View
-        style={{
-          flexDirection: 'row',
+      {/* Con un toque se termina de escuchar aquí; mientras se mantiene, manda el micrófono de la barra (debajo). */}
+      <Pressable
+        testID="boton-terminar-escucha"
+        onPressIn={boton.alPresionarDentro}
+        onPressOut={boton.alSoltar}
+        accessibilityRole="button"
+        accessibilityLabel={ETIQUETA_ESCUCHANDO}
+        accessibilityHint={PISTA_ESCUCHANDO}
+        style={({ pressed }) => ({
+          minHeight: 56,
+          borderRadius: 28,
+          marginHorizontal: margenPantalla,
+          width: Math.min(width - margenPantalla * 2, 420),
+          alignSelf: 'center',
+          backgroundColor: e.texto,
           alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingTop: espacio.m,
-        }}
+          justifyContent: 'center',
+          transform: [{ scale: pressed ? 0.98 : 1 }],
+        })}
       >
-        <OrbeVivo tamano={ORBE} suscribirVolumen={suscribirVolumen} testID="orbe-escucha" />
-        {/* Con un toque se termina de escuchar aquí; mientras se mantiene, manda el micrófono del dock (debajo). */}
-        <Pressable
-          testID="boton-terminar-escucha"
-          onPressIn={boton.alPresionarDentro}
-          onPressOut={boton.alSoltar}
-          accessibilityRole="button"
-          accessibilityLabel={ETIQUETA_ESCUCHANDO}
-          accessibilityHint={PISTA_ESCUCHANDO}
-          style={({ pressed }) => ({
-            minHeight: 56,
-            borderRadius: 28,
-            paddingHorizontal: espacio.xxl,
-            backgroundColor: e.texto,
-            alignItems: 'center',
-            justifyContent: 'center',
-            transform: [{ scale: pressed ? 0.97 : 1 }],
-          })}
+        <Text
+          importantForAccessibility="no"
+          style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 24, fontWeight: '600', color: e.fondo }}
         >
-          <Text
-            importantForAccessibility="no"
-            style={{ fontFamily: FUENTE, fontSize: 16, lineHeight: 22, fontWeight: '600', color: e.fondo }}
-          >
-            {BTN_LISTO_ESCUCHA}
-          </Text>
-        </Pressable>
-      </View>
+          {BTN_LISTO_ESCUCHA}
+        </Text>
+      </Pressable>
       <Text
         testID="pista-escucha"
         style={{
@@ -181,7 +213,8 @@ export function TeEscucho({
           fontSize: 14,
           lineHeight: 20,
           textAlign: 'center',
-          paddingTop: espacio.s,
+          paddingTop: espacio.m,
+          paddingHorizontal: margenPantalla,
           color: e.textoSecundario,
         }}
       >
@@ -191,9 +224,10 @@ export function TeEscucho({
   );
 }
 
-/** «Voy entendiendo»: la cifra, la categoría y la cuenta que ya salen de la frase a medias (nivel 0, sin red). */
-function LoQueVoyEntendiendo({ entendido }: { entendido: LoEntendido }) {
+/** Al centro de la Esfera: la categoría, la cifra y la cuenta que ya salen de la frase a medias (nivel 0, sin red). */
+function LoQueVoyEntendiendo({ entendido, ancho }: { entendido: LoEntendido; ancho: number }) {
   const { esquema } = useTema();
+  const { fontScale } = useWindowDimensions();
   const e = coloresEscucha[esquema];
   const hay = entendido.monto !== null || entendido.categoria !== null || entendido.cuenta !== null;
   const nombre: { testID: string; texto: string } | null = entendido.meAlcanza
@@ -201,139 +235,55 @@ function LoQueVoyEntendiendo({ entendido }: { entendido: LoEntendido }) {
     : entendido.categoria
       ? { testID: 'entendido-categoria', texto: entendido.categoria.nombre }
       : null;
+  const cifra = entendido.monto === null ? null : formatearCentavos(entendido.monto);
+  const letra = cifra === null ? 0 : tamanoCifraEsfera(cifra, ancho, fontScale);
+  const chica = { fontFamily: FUENTE, fontSize: 15, lineHeight: 20, textAlign: 'center' } as const;
   return (
     <View
       testID="voy-entendiendo"
       accessible={hay}
       {...(hay ? { accessibilityLabel: etiquetaLoEntendido(entendido) } : {})}
-      style={{ gap: espacio.xs, minHeight: 72 }}
+      style={{ width: ancho, alignItems: 'center', gap: 2 }}
     >
       {hay ? (
         <>
-          <Text style={{ fontFamily: FUENTE, fontSize: 14, lineHeight: 20, color: e.textoSecundario }}>
-            {TEXTO_VOY_ENTENDIENDO}
-          </Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: espacio.m,
-              minHeight: 62,
-              borderTopWidth: StyleSheet.hairlineWidth,
-              borderBottomWidth: StyleSheet.hairlineWidth,
-              borderColor: e.linea,
-            }}
+          <Text
+            {...(nombre ? { testID: nombre.testID } : {})}
+            style={{ ...chica, color: nombre ? e.texto : e.textoSecundario, maxWidth: ancho * 0.84 }}
           >
-            <View style={{ flexShrink: 1, gap: 2 }}>
-              {nombre ? (
-                <Text
-                  testID={nombre.testID}
-                  style={{
-                    fontFamily: FUENTE,
-                    fontSize: 17,
-                    lineHeight: 22,
-                    fontWeight: '500',
-                    color: e.texto,
-                  }}
-                >
-                  {nombre.texto}
-                </Text>
-              ) : null}
-              {entendido.cuenta ? (
-                <Text
-                  testID="entendido-cuenta"
-                  style={{
-                    fontFamily: FUENTE,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: entendido.cuenta.seguro ? e.textoSecundario : e.filoTentativo,
-                  }}
-                >
-                  {entendido.cuenta.seguro ? entendido.cuenta.nombre : `${entendido.cuenta.nombre} …`}
-                </Text>
-              ) : null}
-            </View>
-            {entendido.monto !== null ? (
-              <Text
-                testID="entendido-monto"
-                style={{
-                  fontFamily: FUENTE,
-                  fontSize: 26,
-                  lineHeight: 32,
-                  fontWeight: '300',
-                  color: e.texto,
-                  fontVariant: ['tabular-nums'],
-                }}
-              >
-                {formatearCentavos(entendido.monto)}
-              </Text>
-            ) : null}
-          </View>
+            {nombre ? nombre.texto : TEXTO_VOY_ENTENDIENDO}
+          </Text>
+          {cifra !== null ? (
+            <Text
+              testID="entendido-monto"
+              style={{
+                fontFamily: FUENTE,
+                fontSize: letra,
+                lineHeight: Math.round(letra * 1.14),
+                letterSpacing: -letra * 0.045,
+                color: e.texto,
+                fontVariant: ['tabular-nums'],
+              }}
+            >
+              {cifra}
+            </Text>
+          ) : null}
+          {entendido.cuenta ? (
+            <Text
+              testID="entendido-cuenta"
+              style={{
+                ...chica,
+                color: entendido.cuenta.seguro ? e.textoSecundario : e.filoTentativo,
+                maxWidth: ancho * 0.8,
+              }}
+            >
+              {entendido.cuenta.seguro ? entendido.cuenta.nombre : `${entendido.cuenta.nombre} …`}
+            </Text>
+          ) : null}
         </>
-      ) : null}
+      ) : (
+        <Icono nombre="microfono" color={oro.sobreOscuro} tamano={34} grosor={1.6} />
+      )}
     </View>
-  );
-}
-
-/**
- * La onda de voz (D2): veinte barras menta. Si el reconocedor da el volumen, crecen con él; si no (o mientras no
- * llega), respiran solas a destiempo. Decorativa. Quieta con «Reducir movimiento».
- */
-function OndaDeVoz({
-  suscribirVolumen,
-}: {
-  suscribirVolumen: ((alNivel: (nivel: number) => void) => () => void) | null;
-}) {
-  const reducir = useReducirMovimiento();
-  const [nivel] = useState(() => new Animated.Value(0.35));
-  const [conVolumen, setConVolumen] = useState(false);
-  useEffect(() => {
-    if (!suscribirVolumen || reducir) return;
-    let primero = true;
-    return suscribirVolumen((n) => {
-      if (primero) {
-        primero = false;
-        setConVolumen(true);
-      }
-      Animated.timing(nivel, { toValue: n, duration: 90, useNativeDriver: true }).start();
-    });
-  }, [suscribirVolumen, reducir, nivel]);
-  return (
-    <View
-      testID="onda-voz"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        height: ALTO_ONDA,
-      }}
-    >
-      {ONDA.map((alto, i) => (
-        <BarraOnda key={i} alto={alto} indice={i} nivel={conVolumen ? nivel : null} />
-      ))}
-    </View>
-  );
-}
-
-function BarraOnda({ alto, indice, nivel }: { alto: number; indice: number; nivel: Animated.Value | null }) {
-  const { esquema } = useTema();
-  const e = coloresEscucha[esquema];
-  const ciclo = useCiclo(nivel === null, 700 + (indice % 5) * 90, (indice * 83) % 400);
-  const fuente = nivel ?? ciclo;
-  return (
-    <Animated.View
-      style={{
-        width: 4,
-        height: ALTO_ONDA * alto,
-        borderRadius: 2,
-        backgroundColor: e.chipListo,
-        opacity: indice % 3 === 1 ? 0.55 : 1,
-        transform: [{ scaleY: fuente.interpolate({ inputRange: [0, 1], outputRange: [0.18, 1] }) }],
-      }}
-    />
   );
 }
