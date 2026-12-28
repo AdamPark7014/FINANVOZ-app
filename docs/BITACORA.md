@@ -92,3 +92,14 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Al volver: repetir `pnpm eval:nlu --nivel nube --proveedor anthropic --grabar`, comprobar que cumple y desplegar solo `_shared/nlu` (con `cifras.ts` e `interpretar.ts`) y `_shared/esquema-proveedor.json`, sin `prospecto` ni la migración del admin, con respaldo antes.
 - `eval:nlu --grabar` ya no guarda si faltan respuestas: la corrida cortada había pisado la grabación. En disco sigue la incompleta, sin subir; no hay que subirla.
 - Paridad: Web no aplica; API lista sin desplegar; Android e iOS comparten el código. Referencias: ninguna aplica (gramática propia).
+
+## 2026-12-28 14:00 UTC · Rediseño «Esfera» en toda la app (hilo de diseño, claude-code)
+
+- Pedidos de Adam: «Si se ven bien empieza a implementar» y «Continúa mejorando y perfeccionando cada aspecto de la app, por favor.»
+- La dirección y sus piezas están en `docs/diseno/esfera/README.md`; `docs/02-UX.md` dice qué está vigente en §2, §10, §11, §12 y §16.
+- Hecho: paleta, Geist y Esfera; barra de cinco destinos; Inicio, Análisis, Cuentas, Plan, voz, comprobante, bienvenida, Tú y Ajustes; 17 pantallas de detalle y listas.
+- Pantallas nuevas: buscador, automatizaciones, «¿Qué pasa si…?», reporte, lo que recuerdo de ti, importar del banco y, en cada movimiento, nota, etiquetas, foto del ticket y reparto.
+- El permiso de la cámara ahora dice también para qué es la foto del ticket (`app.json`): cambia en la próxima build y hay que revisarlo en la ficha de las tiendas.
+- Probado con las pruebas de cada pantalla y con capturas en la galería web. **Falta:** verlo en teléfonos reales (cámara, selector de archivos y vibración), la corrida completa de pruebas, las rutas de Maestro y las capturas de tienda.
+- Commits locales sin subir hasta que termine la comprobación del otro hilo. Nada se publicó ni se desplegó.
+- Paridad: Web y API no aplican (solo pantallas); Android e iOS comparten el código, sin probar en teléfono.
