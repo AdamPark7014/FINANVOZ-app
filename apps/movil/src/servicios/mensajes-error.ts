@@ -34,6 +34,7 @@ const POR_CODIGO: ReadonlyMap<string, string> = new Map([
   ['evento_inexistente', MENSAJE_NO_EXISTE],
   ['monto_invalido', MENSAJE_MONTO_INVALIDO],
   ['correccion_no_soportada', MENSAJE_CORRECCION_NO_SOPORTADA],
+  ['reparto_no_cuadra', 'Las partes tienen que sumar lo que pagaste. Revisa los montos.'],
   ['meses_sin_tarjeta', MENSAJE_MESES_SIN_TARJETA],
   ['movimiento_compartido', MENSAJE_MOVIMIENTO_COMPARTIDO],
   [

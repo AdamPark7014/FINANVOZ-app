@@ -219,7 +219,7 @@ describe('centro de privacidad (RF-PRI-03, 02 §12)', () => {
     await waitFor(() => expect(compartirArchivo).toHaveBeenCalledTimes(1));
     const json = llamada(0);
     expect(json).toMatchObject({ nombre: 'finanvoz-datos.json', tipoMime: 'application/json' });
-    expect(JSON.parse(json.contenido)).toMatchObject({ formato: 'finanvoz-exportacion' });
+    expect(JSON.parse(json.contenido as string)).toMatchObject({ formato: 'finanvoz-exportacion' });
 
     await waitFor(() => expect(screen.getByTestId('privacidad-exportar-csv')).not.toBeDisabled());
     fireEvent.press(screen.getByTestId('privacidad-exportar-csv'));

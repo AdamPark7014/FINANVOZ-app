@@ -41,7 +41,7 @@ externo). Ningún estado sube sin evidencia escrita.
 - Ninguna llave de proveedor vive en la app. `allowBackup` está apagado y no se piden permisos de almacenamiento.
 - Dependencias: el aviso más grave de `pnpm audit --prod` está en herramientas de compilación de Expo, no en código que
   viaje en la app; las que sí viajan se revisan en la fase 1.
-- Falta: modelo de amenazas escrito y repaso contra OWASP MASVS / LLM (fase 1 y 11).
+- Modelo de amenazas: `13-SEGURIDAD.md`. Falta el repaso completo de OWASP MASVS y ASVS (fase 11).
 
 ### 1.4 No verificado
 
@@ -53,40 +53,41 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | § | Función | Estado | Evidencia o qué falta |
 |---|---|---|---|
 | 4 | Agente con herramientas de lectura | Probada | `packages/nlu/src/explicar`, `_shared/llm/*.test.ts` |
-| 4, 8 | Catálogo de herramientas de escritura (riesgo, confirmación, bitácora) | Pendiente | Fase 3 |
-| 4 | Memoria del agente que la persona ve y borra | Pendiente | Fase 3 |
+| 4, 8 | Catálogo de herramientas de escritura (riesgo, confirmación, bitácora) | Probada | `servicios/acciones.ts` |
+| 4 | Memoria del agente que la persona ve y borra | Probada; falta pantalla | `servicios/memoria.ts` |
 | 5 | Dictado parcial, nivel real, voz de respuesta | Probada | `apps/movil/src/voz`; sin validar en teléfono |
 | 5 | Interrumpir a Finanvoz al hablar; conversación continua | Pendiente | Fase 4 |
 | 6 | Registrar, corregir, deshacer, consultar por voz | Probada | `fixtures/nlu` |
-| 6 | «Aparta 5 mil para ahorrar», «cada que me paguen…» | En desarrollo | Fase 2 y 3 |
-| 6 | Abrir pantallas y filtrar por voz | Pendiente | Fase 3 |
+| 6 | «Aparta 5 mil para ahorrar», «cada que me paguen…» | Probada | `reglas/planear.ts`, `planear-voz.test.ts` |
+| 6 | Abrir pantallas y filtrar por voz | Probada | `nlu/src/abrir.ts`, `asistente/abrir.ts` |
 | 7 | Libro inmutable e independiente de la IA | Probada | `packages/datos` |
 | 9 | Movimientos, búsqueda, corrección, duplicados | Probada | `servicios/movimientos.ts`, E9 |
-| 9 | Un gasto en varias categorías, etiquetas, notas, adjuntos | Pendiente | Fase 7 |
+| 9 | Un gasto en varias categorías | Probada en Node, también por voz; falta la pantalla | `servicios/repartir.ts` |
+| 9 | Etiquetas, notas, adjuntos | Pendiente | Fase 7 |
 | 10 | Cuentas, efectivo, tarjetas, personas | Probada | `servicios/cuentas.ts` |
-| 10 | Patrimonio con bienes e inversiones | Pendiente | E21, fase 2 |
+| 10 | Patrimonio con bienes e inversiones | Probada; falta pantalla | `servicios/planeacion.ts` (E21) |
 | 10 | Varias monedas | Pendiente | Fase 7; requiere decisión de modelo (ADR) |
 | 11 | Dinero libre explicable | Probada | E4 |
-| 11 | Presupuestos por periodo | Pendiente | E19, fase 2 |
-| 11, 16 | Sobres y metas de ahorro (apartados virtuales) | En desarrollo | E18, fase 2 |
+| 11 | Presupuestos por periodo | Probada; falta pantalla | `servicios/presupuestos.ts` (E19) |
+| 11, 16 | Sobres y metas de ahorro (apartados virtuales) | Probada; falta pantalla | `servicios/apartados.ts` (E18) |
 | 12 | Probabilidad de llegar a la quincena | Probada | E8 |
-| 12 | Pronóstico de 7 a 365 días con tres escenarios | Pendiente | E20, fase 2 |
-| 12 | Cuánto tiempo podrías vivir sin ingresos | Pendiente | E21, fase 2 |
+| 12 | Pronóstico de 7 a 365 días con tres escenarios | Probada; falta pantalla | `servicios/planeacion.ts` (E20) |
+| 12 | Cuánto tiempo podrías vivir sin ingresos | Probada | `planear-voz.test.ts` (E21) |
 | 13 | Simular una compra | Probada | E8, `me-alcanza.ts` |
 | 13 | Simular ingreso, renta, crédito o gasto que cambia | Pendiente | Fase 8, sobre E20 |
 | 14 | Tarjetas, cortes, meses, pago para no generar intereses | Probada | E5, E6 |
-| 14 | Préstamos: amortización, avalancha y bola de nieve | Pendiente | E22, fase 2 |
+| 14 | Préstamos: amortización, avalancha y bola de nieve | Probada; falta pantalla | `servicios/planeacion.ts` (E22) |
 | 15 | Suscripciones y aumentos | Probada | E14 |
-| 17 | Calendario con saldo proyectado | Pendiente | Datos de E20; pantalla del hilo de diseño |
+| 17 | Calendario con saldo proyectado | Probada; falta pantalla | `calendario` (E20) |
 | 18 | Importar estados de cuenta en PDF y CFDI | Probada | `estados-cuenta.ts`, `packages/fiscal` |
 | 18 | CSV, Excel y foto de ticket | Pendiente | Fase 9 |
 | 19 | Observaciones con explicación | Probada | `observaciones.ts`; falta ampliarlas (fase 8) |
 | 24 | Respuestas con tarjetas dentro de la plática | Implementada | `asistente/tipos.ts`; faltan las de lo nuevo |
 | 26 | Bienvenida conversada | Probada | `onboarding.ts` |
-| 28, 29 | Reglas automáticas y niveles de permiso | Pendiente | E23, fase 2 y 9 |
-| 30 | Reportes PDF, CSV, Excel | Pendiente | Fase 7 |
+| 28, 29 | Reglas automáticas y niveles de permiso | En desarrollo | Reglas de ingreso probadas (E23); lo demás, fase 9 |
+| 30 | Reportes PDF, CSV, Excel | Probada en Node; falta el botón en pantalla y verla en un teléfono | `apps/movil/src/reportes`, `privacidad/exportar.ts` |
 | 31 | México: jerga, tandas, quincena | Probada | `fixtures/nlu`; aguinaldo en fase 8 |
-| 32 | Cifrado, aislamiento, idempotencia | Probada | Pruebas de seguridad por fila; modelo de amenazas en fase 1 |
+| 32 | Cifrado, aislamiento, idempotencia | Probada | Pruebas de seguridad por fila; modelo de amenazas en `13-SEGURIDAD.md` |
 | 33 | Proveedor de IA intercambiable | Probada | `_shared/nlu/proveedores.ts` |
 | 35 | Funciona sin conexión | Probada | `registrar-cola.test.ts` |
 | 36 | Accesibilidad AA completa | Pendiente | Fase 10, con el hilo de diseño |
@@ -99,8 +100,8 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 |---|---|---|
 | 0 | Auditoría, línea base, matriz, plan | Hecha con este documento |
 | 1 | Revisión automática en verde, modelo de amenazas, dependencias | En desarrollo |
-| 2 | E18 apartados, E19 presupuestos, E20 pronóstico, E21 patrimonio y autonomía, E22 deudas, E23 reglas | En desarrollo |
-| 3 | Frases nuevas (`06 §9.6`) hechas: 174/174 en el teléfono, 169/176 en la nube con Haiku 5.5. Faltan catálogo de herramientas, memoria visible y abrir pantallas por voz | En curso |
+| 2 | E18 apartados, E19 presupuestos, E20 pronóstico, E21 patrimonio y autonomía, E22 deudas, E23 reglas | Probada en motores y servicios; las pantallas son del hilo de diseño |
+| 3 | Frases nuevas (`06 §9.6`) hechas: 174/174 en el teléfono, 169/176 en la nube con Haiku 5.5. Abrir pantallas, catálogo de acciones y memoria, en servicios. Falta la pantalla de memoria | Probada |
 | 4 | Conversación y voz: interrumpir, turnos continuos, estados completos | Pendiente |
 | 5, 6, 12 | Diseño, pantallas y auditoría visual | Hilo de diseño |
 | 7 | Gasto en varias categorías, etiquetas, adjuntos, reportes, monedas | Pendiente |

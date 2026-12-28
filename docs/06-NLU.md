@@ -265,6 +265,15 @@ Detalle (M10): las herramientas son `hoy`, `gasto`, `mayores_gastos`, `comparar_
 
 **Corregir y anular:** el objetivo se busca en los últimos 30 días (texto contenido en descripción, comercio o categoría; monto y fecha si vienen; `ultimo` = el más reciente por `registrada_en`). Una coincidencia en las últimas 48 h → se aplica con "Deshacer"; varias → chips para elegir; ninguna → "No encontré ese movimiento".
 
+### 7.1 Catálogo de acciones (28-12-2026, `servicios/acciones.ts`)
+
+Cada intención y cada ajuste tiene una entrada con su riesgo (`lectura`, `virtual`, `registro`, `cambia_pasado`), si
+confirma (`nunca`, `segun_caso`, `siempre`) y si puede aplicarse sola al volver el internet. TypeScript no compila si
+falta una. `vigilar` revisa cada resultado: si algo que siempre confirma llegara ya escrito, falla y se revierte todo.
+Lo que el asistente aplica queda en `auditoria` (acción, hora, voz o texto; nunca la frase, montos ni nombres) y se lee
+con `listarAccionesAsistente`. Lo que la persona guarda desde una tarjeta de confirmación no se anota ahí: queda en el
+libro con su origen.
+
 ## 8. Evaluación
 
 Archivos: `fixtures/nlu/golden.jsonl` (176 casos), `fixtures/nlu/contexto.json`, `fixtures/nlu/esquema.json`. Los lectores por paso del onboarding tienen su propio golden (§13): `fixtures/nlu/golden-pasos.jsonl` y `fixtures/nlu/contexto-onboarding.json`.
@@ -617,8 +626,17 @@ frase completa: (abre | muéstrame | llévame a | quiero ver | …) + pantalla, 
 - **Movimientos con filtro:** «muéstrame mis gastos de comida de esta semana», «enséñame los movimientos de ayer». Las
   fechas y la categoría las lee la misma gramática de las consultas; si no se entienden, no se adivinan: `null`.
 - **Pregunta:** metas, presupuestos, patrimonio, deudas y pronóstico se contestan en la plática (§9.6).
+- **Reporte:** «hazme un reporte de septiembre en Excel»; sin periodo, el mes en curso; sin formato, PDF. Se arma en el
+  teléfono y se abre la hoja de compartir: la persona decide a dónde va.
 
 No forma parte de `Interpretacion`: no escribe ni viaja al proxy. La ruta la decide `asistente/abrir.ts`.
+
+### 9.8 Repartir un gasto entre categorías (28-12-2026, `packages/nlu/src/repartir.ts`)
+
+«De los 500 del súper, 200 fueron de limpieza», «divide ese gasto en 300 de súper y 200 de limpieza». Corre en el
+teléfono cuando el nivel 0 dio `null`. Busca el gasto más reciente de ese monto (o el último) en los 30 días; lo que no se
+menciona se queda en la categoría original; una categoría que no se reconoce se pregunta. Si las partes se pasan del total no cambia nada y lo dice. Se deshace.
+Dividir con personas sigue siendo «cuenta dividida» (§5).
 
 ## 10. Prompt del nivel nube (plantilla)
 
@@ -667,6 +685,9 @@ Candidatos iniciales: Claude Haiku 5.5 (`claude-haiku-5-5`), el modelo "Flash" v
 - Una corrección de cuenta agrega el alias dicho a `alias_cuenta`.
 - Una corrección de categoría crea o actualiza `regla_comercio` (con el comercio normalizado o la descripción normalizada).
 - Nada de esto sale del teléfono.
+
+La persona ve lo aprendido y lo borra (`servicios/memoria.ts`): cómo le dice a sus cuentas y en qué categoría pone cada
+comercio. `olvidar` borra uno y `olvidarTodo`, todos; lo registrado no cambia y el nombre de la cuenta nunca se borra.
 
 ## 13. Lectores por paso
 

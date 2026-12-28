@@ -662,3 +662,7 @@ export {
   type VistaPlanDeudas,
 } from './planeacion';
 export { textoReglasAplicadas } from './planear-voz';
+export { listarAccionesAsistente, type AccionHecha, type ClaveAccion } from './acciones';
+export { listarMemoria, olvidar, olvidarTodo, type Recuerdo } from './memoria';
+export { partesDelGasto, repartirGasto, type ParteCategoria, type ParteVista, type Reparto } from './repartir';
+export { repartirPorVoz } from './repartir-voz';

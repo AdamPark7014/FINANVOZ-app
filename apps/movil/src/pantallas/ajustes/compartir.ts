@@ -1,12 +1,15 @@
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
-type TipoMime = 'application/json' | 'text/csv';
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+type TipoMime = 'application/json' | 'text/csv' | 'application/pdf' | typeof XLSX;
 
 /** iOS decide qué apps ofrece en la hoja de compartir por el UTI (Android usa el tipo MIME). */
 export const UTI_POR_MIME: Record<TipoMime, string> = {
   'application/json': 'public.json',
   'text/csv': 'public.comma-separated-values-text',
+  'application/pdf': 'com.adobe.pdf',
+  [XLSX]: 'org.openxmlformats.spreadsheetml.sheet',
 };
 
 /**
@@ -16,7 +19,7 @@ export const UTI_POR_MIME: Record<TipoMime, string> = {
  */
 export async function compartirArchivo(opciones: {
   nombre: string;
-  contenido: string;
+  contenido: string | Uint8Array;
   tipoMime: TipoMime;
   titulo: string;
 }): Promise<void> {

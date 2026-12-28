@@ -37,6 +37,8 @@ export type Abrir =
       readonly que: 'gastos' | 'ingresos' | 'todo';
       readonly preguntas: readonly string[];
     }
+  /** Reporte de un periodo; sin `preguntas`, el mes en curso. */
+  | { readonly clase: 'reporte'; readonly preguntas: readonly string[] }
   /** Lo que se contesta en la plática: se interpreta como si se hubiera preguntado. */
   | { readonly clase: 'pregunta'; readonly frase: string };
 
@@ -105,8 +107,20 @@ const PREGUNTAS: Readonly<Record<string, string>> = {
 
 const LISTA = /^(gastos|compras|ingresos|movimientos)(?: (.+))?$/;
 
+const REPORTE =
+  /^(?:genera|generame|hazme|haz|dame|prepara|preparame|crea|creame|exporta|quiero|necesito|muestrame) (?:un |el |mi )?(?:reporte|informe)(?: (?:financiero|completo))?(?: (?:(?:de|con) )?(?:mis |los )?(?:gastos|movimientos|finanzas))?(?: (.+))?$/;
+
+/** «de octubre», «del mes pasado», «ayer»: las formas en que la gramática de consultas lee un periodo. */
+function formas(resto: string): string[] {
+  const sin = resto.replace(/^(?:de|del|en) /, '');
+  return [...new Set([`cuanto gaste ${resto}`, `cuanto gaste ${sin}`, `cuanto gaste en ${sin}`])];
+}
+
 export function leerAbrir(texto: string): Abrir | null {
-  const m = VERBO.exec(normalizar(texto).replace(CORTESIA, ''));
+  const frase = normalizar(texto).replace(CORTESIA, '');
+  const r = REPORTE.exec(frase.replace(/ en (?:pdf|excel)\b/, ''));
+  if (r) return { clase: 'reporte', preguntas: r[1] ? formas(r[1]) : [] };
+  const m = VERBO.exec(frase);
   if (!m?.[1]) return null;
   const cosa = m[1].replace(ARTICULO, '');
   if (Object.hasOwn(PANTALLAS, cosa)) return { clase: 'pantalla', pantalla: PANTALLAS[cosa] as PantallaVoz };
@@ -116,11 +130,6 @@ export function leerAbrir(texto: string): Abrir | null {
   const que = l[1] === 'ingresos' ? 'ingresos' : l[1] === 'movimientos' ? 'todo' : 'gastos';
   const resto = l[2];
   if (!resto) return { clase: 'movimientos', que, preguntas: [] };
-  // «de ayer» y «de comida» se dicen igual; el nivel 0 lee una de las dos formas.
-  const sin = resto.replace(/^(?:de|del|en) /, '');
-  return {
-    clase: 'movimientos',
-    que,
-    preguntas: [...new Set([`cuanto gaste ${resto}`, `cuanto gaste ${sin}`, `cuanto gaste en ${sin}`])],
-  };
+  // «de ayer» y «de comida» se dicen igual; el nivel 0 lee una de las formas.
+  return { clase: 'movimientos', que, preguntas: formas(resto) };
 }

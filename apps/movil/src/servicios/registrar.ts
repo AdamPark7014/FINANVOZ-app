@@ -40,6 +40,7 @@ import {
   type RespuestaConsulta,
 } from './consultas';
 import { funcionesPlan } from './plan';
+import { politicaDe, vigilar } from './acciones';
 import type { AplicacionRegla } from './apartados';
 import { aplicarPlan, esAjustePlan, type ResultadoPlan } from './planear-voz';
 import { configurarCicloPorVoz, type TarjetaEditada, type TarjetaPorAgregar } from './config-tarjetas';
@@ -396,8 +397,6 @@ const AUTOMATICOS = new Set<ResultadoTexto['resultado']>([
   'explicar',
 ]);
 
-/** La cola no las aplica sola: cambian lo ya registrado y la persona tiene que verlo, con Deshacer (`06 §7`). */
-const SOLO_CON_LA_PERSONA = new Set<Interpretacion['intencion']>(['anular', 'corregir']);
 /** Intenciones que tocan movimientos ya registrados (el nivel 0 las aplica solo si la cola está vacía). */
 const CAMBIAN_LO_REGISTRADO = new Set<Interpretacion['intencion']>([
   'anular',
@@ -1233,6 +1232,16 @@ function aplicarInterpretacion(
   cuentas: readonly CuentaResolutor[],
   frase: Frase,
 ): ResultadoTexto {
+  const aplicar = () => vigilar(ctx, i, resolverInterpretacion(ctx, i, cuentas, frase), frase.origen);
+  return politicaDe(i).riesgo === 'lectura' ? aplicar() : enTransaccion(ctx, aplicar);
+}
+
+function resolverInterpretacion(
+  ctx: Contexto,
+  i: Interpretacion,
+  cuentas: readonly CuentaResolutor[],
+  frase: Frase,
+): ResultadoTexto {
   switch (i.intencion) {
     case 'registrar':
       return (
@@ -1323,11 +1332,10 @@ function nivelCero(
   // Las consultas que todavía no tienen plantilla (las del negocio) siguen a la nube, como antes.
   if (i.intencion === 'consultar' && i.consulta.tipo !== 'explicar' && !tienePlantilla(i.consulta.tipo))
     return null;
-  const r =
-    i.intencion === 'registrar'
-      ? registrarInterpretado(ctx, i.movimientos, cuentas, frase)
-      : aplicarInterpretacion(ctx, i, cuentas, frase);
-  if (r) alInterpretar?.(i);
+  const r = aplicarInterpretacion(ctx, i, cuentas, frase);
+  // Un movimiento que el teléfono todavía no sabe registrar le toca a la nube.
+  if (r.resultado === 'no_soportado' && r.motivo === 'tipo_movimiento') return null;
+  alInterpretar?.(i);
   return r;
 }
 
@@ -1626,7 +1634,7 @@ export function procesarPorInterpretar(ctx: Contexto, nube: NivelNube | null): P
       try {
         final = enTransaccion(ctx, () => {
           if (!leerAjuste(ctx, clave, PorInterpretar)) return 'ya' as const; // otra corrida ya la aplicó
-          if (r.tipo === 'ok' && SOLO_CON_LA_PERSONA.has(r.interpretacion.intencion)) return marcarRevisar();
+          if (r.tipo === 'ok' && !politicaDe(r.interpretacion).enCola) return marcarRevisar();
           const res =
             r.tipo === 'ok'
               ? aplicarInterpretacion(ctx, r.interpretacion, cuentasResolutor(ctx), frase)

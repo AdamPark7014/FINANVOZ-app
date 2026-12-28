@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Centavos } from '@cartera/core';
 import type { Interpretacion, TurnoAnterior } from '@cartera/nlu';
 import { abrirDestino, destinoVoz, RESPUESTA_ABRIR } from '../../asistente/abrir';
+import { compartirReporte } from '../../reportes/compartir';
+import { obtenerReporte, textoReporte } from '../../reportes/datos';
 import { respuestaCharla } from '../../asistente/charla';
 import { chipsIntencion, unirPrefijo, type ChipIntencion } from '../../asistente/chips';
 import { useConfirmacionPorVoz } from '../../asistente/confirmacion-voz';
@@ -46,6 +48,7 @@ import {
   obtenerPlan,
   registrarTexto,
   registrarTextoLocal,
+  repartirPorVoz,
   revisarPorInterpretar,
   type ConsultaMeAlcanza,
   type FiltroMovimientos,
@@ -491,7 +494,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       };
       let local: ResultadoTexto | null;
       try {
-        local = registrarTextoLocal(ctx, limpio, origen, conversacion);
+        local = registrarTextoLocal(ctx, limpio, origen, conversacion) ?? repartirPorVoz(ctx, limpio, origen);
       } catch (e) {
         agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) });
         return;
@@ -500,6 +503,22 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       const destino = local === null ? destinoVoz(ctx, limpio) : null;
       if (destino?.clase === 'pregunta') {
         local = registrarTextoLocal(ctx, destino.frase, origen, conversacion);
+      } else if (destino?.clase === 'reporte') {
+        const reporte = obtenerReporte(ctx, destino);
+        const turno: Turno = {
+          id: nuevoId('texto'),
+          de: 'asistente',
+          clase: 'texto',
+          texto: textoReporte(reporte),
+        };
+        agregar(turno);
+        if (porVoz) void contestarEnVoz(turno);
+        if (reporte.movimientos.length > 0) {
+          compartirReporte(reporte, /\bexcel\b/i.test(limpio) ? 'xlsx' : 'pdf').catch((e: unknown) =>
+            agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) }),
+          );
+        }
+        return;
       } else if (destino) {
         const nav = navRef.current;
         const abierto = abrirDestino(destino, {

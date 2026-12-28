@@ -102,7 +102,8 @@ export function centavosADecimal(c: number): string {
 
 function celda(valor: string | number | null): string {
   if (valor === null) return '';
-  const s = String(valor);
+  // Un comercio que empieza con «=», «+», «-» o «@» se abriría como fórmula en Excel: se deja como texto.
+  const s = typeof valor === 'string' && /^[=+@\t\r]|^-(?![\d.]+$)/.test(valor) ? `'${valor}` : String(valor);
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

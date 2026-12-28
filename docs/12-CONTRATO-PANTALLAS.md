@@ -20,6 +20,10 @@ datos, error recuperable, sin conexión y «menos preciso» cuando faltan datos.
 | Patrimonio | `obtenerPatrimonio`; escribe con `agregarPartida`, `actualizarPartida`, `quitarPartida` | Lista (E21) | `tienes`, `debes`, `neto`, `autonomia` en días (total y solo lo esencial) | `porActualizar`, neto negativo, `autonomia.dias: null` = falta conocer tu gasto |
 | Deudas | `listarDeudas`; `planDeDeudas(ctx, pagoMensual)` | Lista (E22) | `estrategias.avalancha` y `estrategias.bola_de_nieve`: calendario, meses, intereses | `no_alcanza`; `sinTasa` = deudas cuya tasa hay que pedir |
 | Reglas | `listarReglas`; escribe con `crearReglaIngreso`, `cambiarEstadoRegla` | Lista (E23) | `frase`, `estado`, `ejecuciones` | nunca corrió, aplicó completa, aplicó parcial, sin fondos |
+| Lo que Finanvoz recuerda | `listarMemoria`; escribe con `olvidar`, `olvidarTodo` | Lista | `tipo` alias o categoría, `dicho`, `cuenta` o `categoria`, `usos` | nada aprendido; pedir confirmación antes de olvidar todo (no se deshace) |
+| Lo que hizo el asistente | `listarAccionesAsistente` | Lista | `accion`, `en`, `origen` voz o texto | sin acciones |
+| Un gasto en varias categorías | `partesDelGasto(ctx, id)`; escribe con `repartirGasto(ctx, id, partes)` | Lista | por parte: `categoria`, `nombre`, `monto` | `reparto_no_cuadra`: decir cuánto falta o sobra antes de guardar |
+| Reporte de un periodo | `obtenerReporte(ctx, { desde, hasta })` y `compartirReporte(r, 'pdf' \| 'xlsx')`, en `src/reportes` | Lista | `ingresos`, `gastos`, `resultado`, `anterior`, `categorias` con `cambio`, `movimientos` | sin movimientos; error al compartir |
 
 `ConceptoReservado.tipo` de `obtenerHoy` gana el valor `'apartado'`: en «Reservado» hay que distinguir lo apartado por
 gusto de los pagos por venir.

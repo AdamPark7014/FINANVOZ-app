@@ -17,6 +17,7 @@ App móvil de finanzas personales y de pequeños negocios de personas físicas p
 | Hitos M0–M16 y criterios de aceptación | `docs/09-ROADMAP.md` |
 | Perfil de negocio y contador | `docs/10-NEGOCIO.md` |
 | Plan maestro (auditoría, matriz, fases) y contrato de pantallas | `docs/11-PLAN-MAESTRO.md`, `docs/12-CONTRATO-PANTALLAS.md` |
+| Modelo de amenazas (app, servidor e IA) | `docs/13-SEGURIDAD.md` |
 | Progreso, decisiones y pendientes | `docs/ESTADO.md` |
 | Vectores, golden set, semillas, CFDI, respaldos | `fixtures/` (ver `fixtures/README.md`) |
 

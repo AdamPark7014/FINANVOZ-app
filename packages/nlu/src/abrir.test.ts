@@ -21,6 +21,18 @@ describe('abrir pantallas por voz (06 §9.7)', () => {
     expect(leerAbrir('muéstrame mis metas')).toEqual({ clase: 'pregunta', frase: '¿cómo van mis metas?' });
   });
 
+  it.each([
+    [
+      'genera un reporte de mis gastos de octubre',
+      ['cuanto gaste de octubre', 'cuanto gaste octubre', 'cuanto gaste en octubre'],
+    ],
+    ['hazme un reporte financiero', []],
+    [
+      'dame el informe del mes pasado',
+      ['cuanto gaste del mes pasado', 'cuanto gaste mes pasado', 'cuanto gaste en mes pasado'],
+    ],
+  ])('%s', (t, preguntas) => expect(leerAbrir(t)).toEqual({ clase: 'reporte', preguntas }));
+
   it('lo que no es una pantalla, o trae algo más, da null', () => {
     for (const t of [
       'abre',
