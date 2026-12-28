@@ -93,7 +93,9 @@ function altaDe(ctx: Contexto, fila: typeof cuenta.$inferSelect): PlainDate {
       .innerJoin(asiento, eq(asiento.transaccionId, tv.id))
       .where(and(eq(asiento.cuentaId, fila.id), eq(tv.tipo, 'saldo_inicial')))
       .orderBy(asc(tv.fecha))
-      .get()?.fecha ?? ctx.reloj.fechaDe(fila.creadaEn)
+      .get()?.fecha ??
+    ctx.reloj.fechaDe?.(fila.creadaEn) ??
+    ctx.reloj.hoy()
   );
 }
 
