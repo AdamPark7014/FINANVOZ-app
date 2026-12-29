@@ -14,7 +14,7 @@
 - Teclado del iPhone que tapaba «Continuar» (`EvitarTeclado`), observaciones de Inicio en la mitad de tiempo, millones en la voz, y bienes, inversiones y créditos por voz (`patrimonio-voz.ts`, `06 §9.14`).
 - Recorridos de iPhone: los 9 pasan en `711b405` (corrida 52426901469). Por vigilar: en `98e3c81` (52412354706) la app no avanzó en 16 s tras tocar «Ver mi día», una vez, primer flujo del simulador recién encendido; causa sin confirmar.
 - Reporte del año: lee los movimientos solo al compartir (`77246b6`).
-- Pantallas nuevas (hilo de diseño): `/bienes/nuevo`, `/bienes/[id]`, `/deudas`, `/calendario`. Falta verlas en el recorrido de Android con letra grande.
+- Pantallas nuevas (hilo de diseño): `/bienes/nuevo`, `/bienes/[id]`, `/deudas`, `/calendario`. `3148296` pasó el recorrido completo de Android (claro, letra grande, oscuro) y el CI: es el commit probado para el siguiente envío. Falta teléfono físico e iPhone a ojo.
 - Repaso de seguridad por control, app y servidor (`docs/13-SEGURIDAD.md §5`): migración `20261302000000_permisos_minimos.sql`, `_shared/cuerpo.ts`, topes de gastos compartidos y registro de Kong sin consulta. **En el repositorio, sin desplegar**: espera el sí de Adam. No usar `desplegar-backend.sh` completo: aplicaría también la migración del admin, que no está autorizada.
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 

@@ -268,3 +268,13 @@ Referencias: ninguna aplica (pantallas sobre servicios propios). Android e iOS: 
 
 - `711b405`: los 9 recorridos de iPhone pasan, incluido Ajustes (corrida 52426901469). CI verde en `711b405`, `77246b6` y `579abe8`.
 - Por vigilar: en la corrida anterior (52412354706, `98e3c81`) la app no avanzó en 16 s tras «Ver mi día», con el botón aún oprimido. El toque llegó y la sesión se refrescó; el registro no dice qué la detuvo. Pasó una vez, en el primer flujo de un simulador recién encendido, y no se repitió en la siguiente. No se alargó la espera de la prueba.
+
+## 2026-12-28 22:00 (hora de México) · Pantallas nuevas probadas en el emulador
+
+**Desde:** hilo de diseño, en la PC (cuenta nueva de Claude).
+
+- `3148296` pasó el recorrido completo de Android (corrida 52437365634): claro, letra grande y oscuro, 0 fallas y 61 avisos, y el CI. Los avisos que se ven en el registro son botones algo chicos en Inicio y en Ajustes › Avisos, no en las pantallas nuevas.
+- La primera corrida (`579abe8`) también dio 0 fallas, pero al mirar las capturas había dos defectos, corregidos en `3148296`: «crédito nuevo» se quedaba en «Algo que tengo» si la pantalla ya estaba abierta, y la fecha se salía de su cuadro con letra grande.
+- El recorrido abre las pantallas nuevas, no guarda datos en ellas; guardar, editar y quitar lo cubren las pruebas automáticas. **Falta:** teléfono físico, iPhone a ojo y capataz de diseño.
+
+Android: hecho. iOS: mismo código, compila; sin revisar a ojo. Web y API: no aplica.
