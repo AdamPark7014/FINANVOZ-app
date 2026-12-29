@@ -154,6 +154,8 @@ export interface Asistente {
   readonly alResultadoTarjeta: (id: string, r: ResultadoTexto) => void;
   readonly alListoTarjeta: (id: string, mensaje: string) => void;
   readonly resolver: (id: string) => void;
+  /** «No guardar» en una tarjeta «Entendí»: lo mismo que decir «cancela». */
+  readonly descartarTarjeta: (id: string) => void;
   readonly verDesglose: boolean;
   readonly setVerDesglose: (v: boolean | ((x: boolean) => boolean)) => void;
   readonly plus: ReturnType<typeof funcionesPlan>;
@@ -513,6 +515,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
   /** La persona no quiere guardar lo de la tarjeta: se retira y se dice. */
   const descartarTarjeta = useCallback(
     (id: string) => {
+      if (confirmacionRef.current?.id === id) cancelarConfirmacion.current();
       resolver(id);
       anteriorRef.current = null;
       terminarRevision();
@@ -1028,6 +1031,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     alResultadoTarjeta,
     alListoTarjeta,
     resolver,
+    descartarTarjeta,
     verDesglose,
     setVerDesglose,
     plus,

@@ -245,6 +245,18 @@ describe('Asistente · «Entendí» y R2 (criterio 2)', () => {
     p.cerrar();
   });
 
+  it('«No guardar» hace lo mismo que «cancela» y no toca lo ya guardado', async () => {
+    const { p, nav } = montar();
+    await escribir('coca 25 con la bbva');
+    await escribir('pagué la luz 6000 con la bbva');
+    fireEvent.press(screen.getByTestId('entendi-descartar'));
+    expect(screen.queryByTestId('entendi')).toBeNull();
+    expect(screen.getByText('Va, no lo guardé.')).toBeTruthy();
+    expect(nav.alAbrirR2).not.toHaveBeenCalled();
+    expect(movimientos(p.ctx).map((m) => m.monto)).toEqual([2_500]);
+    p.cerrar();
+  });
+
   it('lo que se dice mientras interpreta la frase anterior espera su turno y se registra', async () => {
     const p = conEscenario('e4-01');
     const f = nubeFalsa({

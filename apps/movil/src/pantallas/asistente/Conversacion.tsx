@@ -130,6 +130,7 @@ export function Conversacion({
   alResultadoTarjeta,
   alListoTarjeta,
   alCancelarTarjeta,
+  alDescartarEntendi,
   virtualizada = true,
   esNuevo,
   alEscribir,
@@ -157,6 +158,8 @@ export function Conversacion({
   alResultadoTarjeta: (id: string, r: ResultadoTexto) => void;
   alListoTarjeta: (id: string, mensaje: string) => void;
   alCancelarTarjeta: (id: string) => void;
+  /** «No guardar» en una tarjeta «Entendí». */
+  alDescartarEntendi?: (id: string) => void;
 }) {
   const lista = useRef<FlatList<TurnoConversacion>>(null);
   const seguir = useSeguirAlFinal(lista);
@@ -183,7 +186,13 @@ export function Conversacion({
       case 'registro':
         return <TurnoRegistro turno={t} testID={testID} ultimo={testID === 'aviso'} />;
       case 'entendi':
-        return <TurnoEntendi turno={t} testID={testID} />;
+        return (
+          <TurnoEntendi
+            turno={t}
+            testID={testID}
+            {...(alDescartarEntendi ? { alDescartar: () => alDescartarEntendi(t.id) } : {})}
+          />
+        );
       case 'pregunta':
         return (
           <TurnoPregunta

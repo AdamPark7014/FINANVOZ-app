@@ -12,21 +12,25 @@ import { Texto } from './Texto';
 
 /**
  * R1 «Entendí» (`docs/diseno/mockups-asistente.html` §2): cifra, filas tocables, efecto en tu día, «Sí» y
- * «Cambiar». Mientras se guarda, el botón muestra carga y no se puede tocar dos veces; si la acción falla, el error
+ * «Cambiar»; en el asistente también «No guardar». Mientras se guarda, el botón muestra carga y no se puede tocar dos veces; si la acción falla, el error
  * se queda en la tarjeta y se puede reintentar.
  *
  * testIDs: `entendi`, `entendi-monto`, `entendi-fila-<clave>`, `entendi-opcion-<clave>-<valor>`, `entendi-efecto`,
- * `entendi-confirmar`, `entendi-motivo` (por qué «Sí» está inactivo), `entendi-cambiar`, `entendi-error`.
+ * `entendi-confirmar`, `entendi-motivo` (por qué «Sí» está inactivo), `entendi-cambiar`,
+ * `entendi-descartar`, `entendi-error`.
  */
 export function TarjetaEntendi({
   propuesta,
   testID = 'entendi',
   mensajeError = 'No pude guardarlo. Intenta otra vez.',
+  alDescartar,
 }: {
   propuesta: PropuestaEntendi;
   testID?: string;
   /** Texto si `confirmar` lanza (quien conoce el error puede pasar uno más claro). */
   mensajeError?: string;
+  /** «No guardar»: retira la tarjeta sin guardar nada. Sin esto no hay botón (el onboarding no lo lleva). */
+  alDescartar?: () => void;
 }) {
   const { c } = useTema();
   const [guardando, setGuardando] = useState(false);
@@ -104,14 +108,30 @@ export function TarjetaEntendi({
           {propuesta.confirmar.motivoDeshabilitado}
         </Texto>
       ) : null}
-      {propuesta.cambiar ? (
-        <Boton
-          etiqueta={propuesta.cambiar.etiqueta}
-          variante="texto"
-          alPresionar={() => void propuesta.cambiar?.accion()}
-          deshabilitado={guardando}
-          testID={`${testID}-cambiar`}
-        />
+      {propuesta.cambiar || alDescartar ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s }}>
+          {propuesta.cambiar ? (
+            <Boton
+              etiqueta={propuesta.cambiar.etiqueta}
+              variante="texto"
+              alPresionar={() => void propuesta.cambiar?.accion()}
+              deshabilitado={guardando}
+              style={{ flexGrow: 1 }}
+              testID={`${testID}-cambiar`}
+            />
+          ) : null}
+          {alDescartar ? (
+            <Boton
+              etiqueta="No guardar"
+              variante="texto"
+              alPresionar={alDescartar}
+              deshabilitado={guardando}
+              pista="Quita esta tarjeta sin guardar nada"
+              style={{ flexGrow: 1 }}
+              testID={`${testID}-descartar`}
+            />
+          ) : null}
+        </View>
       ) : null}
       {propuesta.pista ? (
         <Texto variante="pequeno" tono="secundario" style={{ textAlign: 'center' }}>

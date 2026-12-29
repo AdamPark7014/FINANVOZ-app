@@ -145,6 +145,7 @@ function Cuerpo({
       {...(alAbrirArqueo ? { alAbrirArqueo: () => alAbrirArqueo() } : {})}
       alResultadoTarjeta={a.alResultadoTarjeta}
       alListoTarjeta={a.alListoTarjeta}
+      alDescartarEntendi={a.descartarTarjeta}
       alCancelarTarjeta={a.resolver}
     />
   );

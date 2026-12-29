@@ -43,6 +43,16 @@ describe('TarjetaEntendi', () => {
     expect(auditar(screen.toJSON() as never)).toEqual([]);
   });
 
+  it('«No guardar» solo aparece si quien la usa sabe retirarla', () => {
+    const alDescartar = jest.fn();
+    const { rerender } = render(<TarjetaEntendi propuesta={propuesta()} />);
+    expect(screen.queryByTestId('entendi-descartar')).toBeNull();
+    rerender(<TarjetaEntendi propuesta={propuesta()} alDescartar={alDescartar} />);
+    fireEvent.press(screen.getByTestId('entendi-descartar'));
+    expect(alDescartar).toHaveBeenCalledTimes(1);
+    expect(auditar(screen.toJSON() as never)).toEqual([]);
+  });
+
   it('con `confirmar.deshabilitado` el botón se ve y se anuncia inactivo, dice por qué y no guarda', async () => {
     const accion = jest.fn();
     render(
