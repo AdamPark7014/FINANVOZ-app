@@ -274,7 +274,7 @@ function hoyPuedes(ctx: Contexto): RespuestaConsulta {
     case 'libre_negativo':
       return {
         ...base,
-        texto: `Hoy: $0. Te faltan ${pesos(v.faltante)} para cubrir ${queAparto(v.desglose, v.colchon, tu)}.`,
+        texto: `Hoy: $0. Te faltan ${pesos(v.faltante)} para cubrir ${queAparto(v, tu)}.`,
       };
     case 'normal': {
       const cifra = `Hoy puedes gastar $${miles(v.hoyPuedesPesos)}`;
@@ -325,7 +325,7 @@ function desgloseHoy(ctx: Contexto): RespuestaConsulta {
   ];
   const tu = v.proximoIngreso ? `antes de tu ${v.proximoIngreso.concepto}` : '';
   const aparto = [
-    ...(v.reservado > 0 ? [`${pesos(v.reservado)} para ${queAparto(v.desglose, 0, tu)}`] : []),
+    ...(v.reservado > 0 ? [`${pesos(v.reservado)} para ${queAparto({ ...v, colchon: 0 }, tu)}`] : []),
     ...(v.colchon > 0 ? [`${pesos(v.colchon)} de colchón`] : []),
   ];
   const tienes = `Tienes ${pesos(v.liquidez)}.`;

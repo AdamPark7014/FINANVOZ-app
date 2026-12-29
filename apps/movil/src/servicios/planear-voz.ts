@@ -323,7 +323,7 @@ export function responderPlan(ctx: Contexto, c: Consulta & { tipo: ConsultaPlan 
       return respuesta(
         c.tipo,
         v.libre < 0
-          ? `Te faltan ${pesos(v.faltante)} para cubrir ${queAparto(v.desglose, v.colchon, `antes de tu ${v.proximoIngreso.concepto}`)}.`
+          ? `Te faltan ${pesos(v.faltante)} para cubrir ${queAparto(v, `antes de tu ${v.proximoIngreso.concepto}`)}.`
           : `Hasta ${tu}, puedes gastar ${pesos(v.libre)}. Ya descontado lo que tienes que pagar y tu colchón.`,
       );
     }

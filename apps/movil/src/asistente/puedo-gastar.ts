@@ -150,12 +150,7 @@ export function turnoPuedoGastar(
   const hoyAntes = vista.estado === 'libre_negativo' ? 0 : vista.hoyPuedesCentavos;
   const antes = formatearCentavos(hoyAntes, 'pesos');
   const despues = simularCompraHoy(vista, consulta.precio);
-  const cubre = queAparto(
-    vista.desglose,
-    vista.colchon,
-    limiteDeLoQueViene(vista.proximoIngreso?.etiqueta),
-    'la compra',
-  );
+  const cubre = queAparto(vista, limiteDeLoQueViene(vista.proximoIngreso?.etiqueta), 'la compra');
   // Lo que pinta la tarjeta de B3: todo de E4 (`core`) con y sin la compra; aquí no se calcula nada nuevo.
   const puedoGastar: DatosPuedoGastar = {
     precio: consulta.precio,

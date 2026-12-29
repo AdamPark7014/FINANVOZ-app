@@ -202,7 +202,7 @@ export function HeroeEsfera({
   const secundario = negativo
     ? textoFaltanteHoy(
         formatearCentavos(vista.faltante),
-        queAparto(vista.desglose, vista.colchon, limiteDeLoQueViene(vista.proximoIngreso?.etiqueta)),
+        queAparto(vista, limiteDeLoQueViene(vista.proximoIngreso?.etiqueta)),
       )
     : (textoLibreHasta(vista, formatearCentavos(vista.libre, 'pesos')) ?? vista.mensaje);
   const fechaHoy = esfera.dias[esfera.indiceHoy];

@@ -427,3 +427,13 @@ Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: 
 - Pruebas: servicios 613, pantallas de Inicio, plática, Plan y Calendario, tipos y lint. **Falta verlo** en Android y iPhone.
 
 Referencias: ninguna aplica (textos sobre cálculo propio). Android e iOS: mismo código. API y web: no aplica.
+
+## 2026-12-29 18:20 UTC · «Te faltan…» con meses sin intereses
+
+**Desde:** hilo de rediseño, en la PC (claude-code).
+
+- Al ver iPhone sobre `e30aa55`: una tarjeta con $8,000 más $3,000 a meses decía «toda la deuda de tus tarjetas», y E4 no aparta los meses que vencen después. Ahora dice «lo que debes en tus tarjetas sin contar meses» (`VistaHoy.mesesAparte`). El cálculo no cambia.
+- Resultados: `3856d2d`, Android 0 fallas (52530592963) y 9 de 9 en iPhone (52532802550, segundo intento). `e30aa55`, Android 0 fallas (52552289834) y 8 de 9 en iPhone (52560643450): el 03, primero en correr, esperó de más el paso 2 con el simulador recién encendido; la captura de la falla ya muestra el paso. Se parece a la pausa de `98e3c81`: seguir vigilando.
+- `104d797`: la prueba de la frase de Plan corría en vitest y tumbó el CI de `e30aa55`; las pruebas que cargan pantallas van en `.test.tsx`.
+
+Referencias: ninguna aplica. Android e iOS: mismo código. API y web: no aplica.

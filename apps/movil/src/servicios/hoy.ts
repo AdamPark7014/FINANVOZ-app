@@ -177,6 +177,8 @@ export interface VistaHoy {
   readonly libre: Centavos;
   readonly faltante: Centavos;
   readonly desglose: DesgloseReservado;
+  /** Hay meses sin intereses que vencen después del horizonte: E4 no los aparta y la frase no puede decir «toda la deuda». */
+  readonly mesesAparte: boolean;
   readonly reservadoDetalle: readonly ConceptoReservado[];
   /** Máximo dos visibles (`02 §4.1`). */
   readonly tarjetasAccion: readonly TarjetaAccion[];
@@ -264,16 +266,28 @@ export function obtenerHoy(ctx: Contexto): VistaHoy {
     })),
   ];
 
-  return armarVistaHoy(ctx, { hoy, ingreso, variable, h, pendientes, l, colchon, r, reservadoDetalle });
+  return armarVistaHoy(ctx, {
+    hoy,
+    ingreso,
+    variable,
+    h,
+    pendientes,
+    l,
+    colchon,
+    r,
+    reservadoDetalle,
+    mesesAparte: cuotas.some((c) => c.limite >= finEf),
+  });
 }
 
 function armarVistaHoy(
   ctx: Contexto,
   d: Pick<CalculoLibre, 'hoy' | 'ingreso' | 'variable' | 'h' | 'pendientes' | 'l' | 'colchon' | 'r'> & {
     reservadoDetalle: ConceptoReservado[];
+    mesesAparte: boolean;
   },
 ): VistaHoy {
-  const { hoy, ingreso, variable, h, pendientes, l, colchon, r, reservadoDetalle } = d;
+  const { hoy, ingreso, variable, h, pendientes, l, colchon, r, reservadoDetalle, mesesAparte } = d;
 
   const estado: EstadoHoy = !ingreso && !variable ? 'sin_ingreso' : r.libre < 0 ? 'libre_negativo' : h.estado;
   const concepto = ingreso?.concepto ?? 'quincena';
@@ -310,6 +324,7 @@ function armarVistaHoy(
     libre: r.libre,
     faltante: r.faltante,
     desglose: r.desglose,
+    mesesAparte,
     reservadoDetalle,
     tarjetasAccion: tarjetasDeAccion(ctx, hoy, pendientes, ingreso?.id ?? null).slice(0, 2),
     avisos: avisosPendientes(ctx),
