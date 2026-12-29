@@ -282,7 +282,7 @@ describe('CampoMonto · dictar la cifra', () => {
     );
     const alCambiar = jest.fn();
     render(
-      <ContextoDictadoCampos.Provider value={{ BotonDictar, interpretarMonto }}>
+      <ContextoDictadoCampos.Provider value={{ BotonDictar, interpretarMonto, disponible: () => true }}>
         <CampoMonto etiqueta="Deuda" alCambiar={alCambiar} admiteCero testID="monto" />
       </ContextoDictadoCampos.Provider>,
     );

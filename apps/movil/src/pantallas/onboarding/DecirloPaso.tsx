@@ -1,5 +1,5 @@
 import { interpretarPaso, type ContextoPaso, type LecturaPaso, type Paso } from '@cartera/nlu';
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { Linking, View, type ViewStyle } from 'react-native';
 import { leerConfirmacion, useConfirmacionPorVoz } from '../../asistente/confirmacion-voz';
 import {
@@ -82,6 +82,10 @@ export function DecirloPaso(props: PropsDecirlo): ReactElement | null;
 /** Forma corta: lo leído llena los campos con `alEntender` y la persona revisa (sin «Entendí»). */
 export function DecirloPaso<T>(props: PropsDecirloCampos<T>): ReactElement | null;
 export function DecirloPaso<T>(props: PropsDecirlo | PropsDecirloCampos<T>): ReactElement | null {
+  const dictado = useDictadoCampos();
+  // Se pregunta una vez al abrir el paso: sin dictado, la tarjeta invitaría a hablar sin micrófono que tocar.
+  const hayDictado = useMemo(() => dictado?.disponible() ?? false, [dictado]);
+  if (!hayDictado) return null;
   return 'interpretar' in props ? <DecirloCampos {...props} /> : <DecirloConEntendi {...props} />;
 }
 

@@ -49,8 +49,12 @@ export function ProveedorDictado({
     [motor],
   );
   const campos = useMemo<DictadoCampos>(
-    () => ({ BotonDictar: BotonDictarCampo, interpretarMonto: leerMonto }),
-    [leerMonto],
+    () => ({
+      BotonDictar: BotonDictarCampo,
+      interpretarMonto: leerMonto,
+      disponible: () => motor.disponible(),
+    }),
+    [leerMonto, motor],
   );
   return (
     <ContextoDictado.Provider value={dictador}>

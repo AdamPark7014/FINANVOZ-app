@@ -46,6 +46,8 @@ export type LectorMontoDictado = (texto: string, o: { admiteCero: boolean }) => 
 export interface DictadoCampos {
   BotonDictar: ComponentType<PropsBotonDictarCampo>;
   interpretarMonto: LectorMontoDictado;
+  /** Si el teléfono puede dictar ahora. `BotonDictar` ya se esconde solo; esto es para lo que lo rodea («Dímelo»). */
+  disponible: () => boolean;
 }
 
 export const ContextoDictadoCampos = createContext<DictadoCampos | null>(null);

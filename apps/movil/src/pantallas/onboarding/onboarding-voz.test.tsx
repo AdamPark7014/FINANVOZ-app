@@ -96,6 +96,20 @@ async function tocar(testID: string) {
 
 const valor = (testID: string) => screen.getByTestId(testID).props.value as string;
 
+describe('teléfono sin dictado', () => {
+  it.each([
+    ['/onboarding/cuentas', 'onb-cuentas-decir'],
+    ['/onboarding/colchon', 'onb-colchon-decir'],
+  ])('%s no invita a hablar: sin micrófono no hay tarjeta «Dímelo»', (url, id) => {
+    abrir(url);
+    expect(screen.getByTestId(id)).toBeTruthy();
+    screen.unmount();
+    f = crearMotorFalso({ disponible: false });
+    abrir(url);
+    expect(screen.queryByTestId(id)).toBeNull();
+  });
+});
+
 describe('O3 · ingreso dicho', () => {
   const D = 'onb-ingreso-decir';
 
