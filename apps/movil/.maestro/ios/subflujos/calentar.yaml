@@ -1,0 +1,8 @@
+# Calentar el simulador recién encendido: recorre la app una vez antes de las pruebas. No bloquea ni cuenta como prueba.
+# En la corrida 52573072510 la primera imagen que se decodificó hizo que iOS cargara sus lectores de formatos, y cada
+# carga esperó al proceso que observa la app: la pantalla quedó detenida más de 15 s. Los 9 recorridos comprueban
+# después lo mismo, con los mismos topes.
+appId: com.finanvoz.app
+name: iOS · Calentar el simulador
+---
+- runFlow: onboarding-rapido.yaml

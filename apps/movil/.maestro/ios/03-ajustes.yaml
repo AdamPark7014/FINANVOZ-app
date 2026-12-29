@@ -221,13 +221,20 @@ tags:
     optional: true
 # Desde Ajustes de iOS el enlace saca el aviso del sistema «¿Abrir en Finanvoz?». Si se queda abierto tapa la app en
 # los flujos que siguen aunque la relancen (corrida 40427630360: los 8 restantes fallaron en onb-bienvenida).
-- runFlow:
-    when:
+# En 52589040914 el toque llegó mientras el aviso entraba y no hizo nada: se espera a que quede quieto y se insiste.
+- waitForAnimationToEnd:
+    timeout: 3000
+- repeat:
+    times: 4
+    while:
       visible:
         text: '(Abrir|Open)'
     commands:
       - tapOn:
           text: '(Abrir|Open)'
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
 - extendedWaitUntil:
     visible:
       id: privacidad

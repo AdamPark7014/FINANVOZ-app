@@ -48,7 +48,7 @@ jobs:
     name: Maestro en simulador de iPhone
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: macos-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     env:
       APP_ID: com.finanvoz.app
       MAESTRO_VERSION: '2.11.0'
@@ -162,6 +162,17 @@ jobs:
           # launchApp (permissions) o se aceptan en el aviso del sistema dentro del flujo.
           xcrun simctl privacy "$UDID" grant microphone "$APP_ID"
           mkdir -p "$SALIDA"
+
+      - name: Calentar el simulador (no bloquea)
+        # El primer arranque carga bibliotecas del sistema y puede detener la app varios segundos (subflujos/calentar.yaml).
+        # Los flujos de abajo no cambian: mismas comprobaciones y mismos topes.
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          maestro --device "$UDID" test \
+            --test-output-dir "$SALIDA/calentar" --debug-output "$SALIDA/calentar-log" \
+            "$FLUJOS/ios/subflujos/calentar.yaml" 2>&1 | tee "$SALIDA/maestro-calentar.log"
 
       - name: Flujos de iPhone (bloquean)
         env:
