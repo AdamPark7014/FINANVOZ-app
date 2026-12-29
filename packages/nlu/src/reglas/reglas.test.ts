@@ -28,6 +28,25 @@ const ajuste = (texto: string) => {
 /** Sin negocio activo: el mismo contexto sin el espacio ni los clientes. */
 const sinNegocio = { ...contexto, espacios: ['personal' as const], clientes: [] };
 
+describe('pagar la tarjeta nunca es un gasto', () => {
+  it.each([
+    'pagué toda la Nu, fueron 1,850',
+    'pagué completa la Nu, fueron 1,850',
+    'pagué todo lo de la Nu, 1,850',
+    'pagué la mitad de la Nu, 1,850',
+    'liquidé la Nu con 1,850',
+  ])('%s', (texto) => {
+    expect(movimientos(texto)).toMatchObject([
+      { tipo: 'pago_tarjeta', monto: 185_000, destino: { tipo: 'credito', alias: 'nu' } },
+    ]);
+  });
+
+  it('si no se entiende completa, no se guarda como gasto; comprar con la tarjeta sí lo es', () => {
+    expect(reglas('pagué un poco de la Nu, 500')).toBeNull();
+    expect(gasto('pagué 300 de la cena con la Nu')).toMatchObject({ tipo: 'gasto', monto: 30_000 });
+  });
+});
+
 describe('CA-M1-05 · golden set con reglas: true', () => {
   for (const caso of golden.filter((c) => c.reglas === true)) {
     it(caso.id, () => {
@@ -817,11 +836,14 @@ describe('nivel 0 · préstamos, tandas, meses y cuentas divididas', () => {
     // «mamá» es el contacto con alias «jefa»: también es familia.
     expect(gasto('le deposité 500 a mamá')).toMatchObject({ categoria: 'apoyo_familiar' });
     expect(gasto('le di 300 a mi esposa')).not.toHaveProperty('categoria');
+    // Con «lo que le debía» no es un gasto: es pagarle el préstamo.
+    expect(movimientos('le di 500 a Juan de lo que le debía')).toMatchObject([
+      { tipo: 'pago_prestamo', monto: 50000 },
+    ]);
     for (const texto of [
       'le di 500 a doña Mari',
       'le di 500 a la Nu',
       'le di 500 a la tanda',
-      'le di 500 a Juan de lo que le debía',
       'le di 500 a Juan para la renta',
       'le deposité 500 a BBVA',
       'tomé prestados 500',
@@ -957,7 +979,9 @@ describe('nivel 0 · arqueo', () => {
       efectivo_real: 120000,
       aproximado: true,
     });
-    expect(reglas('traigo 340 en la bolsa')).toBeNull();
+    expect(reglas('traigo 340 en la bolsa')).toEqual({ intencion: 'arqueo', efectivo_real: 34000 });
+    // Pueden ser acciones: no se toma como efectivo.
+    expect(reglas('tengo 5 mil en la bolsa')).toBeNull();
   });
 });
 

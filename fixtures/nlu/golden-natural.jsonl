@@ -136,3 +136,94 @@
 {"id": "NT136", "texto": "debo un millón 200 mil de la hipoteca al 10.5%", "esperado": {"lector": "patrimonio", "accion": "guardar", "cosa": {"clase": "deuda", "tipo": "hipoteca", "nombre": "Hipoteca"}, "monto": 120000000, "tasaAnualBp": 1050}, "grupo": "ajuste"}
 {"id": "NT137", "texto": "todavía debo 80 mil del carro y pago 3,500 al mes", "esperado": {"lector": "patrimonio", "accion": "guardar", "cosa": {"clase": "deuda", "tipo": "credito_auto", "nombre": "Crédito del coche"}, "monto": 8000000, "pagoMensual": 350000}, "grupo": "ajuste"}
 {"id": "NT138", "texto": "ya terminé de pagar el coche", "esperado": {"lector": "patrimonio", "accion": "quitar", "cosa": {"clase": "deuda", "tipo": "credito_auto", "nombre": "Crédito del coche"}}, "grupo": "ajuste"}
+{"id": "NT139", "texto": "me eché unos tacos de 90", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 9000, "fecha": "2026-10-11", "categoria": "comida_fuera"}]}, "grupo": "ajuste"}
+{"id": "NT140", "texto": "me salió en 180 el corte de pelo", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 18000, "fecha": "2026-10-11", "categoria": "cuidado_personal"}]}, "grupo": "ajuste"}
+{"id": "NT141", "texto": "el uber me salió en 95", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 9500, "fecha": "2026-10-11", "categoria": "transporte"}]}, "grupo": "ajuste"}
+{"id": "NT142", "texto": "la comida me costó 160", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 16000, "fecha": "2026-10-11", "categoria": "comida_fuera"}]}, "grupo": "ajuste"}
+{"id": "NT143", "texto": "se me fueron como 300 pesos en el súper con la Nu", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 30000, "fecha": "2026-10-11", "categoria": "super", "origen": {"tipo": "credito", "alias": "nu"}}]}, "grupo": "ajuste"}
+{"id": "NT144", "texto": "dejé 50 de propina", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 5000, "fecha": "2026-10-11"}]}, "grupo": "ajuste"}
+{"id": "NT145", "texto": "invité las chelas, fueron 420", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 42000, "fecha": "2026-10-11"}]}, "grupo": "ajuste"}
+{"id": "NT146", "texto": "me compré unos tenis en 1,300 con la Nu", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 130000, "fecha": "2026-10-11", "categoria": "ropa", "origen": {"tipo": "credito", "alias": "nu"}}]}, "grupo": "ajuste"}
+{"id": "NT147", "texto": "le puse 200 de saldo al celular", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 20000, "fecha": "2026-10-11", "categoria": "servicios"}]}, "grupo": "ajuste"}
+{"id": "NT148", "texto": "recargué 100 pesos al celular", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 10000, "fecha": "2026-10-11", "categoria": "servicios"}]}, "grupo": "ajuste"}
+{"id": "NT149", "texto": "pagué la luz, salió en 480", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 48000, "fecha": "2026-10-11", "categoria": "servicios"}]}, "grupo": "ajuste"}
+{"id": "NT150", "texto": "ya pagué el internet, 399", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 39900, "fecha": "2026-10-11", "categoria": "servicios"}]}, "grupo": "ajuste"}
+{"id": "NT151", "texto": "me gasté 60 en el puesto de la esquina", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 6000, "fecha": "2026-10-11"}]}, "grupo": "ajuste"}
+{"id": "NT152", "texto": "ayer fui al doctor y me cobró 600", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 60000, "fecha": "2026-10-10", "categoria": "salud"}]}, "grupo": "ajuste"}
+{"id": "NT153", "texto": "el viernes salimos a cenar y pagué 850 con la oro", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 85000, "fecha": "2026-10-09", "categoria": "comida_fuera", "origen": {"tipo": "credito", "alias": "oro"}}]}, "grupo": "ajuste"}
+{"id": "NT154", "texto": "compré croquetas para el perro, 540", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 54000, "fecha": "2026-10-11", "categoria": "mascotas"}]}, "grupo": "ajuste"}
+{"id": "NT155", "texto": "gasté 35 en las tortillas", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 3500, "fecha": "2026-10-11", "categoria": "super"}]}, "grupo": "ajuste"}
+{"id": "NT156", "texto": "me tomé un café de 65", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 6500, "fecha": "2026-10-11", "categoria": "antojos"}]}, "grupo": "ajuste"}
+{"id": "NT157", "texto": "pedí una pizza de 230", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 23000, "fecha": "2026-10-11", "categoria": "comida_fuera"}]}, "grupo": "ajuste"}
+{"id": "NT158", "texto": "hoy se me fueron 70 en pasajes", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 7000, "fecha": "2026-10-11", "categoria": "transporte"}]}, "grupo": "ajuste"}
+{"id": "NT159", "texto": "la gasolina fueron 700 con la oro", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 70000, "fecha": "2026-10-11", "categoria": "gasolina", "origen": {"tipo": "credito", "alias": "oro"}}]}, "grupo": "ajuste"}
+{"id": "NT160", "texto": "pagué 1,200 del seguro del coche", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 120000, "fecha": "2026-10-11"}]}, "grupo": "ajuste"}
+{"id": "NT161", "texto": "le compré un regalo a mi novia de 800", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 80000, "fecha": "2026-10-11", "categoria": "regalos"}]}, "grupo": "ajuste"}
+{"id": "NT162", "texto": "di 200 para la cooperación", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "gasto", "monto": 20000, "fecha": "2026-10-11"}]}, "grupo": "ajuste"}
+{"id": "NT163", "texto": "ya cayó la nómina, 8,200", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "ingreso", "monto": 820000, "fecha": "2026-10-11", "categoria": "sueldo"}]}, "grupo": "ajuste"}
+{"id": "NT164", "texto": "mi papá me mandó 500", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "ingreso", "monto": 50000, "fecha": "2026-10-11", "categoria": "regalo_recibido"}]}, "grupo": "ajuste"}
+{"id": "NT165", "texto": "vendí mi bici en 2 mil", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "ingreso", "monto": 200000, "fecha": "2026-10-11", "categoria": "ventas"}]}, "grupo": "ajuste"}
+{"id": "NT166", "texto": "me pasaron 700 por la chamba del sábado", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "ingreso", "monto": 70000, "fecha": "2026-10-11", "categoria": "honorarios"}]}, "grupo": "ajuste"}
+{"id": "NT167", "texto": "retiré 500", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "retiro_efectivo", "monto": 50000, "fecha": "2026-10-11", "destino": {"tipo": "efectivo"}}]}, "grupo": "ajuste"}
+{"id": "NT168", "texto": "saqué mil pesos del banco", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "retiro_efectivo", "monto": 100000, "fecha": "2026-10-11", "destino": {"tipo": "efectivo"}}]}, "grupo": "ajuste"}
+{"id": "NT169", "texto": "pagué toda la Nu, fueron 1,850", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "pago_tarjeta", "monto": 185000, "fecha": "2026-10-11", "destino": {"tipo": "credito", "alias": "nu"}}]}, "grupo": "ajuste"}
+{"id": "NT170", "texto": "le pasé 400 a Juan que le debía", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "pago_prestamo", "monto": 40000, "fecha": "2026-10-11", "contraparte": "juan"}]}, "grupo": "ajuste"}
+{"id": "NT171", "texto": "Juan me prestó 600", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "prestamo_recibido", "monto": 60000, "fecha": "2026-10-11", "contraparte": "juan"}]}, "grupo": "ajuste"}
+{"id": "NT172", "texto": "Caro me regresó 200", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "cobro_prestamo", "monto": 20000, "fecha": "2026-10-11", "contraparte": "caro"}]}, "grupo": "ajuste"}
+{"id": "NT173", "texto": "saqué una pantalla de 8 mil a 12 meses sin intereses con la Nu", "esperado": {"intencion": "registrar", "movimientos": [{"tipo": "compra_msi", "monto": 800000, "fecha": "2026-10-11", "categoria": "tecnologia", "origen": {"tipo": "credito", "alias": "nu"}, "msi": {"meses": 12}}]}, "grupo": "ajuste"}
+{"id": "NT174", "texto": "no, eran 45", "esperado": {"intencion": "corregir", "objetivo": {"ultimo": true}, "cambios": {"monto": 4500}}, "grupo": "ajuste"}
+{"id": "NT175", "texto": "me equivoqué, lo pagué con la Nu", "esperado": {"intencion": "corregir", "objetivo": {"ultimo": true}, "cambios": {"origen": {"tipo": "credito", "alias": "nu"}}}, "grupo": "ajuste"}
+{"id": "NT176", "texto": "ese no, bórralo", "esperado": {"intencion": "anular", "objetivo": {"ultimo": true}}, "grupo": "ajuste"}
+{"id": "NT177", "texto": "quita eso último", "esperado": {"intencion": "anular", "objetivo": {"ultimo": true}}, "grupo": "ajuste"}
+{"id": "NT178", "texto": "lo del súper fueron 380, no 340", "esperado": {"intencion": "corregir", "objetivo": {"texto": "super"}, "cambios": {"monto": 38000}}, "grupo": "ajuste"}
+{"id": "NT179", "texto": "el uber fue ayer, no hoy", "esperado": {"intencion": "corregir", "objetivo": {"texto": "uber"}, "cambios": {"fecha": "2026-10-10"}}, "grupo": "ajuste"}
+{"id": "NT180", "texto": "traigo 340 en la bolsa", "esperado": {"intencion": "arqueo", "efectivo_real": 34000}, "grupo": "ajuste"}
+{"id": "NT181", "texto": "me quedan 120 en efectivo", "esperado": {"intencion": "arqueo", "efectivo_real": 12000}, "grupo": "ajuste"}
+{"id": "NT182", "texto": "¿cuánto traigo?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "saldo"}}, "grupo": "ajuste"}
+{"id": "NT183", "texto": "¿cómo ando de dinero?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "hoy_puedes"}}, "grupo": "ajuste"}
+{"id": "NT184", "texto": "¿cómo voy hoy?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "hoy_puedes"}}, "grupo": "ajuste"}
+{"id": "NT185", "texto": "¿ya no puedo gastar hoy?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "hoy_puedes"}}, "grupo": "ajuste"}
+{"id": "NT186", "texto": "¿cuánto es lo máximo que puedo gastar hoy?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "hoy_puedes"}}, "grupo": "ajuste"}
+{"id": "NT187", "texto": "¿cuánto llevo gastado?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "gasto_total", "desde": "2026-10-01", "hasta": "2026-10-11"}}, "grupo": "ajuste"}
+{"id": "NT188", "texto": "¿cuánto se me fue en comida la semana pasada?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "gasto_por_categoria", "categoria": "comida", "desde": "2026-09-28", "hasta": "2026-10-04"}}, "grupo": "ajuste"}
+{"id": "NT189", "texto": "¿en qué se me va el dinero?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "mayores_gastos"}}, "grupo": "ajuste"}
+{"id": "NT190", "texto": "¿cuál fue mi gasto más grande este mes?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "mayores_gastos"}}, "grupo": "ajuste"}
+{"id": "NT191", "texto": "¿cuánto debo en la Nu?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "saldo", "alias": "nu"}}, "grupo": "ajuste"}
+{"id": "NT192", "texto": "¿quién me debe dinero?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "por_cobrar"}}, "grupo": "ajuste"}
+{"id": "NT193", "texto": "¿qué pagos vienen?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "compromisos"}}, "grupo": "ajuste"}
+{"id": "NT194", "texto": "¿qué se me vence esta semana?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "compromisos", "desde": "2026-10-11", "hasta": "2026-10-17"}}, "grupo": "ajuste"}
+{"id": "NT195", "texto": "¿cuánto falta para que me paguen?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "proximo_ingreso"}}, "grupo": "ajuste"}
+{"id": "NT196", "texto": "¿cuánto me va a quedar al final del mes?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "pronostico"}}, "grupo": "ajuste"}
+{"id": "NT197", "texto": "¿voy a llegar a la quincena?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "libre_hasta_ingreso"}}, "grupo": "ajuste"}
+{"id": "NT198", "texto": "¿cuánto he ahorrado?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "apartados"}}, "grupo": "ajuste"}
+{"id": "NT199", "texto": "¿cuánto llevo ahorrado para la moto?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "apartados", "apartado": "moto"}}, "grupo": "ajuste"}
+{"id": "NT200", "texto": "¿cómo van mis ahorros?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "apartados"}}, "grupo": "ajuste"}
+{"id": "NT201", "texto": "¿cuánto me queda para comida?", "esperado": {"intencion": "consultar", "consulta": {"tipo": "presupuestos", "categoria": "comida"}}, "grupo": "ajuste"}
+{"id": "NT202", "texto": "¿me alcanza para unos tenis de 1,500?", "esperado": {"intencion": "simular", "compra": {"precio": 150000}}, "grupo": "ajuste"}
+{"id": "NT203", "texto": "¿puedo comprarme un celular de 6 mil?", "esperado": {"intencion": "simular", "compra": {"precio": 600000}}, "grupo": "ajuste"}
+{"id": "NT204", "texto": "vi unos lentes de 900, ¿me los compro?", "esperado": {"intencion": "simular", "compra": {"precio": 90000}}, "grupo": "ajuste"}
+{"id": "NT205", "texto": "¿cómo ves si me compro una tele de 7 mil?", "esperado": {"intencion": "simular", "compra": {"precio": 700000}}, "grupo": "ajuste"}
+{"id": "NT206", "texto": "quiero irme de viaje, cuesta 12 mil, ¿me alcanza?", "esperado": {"intencion": "simular", "compra": {"precio": 1200000}}, "grupo": "ajuste"}
+{"id": "NT207", "texto": "aparta 300 para el gas", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "apartar", "monto": 30000, "nombre": "gas"}}, "grupo": "ajuste"}
+{"id": "NT208", "texto": "guarda mil para emergencias", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "apartar", "monto": 100000, "nombre": "emergencias"}}, "grupo": "ajuste"}
+{"id": "NT209", "texto": "quiero ahorrar para un coche, necesito 80 mil", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "meta", "monto": 8000000}}, "grupo": "ajuste"}
+{"id": "NT210", "texto": "quiero juntar 5 mil para el regalo de mi mamá", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "meta", "monto": 500000}}, "grupo": "ajuste"}
+{"id": "NT211", "texto": "no quiero gastar más de 800 a la semana en comida", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "presupuesto", "categoria": "comida", "monto": 80000, "periodo": "semanal"}}, "grupo": "ajuste"}
+{"id": "NT212", "texto": "ponme presupuesto de 600 para gasolina", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "presupuesto", "categoria": "gasolina", "monto": 60000}}, "grupo": "ajuste"}
+{"id": "NT213", "texto": "el gym me cobra 450 cada mes el 8", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "compromiso", "monto": 45000, "regla": {"tipo": "mensual", "dia": 8}}}, "grupo": "ajuste"}
+{"id": "NT214", "texto": "gano 3 mil a la semana, me pagan los sábados", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "ingreso_recurrente", "monto": 300000, "regla": {"tipo": "semanal", "dia_semana": 6}}}, "grupo": "ajuste"}
+{"id": "NT215", "texto": "tengo 5 mil en BBVA", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "saldo_cuenta", "alias": "bbva", "monto": 500000}}, "grupo": "ajuste"}
+{"id": "NT216", "texto": "en Mercado Pago tengo 830", "esperado": {"intencion": "configurar", "ajuste": {"tipo": "saldo_cuenta", "alias": "mercado pago", "monto": 83000}}, "grupo": "ajuste"}
+{"id": "NT217", "texto": "quiero ver en qué gasté ayer", "esperado": {"lector": "abrir", "clase": "movimientos", "que": "gastos"}, "grupo": "ajuste"}
+{"id": "NT218", "texto": "llévame a mis tarjetas", "esperado": {"lector": "abrir", "clase": "pantalla", "pantalla": "cuentas"}, "grupo": "ajuste"}
+{"id": "NT219", "texto": "abre el calendario", "esperado": {"lector": "abrir", "clase": "pantalla", "pantalla": "calendario"}, "grupo": "ajuste"}
+{"id": "NT220", "texto": "quiero ver mis deudas", "esperado": {"lector": "abrir"}, "grupo": "ajuste"}
+{"id": "NT221", "texto": "recuérdame mañana que tengo que pagar el agua", "esperado": {"lector": "recordar", "accion": "crear", "regla": {"tipo": "unica", "fecha": "2026-10-12"}}, "grupo": "ajuste"}
+{"id": "NT222", "texto": "avísame el 15 que pague la tarjeta", "esperado": {"lector": "recordar", "accion": "crear", "regla": {"tipo": "unica", "fecha": "2026-10-15"}}, "grupo": "ajuste"}
+{"id": "NT223", "texto": "que no se me pase la renta el primero", "esperado": {"lector": "recordar", "accion": "crear"}, "grupo": "ajuste"}
+{"id": "NT224", "texto": "¿y si me bajan el sueldo a 6 mil?", "esperado": {"lector": "cambio", "tipo": "ingreso", "nuevo": {"monto": 600000}}, "grupo": "ajuste"}
+{"id": "NT225", "texto": "¿qué pasa si la renta sube a 5 mil?", "esperado": {"lector": "cambio", "tipo": "pago", "nuevo": {"monto": 500000}}, "grupo": "ajuste"}
+{"id": "NT226", "texto": "de los 300 del súper, 80 fueron de farmacia", "esperado": {"lector": "repartir"}, "grupo": "ajuste"}
+{"id": "NT227", "texto": "ponle nota de que fue con Juan", "esperado": {"lector": "anotar", "accion": "nota"}, "grupo": "ajuste"}
+{"id": "NT228", "texto": "compré comida", "esperado": {"intencion": "aclarar", "motivo": "monto_faltante", "pregunta": "?"}, "grupo": "ajuste"}
+{"id": "NT229", "texto": "pagué el gas", "esperado": {"intencion": "aclarar", "motivo": "monto_faltante", "pregunta": "?"}, "grupo": "ajuste"}

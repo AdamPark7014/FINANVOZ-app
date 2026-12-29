@@ -426,7 +426,9 @@ RETIRO    := [FECHA] (saqué|retiré) MONTO ( del cajero [con [PREFIJO] ALIAS_NO
 RETIRO_DUEÑO := [FECHA] (saqué|me pagué) MONTO (de la caja|de la tienda|del negocio) para mí      → retiro_dueno con ese alias (solo con negocio)
 TRANSFERENCIA := [FECHA] (pasé|transferí|moví|mandé) MONTO (de|del) [PREFIJO] ALIAS_A (a|al) [PREFIJO] ALIAS_B   propias, distintas, ninguna de crédito
                | [FECHA] deposité [MONTO] [en] efectivo [MONTO] (a|en) [PREFIJO] ALIAS_DEB                     → efectivo → ALIAS
-PAGO_TDC  := [FECHA] pagué MONTO (de|a) [la|mi] [tarjeta] ALIAS_CRED [ORIGEN]                                   "pagué 3,000 de la Nu"
+PAGO_TDC  := (parte de la tarjeta: el mínimo de | el total de | la mitad de | todo lo de | toda | completa; una frase que
+              habla de pagar una tarjeta y no se lee completa da null, nunca GASTO)
+           | [FECHA] pagué MONTO (de|a) [la|mi] [tarjeta] ALIAS_CRED [ORIGEN]                                   "pagué 3,000 de la Nu"
            | [FECHA] (pagué|liquidé|aboné) [el mínimo de|el total de] [la|mi] [tarjeta] ALIAS_CRED [ORIGEN] [,] [fueron|fue] MONTO
                                                                                 "liquidé la Nu, fueron 2,150" "pagué el mínimo de la oro, 600"
 ORIGEN    := (desde|con|de) [PREFIJO] ALIAS_NO_CRED | con efectivo | en efectivo | por transferencia              "pagué la tarjeta oro desde BBVA, 4,200"
@@ -667,11 +669,19 @@ La gente no habla como la gramática: «oye, se me fueron 85 en el Oxxo». Cuand
 («se me fueron 85 en…» → «gasté 85 en…»). La forma nueva pasa por las mismas reglas, que siguen exigiendo entender la frase
 completa: si sobra una palabra, no hay lectura. La frase literal siempre gana.
 
-- `fixtures/nlu/golden-natural.jsonl`: 133 frases (`NT*`). Las de `ajuste` sirvieron para escribir reglas; las de `reserva`
+- `fixtures/nlu/golden-natural.jsonl`: 229 frases (`NT*`). Las de `ajuste` sirvieron para escribir reglas; las de `reserva`
   miden. Una lectura equivocada hace fallar la prueba en cualquiera de los dos grupos.
-- `fixtures/nlu/trampas-telefono.jsonl`: 33 frases que el teléfono no debe leer (negaciones, planes, otra persona).
+- `fixtures/nlu/trampas-telefono.jsonl`: 45 frases que el teléfono no debe leer (negaciones, planes, otra persona).
 - Medido el 28-12: 127/133 (antes 48), ninguna mal leída. Las reglas generales se ampliaron después de la primera medida de
   reserva (56/66), así que su 60/66 final ya no es una medida ciega.
+- Segunda tanda, 29-12: 105 frases nuevas. Con las reglas de antes, 48/105 y 2 leídas distinto a lo esperado: una era un error
+  real («pagué toda la Nu, fueron 1,850» se guardaba como gasto) y la otra, una respuesta esperada mal escrita. Las reglas se
+  escribieron mirando 53; en las otras 52, sin mirarlas, subió de 19 a 22. **Ese 22/52 (42 %) es la medida ciega**: así
+  entiende el teléfono frases que nadie le preparó, y el resto va a la nube. Después se escribieron reglas también para esas.
+  Las 91 que ya entiende entraron al archivo como `ajuste`.
+- Las 14 que quedaron fuera van a la nube porque les falta un dato o el teléfono tendría que suponer: «me cayó mi quincena»
+  (sin monto), «Caro me debe 350 de la comida» (puede estar ya anotada), «¿cuánto tengo que pagar de la oro?» (no es lo mismo que
+  lo que debes), «¿cuánto gasto al mes en gasolina?» (es un promedio), «me pagan cada 15 días 7 mil» (faltan las fechas).
 
 ### 9.13 Candado contra montos inventados (28-12-2026, `_shared/nlu/cifras.ts`)
 

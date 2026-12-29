@@ -292,7 +292,7 @@ export function aclaracionLocal(tokens: Tokens): Interpretacion | null {
       pregunta: '¿Cuánto te llega ya con descuentos?',
     };
   }
-  // «¿me alcanza para llegar a la quincena?» no es una compra: esa la decide la nube (o una consulta).
+  // «¿me alcanza para llegar a la quincena?» no es una compra: es una consulta (`parafrasis.ts`).
   const hablaDelPeriodo = t.some((p) => PERIODO.has(p));
   if (t[0] === 'me' && (t[1] === 'alcanza' || t[1] === 'alcanzaria') && !cifra && !hablaDelPeriodo) {
     return {

@@ -54,10 +54,13 @@ describe('nivel 0 sin nube: lo que antes se mandaba solo para que la nube pregun
     expect(intencion('me pagan 12 mil brutos al mes')).toBe('aclarar/monto_ambiguo');
   });
 
-  it('«¿me alcanza?» sin precio pregunta el precio; si habla de llegar a la quincena, decide la nube', () => {
+  it('«¿me alcanza?» sin precio pregunta el precio; llegar a la quincena no es una compra: es la consulta de lo que queda', () => {
     expect(intencion('¿me alcanza?')).toBe('aclarar/monto_faltante');
     expect(intencion('¿me alcanza para unos tenis?')).toBe('aclarar/monto_faltante');
-    expect(reglas('¿me alcanza para llegar a la quincena?')).toBeNull();
+    expect(reglas('¿me alcanza para llegar a la quincena?')).toEqual({
+      intencion: 'consultar',
+      consulta: { tipo: 'libre_hasta_ingreso' },
+    });
   });
 
   it('no se mete con lo que ya tiene dueño ni con correcciones', () => {

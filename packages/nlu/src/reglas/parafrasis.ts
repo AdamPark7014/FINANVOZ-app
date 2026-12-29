@@ -66,7 +66,7 @@ const C =
 /** Fecha opcional al inicio. */
 const F =
   '((?:hoy|ayer|antier|anteayer|anoche|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)(?: pasado)?|hace \\S+ dias),? )?';
-const DIA = '(lunes|martes|miercoles|jueves|viernes|sabado|domingo)';
+const DIA = '(lunes|martes|miercoles|jueves|viernes|sabado|domingo)s?';
 const PAGAN = '(?:me paguen|me pagan|cobre|cobro|me depositen|me depositan|me caiga la quincena)';
 
 const esTarjeta = (i: Interpretacion) =>
@@ -104,13 +104,43 @@ const REGLAS: readonly Regla[] = [
     `${F}en (?!total)(.+?),? (?:se me fueron|se me fue|me gaste|gaste|pague|me cobraron) ${C}( (?:con|en) .+)?`,
     '$1gasté $3 en $2$4',
   ],
+  // «la comida me costó 160», «los boletos nos salieron en 400»
+  [
+    `${F}(?!no |eso |esto |ese |esta |cuanto |que |si )(.+?) (?:me|nos) (?:costo|costaron|salio en|salieron en) ${C}( (?:con|en) .+)?`,
+    '$1gasté $3 en $2$4',
+    es('registrar'),
+  ],
+  [`${F}(?:deje|di) ${C} de propina`, '$1gasté $2 de propina'],
+  [
+    `${F}(?:recargue|le (?:recargue|puse|meti|eche)) ${C} (?:de saldo |de recarga )?(?:a|al|a mi) (?:cel|celular|telefono)`,
+    '$1gasté $2 en recarga del celular',
+  ],
+  [
+    `${F}(?:di|puse|coopere con) ${C} (?:para|en) la (cooperacion|coperacha|kermes|rifa|vaca)`,
+    '$1gasté $2 en la $3',
+  ],
+  [`${F}fueron ${C} ((?:de|en|por) .+)`, '$1gasté $2 $3', es('registrar')],
+  [
+    `${F}(?:invite|invitamos|dispare) (.+?),? (?:y )?(?:fueron|eran|gaste|pague) ${C}`,
+    '$1gasté $3 en $2',
+    es('registrar'),
+  ],
+  [`${F}le compre (.+?) (a .+?) (?:de|en|por) ${C}`, '$1compré $2 par$3 de $4', es('registrar')],
+  ...[
+    ['cenar', 'la cena'],
+    ['comer', 'la comida'],
+    ['desayunar', 'el desayuno'],
+  ].map(([verbo, comida]): Regla => [
+    `${F}(?:sali|salimos|fui|fuimos) a ${verbo} y (?:gaste|pague|gastamos|pagamos|fueron) ${C}( (?:con|en) .+)?`,
+    `$1gasté $2 en ${comida}$3`,
+  ]),
   // «fui al cine y gasté 180»
   [
-    `${F}(?:fui|fuimos) al (?!cajero|banco)(.+?) y (?:gaste|pague|me gaste|gastamos|pagamos|fueron) ${C}( (?:con|en) .+)?`,
+    `${F}(?:fui|fuimos) al (?!cajero|banco)(.+?) y (?:gaste|pague|me gaste|gastamos|pagamos|fueron|(?:me|nos) (?:cobro|cobraron|salio en)) ${C}( (?:con|en) .+)?`,
     '$1gasté $3 en el $2$4',
   ],
   [
-    `${F}(?:fui|fuimos) a (la|los|las) (.+?) y (?:gaste|pague|me gaste|gastamos|pagamos|fueron) ${C}( (?:con|en) .+)?`,
+    `${F}(?:fui|fuimos) a (la|los|las) (.+?) y (?:gaste|pague|me gaste|gastamos|pagamos|fueron|(?:me|nos) (?:cobro|cobraron|salio en)) ${C}( (?:con|en) .+)?`,
     '$1gasté $4 en $2 $3$5',
   ],
   [`${F}cene (?!\\d )${C}( (?:con|en) .+)?`, '$1gasté $2 en la cena$3'],
@@ -130,8 +160,27 @@ const REGLAS: readonly Regla[] = [
     '$1me cayó la quincena, $2',
   ],
   [
+    `${F}(?:ya )?(?:cayo|llego) (?:la|mi|el) (?:nomina|quincena|sueldo|salario)(?: de|,| con)? (?:fueron |son )?${C}`,
+    '$1me cayó la quincena, $2',
+  ],
+  [
     `${F}me (?:regresaron|devolvieron) ${C} (?:de|por) (?:una|la|mi) (?:compra|devolucion)(?: .+)?`,
     '$1me reembolsaron $2 de una compra',
+  ],
+  // De la familia cercana, sin decir préstamo: un regalo, como «mi papá me regaló 500».
+  [
+    `${F}(mi (?:papa|mama|tia|tio|abuela|abuelo|abuelita|abuelito|padrino|madrina)) me (?:dio|mando|paso|deposito) ${C}(?: (?:de|por) mi (?:cumple|cumpleanos|santo))?`,
+    '$1$2 me regaló $3',
+    es('registrar'),
+  ],
+  [
+    `${F}me (?:pasaron|dieron) ${C} por ((?:la|una|el|un|mi) (?:chamba|trabajo))(?: del? .+)?`,
+    '$1me pagaron $2 por $3',
+    es('registrar'),
+  ],
+  [
+    `${F}le (?:pase|di|mande|pague|deposite) ${C} a (.+?) (?:que|de lo que) le debia`,
+    '$1le pagué $2 a $3 que me prestó',
   ],
   [`${F}cobre ${C} (?:de|por) (.+)`, '$1me pagaron $2 por $3', es('registrar')],
   [
@@ -139,6 +188,9 @@ const REGLAS: readonly Regla[] = [
     '$1saqué $2 del cajero',
   ],
   [`${F}(saque|retire) ${C} del cajero (?:para|por) .+`, '$1$2 $3 del cajero'],
+  [`${F}retire ${C}(?: (?:del|en el) banco)?`, '$1retiré $2 del cajero'],
+  [`${F}saque ${C} (?:del|en el) banco`, '$1saqué $2 del cajero'],
+  [`${F}(?:pague|liquide) (?:la|mi) (?:tarjeta )?(.+?) con ${C}`, '$1pagué $3 de la $2', esTarjeta],
   [
     `${F}(?:le )?(?:abone|pague|deposite) ${C} (?:a|de) (?:la|mi) (?:tarjeta )?(.+)`,
     '$1pagué $2 de la $3',
@@ -167,6 +219,17 @@ const REGLAS: readonly Regla[] = [
     'traigo $1 en efectivo',
     es('arqueo'),
   ],
+  [
+    `(?:no|me equivoque|perdon),? (?:lo|la|los|las) (?:pague|compre) con (.+)`,
+    'no, fue con $1',
+    es('corregir'),
+  ],
+  [
+    `(?:el|la|los|las) (.+?) (?:fue|fueron) (ayer|antier|el ${DIA.replace('(', '(?:')}),? no (?:hoy|ayer|antier)`,
+    'lo de $1 fue $2',
+    es('corregir'),
+  ],
+  [`(?:borra|elimina|quita|cancela)(?:me)? (?:eso|ese|esa) ultim[oa]`, 'borra el último', es('anular')],
   [`(?:en realidad|mas bien) (?:fueron|eran|era|fue) (.+)`, 'no, fueron $1', es('corregir')],
   [
     `(?:el (?:gasto|cargo|pago|movimiento)|la compra) de (.+? (?:fue|fueron|era|eran) .+)`,
@@ -195,12 +258,44 @@ const REGLAS: readonly Regla[] = [
     es('anular'),
   ],
 
+  [
+    `(?:no,? |ese no,? |eso no,? |esa no,? |asi no,? |esta mal,? )+(?:borralo|borrala|quitalo|quitala|eliminalo|eliminala|cancelalo)`,
+    'borra el último',
+    es('anular'),
+  ],
+
   // Preguntas -------------------------------------------------------------------------------------------------------
   [
     `¿?(?:cuanto|que tanto) (?:me queda|tengo|me sobra)(?: disponible| libre)? (?:para )?hoy`,
     'cuánto puedo gastar hoy',
   ],
   [`¿?(?:cuanto|que tanto) (?:puedo|podria) gastarme( .+)?`, 'cuánto puedo gastar$1'],
+  [
+    `¿?(?:cuanto|cual) es (?:lo (?:maximo|mas)|el maximo) que (?:puedo|podria|debo) gastar( hoy)?`,
+    'cuánto puedo gastar$1',
+  ],
+  [`¿?como (?:voy|ando|estoy) (?:hoy|el dia de hoy|de dinero|de lana)(?: hoy)?`, 'cuánto puedo gastar hoy'],
+  [`¿?(?:ya no|todavia|aun) puedo gastar(?: mas| algo)?(?: hoy)?`, 'cuánto puedo gastar hoy'],
+  [`¿?que se me (vence|viene)( .+)?`, 'qué se $1$2', es('consultar')],
+  [`¿?como (?:van|voy con) mis ahorros`, 'cómo van mis metas'],
+  [
+    `¿?(?:cuanto|que tanto) (?:dinero )?me va a (?:quedar|sobrar) (?:al final del|al terminar el|a fin de|este) mes`,
+    'cómo voy a cerrar el mes',
+  ],
+  [`¿?(?:cuanto|que tanto) (?:dinero |efectivo |lana )?(?:traigo|cargo)(?: encima)?`, 'cuánto dinero tengo'],
+  [
+    `¿?cual(?:es)? (?:fue|es|ha sido|fueron|son|han sido) (?:mi|mis|el|los) (?:gastos?|compras?) mas (?:grandes?|caros?|caras?|fuertes?|altos?)(?: (?:de )?este mes| del mes)?`,
+    'cuáles son mis mayores gastos',
+  ],
+  [
+    `¿?(?:voy a llegar|llego|la libro|me alcanza|me va a alcanzar|llegare)(?: el dinero| la lana)? (?:a|hasta|para llegar a) (?:la|mi) (?:proxima )?quincena`,
+    'cuánto me queda hasta la quincena',
+  ],
+  [
+    `¿?(?:cuanto|que tanto) (?:me queda|me sobra)(?: disponible| libre)? (?:para|en|de) (?:gastar en )?([a-z ]+)`,
+    'cuánto me queda del presupuesto de $1',
+    (i) => i.intencion === 'consultar' && i.consulta.tipo === 'presupuestos',
+  ],
   [
     `¿?(?:cuanto|que tanto) (?:me he gastado|hemos gastado|me gaste|gastamos|me he ido gastando)( .+)?`,
     'cuánto gasté$1',
@@ -308,6 +403,17 @@ const REGLAS: readonly Regla[] = [
     'me alcanza para $1',
     es('simular'),
   ],
+  [
+    `(?:vi|encontre|hay) (un|una|unos|unas) (.+?) (?:de|en|a|por) ${C},? ¿?(?:me l[oa]s? compro|l[oa]s? compro|me alcanzan?|como ves|conviene|puedo)`,
+    'me alcanza para $1 $2 de $3',
+    es('simular'),
+  ],
+  [
+    `(?:quiero|quisiera|me gustaria) (?:(?:ir|irme|irnos|salir) de |ir al? |comprar(?:me)? |hacer(?:me)? )?(.+?),? (?:que )?(?:cuesta|cuestan|vale|valen|sale en|salen en|son) (?:como )?${C},? ¿?(?:me alcanza|puedo|como ves|se puede|la libro|conviene|me conviene)`,
+    'me alcanza para $1 de $2',
+    es('simular'),
+  ],
+  [`¿?como ves si me (compro .+)`, 'si me $1', es('simular')],
   [`¿?que (?:pasa|pasaria) si (?:me )?(?:compro|comprara) (.+)`, 'si me compro $1', es('simular')],
 
   // Planear ---------------------------------------------------------------------------------------------------------
@@ -324,6 +430,11 @@ const REGLAS: readonly Regla[] = [
   [
     `(?:ponme|pon|quiero|dame|fija) un (?:limite|tope|presupuesto) (?:para|en|de) ([a-z ]+?) de ${C}( .+)?`,
     'ponme un presupuesto de $2 para $1$3',
+    es('configurar'),
+  ],
+  [
+    `(?:ponme|pon|quiero|dame|fija) (?:un )?(?:limite|tope|presupuesto) de ${C} (?:para|en|de) (.+)`,
+    'ponme un presupuesto de $1 para $2',
     es('configurar'),
   ],
   [
@@ -352,6 +463,11 @@ const REGLAS: readonly Regla[] = [
     es('configurar'),
   ],
   [
+    `quiero (?:ahorrar|juntar|guardar) para (.+?),? (?:y )?(?:necesito|me faltan|ocupo|cuesta|son) ${C}`,
+    'quiero juntar $2 para $1',
+    es('configurar'),
+  ],
+  [
     `(?:ayudame a|necesito|tengo que|me gustaria|quisiera) (?:ahorrar|juntar|guardar|reunir) (.+)`,
     'quiero juntar $1',
     es('configurar'),
@@ -371,6 +487,16 @@ const REGLAS: readonly Regla[] = [
   [
     `(?:cada mes|mensualmente) (?:pago|me cobran) ${C} (?:de|del|por) (.+?) el (?:dia )?(\\d{1,2}|primero)`,
     '$2 son $1 cada día $3',
+    es('configurar'),
+  ],
+  [
+    `(?:en )?(?:el |la |mi )?(.+?) me (?:cobran?|cuesta|sale en) ${C} (?:cada mes|al mes|mensuales),? (?:el|cada) (?:dia )?(\\d{1,2}|primero)`,
+    '$1 son $2 cada día $3',
+    es('configurar'),
+  ],
+  [
+    `(?:gano|cobro) ${C} (?:a la|por) semana,? (?:y )?(?:me pagan|me depositan|cobro) (?:los|cada) ${DIA}`,
+    'me pagan $1 cada $2',
     es('configurar'),
   ],
   [`(me pagan|cobro|gano|me depositan) (?:los|cada) ${DIA},? ${C}`, '$1 $3 cada $2', es('configurar')],

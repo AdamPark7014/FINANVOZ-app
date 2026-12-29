@@ -406,6 +406,20 @@ export function gastoSinMonto(tokens: Tokens, env: Entorno): Interpretacion | nu
   };
 }
 
+/**
+ * «Pagué un poco de la Nu, 500»: habla de una tarjeta de crédito, no de una compra. Si PAGO_TDC no la leyó completa, aquí
+ * tampoco se registra: guardarla como gasto contaría dos veces lo que ya se compró con esa tarjeta.
+ */
+function pagoDeTarjetaSinLeer(tokens: Tokens, env: Entorno): boolean {
+  if (!['pague', 'liquide', 'abone'].includes(tokens.t[0] ?? '')) return false;
+  return tokens.t.some((palabra, i) => {
+    if ((palabra !== 'la' && palabra !== 'mi') || tokens.t[i - 1] === 'con') return false;
+    const l = new Lector(tokens);
+    l.volver(i);
+    return env.alias(l, ['credito']) !== null && (l.fin || l.ver() === SEP);
+  });
+}
+
 /** GASTO := [FECHA] PARTE (("y" | ",") PARTE)* [, [todo] METODO] [FECHA] */
 export function gastos(tokens: Tokens, env: Entorno): Interpretacion | null {
   const conFecha = fechaYCuerpo(tokens, env);
@@ -419,6 +433,7 @@ export function gastos(tokens: Tokens, env: Entorno): Interpretacion | null {
     todo = metodo.todo;
     cuerpo = recortar(cuerpo, 0, metodo.desde);
   }
+  if (pagoDeTarjetaSinLeer(cuerpo, env)) return null;
   const lista = partes(cuerpo, env, false, 1);
   if (!lista || lista.length > MAX_MOVIMIENTOS) return null;
   if (todo && lista.some((p) => p.origen)) return null;

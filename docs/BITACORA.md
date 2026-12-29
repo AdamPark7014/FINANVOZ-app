@@ -278,3 +278,16 @@ Referencias: ninguna aplica (pantallas sobre servicios propios). Android e iOS: 
 - El recorrido abre las pantallas nuevas, no guarda datos en ellas; guardar, editar y quitar lo cubren las pruebas automáticas. **Falta:** teléfono físico, iPhone a ojo y capataz de diseño.
 
 Android: hecho. iOS: mismo código, compila; sin revisar a ojo. Web y API: no aplica.
+
+## 2026-12-29 · Más frases naturales en el teléfono y vigía de trabas en iPhone
+
+**Desde:** hilo del documento maestro, en la PC. Adam: «Continúa».
+
+- **Error corregido:** «pagué toda la Nu, fueron 1,850» se guardaba como gasto, así que esas compras contaban dos veces. Ya es pago de tarjeta. Una frase que habla de pagar una tarjeta y no se entiende completa tampoco se guarda como gasto.
+- **Frases:** 105 nuevas, escritas antes de ver qué fallaba. El teléfono entendía 48; ahora 91. Medida ciega: 22 de 52 (`06 §9.12`). Las otras 14 van a la nube porque les falta un dato o habría que suponer. «Abre el calendario» ya funciona por voz.
+- **Tres pruebas cambiaron de respuesta esperada**, porque antes exigían «no lo entiendo» y ahora se entiende: «traigo 340 en la bolsa» (efectivo), «le di 500 a Juan de lo que le debía» (pago del préstamo) y «¿me alcanza para llegar a la quincena?» (lo que queda hasta el ingreso). «Tengo 5 mil en la bolsa» sigue siendo inversión, no efectivo.
+- **Traba tras «Ver mi día»** (corrida 52412354706): durante los 16 s el iPhone simulado respondía rápido a la prueba, el guardado ya había terminado y la app no siguió. Parece que se detuvo la parte de JavaScript al abrir Inicio; **no está probado** y no se hizo un arreglo a ciegas. `scripts/ios/vigilar-trabas.py` guarda qué hacía la app si una espera pasa de 6 s (`trabas/` y `vigia.log` en la evidencia de iPhone). Falta verlo correr en GitHub.
+
+**Pruebas:** paquete de voz completo, plática de la app (75), tipos y eslint limpios. **Falta:** la voz en un teléfono real.
+
+Referencias: ninguna aplica (gramática propia). Android e iOS: mismo código. Web y API: no aplica.

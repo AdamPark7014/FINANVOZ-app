@@ -10,6 +10,7 @@ describe('abrir por voz (06 §9.7)', () => {
   it('una pantalla abre su ruta', () => {
     expect(destinoVoz(p.ctx, 'abre mis tarjetas')).toEqual({ clase: 'ruta', ruta: '/cuentas' });
     expect(destinoVoz(p.ctx, 'llévame a ajustes')).toEqual({ clase: 'ajustes' });
+    expect(destinoVoz(p.ctx, 'abre el calendario')).toEqual({ clase: 'ruta', ruta: '/calendario' });
   });
 
   it('los gastos llevan fechas y categorías; los ingresos, solo lo que entra', () => {

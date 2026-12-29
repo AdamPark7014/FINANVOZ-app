@@ -1,6 +1,7 @@
 /**
  * ARQUEO del nivel 0 (docs/06-NLU.md §9): cuánto efectivo trae la persona.
  *   ARQUEO := (traigo|tengo|me quedan|me queda) MONTO [pesos] (en|de) EFECTIVO
+ *           | traigo MONTO [pesos] en (la bolsa | mi bolsa | el bolsillo)
  *           | traigo MONTO [pesos]                                                 (Ola 7: «traigo 300» a secas)
  *           | [ya] no (traigo|tengo) (nada|ni un peso) (de|en) EFECTIVO            → 0
  *   EFECTIVO := efectivo | cash | billetes | la cartera | mi cartera | el efectivo
@@ -20,6 +21,12 @@ const EFECTIVO: readonly (readonly string[])[] = [
   ['cash'],
   ['billetes'],
 ];
+/** Solo con «traigo»: «tengo 5 mil en la bolsa» pueden ser acciones. */
+const ENCIMA: readonly (readonly string[])[] = [
+  ['la', 'bolsa'],
+  ['mi', 'bolsa'],
+  ['el', 'bolsillo'],
+];
 
 export function arqueo(tokens: Tokens): Interpretacion | null {
   const l = new Lector(tokens);
@@ -35,7 +42,8 @@ export function arqueo(tokens: Tokens): Interpretacion | null {
   const lectura = leerMonto(l);
   if (!lectura) return null;
   const aSecas = traigo && l.fin;
-  if (!aSecas && (!l.palabra('en', 'de') || !l.alguna(...EFECTIVO) || !l.fin)) return null;
+  const donde = traigo ? [...EFECTIVO, ...ENCIMA] : EFECTIVO;
+  if (!aSecas && (!l.palabra('en', 'de') || !l.alguna(...donde) || !l.fin)) return null;
   return {
     intencion: 'arqueo',
     efectivo_real: lectura.monto,

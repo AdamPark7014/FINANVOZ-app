@@ -364,6 +364,20 @@ export function transferencia(tokens: Tokens, env: Entorno): Resultado {
  *           | (pagué|liquidé|aboné) [el mínimo de|el total de] [la|mi] [tarjeta] ALIAS_CRED [ORIGEN] [,] [fueron] MONTO
  * ORIGEN := (desde|con|de) [la|mi] [cuenta de] ALIAS_NO_CRED | con|en efectivo | por transferencia
  */
+/** «Pagué toda la Nu», «pagué lo de la oro»: cuánto de la tarjeta; lo que cuenta es la cifra que sigue. */
+const PARTE_DE_LA_TARJETA: readonly (readonly string[])[] = [
+  ['el', 'minimo', 'de'],
+  ['el', 'total', 'de'],
+  ['el', 'saldo', 'de'],
+  ['la', 'mitad', 'de'],
+  ['una', 'parte', 'de'],
+  ['todo', 'lo', 'de'],
+  ['todo', 'de'],
+  ['lo', 'de'],
+  ['toda'],
+  ['completa'],
+];
+
 export function pagoTarjeta(tokens: Tokens, env: Entorno): Resultado {
   const { l, fecha } = conFecha(tokens, env);
   if (!l.palabra('pague', 'liquide', 'abone')) return null;
@@ -403,7 +417,7 @@ export function pagoTarjeta(tokens: Tokens, env: Entorno): Resultado {
     return l.fin ? pago(primero, destino, origen) : null;
   }
   l.volver(inicio);
-  l.alguna(['el', 'minimo', 'de'], ['el', 'total', 'de'], ['todo', 'de']);
+  l.alguna(...PARTE_DE_LA_TARJETA);
   const destino = env.alias(l, ['credito']);
   if (!destino) return null;
   const origen = origenPago();

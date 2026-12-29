@@ -73,7 +73,7 @@ function reglaValida(r: Regla | null): Regla | null {
 }
 
 const INICIO =
-  /^(?:por favor,? )?(?:recuerdame|acuerdame|recordarme|hazme acordar|(?:no (?:dejes|permitas) que )?(?:no )?se me (?:vaya a )?olvid[ea]r?|que no se me olvide|no me dejes olvidar|(?:ponme|hazme|crea|creame|agrega|agregame|pon|quiero) (?:un|otro) recordatorio)(?: (?:para|de))?,?(?: |$)/;
+  /^(?:por favor,? )?(?:recuerdame|acuerdame|recordarme|hazme acordar|(?:no (?:dejes|permitas) que )?(?:no )?se me (?:vaya a )?olvid[ea]r?|que no se me (?:olvide|pase)|no me dejes olvidar|(?:ponme|hazme|crea|creame|agrega|agregame|pon|quiero) (?:un|otro) recordatorio)(?: (?:para|de))?,?(?: |$)/;
 /** «Avísame cada día 5 que pague la renta»: solo con la fecha, para no confundirlo con un aviso de presupuesto. */
 const AVISAME = /^(?:por favor,? )?avisame (?=(?:cada|todos los|el|manana|pasado manana|en \d) ?)/;
 const LISTAR =

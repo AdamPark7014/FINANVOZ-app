@@ -29,6 +29,7 @@ const RUTAS: Readonly<
   suscripciones: '/suscripciones',
   deducciones: '/deducciones',
   estado_cuenta: '/estado-cuenta',
+  calendario: '/calendario',
   ingreso: '/ajustes/ingreso',
   tu: '/tu',
   plan: '/plan',
