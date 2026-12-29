@@ -1,16 +1,10 @@
-// Servidor de gastos compartidos para pruebas: la migración real en PGlite (con dobles mínimos de `auth.*` y de los
-// roles de Supabase) y el manejador de la Edge Function conectado a ella, como lo conecta `compartido/index.ts`
+// Servidor de gastos compartidos para pruebas: las migraciones reales en PGlite (`_shared/__pruebas__/supabase.ts`) y el manejador de la Edge Function conectado a ella, como lo conecta `compartido/index.ts`
 // con `supabase.rpc`. Los JWT de prueba son `jwt-<uuid>`.
-import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
-import { PGlite } from '@electric-sql/pglite';
+import type { PGlite } from '@electric-sql/pglite';
+import { abrirSupabase } from '../../__pruebas__/supabase.ts';
 import type { EventoRegistro } from '../../nlu/registro.ts';
 import { crearManejadorCompartido, type FuncionCompartido } from '../manejador.ts';
-
-export const MIGRACION_COMPARTIDO = readFileSync(
-  new URL('../../../../migrations/20261201000000_compartido.sql', import.meta.url),
-  'utf8',
-);
 
 export const BASE_URL = 'https://abc.supabase.co/functions/v1';
 
@@ -40,17 +34,7 @@ export interface ServidorPrueba {
 let n = 0;
 
 export async function abrirServidor(): Promise<ServidorPrueba> {
-  const db = new PGlite();
-  await db.exec(`
-    create role anon; create role authenticated; create role service_role;
-    create schema auth;
-    grant usage on schema auth to authenticated, anon, service_role;
-    create table auth.users (id uuid primary key);
-    create function auth.uid() returns uuid language sql stable as
-      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema public to authenticated, anon, service_role;
-  `);
-  await db.exec(MIGRACION_COMPARTIDO);
+  const db = await abrirSupabase();
   const registros: EventoRegistro[] = [];
   let ahora = Date.now();
   const usuarios = new Set<string>();

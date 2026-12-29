@@ -1,6 +1,7 @@
 // Manejador de `POST /llm/turno` (Edge Function `llm-turno`, M10). JWT → cuerpo → cupo de Plus → turno →
 // respuesta. Todo lo que toca red o base se inyecta. Registro solo de metadatos (regla 9): nunca la pregunta, los
 // resultados de herramientas, los argumentos ni el texto del modelo.
+import { leerCuerpo } from '../cuerpo.ts';
 import type { ResultadoCupo } from '../nlu/limites.ts';
 import type { EventoRegistro, Registrador } from '../nlu/registro.ts';
 import {
@@ -63,8 +64,8 @@ export function crearManejadorTurno(deps: DependenciasManejadorTurno): (req: Req
       if (usuarioId === null) return error('no_autorizado');
       usuarioHash = await deps.hashUsuario(usuarioId);
 
-      const crudo = await req.text();
-      if (new TextEncoder().encode(crudo).length > CUERPO_MAXIMO_BYTES) return error('solicitud_invalida');
+      const crudo = await leerCuerpo(req, CUERPO_MAXIMO_BYTES);
+      if (crudo === null) return error('solicitud_invalida');
       let cuerpo: unknown;
       try {
         cuerpo = JSON.parse(crudo);

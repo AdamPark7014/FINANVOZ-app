@@ -3,7 +3,7 @@
 // grupo (CA-M16-05, parte servidor), "Volver a vincular" con `/compartido/codigo` (CA-M16-06, parte servidor) y
 // registros sin datos (regla 9).
 import { randomBytes, randomUUID } from 'node:crypto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { lineaRegistro } from '../nlu/registro.ts';
 import { abrirServidor, peticion, type ServidorPrueba } from './__pruebas__/servidor.ts';
 import { aBase64Url, hashCodigo, INSTANTE, LIMITE_DESCARGA, VIGENCIA_CODIGO_MS } from './manejador.ts';
@@ -12,6 +12,8 @@ let s: ServidorPrueba;
 let A: string;
 let B: string;
 let C: string;
+
+afterEach(() => s.db.close());
 
 beforeEach(async () => {
   s = await abrirServidor();
@@ -248,6 +250,57 @@ describe('CA-M16-06 · volver a vincular', () => {
     expect(
       (await llamar(B, 'unirse', { grupo_id: grupo, codigo_union: codigo.cuerpo.codigo_union })).estado,
     ).toBe(200);
+  });
+});
+
+describe('topes contra abuso', () => {
+  const limite = { estado: 429, cuerpo: { error: 'limite' } };
+
+  it('10 grupos nuevos por persona al día; otra persona no se ve afectada', async () => {
+    for (let i = 0; i < 10; i++) expect((await llamar(A, 'grupos')).estado).toBe(200);
+    expect(await llamar(A, 'grupos')).toEqual(limite);
+    expect((await llamar(B, 'grupos')).estado).toBe(200);
+    await s.db.exec(`update grupos_compartidos set creado_en = now() - interval '25 hours'`);
+    expect((await llamar(A, 'grupos')).estado).toBe(200);
+  });
+
+  it('1,000 eventos por grupo al día: el lote que se pasa se deshace completo y lo repetido no cuenta', async () => {
+    const grupo = await grupoDeDos();
+    const ya = evento();
+    await llamar(A, 'eventos', { grupo_id: grupo, eventos: [ya] });
+    await s.db.query(
+      `insert into eventos_compartidos (grupo_id, id, autor, blob)
+       select $1, gen_random_uuid(), 'a', $2 from generate_series(1, 998)`,
+      [grupo, blob()],
+    );
+    const contar = async () =>
+      (await s.db.query<{ n: number }>('select count(*)::int as n from eventos_compartidos')).rows[0]?.n;
+    expect(await llamar(B, 'eventos', { grupo_id: grupo, eventos: [evento(), evento()] })).toEqual(limite);
+    expect(await contar()).toBe(999);
+    expect((await llamar(B, 'eventos', { grupo_id: grupo, eventos: [evento()] })).estado).toBe(200);
+    expect(await llamar(B, 'eventos', { grupo_id: grupo, eventos: [evento()] })).toEqual(limite);
+    expect((await llamar(A, 'eventos', { grupo_id: grupo, eventos: [ya] })).estado).toBe(200);
+    // Al día siguiente se puede otra vez.
+    await s.db.exec(`update eventos_compartidos set recibido_en = recibido_en - interval '25 hours'`);
+    expect((await llamar(B, 'eventos', { grupo_id: grupo, eventos: [evento()] })).estado).toBe(200);
+  });
+});
+
+describe('borrar la cuenta', () => {
+  it('el grupo sigue mientras quede alguien y se borra con sus eventos cuando se van los dos', async () => {
+    const grupo = await grupoDeDos();
+    await llamar(A, 'eventos', { grupo_id: grupo, eventos: [evento()] });
+    const filas = async () =>
+      (
+        await s.db.query(
+          'select (select count(*)::int from grupos_compartidos) as g, (select count(*)::int from eventos_compartidos) as e',
+        )
+      ).rows;
+    await s.db.query('delete from auth.users where id = $1', [A]);
+    expect(await filas()).toEqual([{ g: 1, e: 1 }]);
+    expect((await descargar(B, grupo)).estado).toBe(200);
+    await s.db.query('delete from auth.users where id = $1', [B]);
+    expect(await filas()).toEqual([{ g: 0, e: 0 }]);
   });
 });
 

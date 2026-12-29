@@ -3,6 +3,7 @@
 // (las inyecta Supabase), LISTA_ESPERA_SAL (secreto para la huella de IP) y CALCULADORA_ORIGEN.
 // Privacidad (regla 9): no se registra el correo, la IP ni las respuestas en logs.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { leerCuerpo } from '../_shared/cuerpo.ts';
 import { huellaIp, ipCliente, responder as responderCon, validarSolicitud } from '../_shared/lista-espera.ts';
 
 const LIMITE_POR_HORA = 5;
@@ -27,8 +28,8 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return responder(405, { codigo: 'metodo' });
   if (!sal || !origen) return responder(503, { codigo: 'sin_configurar' });
 
-  const texto = await req.text();
-  if (texto.length > TAMANO_MAXIMO) return responder(413, { codigo: 'formato' });
+  const texto = await leerCuerpo(req, TAMANO_MAXIMO);
+  if (texto === null) return responder(413, { codigo: 'formato' });
   let cuerpo: unknown;
   try {
     cuerpo = JSON.parse(texto);

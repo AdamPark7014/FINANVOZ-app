@@ -5,6 +5,7 @@
 // se inyecta (`llamar`): la Edge Function usa `supabase.rpc`; las pruebas, PGlite con la migración real.
 // Privacidad (regla 9): el registro lleva solo la ruta y el código; nunca usuarios, grupos, ids ni blobs.
 import { z } from 'zod';
+import { leerCuerpo } from '../cuerpo.ts';
 import type { Registrador } from '../nlu/registro.ts';
 
 export const RUTAS_COMPARTIDO = ['grupos', 'codigo', 'unirse', 'salir', 'eventos'] as const;
@@ -52,6 +53,8 @@ export type CodigoCompartido =
   | 'codigo_invalido'
   | 'ya_miembro'
   | 'conflicto'
+  /** Demasiados grupos o eventos en un día (topes contra abuso, en la base). */
+  | 'limite'
   | 'error_interno';
 
 export const ESTADO_COMPARTIDO: Record<CodigoCompartido, number> = {
@@ -65,6 +68,7 @@ export const ESTADO_COMPARTIDO: Record<CodigoCompartido, number> = {
   codigo_invalido: 403,
   ya_miembro: 409,
   conflicto: 409,
+  limite: 429,
   error_interno: 500,
 };
 
@@ -185,8 +189,8 @@ export function crearManejadorCompartido(deps: DependenciasCompartido): (req: Re
         });
       }
 
-      const crudo = await req.text();
-      if (new TextEncoder().encode(crudo).length > CUERPO_MAXIMO) return error('solicitud_invalida');
+      const crudo = await leerCuerpo(req, CUERPO_MAXIMO);
+      if (crudo === null) return error('solicitud_invalida');
       let cuerpo: unknown;
       try {
         cuerpo = crudo === '' && ruta === 'grupos' ? {} : JSON.parse(crudo);

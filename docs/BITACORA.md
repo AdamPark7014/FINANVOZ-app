@@ -220,3 +220,23 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Los montos no entendían millones en ninguna parte (también campos dictados y gastos). Ahora sí (`06 §9.1`). Cuatro pruebas pedían `null` para «un millón»: cambian a propósito y queda en Decisiones; lo ambiguo («2 millones 500») sigue en `null`.
 - Todo corre en el teléfono: no cambia el esquema ni el prompt de la nube. Falta la pantalla para agregarlos y editarlos (hilo de diseño) y probarlo con voz real.
 - Paridad: Android e iOS (código común); Web no aplica; API no cambia. Referencias: ninguna aplica (gramática propia).
+
+## 2026-12-28 20:30 (hora de México) · Repaso de seguridad por control
+
+**Desde:** hilo del documento maestro, en la PC (cuenta nueva de Claude).
+
+**Qué se hizo**
+
+- Se leyó todo el servidor (funciones, migraciones, Kong, compose) contra ASVS y la app contra MASVS. Resultado en `docs/13-SEGURIDAD.md §5`. Es un repaso propio, no una certificación.
+- Migración `20261302000000_permisos_minimos.sql`: cada tabla y función queda solo para el rol que la usa; respaldos solo con dirección firmada; topes diarios en gastos compartidos; un grupo sin miembros se borra.
+- `_shared/cuerpo.ts`: las siete funciones que reciben datos dejan de leer al pasar su tope.
+- Kong: registro sin la parte `?…` de las direcciones ni Referer, y 16 MB como máximo por envío. `scripts/probar-kong.sh` lo prueba con la imagen real en GitHub (`kong.yml`).
+- `_shared/permisos.test.ts` aplica todas las migraciones sobre los permisos que da Supabase por omisión: si una migración nueva abre algo, falla.
+- `masvs.test.ts`: tres controles más (enlaces de fuera, páginas incrustadas y portapapeles, azar).
+
+**Pruebas:** permisos, cuerpo, respaldo y gastos compartidos, 48 de 48 en la PC; el resto, en el CI.
+
+**Pendiente:** desplegarlo (espera el sí de Adam). La prueba que daba por buena la subida directa de respaldos se cambió a propósito: ahora exige que se rechace.
+
+Referencias: ninguna aplica (repaso de configuración propia contra las guías de OWASP).
+Web: no aplica · API: hecho, sin desplegar · Android e iOS: sin cambio visible; tratan el código nuevo como error del servidor y reintentan.

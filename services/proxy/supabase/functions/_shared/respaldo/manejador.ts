@@ -3,6 +3,7 @@
 // nunca lee su contenido. Todo lo que toca red, Storage o Auth se inyecta (la Edge Function conecta Supabase; las
 // pruebas, dobles). Privacidad (regla 9): el registro lleva solo ruta, operación y resultado; nunca el id del
 // usuario, nombres de archivo ni tamaños.
+import { leerCuerpo } from '../cuerpo.ts';
 import type { Registrador } from '../nlu/registro.ts';
 
 export const RUTA_URL = '/respaldo/url';
@@ -211,8 +212,8 @@ export function crearManejadorRespaldo(deps: DependenciasRespaldo): (req: Reques
         return ok({ resultado: 'borrada' });
       }
 
-      const crudo = await req.text();
-      if (new TextEncoder().encode(crudo).length > CUERPO_MAXIMO_RESPALDO) return error('solicitud_invalida');
+      const crudo = await leerCuerpo(req, CUERPO_MAXIMO_RESPALDO);
+      if (crudo === null) return error('solicitud_invalida');
       let cuerpo: unknown;
       try {
         cuerpo = JSON.parse(crudo);

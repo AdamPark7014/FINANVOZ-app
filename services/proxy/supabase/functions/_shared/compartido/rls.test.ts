@@ -4,7 +4,7 @@
 // llave anon o un JWT de usuario puede llamar las funciones `compartido_*`, cambiar o borrar eventos ni ver el hash
 // del código de unión.
 import { randomBytes, randomUUID } from 'node:crypto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { abrirServidor, peticion, type ServidorPrueba } from './__pruebas__/servidor.ts';
 
 let s: ServidorPrueba;
@@ -14,6 +14,8 @@ let C: string;
 let grupo: string;
 
 const blob = () => Buffer.from(randomBytes(100)).toString('base64');
+
+afterEach(() => s.db.close());
 
 beforeEach(async () => {
   s = await abrirServidor();
@@ -99,6 +101,14 @@ describe('RLS de eventos_compartidos, grupos_compartidos y miembros_compartidos'
         ]),
       ).rejects.toThrow(/permission denied/);
     }
+  });
+
+  it('el tope de 1,000 eventos al día vale también para quien publica directo', async () => {
+    const lote = `insert into eventos_compartidos (grupo_id, id, autor, blob)
+      select $1, gen_random_uuid(), 'a', $2 from generate_series(1, $3::int)`;
+    await expect(s.como(A, lote, [grupo, blob(), 1001])).rejects.toThrow(/limite/);
+    await s.como(A, lote, [grupo, blob(), 1000]);
+    await expect(insertar(B, 'b')).rejects.toThrow(/limite/);
   });
 
   it('sin sesión (rol anon) no ve nada', async () => {

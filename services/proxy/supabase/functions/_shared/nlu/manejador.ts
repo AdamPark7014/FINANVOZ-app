@@ -1,5 +1,6 @@
 // Manejador de `POST /nlu/interpretar` (Edge Function `nlu-interpretar`). Todo lo que toca red o base se inyecta:
 // la Edge Function conecta Supabase y los proveedores; las pruebas, dobles (CA-M3-04).
+import { leerCuerpo } from '../cuerpo.ts';
 import {
   type CodigoError,
   type ContextoMinimo,
@@ -60,8 +61,8 @@ export function crearManejador(deps: DependenciasManejador): (req: Request) => P
       if (usuarioId === null) return error('no_autorizado');
       usuarioHash = await deps.hashUsuario(usuarioId);
 
-      const crudo = await req.text();
-      if (new TextEncoder().encode(crudo).length > CUERPO_MAXIMO_BYTES) return error('solicitud_invalida');
+      const crudo = await leerCuerpo(req, CUERPO_MAXIMO_BYTES);
+      if (crudo === null) return error('solicitud_invalida');
       let cuerpo: unknown;
       try {
         cuerpo = JSON.parse(crudo);

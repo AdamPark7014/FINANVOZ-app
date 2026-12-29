@@ -111,7 +111,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 8 | Simulador amplio y más observaciones | Listos con pantalla y por voz |
 | 9 | Automatizaciones completas e importaciones | CSV y automatizaciones listos con pantalla; falta leer la foto del ticket |
 | 10 | Rendimiento, accesibilidad, observabilidad | En desarrollo: Movimientos y búsqueda con 25,000 movimientos, listos; falta medir en teléfono |
-| 11 | Pruebas de punta a punta y auditoría de seguridad | En desarrollo: almacenamiento del teléfono revisado; faltan servidor y controles restantes |
+| 11 | Pruebas de punta a punta y auditoría de seguridad | En desarrollo: repaso por control de app y servidor hecho (`13-SEGURIDAD.md §5`); faltan desplegarlo, el teléfono real y la revisión externa |
 | 13 | Documentación y preparación de salida | Pendiente; nada se publica sin el sí de Adam |
 
 ## 4. Decisiones de arquitectura

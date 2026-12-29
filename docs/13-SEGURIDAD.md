@@ -24,8 +24,9 @@ hallazgos por corregir no se escriben aquí, porque este repositorio es público
 | La base en el respaldo de iCloud | Carpeta marcada fuera del respaldo (`modules/proteccion-ios`); falta verlo en un iPhone | `seguridad/masvs.test.ts` |
 | Reportes y archivos sin cifrar en la caché | Se borran al arrancar y en «Borrar todo» | `privacidad/temporales.test.ts` |
 | Red interceptada | Solo https | `seguridad/masvs.test.ts` |
-| Un usuario lee lo de otro en el servidor | Seguridad por fila en todas las tablas | `_shared/**/rls.test.ts` |
+| Un usuario lee lo de otro en el servidor | Seguridad por fila en todas las tablas y permisos mínimos por rol | `_shared/**/rls.test.ts`, `_shared/permisos.test.ts` |
 | Abuso del intérprete (costo) | Sesión obligatoria, límites por día, por mes y globales | `_shared/nlu/limites.test.ts`, `_shared/llm/manejador.test.ts` |
+| Llenar el disco o la memoria del servidor | Tope de bytes que corta la lectura, máximo por archivo, topes diarios de grupos y eventos | `_shared/cuerpo.test.ts`, `_shared/compartido/manejador.test.ts`, `scripts/probar-kong.sh` |
 | Datos personales en reportes de error | El evento se reconstruye solo con campos permitidos | `observabilidad/depuracion.test.ts` |
 | Doble toque o reintento | Claves de idempotencia en el libro, metas y reglas | `packages/datos`, `servicios/apartados.test.ts` |
 | Alterar lo ya registrado | Libro inmutable con disparadores en la base | `packages/datos` |
@@ -49,8 +50,43 @@ hallazgos por corregir no se escriben aquí, porque este repositorio es público
   guarda grabaciones.
 - La frase que va a la nube la procesa el proveedor del modelo, con el consentimiento de la persona.
 
-## 5. Falta
+## 5. Repaso por control (2026-12-29)
+
+«Probado» = hay una prueba automática. «Leído» = se revisó el código, sin prueba propia. Lo del servidor está en el
+repositorio; se despliega con el visto bueno de Adam.
+
+### El servidor (ASVS)
+
+| Tema | Estado | Qué hay |
+|---|---|---|
+| Sesión | Probado | Cada función valida el token contra Auth (usuario existente, no solo la firma); sin él, 401 |
+| Acceso por fila y por rol | Probado | Sin sesión no se alcanza ninguna tabla ni función; con sesión, solo una lista cerrada; lo nuevo nace cerrado |
+| Funciones con privilegios | Probado | Todas fijan su esquema de búsqueda y solo las llama el servidor |
+| Entradas | Probado | Zod o validación propia, campos exactos, identificadores y nombres con formato fijo; consultas siempre con parámetros |
+| Tamaño de lo que llega | Probado | Se deja de leer al pasar el tope; 16 MB como máximo en la puerta de entrada |
+| Abuso | Probado | Cupos de IA por persona y globales; 5 altas por hora y dirección en la lista de espera; 10 grupos y 1,000 eventos al día |
+| Avisos de cobro (RevenueCat) | Probado | Secreto de 32 caracteres o más comparado en tiempo constante; repetidos y atrasados no pisan |
+| Archivos | Probado | Direcciones firmadas y cortas; el nombre lo pone el servidor; nadie sube directo ni sobrescribe |
+| Registros | Probado | Solo metadatos: sin frases, montos, usuarios ni la parte `?…` de las direcciones |
+| Errores | Probado | Un código fijo, nunca el mensaje interno |
+| Borrado de cuenta | Probado | Archivos, usuario, cupos y consentimiento; un grupo compartido sin nadie se borra con sus eventos |
+| Red | Leído | Solo https con HSTS; la base no publica puertos; llaves solo en variables del servidor |
+
+### La app (MASVS)
+
+| Grupo | Estado | Qué hay |
+|---|---|---|
+| STORAGE | Probado | Base cifrada, sin respaldos del sistema, caché limpia, sin `console` |
+| CRYPTO | Probado | SQLCipher, scrypt y XChaCha20-Poly1305 de bibliotecas; azar del sistema |
+| AUTH | Probado | Bloqueo con biometría o clave del teléfono; correo con código de 6 dígitos y 10 minutos |
+| NETWORK | Probado | Solo https; direcciones del servidor validadas |
+| PLATFORM | Probado | Permisos mínimos, sin páginas incrustadas, sin portapapeles; un enlace de fuera no registra nada |
+| CODE | Probado | Sin secretos ni código que llegue como texto; dependencias con lista congelada |
+| PRIVACY | Leído | Analítica apagada hasta aceptar; borrar todo; aviso con versión |
+| RESILIENCE | No aplica | Es de un nivel más alto; un teléfono intervenido queda fuera (§4) |
+
+## 6. Falta
 
 - Prueba en un teléfono real y contra el servidor desplegado.
-- Repaso completo de MASVS nivel 1 y ASVS, control por control (fase 11).
+- Desplegar los refuerzos del servidor de este repaso.
 - Revisión externa antes de la salida pública.

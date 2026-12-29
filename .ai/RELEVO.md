@@ -1,7 +1,7 @@
 # RELEVO
 
 - **Último turno:** claude-code (hilo del documento maestro, en la PC)
-- **Fecha:** 2026-12-29 01:15 UTC
+- **Fecha:** 2026-12-29 02:30 UTC
 - **Rama:** main
 - **Tarea:** Sistema operativo financiero con IA, por fases (`docs/11-PLAN-MAESTRO.md`).
 
@@ -14,6 +14,7 @@
 - Teclado del iPhone que tapaba «Continuar» (`EvitarTeclado`), observaciones de Inicio en la mitad de tiempo, millones en la voz, y bienes, inversiones y créditos por voz (`patrimonio-voz.ts`, `06 §9.14`).
 - Recorridos de iPhone: 8 de 9 pasan; el 03 (Ajustes) se corrigió en `98e3c81` y falta verlo pasar.
 - Pantallas que faltan (hilo de diseño): agregar y editar bienes y créditos, comparar formas de pagar deudas, calendario con saldo.
+- Repaso de seguridad por control, app y servidor (`docs/13-SEGURIDAD.md §5`): migración `20261302000000_permisos_minimos.sql`, `_shared/cuerpo.ts`, topes de gastos compartidos y registro de Kong sin consulta. **En el repositorio, sin desplegar**: espera el sí de Adam. No usar `desplegar-backend.sh` completo: aplicaría también la migración del admin, que no está autorizada.
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
 - Logo e ícono nuevos (la F, aprobada por Adam el 28-12): archivos y reglas en `assets/marca/README.md`. Falta verlo en un teléfono y rehacer las capturas de tienda.

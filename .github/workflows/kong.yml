@@ -1,0 +1,22 @@
+name: Puerta de entrada (Kong)
+
+# Prueba la configuración de Kong del servidor propio con la imagen real. Solo cuando cambia.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/proxy/deploy/**'
+      - 'services/proxy/scripts/probar-kong.sh'
+      - '.github/workflows/kong.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash services/proxy/scripts/probar-kong.sh

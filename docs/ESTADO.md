@@ -416,6 +416,9 @@ Detalle en [`docs/PROGRESO-70.md`](PROGRESO-70.md). HEAD: `b852b4a`.
 | 2026-12-28 | Plan maestro · 11 | Módulo propio `proteccion-ios` para sacar la base del respaldo de iCloud | Expo no expone esa marca y el aviso de privacidad lo promete |
 | 2026-12-29 | Plan maestro · 10 | Los montos aceptan millones (`06 §9.1`): «2 millones», «millón y medio», «un millón 200 mil» | Una casa, un terreno o una hipoteca no se podían decir. Las pruebas que pedían `null` para «un millón» cambian a propósito; «2 millones 500» sigue sin adivinarse |
 | 2026-12-29 | Plan maestro · 10, 14 | Bienes, inversiones y créditos se dicen por voz (`06 §9.14`) con un lector del teléfono, fuera del esquema de la nube | Existían los cálculos pero ninguna forma de capturarlos; así no cambia el prompt ni la medida de la nube |
+| 2026-12-29 | Plan maestro · 32 | Los respaldos se suben solo con la dirección firmada; se quita la política que dejaba subir directo con la sesión | La app nunca la usó y se saltaba el máximo de 4 archivos | `13 §5`, `migrations/20261302000000_permisos_minimos.sql` |
+| 2026-12-29 | Plan maestro · 32 | Gastos compartidos: 10 grupos nuevos por persona y 1,000 eventos por grupo cada 24 horas (429 `limite`) | Muy por encima del uso de una pareja; sin tope, una cuenta anónima podía llenar el disco del servidor | `services/proxy/README.md` |
+| 2026-12-29 | Plan maestro · 32 | Un grupo compartido se borra con sus eventos cuando sus dos miembros borraron la cuenta | Nadie podría volver a leerlos: guardarlos no sirve a nadie | `13 §5` |
 
 ## Pendientes
 

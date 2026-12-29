@@ -1,6 +1,7 @@
 // Manejador de `POST /webhooks/revenuecat` (Edge Function `webhooks-revenuecat`, CA-M7-01). RevenueCat manda en
 // `Authorization` el valor que se configura en su panel; aquí se exige `Bearer <REVENUECAT_WEBHOOK_SECRET>` y se
 // compara en tiempo constante. La base se inyecta: la Edge Function llama a las funciones SQL; las pruebas, un doble.
+import { leerCuerpo } from '../cuerpo.ts';
 import type { Registrador } from '../nlu/registro.ts';
 import { type AccionDerecho, traducirEvento } from './evento.ts';
 
@@ -63,8 +64,8 @@ export function crearManejadorRevenueCat(deps: DependenciasRevenueCat): (req: Re
       const autorizacion = req.headers.get('authorization') ?? '';
       if (!(await igualesTiempoConstante(autorizacion, `Bearer ${secreto}`))) return error('no_autorizado');
 
-      const crudo = await req.text();
-      if (new TextEncoder().encode(crudo).length > CUERPO_MAXIMO_WEBHOOK) return error('solicitud_invalida');
+      const crudo = await leerCuerpo(req, CUERPO_MAXIMO_WEBHOOK);
+      if (crudo === null) return error('solicitud_invalida');
       let cuerpo: unknown;
       try {
         cuerpo = JSON.parse(crudo);

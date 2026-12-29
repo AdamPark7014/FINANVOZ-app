@@ -120,6 +120,28 @@ describe('MASVS L1 verificable en código', () => {
     );
   });
 
+  it('PLATFORM: un enlace de fuera abre pantallas, pero nunca trae qué registrar', () => {
+    // `finanvoz://registrar?…` lo puede abrir cualquier página web: `frase` es el id de algo que ya está en el
+    // teléfono, no un texto, y «Revisar» siempre enseña la tarjeta antes de guardar.
+    const registrar = readFileSync(join(APP, 'app/registrar.tsx'), 'utf8');
+    expect(registrar).toMatch(/pedirAlAsistente\(\{ tipo: 'revisar', frase \}\)/);
+    expect(registrar).not.toMatch(/interpretar|registrarMovimiento|\btexto\b/);
+  });
+
+  it('PLATFORM/CODE: sin páginas web incrustadas, sin código que llegue como texto, sin portapapeles', () => {
+    const conRiesgo = codigoDeLaApp().filter((a) =>
+      /<WebView\b|\beval\(|new Function\(|from '(expo-clipboard|react-native-webview|@react-native-clipboard[^']*)'/.test(
+        a.texto,
+      ),
+    );
+    expect(conRiesgo.map((a) => a.ruta)).toEqual([]);
+  });
+
+  it('CRYPTO: el azar sale del sistema, nunca de Math.random', () => {
+    const conAzar = codigoDeLaApp().filter((a) => /Math\.random\(/.test(a.texto));
+    expect(conAzar.map((a) => a.ruta)).toEqual([]);
+  });
+
   it('PLATFORM: el plugin de tareas en segundo plano está declarado (sin él, iOS no deja registrarlas)', () => {
     // `expo-background-task` escribe UIBackgroundModes `processing` y el identificador de BGTaskScheduler en el
     // Info.plist: sin eso no corren en iPhone la apertura del día ni el respaldo automático (`src/tareas/programar.ts`).
