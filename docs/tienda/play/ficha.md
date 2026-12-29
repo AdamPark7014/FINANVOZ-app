@@ -1,8 +1,9 @@
 # Ficha de Play Console — qué va en cada campo
 
 Todo lo que pide **Crecimiento → Presencia en Google Play Store → Ficha principal de Play Store** y **Configuración
-de la ficha**, con el archivo o el valor exacto. Play no tiene cuenta de servicio en este proyecto: la ficha se
-captura por navegador (lo hace el coordinador con la cuenta NEXARA; a Adam solo le toca iniciar sesión). Los textos
+de la ficha**, con el archivo o el valor exacto. Los textos, las imágenes y el contacto
+se suben por API con `py -3.12 scripts/tienda/play-ficha.py` (sin `--confirmar` solo los valida); categoría y
+declaraciones van por navegador, con la sesión de Adam. Los textos
 se pegan sin el salto de línea final; `apps/movil/src/tienda.test.ts` ya los midió contra los límites.
 
 App: **Finanvoz**, paquete `com.finanvoz.app`, id de Play Console `4974369200915032127`, idioma predeterminado
@@ -18,7 +19,7 @@ predeterminado y es-419 la cubre).
 | Descripción completa | archivo [`../descripcion-completa.txt`](../descripcion-completa.txt). Se pega completa: el párrafo «PLUS» salió el 28-12-2026 y vuelve cuando RevenueCat esté activo | 4,000 |
 | Ícono de la app | `assets/marca/icono-512.png` (512 × 512, PNG de 32 bits, fondo a sangre sin transparencia, 41 KB; lo genera `scripts/tienda/iconos-tienda.py`) | 1 MB |
 | Gráfico de funciones | `assets/marca/grafico-funciones-1024x500.png` (1024 × 500, «Cuánto puedes gastar hoy», sin capturas ni precios; `scripts/tienda/grafico-funciones.py`) | 15 MB |
-| Capturas de pantalla del teléfono | `docs/tienda/capturas/android-telefono/*.png` en orden de nombre (`01-hoy` … `06-hoy-oscuro`), 1080 × 1920 PNG, enmarcadas por `scripts/tienda/enmarcar.py`. Entre 2 y 8; si el lote trae menos de 2, se sube el crudo de `maestro-capturas-android` sin marco | 2–8, ≤ 8 MB c/u |
+| Capturas de pantalla del teléfono | `docs/tienda/capturas/android-telefono/*.png` en orden de nombre (`01-hoy` … `05-privacidad`), 1080 × 1920 PNG, enmarcadas por `scripts/tienda/enmarcar.py`. Entre 2 y 8; si el lote trae menos de 2, se sube el crudo de `maestro-capturas-android` sin marco | 2–8, ≤ 8 MB c/u |
 | Capturas de tablet de 7" y 10" | Ninguna (la app es solo teléfono; dejar vacío no bloquea) | — |
 | Video | Ninguno (opcional; el de la divulgación destacada es otro, `PLAY-STORE.md` §5.9) | — |
 

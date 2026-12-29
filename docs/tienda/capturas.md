@@ -30,12 +30,14 @@ El orden, los titulares y qué `takeScreenshot` alimenta cada captura están en 
 
 | # | Archivo final | Titular | Pantalla | `takeScreenshot` (flujo) |
 | --- | --- | --- | --- | --- |
-| 1 | `01-hoy` | Cuánto puedes gastar hoy | Hoy con el desglose abierto | `hoy-desglose` (`ios/02`, `android-capturas`) o `hoy` |
+| 1 | `01-hoy` | Cuánto puedes gastar hoy | Inicio completo, con la cifra a la vista (el desglose la saca de la pantalla) | `hoy` o `hoy-desglose` |
 | 2 | `02-registrado` | Dilo y queda registrado | El aviso «Registré: Coca $25 · … — Deshacer» | `hoy-registrado` (`ios/05`, `android-capturas`) |
-| 3 | `03-arqueo` | Tu efectivo, contado | «Deberías traer … en efectivo. ¿Cuánto traes?» | `arqueo` (`ios/04`, `android-capturas`) |
-| 4 | `04-tarjeta` | Tarjetas y meses sin sorpresas | Detalle de la tarjeta Oro: corte, límite, pago sin intereses, meses | `tarjeta-oro` (`ios/01`, `android-capturas`) o `tarjeta-nueva` |
+| 3 (iOS) | `03-arqueo` | Tu efectivo, contado | «Deberías traer … en efectivo. ¿Cuánto traes?» | `arqueo` (`ios/04`, `android-capturas`) |
+| 3 (Android) | `03-analisis` | En qué se te va el dinero | Análisis | `movimientos` (`android-capturas`) |
+| 4 (iOS) | `04-tarjeta` | Tarjetas y meses sin sorpresas | Detalle de la tarjeta Oro: corte, límite, pago sin intereses, meses | `tarjeta-oro` (`ios/01`, `android-capturas`) o `tarjeta-nueva` |
+| 4 (Android) | `04-cuentas` | Lo que tienes y lo que debes | Cuentas | `cuentas` (`android-capturas`) |
 | 5 | `05-privacidad` | Lo que sale de tu teléfono, claro | Ajustes › Privacidad | `privacidad` (`ios/03`, `android-capturas`) |
-| 6 | `06-hoy-oscuro` | Cuánto puedes gastar hoy | La 1 en tema oscuro | `hoy-desglose` / `hoy` de la carpeta `oscuro/` |
+| 6 (iOS) | `06-hoy-oscuro` | Cuánto puedes gastar hoy | La 1 en tema oscuro (en Android sale casi igual a la 1 y no se usa) | `hoy` / `hoy-desglose` de la carpeta `oscuro/` |
 
 No van hasta que existan en la build: captura automática con la insignia `automático` (Android; necesita el módulo
 nativo y un aviso de banco: escenario `e-captura`, solo en builds de desarrollo) y «¿Me alcanza?» de Plus. Los
