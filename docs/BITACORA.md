@@ -263,3 +263,8 @@ Referencias: ninguna aplica (ajuste de una consulta propia). Android e iOS: hech
 **Pruebas:** pantallas, 1,013 de 1,013; servicios de planeación, 25 de 25; tipos, eslint y formato limpios. Vistas en la galería web en claro, oscuro y a 360 px. **Falta:** el recorrido del emulador con letra grande sobre este commit, el teléfono físico y el iPhone. El capataz de diseño no se repitió.
 
 Referencias: ninguna aplica (pantallas sobre servicios propios). Android e iOS: mismo código. Web y API: no aplica.
+
+## 2026-12-28 · Recorridos de iPhone en verde
+
+- `711b405`: los 9 recorridos de iPhone pasan, incluido Ajustes (corrida 52426901469). CI verde en `711b405`, `77246b6` y `579abe8`.
+- Por vigilar: en la corrida anterior (52412354706, `98e3c81`) la app no avanzó en 16 s tras «Ver mi día», con el botón aún oprimido. El toque llegó y la sesión se refrescó; el registro no dice qué la detuvo. Pasó una vez, en el primer flujo de un simulador recién encendido, y no se repitió en la siguiente. No se alargó la espera de la prueba.
