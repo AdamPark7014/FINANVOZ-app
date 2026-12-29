@@ -110,6 +110,8 @@ function Cuerpo({
     <View style={{ gap: espacio.m }}>
       <AvisosUnaVez avisos={a.vista.avisos} />
       <InvitacionAvisos />
+      {/* La lista no separa su encabezado del primer turno: este hueco lo hace, solo si hay algún aviso. */}
+      {enReposo ? null : <View />}
     </View>
   );
   const alAbrirArqueo = nav.alAbrirArqueo;

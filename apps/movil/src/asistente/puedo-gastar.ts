@@ -4,6 +4,7 @@ import {
   loCompre,
   nombresLiquidez,
   obtenerHoy,
+  queAparto,
   type ConsultaMeAlcanza,
   type Contexto,
   type VistaHoy,
@@ -20,6 +21,7 @@ import {
   PREGUNTA_CUANTO_CUESTA,
   TEXTO_CALCULANDO_OPCIONES,
   TEXTO_PUEDO_SIN_INGRESO,
+  limiteDeLoQueViene,
   textoPuedoGastar,
 } from '../pantallas/asistente/textos';
 import { BTN_CONFIGURAR_INGRESO_HOY } from '../pantallas/principal/textos';
@@ -148,6 +150,12 @@ export function turnoPuedoGastar(
   const hoyAntes = vista.estado === 'libre_negativo' ? 0 : vista.hoyPuedesCentavos;
   const antes = formatearCentavos(hoyAntes, 'pesos');
   const despues = simularCompraHoy(vista, consulta.precio);
+  const cubre = queAparto(
+    vista.desglose,
+    vista.colchon,
+    limiteDeLoQueViene(vista.proximoIngreso?.etiqueta),
+    'la compra',
+  );
   // Lo que pinta la tarjeta de B3: todo de E4 (`core`) con y sin la compra; aquí no se calcula nada nuevo.
   const puedoGastar: DatosPuedoGastar = {
     precio: consulta.precio,
@@ -156,6 +164,7 @@ export function turnoPuedoGastar(
     despues: despues.hoyPuedes,
     libreDespues: despues.libre,
     faltante: despues.faltante,
+    cubre,
     dias: despues.dias,
     proximo: vista.proximoIngreso
       ? {
@@ -174,6 +183,7 @@ export function turnoPuedoGastar(
     antes,
     despues: formatearCentavos(despues.hoyPuedes, 'pesos'),
     faltante: despues.faltante > 0 ? formatearCentavos(despues.faltante) : null,
+    cubre,
     proximo: vista.proximoIngreso
       ? { concepto: vista.proximoIngreso.concepto, etiqueta: vista.proximoIngreso.etiqueta }
       : null,

@@ -33,7 +33,7 @@ import { gasto } from './consultas';
 import { enTransaccion, type Contexto } from './contexto';
 import { procesarCortes, ultimoEstadoCuenta } from './cortes';
 import { historialSimulacion, inicioUso } from './historial';
-import { deudasConPersonas, liquidez, saldosApartados } from './libre';
+import { calcularLibre, deudasConPersonas, liquidez, saldosApartados } from './libre';
 import { DIAS_MATERIALIZACION, listarOcurrencias, materializarOcurrencias } from './ocurrencias';
 import { programadosActivos } from './programados';
 import { cuotasMsiPendientes, tarjetasActivas } from './tarjetas';
@@ -53,6 +53,29 @@ export interface EventoPronostico extends EventoFlujo {
   readonly vencido: boolean;
 }
 
+/**
+ * La deuda de cada tarjeta en la fecha en que se paga: lo del último corte y el resto en el que sigue. Con pagos
+ * planeados ya sale de sus ocurrencias; sin ellos se cuenta toda la deuda (regla 12).
+ */
+function pagosDeTarjetas(ctx: Contexto): Omit<EventoPronostico, 'vencido'>[] {
+  const hoy = ctx.reloj.hoy();
+  const conPagoPlaneado = new Set(listarOcurrencias(ctx, { estado: 'pendiente' }).map((o) => o.tarjetaId));
+  return tarjetasActivas(ctx).flatMap((t) => {
+    if (t.saldoRevolvente <= 0 || (t.modo === 'plan' && conPagoPlaneado.has(t.cuentaId))) return [];
+    const ultimo = ultimoEstadoCuenta(ctx, t.cuentaId);
+    const delCorte = ultimo ? Math.min(Math.max(0, ultimo.pngi), t.saldoRevolvente) : 0;
+    const base = { tipo: 'tarjeta' as const, concepto: t.nombre, certeza: 'confirmado' as const };
+    return [
+      ...(ultimo && delCorte > 0 ? [{ ...base, fecha: ultimo.limite, monto: -delCorte }] : []),
+      {
+        ...base,
+        fecha: limiteDe(t.ciclo, corteDe(t.ciclo, hoy)),
+        monto: -(t.saldoRevolvente - delCorte),
+      },
+    ];
+  });
+}
+
 /** Lo que va a entrar y salir hasta `hasta` (inclusive), por fecha. */
 export function eventosPorVenir(ctx: Contexto, hasta: PlainDate): EventoPronostico[] {
   const hoy = ctx.reloj.hoy();
@@ -61,9 +84,7 @@ export function eventosPorVenir(ctx: Contexto, hasta: PlainDate): EventoPronosti
     if (e.monto !== 0 && e.fecha <= hasta) salida.push({ ...e, vencido: e.fecha < hoy });
   };
 
-  const conPagoPlaneado = new Set<string>();
   for (const o of listarOcurrencias(ctx, { estado: 'pendiente' })) {
-    if (o.tarjetaId !== null) conPagoPlaneado.add(o.tarjetaId);
     agregar({
       tipo: o.tipo === 'ingreso' ? 'ingreso' : o.tarjetaId !== null ? 'tarjeta' : 'compromiso',
       concepto: o.concepto,
@@ -91,19 +112,7 @@ export function eventosPorVenir(ctx: Contexto, hasta: PlainDate): EventoPronosti
       }
     }
   }
-  for (const t of tarjetasActivas(ctx)) {
-    // Con pagos planeados ya salen arriba; sin ellos se cuenta toda la deuda (regla 12).
-    if (t.saldoRevolvente <= 0 || (t.modo === 'plan' && conPagoPlaneado.has(t.cuentaId))) continue;
-    const ultimo = ultimoEstadoCuenta(ctx, t.cuentaId);
-    const delCorte = ultimo ? Math.min(Math.max(0, ultimo.pngi), t.saldoRevolvente) : 0;
-    const base = { tipo: 'tarjeta' as const, concepto: t.nombre, certeza: 'confirmado' as const };
-    if (ultimo && delCorte > 0) agregar({ ...base, fecha: ultimo.limite, monto: -delCorte });
-    agregar({
-      ...base,
-      fecha: limiteDe(t.ciclo, corteDe(t.ciclo, hoy)),
-      monto: -(t.saldoRevolvente - delCorte),
-    });
-  }
+  pagosDeTarjetas(ctx).forEach(agregar);
   const nombres = new Map(tarjetasActivas(ctx).map((t) => [t.cuentaId, t.nombre]));
   for (const c of cuotasMsiPendientes(ctx)) {
     agregar({
@@ -147,6 +156,10 @@ export interface Pronostico {
   readonly eventos: readonly EventoPronostico[];
   /** `se_queda_corto`: aun en el escenario base; `justo`: solo en el conservador, o por debajo del colchón. */
   readonly estado: 'llega_bien' | 'justo' | 'se_queda_corto';
+  /** Deuda de tarjetas que se paga después de `hasta`: no está en la proyección y hay que decirlo. */
+  readonly tarjetasDespues: Centavos;
+  /** Hoy ya falta para lo que E4 aparta: la frase no puede decir «vas bien» aunque la proyección cierre arriba. */
+  readonly hoyFalta: boolean;
 }
 
 /** Cambia lo que viene antes de proyectar (`simular-cambios`); sin él, es lo que hay. */
@@ -185,6 +198,10 @@ export function pronosticar(ctx: Contexto, dias = 90, ajustar: AjustePronostico 
     escenarios,
     eventos,
     estado,
+    tarjetasDespues: pagosDeTarjetas(ctx)
+      .filter((e) => e.fecha > hasta)
+      .reduce((s, e) => s - e.monto, 0),
+    hoyFalta: calcularLibre(ctx).r.libre < 0,
   };
 }
 

@@ -241,7 +241,7 @@ Cada `consulta.tipo` corresponde a una función de solo lectura en `servicios/co
 | `deducciones` (M12) | `fiscal.deducciones({ejercicio})` (E13) | "Llevas $25,900 deducibles en 2026 (estimación)." |
 | `explicar` (M10) | Bucle LLM con las funciones anteriores como herramientas | Texto que cita solo cifras devueltas por herramientas |
 | `proximo_ingreso` (28-10-2026, Gratis) | `hoy()` (E3.3, `proximoIngreso`) | "Tu quincena llega el jue 15 oct, en 4 días." |
-| `desglose_hoy` (28-10-2026, Gratis) | `hoy()` (E4: lo que tienes, apartado, colchón, libre y días) | "Tienes $5,249. Aparto $2,849 para lo que viene antes de tu quincena y $1,300 de colchón: te quedan $1,100 libres. Repartido en 4 días, hoy puedes gastar $275." |
+| `desglose_hoy` (28-10-2026, Gratis) | `hoy()` (E4: lo que tienes, apartado, colchón, libre y días) | "Tienes $5,249. Aparto $2,849 para lo que viene antes de tu quincena y toda la deuda de tus tarjetas, más $1,300 de colchón: te quedan $1,100 libres. Repartido en 4 días, hoy puedes gastar $275." |
 | `libre_hasta_ingreso` | `hoy()` (E4: libre) | "Hasta tu quincena, el 15 oct, puedes gastar $1,100." |
 | `apartados` | `listarApartados` (E18) | "En Viaje llevas $100 de $20,000; te faltan $19,900." |
 | `presupuestos` | `listarPresupuestos` (E19) | "Comida: $3,000 al mes. Llevas $1,200 y te quedan $1,800." |

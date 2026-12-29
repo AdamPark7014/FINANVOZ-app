@@ -22,6 +22,7 @@ import {
 import { Esfera } from '../../ui/componentes/Esfera';
 import { indiceEnAro } from '../../ui/componentes/esfera-sksl';
 import { ETIQUETA_BUSCAR, PISTA_BUSCAR } from '../buscar/textos';
+import { queAparto } from '../../servicios';
 import { BotonTu } from '../navegacion/BotonTu';
 import { OCULTAR_ETIQUETA_VISIBLE } from '../principal/Chip';
 import {
@@ -43,6 +44,7 @@ import {
   PISTA_TECLADO,
   pistaEjemploIntencion,
   textoDiaEsfera,
+  limiteDeLoQueViene,
   textoFaltanteHoy,
   textoLibreHasta,
   TITULO_PASTILLA_VOZ,
@@ -198,7 +200,10 @@ export function HeroeEsfera({
   const grande = fontScale > 1.3;
   const letra = tamanoCifraEsfera(cifraTexto, grande ? width - margenPantalla * 2 : anchoCentro, fontScale);
   const secundario = negativo
-    ? textoFaltanteHoy(formatearCentavos(vista.faltante), vista.proximoIngreso?.etiqueta ?? null)
+    ? textoFaltanteHoy(
+        formatearCentavos(vista.faltante),
+        queAparto(vista.desglose, vista.colchon, limiteDeLoQueViene(vista.proximoIngreso?.etiqueta)),
+      )
     : (textoLibreHasta(vista, formatearCentavos(vista.libre, 'pesos')) ?? vista.mensaje);
   const fechaHoy = esfera.dias[esfera.indiceHoy];
   const textoCentro = (

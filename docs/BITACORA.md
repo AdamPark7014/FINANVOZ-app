@@ -415,3 +415,15 @@ Referencias: ninguna aplica (arreglo de una prueba propia). iOS: solo la prueba.
 - **Trampa:** un push que toca `.maestro/` lanza el recorrido de iPhone con la app de la compilación verde anterior, no con la nueva. El que vale es el que dispara «iOS simulador» al terminar (`workflow_run`): comprobar `run-id` en su registro.
 
 Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: mismo código. API y web: no aplica.
+
+## 2026-12-29 15:15 UTC · «Te faltan…» ya dice qué falta cubrir, y Plan no lo contradice
+
+**Desde:** hilo de rediseño, en la PC (claude-code).
+
+- **Qué estaba mal:** con una tarjeta que vence después de la quincena, Inicio decía «Te faltan $X para cubrir lo que viene antes del jue 31». E4 aparta la deuda completa de la tarjeta aunque venza después: la cifra era correcta y la frase no.
+- **Ahora** nombra solo lo que E4 aparta (`servicios/que-aparto.ts`): «…lo que viene antes del jue 31, toda la deuda de tus tarjetas y tu colchón». Se usa en Inicio, «¿Me alcanza?» y las respuestas de voz («¿cuánto puedo gastar?», «¿por qué tengo tan poco?», «¿cuánto me queda hasta la quincena?»).
+- **Plan decía «Vas bien» a la vez** porque proyecta 30 días y la tarjeta se paga después de ese plazo. No cambia la regla de E20: `Pronostico` agrega `tarjetasDespues` y `hoyFalta`; la frase dice «…, sin contar $X de tus tarjetas, que se pagan después» y omite «Vas bien» si hoy ya falta. Calendario usa la misma frase y la voz también avisa lo que no cuenta.
+- **Plática:** el aviso de arriba ya no queda pegado a tu primera frase (la lista no separaba su encabezado).
+- Pruebas: servicios 613, pantallas de Inicio, plática, Plan y Calendario, tipos y lint. **Falta verlo** en Android y iPhone.
+
+Referencias: ninguna aplica (textos sobre cálculo propio). Android e iOS: mismo código. API y web: no aplica.

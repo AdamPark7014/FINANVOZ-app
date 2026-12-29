@@ -278,7 +278,7 @@ describe('Hoy', () => {
     const hoy = obtenerHoy(p.ctx);
     expect(textoDe('hoy-puedes')).toBe('$0');
     expect(textoDe('hoy-secundario')).toBe(
-      `Te faltan ${formatearCentavos(hoy.faltante)} para cubrir lo que viene antes del jue 15.`,
+      `Te faltan ${formatearCentavos(hoy.faltante)} para cubrir lo que viene antes del jue 15, toda la deuda de tus tarjetas y tu colchón.`,
     );
     expect(screen.getByTestId('boton-desglose')).toHaveProp('accessibilityHint', PISTA_VER_QUE_VIENE);
   });

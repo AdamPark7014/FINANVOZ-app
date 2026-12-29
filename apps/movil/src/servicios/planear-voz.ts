@@ -25,6 +25,7 @@ import {
   presupuestoDe,
   type PresupuestoVista,
 } from './presupuestos';
+import { queAparto } from './que-aparto';
 
 /**
  * Lo que se planea hablando (`06 §9.6`): apartar, metas, reglas de ingreso, presupuestos y las preguntas sobre ellos.
@@ -322,7 +323,7 @@ export function responderPlan(ctx: Contexto, c: Consulta & { tipo: ConsultaPlan 
       return respuesta(
         c.tipo,
         v.libre < 0
-          ? `Te faltan ${pesos(v.faltante)} para cubrir lo que viene antes de ${tu}.`
+          ? `Te faltan ${pesos(v.faltante)} para cubrir ${queAparto(v.desglose, v.colchon, `antes de tu ${v.proximoIngreso.concepto}`)}.`
           : `Hasta ${tu}, puedes gastar ${pesos(v.libre)}. Ya descontado lo que tienes que pagar y tu colchón.`,
       );
     }
@@ -476,7 +477,11 @@ function cierre(ctx: Contexto, pedida: PlainDate | undefined): RespuestaConsulta
     base.primer_negativo === null && p.estado === 'justo'
       ? ' Vas justo: si algo sale peor, puede no alcanzar.'
       : '';
-  return respuesta('pronostico', `${texto}${cuidado}${p.suficiente ? '' : APROXIMADO}`, [
+  const despues =
+    base.primer_negativo === null && p.tarjetasDespues > 0
+      ? ` Sin contar ${pesos(p.tarjetasDespues)} de tus tarjetas, que se pagan después.`
+      : '';
+  return respuesta('pronostico', `${texto}${despues}${cuidado}${p.suficiente ? '' : APROXIMADO}`, [
     { etiqueta: 'Si gastas de más', valor: pesos(p.escenarios.conservador.saldo_final) },
     { etiqueta: 'Como vas', valor: pesos(base.saldo_final) },
     { etiqueta: 'Si gastas menos', valor: pesos(p.escenarios.optimista.saldo_final) },

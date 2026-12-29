@@ -110,7 +110,7 @@ describe('consultas tipadas sobre la semilla e4-01 (CA-M7-03)', () => {
     const hoy = responderConsulta(p.ctx, { tipo: 'hoy_puedes' }).texto;
     expect(hoy).toContain('$214');
     expect(porQue.respuesta.texto).toMatch(
-      /^Tienes \$[\d,]+\. Aparto \$[\d,]+ para lo que viene antes de tu quincena( y \$[\d,]+ de colchón)?: te quedan \$[\d,]+ libres\. Repartido en 4 días, hoy puedes gastar \$214\.$/,
+      /^Tienes \$[\d,]+\. Aparto \$[\d,]+ para lo que viene antes de tu quincena y toda la deuda de tus tarjetas(, más \$[\d,]+ de colchón)?: te quedan \$[\d,]+ libres\. Repartido en 4 días, hoy puedes gastar \$214\.$/,
     );
     expect(porQue.respuesta.lineas.map((l) => l.etiqueta)).toEqual([
       'Tienes',
@@ -220,7 +220,7 @@ describe('consultas con gastos registrados', () => {
       origenId: p.bbva,
     });
     expect(responderConsulta(p.ctx, { tipo: 'hoy_puedes' }).texto).toMatch(
-      /^Hoy: \$0\. Te faltan \$[\d,]+ para cubrir lo que viene antes de tu quincena\.$/,
+      /^Hoy: \$0\. Te faltan \$[\d,]+ para cubrir lo que viene antes de tu quincena, toda la deuda de tus tarjetas y tu colchón\.$/,
     );
     // El desglose dice por qué es $0, con el mismo faltante de E4.
     expect(responderConsulta(p.ctx, { tipo: 'desglose_hoy' }).texto).toMatch(

@@ -154,12 +154,13 @@ export function textoPuedoGastar(d: {
   antes: string;
   despues: string;
   faltante: string | null;
+  /** Lo que habría que cubrir, dicho por `queAparto`. */
+  cubre: string;
   proximo: { concepto: string; etiqueta: string } | null;
 }): string {
   const si = d.titulo ? `Si compras ${enMinuscula(d.titulo)} hoy` : `Si gastas ${d.monto} hoy`;
   if (d.faltante) {
-    const cuando = d.proximo ? `antes del ${d.proximo.etiqueta}` : 'en los próximos días';
-    return `No te alcanza. ${si}, te faltarían ${d.faltante} para cubrir lo que viene ${cuando}.`;
+    return `No te alcanza. ${si}, te faltarían ${d.faltante} para cubrir ${d.cubre}.`;
   }
   const hasta = d.proximo ? ` hasta el ${d.proximo.etiqueta}` : '';
   return d.antes === d.despues
@@ -228,9 +229,14 @@ export const TITULO_ULTIMOS_MOVIMIENTOS = 'Últimos movimientos';
 export const BTN_VER_TODOS = 'Ver todos';
 export const PISTA_VER_TODOS = 'Abre Análisis con todos tus movimientos';
 
-/** Libre negativo: «Te faltan $374 para cubrir lo que viene antes del jue 15.» */
-export function textoFaltanteHoy(faltante: string, etiqueta: string | null): string {
-  return `Te faltan ${faltante} para cubrir lo que viene ${etiqueta ? `antes del ${etiqueta}` : 'en los próximos días'}.`;
+/** «antes del jue 15»; sin ingreso con fecha, «en los próximos días». */
+export function limiteDeLoQueViene(etiqueta: string | null | undefined): string {
+  return etiqueta ? `antes del ${etiqueta}` : 'en los próximos días';
+}
+
+/** Libre negativo: «Te faltan $374 para cubrir lo que viene antes del jue 15 y tu colchón.» (`queAparto`) */
+export function textoFaltanteHoy(faltante: string, cubre: string): string {
+  return `Te faltan ${faltante} para cubrir ${cubre}.`;
 }
 
 export const BTN_COMO_LO_CALCULE = 'Cómo lo calculé';
@@ -588,15 +594,15 @@ export function sublineaPuedoGastar(d: {
   antes: string;
   despues: string;
   faltante: string | null;
+  cubre: string;
   proximo: { etiqueta: string } | null;
 }): { antes: string; cifra: string; final: string } {
   const si = d.que ? `Si ${pronombreDe(d.que)} compras hoy` : `Si gastas ${d.monto} hoy`;
   if (d.faltante) {
-    const cuando = d.proximo ? `antes del ${d.proximo.etiqueta}` : 'en los próximos días';
     return {
       antes: `${si}, te faltarían `,
       cifra: d.faltante,
-      final: ` para cubrir lo que viene ${cuando}.`,
+      final: ` para cubrir ${d.cubre}.`,
     };
   }
   return d.antes === d.despues

@@ -171,6 +171,8 @@ export interface DatosPuedoGastar {
   readonly despues: Centavos;
   readonly libreDespues: Centavos;
   readonly faltante: Centavos;
+  /** Lo que habría que cubrir (`queAparto`), para cuando no alcanza. */
+  readonly cubre: string;
   readonly dias: number;
   readonly proximo: {
     readonly concepto: string;

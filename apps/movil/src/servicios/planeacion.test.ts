@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sumarDias } from '@cartera/core';
+import { fijarColchon } from './ajustes';
 import { apartar, crearApartado } from './apartados';
 import { deshacer } from './deshacer';
 import { registrarMovimiento } from './formulario';
@@ -47,6 +48,19 @@ describe('pronóstico (E20)', () => {
     );
     expect(r.eventos.filter((x) => x.tipo === 'tarjeta').reduce((s, x) => s + x.monto, 0)).toBe(-200_000);
     expect(r.estado).toBe('llega_bien');
+    expect(r.tarjetasDespues).toBe(0);
+  });
+
+  it('dice la deuda de tarjeta que se paga después del plazo y si a Hoy ya le falta', () => {
+    const r = pronosticar(p.ctx, 30);
+    expect(r.eventos.some((x) => x.tipo === 'tarjeta')).toBe(false);
+    expect(r.tarjetasDespues).toBe(200_000);
+    expect(r.hoyFalta).toBe(false);
+    fijarColchon(p.ctx, 200_000);
+    const corto = pronosticar(p.ctx, 30);
+    expect(corto.hoyFalta).toBe(true);
+    // La regla de E20 no cambia: solo se sabe más.
+    expect(corto.escenarios.base.saldo_final).toBe(r.escenarios.base.saldo_final);
   });
 
   it('a un año sigue las mismas reglas más allá de lo ya anotado, sin repetir ni saltar días', () => {

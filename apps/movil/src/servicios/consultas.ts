@@ -24,6 +24,7 @@ import { listarOcurrencias } from './ocurrencias';
 import { listarPersonas } from './personas';
 import { responderPlan } from './planear-voz';
 import { ingresoPrincipal } from './programados';
+import { queAparto } from './que-aparto';
 import { resumenParaConsulta } from './suscripciones';
 import { listarTarjetas } from './vista-tarjetas';
 
@@ -266,12 +267,15 @@ function filtroGasto(
 function hoyPuedes(ctx: Contexto): RespuestaConsulta {
   const v = obtenerHoy(ctx);
   const base = { plantilla: 'hoy_puedes' as const, lineas: [], filtro: {} };
-  const tu = v.proximoIngreso ? ` antes de tu ${v.proximoIngreso.concepto}` : '';
+  const tu = v.proximoIngreso ? `antes de tu ${v.proximoIngreso.concepto}` : '';
   switch (v.estado) {
     case 'sin_ingreso':
       return { ...base, texto: 'Dime cada cuándo te pagan y te digo cuánto puedes gastar hoy.' };
     case 'libre_negativo':
-      return { ...base, texto: `Hoy: $0. Te faltan ${pesos(v.faltante)} para cubrir lo que viene${tu}.` };
+      return {
+        ...base,
+        texto: `Hoy: $0. Te faltan ${pesos(v.faltante)} para cubrir ${queAparto(v.desglose, v.colchon, tu)}.`,
+      };
     case 'normal': {
       const cifra = `Hoy puedes gastar $${miles(v.hoyPuedesPesos)}`;
       if (!v.proximoIngreso) return { ...base, texto: `${cifra}.` };
@@ -319,14 +323,14 @@ function desgloseHoy(ctx: Contexto): RespuestaConsulta {
     { etiqueta: 'Colchón', valor: pesos(v.colchon) },
     { etiqueta: 'Libre', valor: pesos(Math.max(0, v.libre)) },
   ];
-  const tu = v.proximoIngreso ? ` antes de tu ${v.proximoIngreso.concepto}` : '';
+  const tu = v.proximoIngreso ? `antes de tu ${v.proximoIngreso.concepto}` : '';
   const aparto = [
-    ...(v.reservado > 0 ? [`${pesos(v.reservado)} para lo que viene${tu}`] : []),
+    ...(v.reservado > 0 ? [`${pesos(v.reservado)} para ${queAparto(v.desglose, 0, tu)}`] : []),
     ...(v.colchon > 0 ? [`${pesos(v.colchon)} de colchón`] : []),
   ];
   const tienes = `Tienes ${pesos(v.liquidez)}.`;
   if (v.estado === 'libre_negativo' || v.libre < 0) {
-    const piden = aparto.length > 0 ? ` Aparto ${aparto.join(' y ')}` : '';
+    const piden = aparto.length > 0 ? ` Aparto ${aparto.join(', más ')}` : '';
     return {
       ...base,
       lineas,
@@ -339,7 +343,7 @@ function desgloseHoy(ctx: Contexto): RespuestaConsulta {
       : `Hoy puedes gastar $${miles(v.hoyPuedesPesos)}.`;
   const libres = `te quedan ${pesos(v.libre)} libres`;
   const medio =
-    aparto.length > 0 ? ` Aparto ${aparto.join(' y ')}: ${libres}.` : ` Todo está libre: ${libres}.`;
+    aparto.length > 0 ? ` Aparto ${aparto.join(', más ')}: ${libres}.` : ` Todo está libre: ${libres}.`;
   return { ...base, lineas, texto: `${tienes}${medio} ${reparto}` };
 }
 

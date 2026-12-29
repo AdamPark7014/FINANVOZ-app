@@ -117,6 +117,7 @@ export function TurnoPuedoGastar({
     antes: formatearCentavos(datos.antes, 'pesos'),
     despues: formatearCentavos(datos.despues, 'pesos'),
     faltante: falta ? formatearCentavos(datos.faltante) : null,
+    cubre: datos.cubre,
     proximo,
   });
   const dinero = coloresDinero[esquema];

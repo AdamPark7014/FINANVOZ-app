@@ -323,7 +323,7 @@ const TABLA: readonly [string, ResultadoTexto, Clase | 'nada', string | RegExp |
     'me_alcanza',
     { resultado: 'me_alcanza', consulta: { precio: 150_000, descripcion: 'unos tenis' } },
     'aviso',
-    /^No te alcanza\. Si compras unos tenis de \$1,500 hoy, te faltarían \$644 para cubrir lo que viene antes del jue 15\.$/,
+    /^No te alcanza\. Si compras unos tenis de \$1,500 hoy, te faltarían \$644 para cubrir lo que viene antes del jue 15, toda la deuda de tus tarjetas y tu colchón\.$/,
   ],
   ['arqueo', { resultado: 'arqueo', efectivoReal: 30_000 }, 'nada', null],
   ['no_encontrado', { resultado: 'no_encontrado', accion: 'anular' }, 'texto', MENSAJE_NO_ENCONTRE],

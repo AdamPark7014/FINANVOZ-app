@@ -46,9 +46,15 @@ export function partesPronostico(p: Pronostico): string[] {
     ];
   }
   return [
-    `Vas bien: el ${fechaLarga(p.hasta)} tendrías unos `,
+    `${p.hoyFalta ? 'El' : 'Vas bien: el'} ${fechaLarga(p.hasta)} tendrías unos `,
     formatearCentavos(base.saldo_final, 'pesos'),
-    '.',
+    ...(p.tarjetasDespues > 0
+      ? [
+          ', sin contar ',
+          formatearCentavos(p.tarjetasDespues, 'pesos'),
+          ' de tus tarjetas, que se pagan después.',
+        ]
+      : ['.']),
   ];
 }
 

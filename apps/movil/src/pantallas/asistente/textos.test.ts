@@ -22,7 +22,7 @@ const FRASES: readonly string[] = [
     proximoIngreso: { concepto: 'quincena', etiqueta: 'jue 15', fecha: '2026-10-15' },
     dias: 4,
   }) ?? '',
-  T.textoFaltanteHoy('$374', 'jue 15'),
+  T.textoFaltanteHoy('$374', 'lo que viene antes del jue 15 y tu colchón'),
   T.saludoPorHora(8),
   T.tituloRegistro(false),
   T.tituloRegistro(true),
@@ -49,6 +49,7 @@ const FRASES: readonly string[] = [
     antes: '$214',
     despues: '$89',
     faltante: null,
+    cubre: 'lo que viene antes del jue 15',
     proximo: PROXIMO,
   }),
   T.textoPuedoGastar({
@@ -57,6 +58,7 @@ const FRASES: readonly string[] = [
     antes: '$214',
     despues: '$0',
     faltante: '$11,144',
+    cubre: 'lo que viene antes del jue 15',
     proximo: null,
   }),
 ];
@@ -88,6 +90,7 @@ describe('asistente/textos · redacción (Ola 7 §1.4)', () => {
         antes: '$214',
         despues: '$89',
         faltante: null,
+        cubre: 'lo que viene antes del jue 15',
         proximo: PROXIMO,
       }),
     ).toBe('Te alcanza. Si compras unos tenis de $500 hoy, tu día pasa de $214 a $89 hasta el jue 15.');
@@ -98,6 +101,7 @@ describe('asistente/textos · redacción (Ola 7 §1.4)', () => {
         antes: '$214',
         despues: '$214',
         faltante: null,
+        cubre: 'lo que viene antes del jue 15',
         proximo: null,
       }),
     ).toBe('Te alcanza. Si gastas $80 hoy, tu día sigue en $214.');
@@ -108,6 +112,7 @@ describe('asistente/textos · redacción (Ola 7 §1.4)', () => {
         antes: '$214',
         despues: '$0',
         faltante: '$11,144',
+        cubre: 'lo que viene antes del jue 15',
         proximo: PROXIMO,
       }),
     ).toBe(
