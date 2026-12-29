@@ -204,3 +204,12 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Corrida 52375483444 con la app de `665b9ed`: pasan 01, 02, 04, 05, 06, 07, 08 y 09. El 07 confirma en el simulador que el teclado ya no tapa «Continuar».
 - El 03 (Ajustes) falló por la prueba: buscaba «Datos de cobro» hacia abajo desde Respaldo y en el rediseño está arriba. Ahora sube primero; igual con Privacidad. **Falta verlo pasar.**
 - `11-PLAN-MAESTRO.md` decía «falta pantalla» en trece funciones que ya la tienen. Solo faltan tres: agregar un bien, una inversión o un préstamo; comparar las dos formas de pagar deudas; y el calendario con saldo.
+
+## 2026-12-29 00:30 UTC · TestFlight 1.0.0 (19), prueba interna de Android (9) y ficha de Google Play (hilo de envío, claude-code)
+
+- Enviado desde `2c5cdac` (mismo código que `559ddaa`, la versión probada en Android). TestFlight: build **19**, VALID, en el grupo interno (corrida 52411922260). Google Play: código **9** en prueba interna (corrida 52411937546); firma de subida correcta, sin `AD_ID`. Siguientes números libres: iOS **20**, Play **10**.
+- Ficha de Play guardada por API con `scripts/tienda/play-ficha.py` (nuevo): textos, ícono, gráfico, contacto y 5 capturas. Las capturas del flujo cortaban la cifra de Inicio y prometían tarjetas sin mostrar ninguna: cambió `capturas-plan.json`.
+- La prueba cerrada **no** se envió: Play responde que la app sigue en borrador («Only releases with status draft may be created on draft app»). Faltan categoría y declaraciones en Play Console, con la sesión de Adam.
+- Hallazgo: el aviso de privacidad (app y web) no menciona el respaldo opcional con correo ni los gastos compartidos, que esta versión sí ofrece y que en Seguridad de los datos hay que declarar. El texto nuevo espera el sí de Adam; al cambiar pide otro consentimiento, otro paquete y publicar la web.
+- Sin probar: iPhone (compila en simulador; su recorrido no ha corrido sobre este commit) y voz, huella, cámara y rendimiento en un teléfono. El capataz seguía en 0/10 en su última ronda.
+- Paridad: Android e iOS enviados a prueba; Web y API no aplican. Referencias: ninguna aplica.
