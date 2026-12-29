@@ -94,6 +94,27 @@ const PANTALLAS: readonly Pantalla[] = [
   ),
   p('/simulador', '¿Qué pasa si…?', 'tendencia', 'transporte', 'simular simulador credito prestamo aumento'),
   p(
+    '/calendario',
+    'Calendario',
+    'calendario',
+    'casa',
+    'saldo proyectado pronostico mes que viene dias pagos',
+  ),
+  p(
+    '/deudas',
+    'Salir de deudas',
+    'flechaAbajo',
+    'salidas',
+    'pagar deudas avalancha bola de nieve intereses tasa',
+  ),
+  p(
+    '/bienes/nuevo',
+    'Agregar un bien o un crédito',
+    'casa',
+    'casa',
+    'patrimonio inversion hipoteca coche prestamo terreno negocio infonavit',
+  ),
+  p(
     '/automatizaciones',
     'Automatizaciones',
     'campana',

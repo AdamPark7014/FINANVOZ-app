@@ -5,7 +5,7 @@
 export { crearContexto, enTransaccion, type Contexto, type Reloj } from './contexto';
 export { relojDispositivo, relojFijo } from './reloj';
 export { crearGeneradorSecuencial, crearGeneradorUuidV7 } from './ids';
-export { etiquetaDiaMes, etiquetaFecha, mesLargo } from './formato';
+export { diaLargo, etiquetaDiaMes, etiquetaFecha, mesLargo } from './formato';
 export { ritmoDelMes, type RitmoMes } from './ritmo';
 export {
   aceptarConsentimiento,
@@ -647,8 +647,11 @@ export {
   actualizarPartida,
   agregarPartida,
   calendario,
+  editarPartida,
   listarDeudas,
+  listarPartidas,
   obtenerPatrimonio,
+  pagoDeReferencia,
   planDeDeudas,
   pronosticar,
   quitarPartida,
@@ -659,6 +662,7 @@ export {
   type EventoPronostico,
   type LineaPatrimonio,
   type NuevaPartida,
+  type PartidaDeclarada,
   type Pronostico,
   type VistaPatrimonio,
   type VistaPlanDeudas,

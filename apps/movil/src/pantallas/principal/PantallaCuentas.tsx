@@ -11,6 +11,7 @@ import { useSesion, useVista } from '../../sesion/ProveedorSesion';
 import { Boton, Cifra, espacio, Icono, Interruptor, Pantalla, Texto, useTema } from '../../ui';
 import { BTN_VER_PERSONAS, PISTA_CTA_AGREGAR_CUENTA, PISTA_VER_PERSONAS } from '../cuentas/textos';
 import { BotonPildora } from '../../ui/componentes/BotonPildora';
+import { BienesYCreditos } from '../bienes/BienesYCreditos';
 import { PlacaCuentas } from '../cuentas/PlacaCuentas';
 import { SeccionAbierta } from '../navegacion/TituloSeccion';
 import { TarjetaCreditoLista } from '../tarjetas/TarjetaCreditoLista';
@@ -42,6 +43,9 @@ export function PantallaCuentas({
   alAgregarCuenta,
   alAbrirCuenta,
   alVerPersonas,
+  alAgregarBien,
+  alAbrirBien,
+  alCompararDeudas,
 }: {
   /** Te deben → detalle de la persona con Cobrar (`02 §17`). */
   alAbrirPersona?: (personaId: string) => void;
@@ -57,6 +61,10 @@ export function PantallaCuentas({
   alAbrirCuenta?: (cuentaId: string) => void;
   /** Personas → lista completa (también con las que estás a mano). */
   alVerPersonas?: () => void;
+  /** Bienes, inversiones y créditos: agregar, abrir uno y comparar cómo pagar las deudas. */
+  alAgregarBien?: () => void;
+  alAbrirBien?: (partidaId: string) => void;
+  alCompararDeudas?: () => void;
 }) {
   const v = useVista(listarCuentas);
   const tarjetas = useVista(listarTarjetas);
@@ -166,6 +174,14 @@ export function PantallaCuentas({
             ))}
           </View>
         </SeccionAbierta>
+      ) : null}
+
+      {alAgregarBien && alAbrirBien ? (
+        <BienesYCreditos
+          alAgregar={alAgregarBien}
+          alAbrir={alAbrirBien}
+          {...(alCompararDeudas ? { alComparar: alCompararDeudas } : {})}
+        />
       ) : null}
 
       {alVerPersonas && hayPersonas ? (

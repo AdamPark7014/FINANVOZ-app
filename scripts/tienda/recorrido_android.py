@@ -248,6 +248,8 @@ RUTAS = [
     ('buscar', 'buscar', 'pantalla-buscar', 0), ('registrar', 'registrar', 'pantalla-registrar|pantalla-formulario-largo', 1),
     ('arqueo', 'arqueo', 'pantalla-arqueo', 1), ('me-alcanza', 'me-alcanza', 'pantalla-me-alcanza|puerta-plus', 1),
     ('simulador', 'simulador', 'pantalla-simulador|puerta-plus', 1), ('cuenta-nueva', 'cuentas/nueva', 'cuenta-nueva', 1),
+    ('calendario', 'calendario', 'pantalla-calendario', 2), ('deudas', 'deudas', 'pantalla-deudas', 2),
+    ('bien-nuevo', 'bienes/nuevo', 'bien-nuevo', 1), ('credito-nuevo', 'bienes/nuevo?clase=deuda', 'bien-nuevo', 1),
     ('tarjeta-nueva', 'tarjetas/nueva', 'pantalla-tarjeta-nueva', 2), ('meta-nueva', 'metas/nueva', 'meta-nueva', 1),
     ('presupuesto-nuevo', 'presupuestos/nuevo', None, 1), ('pagos-fijos', 'pagos-fijos', None, 1),
     ('pago-fijo-nuevo', 'pagos-fijos/nuevo', None, 1), ('personas', 'personas', None, 0),

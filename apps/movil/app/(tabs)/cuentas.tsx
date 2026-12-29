@@ -28,6 +28,9 @@ export function navegacionDesdeCuentas(
     alAgregarCuenta: () => router.push('/cuentas/nueva'),
     alAbrirCuenta: (id) => router.push({ pathname: '/cuentas/[id]', params: { id } }),
     alAgregarPagoFijo: () => router.push('/pagos-fijos/nuevo'),
+    alAgregarBien: () => router.push('/bienes/nuevo'),
+    alAbrirBien: (id) => router.push({ pathname: '/bienes/[id]', params: { id } }),
+    alCompararDeudas: () => router.push('/deudas'),
     alVerPersonas: () => router.push('/personas'),
   };
 }
@@ -68,6 +71,7 @@ export default function Cuentas() {
           {...(navegacion.alAgregarCuenta ? { alAgregarCuenta: navegacion.alAgregarCuenta } : {})}
           {...(navegacion.alAgregarTarjeta ? { alAgregarTarjeta: navegacion.alAgregarTarjeta } : {})}
           alAgregarPagoFijo={alAgregarPagoFijo}
+          {...(navegacion.alAgregarBien ? { alAgregarBien: navegacion.alAgregarBien } : {})}
         />
       ) : null}
     </View>

@@ -250,3 +250,16 @@ Web: no aplica · API: hecho, sin desplegar · Android e iOS: sin cambio visible
 - Pruebas: reporte y pantalla del reporte pasan; tipos y formato limpios.
 
 Referencias: ninguna aplica (ajuste de una consulta propia). Android e iOS: hecho, mismo código. Web y API: no aplica.
+
+## 2026-12-28 19:45 (hora de México) · Tres pantallas: bienes y créditos, salir de deudas y calendario
+
+**Desde:** hilo de diseño, en la PC (cuenta nueva de Claude).
+
+- **Bienes y créditos** (Cuentas, menú «+», `/bienes/nuevo`, `/bienes/[id]`): agregar, editar y quitar a mano lo que antes solo se podía por voz. `editarPartida` guarda monto, tasa y pago con un solo «Deshacer».
+- **Salir de deudas** (`/deudas`, desde Plan y Cuentas): cuánto puedes pagar al mes y las dos formas de repartirlo, con fecha de salida e intereses. Describe, no recomienda. El monto inicial (`pagoDeReferencia`) es lo que ya pagas en tus créditos más un doceavo del resto; antes dividía todo entre doce y con una hipoteca salía una cifra absurda.
+- **Calendario** (`/calendario`, desde Plan): mes con lo que entra y sale, y el saldo estimado de cada día con su rango.
+- Las tres están en el buscador y en el recorrido de Android.
+
+**Pruebas:** pantallas, 1,013 de 1,013; servicios de planeación, 25 de 25; tipos, eslint y formato limpios. Vistas en la galería web en claro, oscuro y a 360 px. **Falta:** el recorrido del emulador con letra grande sobre este commit, el teléfono físico y el iPhone. El capataz de diseño no se repitió.
+
+Referencias: ninguna aplica (pantallas sobre servicios propios). Android e iOS: mismo código. Web y API: no aplica.

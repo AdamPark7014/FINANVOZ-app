@@ -33,6 +33,8 @@ export function navegacionDesdePlanear(router: Router, disponibles: DisponiblesP
     alVerPagosFijos: () => router.push('/pagos-fijos'),
     alAbrirAutomatizaciones: () => router.push('/automatizaciones'),
     alAbrirSimulador: () => router.push('/simulador'),
+    alAbrirCalendario: () => router.push('/calendario'),
+    alAbrirDeudas: () => router.push('/deudas'),
     alAbrirTandas: () => router.push('/tandas'),
     alAbrirSuscripciones: () => router.push('/suscripciones'),
     ...(disponibles.compartidos ? { alAbrirCompartidos: () => router.push('/compartido') } : {}),

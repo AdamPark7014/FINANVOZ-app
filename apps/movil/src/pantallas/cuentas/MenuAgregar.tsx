@@ -11,6 +11,7 @@ import {
   useTema,
   type NombreIcono,
 } from '../../ui';
+import { PISTA_AGREGAR as PISTA_AGREGAR_BIEN } from '../bienes/textos';
 import { useAnuncio } from '../principal/ProveedorAvisos';
 import { BTN_AGREGAR_TARJETA_CREDITO, PISTA_AGREGAR_TARJETA_CREDITO } from '../principal/textos';
 import {
@@ -41,6 +42,7 @@ export function MenuAgregar({
   alAgregarCuenta,
   alAgregarTarjeta,
   alAgregarPagoFijo,
+  alAgregarBien,
 }: {
   /** Donde termina la cabecera (`useAltoCabecera`): el menú va justo debajo. */
   arriba: number;
@@ -48,6 +50,7 @@ export function MenuAgregar({
   alAgregarCuenta?: () => void;
   alAgregarTarjeta?: () => void;
   alAgregarPagoFijo?: () => void;
+  alAgregarBien?: () => void;
 }) {
   const { c, esquema } = useTema();
   useAnuncio(TITULO_MENU_AGREGAR);
@@ -72,6 +75,13 @@ export function MenuAgregar({
       icono: 'repetir',
       testID: 'boton-agregar-pago-fijo',
       alPresionar: alAgregarPagoFijo,
+    },
+    {
+      etiqueta: 'Un bien o un crédito',
+      pista: PISTA_AGREGAR_BIEN,
+      icono: 'casa',
+      testID: 'boton-menu-bien',
+      alPresionar: alAgregarBien,
     },
   ];
   return (

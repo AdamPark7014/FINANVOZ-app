@@ -4,9 +4,11 @@ import { useVista } from '../../sesion/ProveedorSesion';
 import { Boton, espacio, Pantalla } from '../../ui';
 import { Fila, Grupo } from '../../ui/componentes/Lista';
 import { BTN_ME_ALCANZA } from '../asistente/textos';
+import { APOYO_PLAN as APOYO_CALENDARIO, TITULO as TITULO_CALENDARIO } from '../calendario/textos';
 import { BTN_COMPARTIDOS_CUENTAS } from '../compartido/textos';
 import { BTN_VER_PAGOS_FIJOS, PISTA_VER_PAGOS_FIJOS } from '../cuentas/textos';
 import { BTN_DEDUCCIONES_CUENTAS } from '../deducciones/textos';
+import { APOYO_PLAN as APOYO_DEUDAS, TITULO as TITULO_DEUDAS } from '../deudas/textos';
 import { SeccionAbierta } from '../navegacion/TituloSeccion';
 import { EstadoVacio } from '../principal/EstadoVacio';
 import { LoQueViene } from '../principal/LoQueViene';
@@ -42,6 +44,8 @@ export interface NavegacionPlanear {
   readonly alVerPagosFijos: () => void;
   readonly alAbrirAutomatizaciones: () => void;
   readonly alAbrirSimulador: () => void;
+  readonly alAbrirCalendario: () => void;
+  readonly alAbrirDeudas: () => void;
   readonly alAbrirTandas: () => void;
   readonly alAbrirSuscripciones: () => void;
   /** Gastos compartidos necesitan el proxy. */
@@ -90,6 +94,22 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
       </SeccionAbierta>
       <SeccionAbierta titulo={TITULO_TUS_PLANES} testID="planear-mas">
         <Grupo sangria>
+          <Fila
+            testID="boton-calendario"
+            icono="calendario"
+            familia="casa"
+            titulo={TITULO_CALENDARIO}
+            apoyo={APOYO_CALENDARIO}
+            alPresionar={nav.alAbrirCalendario}
+          />
+          <Fila
+            testID="boton-deudas"
+            icono="flechaAbajo"
+            familia="salidas"
+            titulo={TITULO_DEUDAS}
+            apoyo={APOYO_DEUDAS}
+            alPresionar={nav.alAbrirDeudas}
+          />
           <Fila
             testID="boton-simulador"
             icono="tendencia"

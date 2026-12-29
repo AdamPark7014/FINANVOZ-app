@@ -307,6 +307,10 @@ function AppProtegida({
           <Stack.Screen name="buscar" />
           <Stack.Screen name="automatizaciones" />
           <Stack.Screen name="simulador" />
+          <Stack.Screen name="calendario" />
+          <Stack.Screen name="deudas" />
+          <Stack.Screen name="bienes/nuevo" />
+          <Stack.Screen name="bienes/[id]" />
           <Stack.Screen name="memoria" />
           <Stack.Screen name="reporte" />
           <Stack.Screen name="importar" />

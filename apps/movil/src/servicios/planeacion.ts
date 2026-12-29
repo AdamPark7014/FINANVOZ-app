@@ -310,10 +310,33 @@ export interface PartidaDeclarada {
   readonly monto: Centavos;
   readonly tasaAnualBp: number | null;
   readonly pagoMensual: Centavos | null;
+  /** Cuándo se dijo ese valor y si ya conviene preguntarlo otra vez. */
+  readonly fecha: PlainDate;
+  readonly porActualizar: boolean;
 }
 
 /** Los bienes, inversiones y créditos que declaró la persona, con su último valor. */
-export const listarPartidas = (ctx: Contexto): PartidaDeclarada[] => partidasActivas(ctx);
+export function listarPartidas(ctx: Contexto): PartidaDeclarada[] {
+  const hoy = ctx.reloj.hoy();
+  return partidasActivas(ctx).map((p) => ({ ...p, porActualizar: valorViejo(p.fecha, hoy) }));
+}
+
+/** Lo que se cambia en la pantalla de un bien o un crédito, todo junto y con un solo «Deshacer». */
+export function editarPartida(
+  ctx: Contexto,
+  partidaId: string,
+  cambio: { readonly monto?: Centavos; readonly tasaAnualBp?: number; readonly pagoMensual?: Centavos },
+): { deshacer: string } {
+  const { monto, ...condiciones } = cambio;
+  return enTransaccion(ctx, () => ({
+    deshacer: [
+      ...(monto === undefined ? [] : [actualizarPartida(ctx, partidaId, monto).deshacer]),
+      ...(Object.keys(condiciones).length === 0
+        ? []
+        : [cambiarCondiciones(ctx, partidaId, condiciones).deshacer]),
+    ].join(','),
+  }));
+}
 
 const enTexto = (n: number | null) => (n === null ? '' : String(n));
 const deTexto = (s: string) => (s === '' ? null : z.int().min(0).parse(Number(s)));
@@ -371,6 +394,7 @@ export function quitarPartida(ctx: Contexto, partidaId: string): { deshacer: str
 
 /** Después de estos días conviene preguntar otra vez cuánto vale. */
 export const DIAS_VALOR_VIEJO = 180;
+const valorViejo = (fecha: PlainDate, hoy: PlainDate) => diferenciaDias(fecha, hoy) > DIAS_VALOR_VIEJO;
 
 interface PartidaLeida {
   readonly id: string;
@@ -499,7 +523,7 @@ export function obtenerPatrimonio(ctx: Contexto): VistaPatrimonio {
     saldo: p.clase === 'activo' ? p.monto : -p.monto,
     liquido: false,
     valorDe: p.fecha as PlainDate | null,
-    porActualizar: diferenciaDias(p.fecha, hoy) > DIAS_VALOR_VIEJO,
+    porActualizar: valorViejo(p.fecha, hoy),
   }));
   const aLinea = ({ saldo, ...l }: (typeof lineas)[number]): LineaPatrimonio => ({
     ...l,
@@ -551,6 +575,8 @@ export interface VistaPlanDeudas {
   readonly deudas: readonly DeudaVista[];
   readonly total: Centavos;
   readonly pagoMensual: Centavos;
+  /** Lo que ya pagas cada mes en tus créditos: con menos no alcanza. */
+  readonly pagosMinimos: Centavos;
   readonly estrategias: Readonly<Record<EstrategiaDeudas, ResultadoPlanDeudas>>;
   /** Deudas sin tasa conocida: con ellas los intereses salen de menos. */
   readonly sinTasa: readonly string[];
@@ -590,6 +616,18 @@ export function listarDeudas(ctx: Contexto): DeudaVista[] {
   ];
 }
 
+const sumarMinimos = (deudas: readonly DeudaVista[]): Centavos =>
+  deudas.reduce((s, d) => s + Math.min(d.pagoMinimo ?? 0, d.saldo), 0);
+
+const CIEN_PESOS = 10_000;
+
+/** Con cuánto al mes empezar a comparar: lo que ya pagas en tus créditos más un doceavo de lo demás, en cientos. */
+export function pagoDeReferencia(ctx: Contexto): Centavos {
+  const deudas = listarDeudas(ctx);
+  const sinPago = deudas.reduce((s, d) => s + (d.pagoMinimo === null ? d.saldo : 0), 0);
+  return Math.ceil((sumarMinimos(deudas) + Math.ceil(sinPago / 12)) / CIEN_PESOS) * CIEN_PESOS;
+}
+
 /** Compara las dos formas de pagar con el mismo dinero al mes. */
 export function planDeDeudas(ctx: Contexto, pagoMensual: Centavos): VistaPlanDeudas {
   const deudas = listarDeudas(ctx);
@@ -606,6 +644,7 @@ export function planDeDeudas(ctx: Contexto, pagoMensual: Centavos): VistaPlanDeu
     deudas,
     total: deudas.reduce((s, d) => s + d.saldo, 0),
     pagoMensual,
+    pagosMinimos: sumarMinimos(deudas),
     estrategias: { avalancha: correr('avalancha'), bola_de_nieve: correr('bola_de_nieve') },
     sinTasa: deudas.filter((d) => d.tasaAnualBp === null).map((d) => d.id),
   };
