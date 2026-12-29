@@ -40,6 +40,7 @@ import {
   encabezadoFecha,
   MENSAJE_EXPLICAR_ERROR,
   MENSAJE_EXPLICAR_SIN_RED,
+  MENSAJE_EXPLICAR_PLUS_POR_CONFIRMAR,
   MENSAJE_EXPLICAR_SOLO_PLUS,
   MENSAJE_GUARDADA,
   MENSAJE_NO_ENCONTRE,
@@ -110,6 +111,8 @@ import type { CambioDia, CambioRegistro, ChipRespuesta, IdFlujo, Respuesta, Turn
 export interface PrellenadoR2 extends PrellenadoMovimiento {
   readonly oido?: string;
   readonly porInterpretarId?: string;
+  /** La tarjeta «Entendí» de la que salió («Cambiar»): al guardar en el formulario se retira. */
+  readonly reemplaza?: string;
 }
 
 type Plan = ReturnType<typeof obtenerPlan>['plan'];
@@ -145,7 +148,11 @@ export interface AccionesRegistro {
   /** Ajustes › Ingreso («Cambiar» del ingreso dicho). */
   readonly abrirIngreso?: () => void;
   /** Ruta de expo-router del formulario largo de un flujo («Cambiar algo»). */
-  readonly abrirRuta?: (ruta: string | { pathname: string; params: Record<string, string> }) => void;
+  readonly abrirRuta?: (
+    ruta: string | { pathname: string; params: Record<string, string> },
+    /** La tarjeta «Entendí» de la que salió: al guardar en el formulario se retira. */
+    reemplaza?: string,
+  ) => void;
   /** Modo explicar (Plus): la pantalla llama `explicar` y reemplaza el turno `id`. */
   readonly explicar?: (pregunta: string, id: string) => void;
   /** «¿Puedo gastar?» con Plus: calcula las opciones (`meAlcanza`) y reemplaza el turno `id`. */
@@ -674,7 +681,7 @@ function propuestaConfirmar(
       ? {
           cambiar: {
             etiqueta: BTN_CAMBIAR,
-            accion: () => o.abrirR2({ ...prellenadoDe(primera), oido: o.oido }),
+            accion: () => o.abrirR2({ ...prellenadoDe(primera), oido: o.oido, reemplaza: est.id }),
           },
         }
       : {}),
@@ -878,7 +885,7 @@ function turnoDeFlujo(ctx: Contexto, est: EstadoFlujo, o: AccionesRegistro): Tur
       );
       o.refrescar?.();
     },
-    cambiar: () => abrirRuta?.(est.flujo.formularioLargo(est.e)),
+    cambiar: () => abrirRuta?.(est.flujo.formularioLargo(est.e), est.id),
     actualizar: (nuevo) => o.reemplazar(turnoDeFlujo(ctx, { ...est, e: nuevo }, o)),
   });
   return { id: est.id, de: 'asistente', clase: 'entendi', propuesta };
@@ -1000,7 +1007,10 @@ export function turnoDeExplicacion(
         o.verMovimientos(e.filtro),
       );
     case 'solo_plus':
-      return turnoTexto(id, MENSAJE_EXPLICAR_SOLO_PLUS);
+      return turnoTexto(
+        id,
+        e.porConfirmar ? MENSAJE_EXPLICAR_PLUS_POR_CONFIRMAR : MENSAJE_EXPLICAR_SOLO_PLUS,
+      );
     case 'limite':
       return turnoTexto(id, e.mensaje);
     case 'sin_red':

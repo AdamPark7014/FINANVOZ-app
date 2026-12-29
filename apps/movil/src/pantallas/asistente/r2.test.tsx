@@ -3,7 +3,14 @@ import { listarCuentas, listarMovimientos } from '../../servicios';
 import { renderConSesion } from '../principal/__pruebas__/arnes';
 import { conEscenario } from '../principal/__pruebas__/base';
 import { PantallaR2 } from './PantallaR2';
-import { abrirR2, pedirAlAsistente, reiniciarR2, tomarPedidoAsistente, tomarPrellenadoR2 } from './r2';
+import {
+  abrirR2,
+  pedirAlAsistente,
+  reiniciarR2,
+  tomarPedidoAsistente,
+  tomarPrellenadoR2,
+  tomarTarjetaAbierta,
+} from './r2';
 
 beforeEach(() => reiniciarR2());
 
@@ -73,5 +80,15 @@ describe('R2 · formulario corto con lo dicho (criterio 2)', () => {
     pedirAlAsistente({ tipo: 'revisar', frase: 'f1' });
     expect(tomarPedidoAsistente()).toEqual({ tipo: 'revisar', frase: 'f1' });
     expect(tomarPedidoAsistente()).toBeNull();
+  });
+
+  it('la tarjeta de la que salió se toma una sola vez, y un formulario abierto suelto no hereda la de antes', () => {
+    const push = jest.fn();
+    abrirR2({ push }, { tipo: 'gasto', monto: 8_000, reemplaza: 'entendi-1' });
+    expect(tomarTarjetaAbierta()).toBe('entendi-1');
+    expect(tomarTarjetaAbierta()).toBeNull();
+    abrirR2({ push }, { tipo: 'gasto', monto: 8_000, reemplaza: 'entendi-1' });
+    abrirR2({ push });
+    expect(tomarTarjetaAbierta()).toBeNull();
   });
 });

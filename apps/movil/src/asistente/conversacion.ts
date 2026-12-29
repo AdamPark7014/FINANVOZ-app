@@ -330,15 +330,23 @@ function normalizar(t: string): string {
     .trim();
 }
 
+/** `parte` son palabras completas de `todo`: «no» está en «no gracias», no en «noche». */
+const contienePalabras = (todo: string, parte: string) => ` ${todo} `.includes(` ${parte} `);
+
 /** El chip que nombra una frase («la Nu» → «Nu ••4410»), o `null`. */
 export function chipQueNombra(chips: readonly ChipRespuesta[], texto: string): ChipRespuesta | null {
-  const dicho = normalizar(texto);
+  const completo = normalizar(texto);
+  const dicho = completo.replace(/^(?:(?:con|en|de|a) )?(?:la|el|mi) (?=\S)/, '');
   if (dicho === '') return null;
   return (
+    chips.find((c) => normalizar(c.etiqueta) === completo) ??
     chips.find((c) => normalizar(c.etiqueta) === dicho) ??
     chips.find((c) => {
       const etiqueta = normalizar(c.etiqueta);
-      return etiqueta !== '' && (dicho.includes(etiqueta) || etiqueta.includes(dicho));
+      if (etiqueta === '') return false;
+      // «Sí» y «No» solo contestan al principio: «gasté 50, no 60» no es un «No».
+      if (etiqueta === 'si' || etiqueta === 'no') return completo.startsWith(`${etiqueta} `);
+      return contienePalabras(dicho, etiqueta) || contienePalabras(etiqueta, dicho);
     }) ??
     null
   );

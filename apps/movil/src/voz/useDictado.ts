@@ -47,7 +47,7 @@ export function useDictado({ motor = motorExpo, alTerminar }: OpcionesDictado = 
     activa: false,
     parcial: '',
     opciones: null as OpcionesMotor | null,
-    /** Ignorar "abortado" y "fin" de otro dictado hasta que este arranque (`OpcionesInicio`). */
+    /** Ignorar "abortado" y "fin" de otro dictado, o del intento anterior, hasta que este arranque. */
     esperaInicio: false,
   });
 
@@ -84,6 +84,8 @@ export function useDictado({ motor = motorExpo, alTerminar }: OpcionesDictado = 
             (e.codigo === 'language-not-supported' || e.codigo === 'service-not-allowed')
           ) {
             s.opciones = { ...o, enDispositivo: false };
+            // El «fin» del intento que falló llega después del error: no debe cerrar el segundo intento.
+            s.esperaInicio = true;
             motor.iniciar(s.opciones);
             return;
           }

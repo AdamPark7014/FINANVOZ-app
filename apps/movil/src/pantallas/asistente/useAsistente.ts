@@ -65,6 +65,7 @@ import {
 import { contextoInterprete } from '../../servicios/registrar';
 import { useAnalitica } from '../../sesion/ProveedorAnalitica';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
+import { useAppBloqueada } from '../../seguridad/ContextoBloqueo';
 import { usePlanTienda } from '../../suscripciones/ProveedorPlan';
 import {
   MENSAJES_DICTADO,
@@ -78,6 +79,7 @@ import {
 import { lineaCambioDia } from '../principal/textos';
 import { cifraHoyMostrada, useRecordarHoyVisto } from '../principal/useAvisoRegistro';
 import {
+  dejarTarjetaAbierta,
   suscribirGuardadosR2,
   suscribirPedidosAsistente,
   tomarGuardadosR2,
@@ -164,6 +166,9 @@ export interface Asistente {
 
 /** Se dijo algo que suena a corrección de la tarjeta, pero no se leyó qué fila cambiar. */
 const NO_SUPE_QUE_CAMBIAR = 'No supe qué cambiar. Toca «Cambiar» para corregirlo o dímelo de otra forma.';
+
+/** «Cancela», «no lo guardes»: la tarjeta se retira sin guardar. */
+const NO_LO_GUARDE = 'Va, no lo guardé.';
 
 /** La tarjeta «Entendí» que sigue esperando respuesta: es lo último que dijo el asistente. */
 function entendiPendiente(turnos: readonly TurnoConversacion[]): Extract<Turno, { clase: 'entendi' }> | null {
@@ -396,7 +401,12 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           : {}),
         abrirArqueo: (efectivo) => navRef.current.alAbrirArqueo?.(efectivo),
         abrirIngreso: () => navRef.current.alConfigurarIngreso(),
-        abrirRuta: (ruta) => navRef.current.alAbrirRuta?.(ruta),
+        abrirRuta: (ruta, reemplaza) => {
+          // Solo los formularios de `/registrar` avisan aquí lo que guardan.
+          const camino = typeof ruta === 'string' ? ruta : ruta.pathname;
+          if (reemplaza && camino.startsWith('/registrar')) dejarTarjetaAbierta(reemplaza);
+          navRef.current.alAbrirRuta?.(ruta);
+        },
         explicar: (pregunta, id) => {
           explicar(ctx, pregunta, { nube, registrarEvento })
             .then((e) =>
@@ -500,10 +510,28 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     mostrarRef.current = mostrar;
   }, [mostrar]);
 
+  /** La persona no quiere guardar lo de la tarjeta: se retira y se dice. */
+  const descartarTarjeta = useCallback(
+    (id: string) => {
+      resolver(id);
+      anteriorRef.current = null;
+      terminarRevision();
+      agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: NO_LO_GUARDE });
+      refrescar();
+    },
+    [agregar, nuevoId, refrescar, resolver, terminarRevision],
+  );
+
+  /** Lo que se dictó mientras se interpretaba la frase anterior: espera su turno. */
+  const enEspera = useRef<{ frase: string; origen: OrigenDictado }[]>([]);
   const enviar = useCallback(
     (frase: string, origen: OrigenDictado, nueva = false) => {
       const limpio = frase.trim();
-      if (limpio === '' || interpretando) return;
+      if (limpio === '') return;
+      if (interpretando) {
+        enEspera.current.push({ frase: limpio, origen });
+        return;
+      }
       const porVoz = origen === 'voz';
       // Una pregunta abierta se contesta hablando o escribiendo (un chip o su campo); lo demás es frase nueva.
       const abierta = nueva ? null : preguntaAbierta(turnosRef.current);
@@ -547,6 +575,8 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
                   agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) }),
                 );
             }
+          } else if (lectura.tipo === 'no' && lectura.descartar) {
+            descartarTarjeta(pendiente.id);
           } else if (lectura.tipo === 'no') {
             void propuesta.cambiar?.accion();
           } else {
@@ -669,11 +699,40 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         )
         .finally(() => setInterpretando(false));
     },
-    [acciones, agregar, contestarEnVoz, ctx, interpretando, mostrar, nube, nuevoId, reemplazar],
+    [
+      acciones,
+      agregar,
+      contestarEnVoz,
+      ctx,
+      descartarTarjeta,
+      interpretando,
+      mostrar,
+      nube,
+      nuevoId,
+      reemplazar,
+    ],
   );
   useEffect(() => {
     enviarRef.current = enviar;
   }, [enviar]);
+  // Al terminar la frase anterior sigue la que esperaba. Un «sí» dicho antes de ver la tarjeta no la confirma, y un
+  // movimiento completo no contesta la pregunta que acaba de salir. Van de una en una: `vuelta` avisa que ya se mandó
+  // la anterior (si esa pasó a la nube, `interpretando` detiene a la que sigue).
+  const [vuelta, setVuelta] = useState(0);
+  useEffect(() => {
+    if (interpretando) return;
+    let siguiente = enEspera.current.shift();
+    while (siguiente && leerConfirmacion(siguiente.frase)?.tipo === 'si')
+      siguiente = enEspera.current.shift();
+    if (!siguiente) return;
+    const { frase, origen } = siguiente;
+    // Fuera del cuerpo del efecto: enviar actualiza estado.
+    void Promise.resolve().then(() => {
+      const completa = interpretarReglas(frase, contextoInterprete(ctx))?.intencion === 'registrar';
+      enviarRef.current(frase, origen, completa);
+      setVuelta((n) => n + 1);
+    });
+  }, [ctx, interpretando, vuelta]);
 
   // El micrófono de la pantalla: frase nueva o respuesta a una pregunta abierta (con chip de prefijo si se tocó).
   const microfonoBase = useMicrofono({
@@ -693,6 +752,12 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
   useEffect(() => {
     seguirRef.current = seguir;
   }, [seguir]);
+
+  // Detrás de la cortina de bloqueo no se escucha: lo pedido (el micrófono del widget) espera a que se desbloquee.
+  const bloqueada = useAppBloqueada();
+  useEffect(() => {
+    if (bloqueada) cancelarMicrofono();
+  }, [bloqueada, cancelarMicrofono]);
 
   // Tras un «Entendí» que vino por voz: escucha un turno de hasta 6 s (`useConfirmacionPorVoz`, A-2). «Sí» confirma,
   // «no» abre «Cambiar», «no, fue con la Nu» / «eran 40» cambia la fila y vuelve a escuchar; si no oye nada, la
@@ -721,7 +786,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     [ctx, propuestaConfirmar, movimiento],
   );
   const porVoz = useConfirmacionPorVoz({
-    activo: propuestaConfirmar !== undefined,
+    activo: propuestaConfirmar !== undefined && !bloqueada,
     clave: `${confirmacion?.id ?? ''}:${confirmacion?.clave ?? 0}`,
     contexto: contextoConfirmacion,
     ...(o.motor ? { motor: o.motor } : {}),
@@ -735,8 +800,13 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) }),
         );
     },
-    alNo: () => {
+    alNo: (descartar) => {
+      const id = confirmacion?.id;
       setConfirmacion(null);
+      if (descartar && id !== undefined) {
+        descartarTarjeta(id);
+        return;
+      }
       void propuestaConfirmar?.cambiar?.accion();
     },
     alCambio: ({ cambios }) => {
@@ -808,17 +878,23 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     [agregar, ctx, mostrar, nube, nuevoId, refrescar],
   );
 
+  const dictarAlAbrir = useRef(o.dictarAlAbrir === true);
   useEffect(() => {
-    if (o.dictarAlAbrir) void iniciarMicrofono();
+    if (bloqueada || !dictarAlAbrir.current) return;
+    dictarAlAbrir.current = false;
+    void iniciarMicrofono();
+  }, [bloqueada, iniciarMicrofono]);
+  useEffect(() => {
     const frase = o.fraseRevision;
     // Fuera del cuerpo del efecto: revisar actualiza estado.
     if (frase) void Promise.resolve().then(() => revisarFrase(frase));
-    // Solo al montar: el widget y «Revisar» abren la pantalla una vez por toque.
+    // Solo al montar: «Revisar» abre la pantalla una vez por toque.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Enlaces de antes (`/registrar?dictar=1`, `/registrar?frase=<id>`): la ruta los deja y aquí se atienden.
   useEffect(() => {
+    if (bloqueada) return;
     const atender = () => {
       const p = tomarPedidoAsistente();
       if (!p) return;
@@ -828,7 +904,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     };
     atender();
     return suscribirPedidosAsistente(atender);
-  }, [iniciarMicrofono, revisarFrase]);
+  }, [bloqueada, iniciarMicrofono, revisarFrase]);
 
   // Lo que se guardó en `/registrar` (R2 o un formulario largo) vuelve como turno «Registré…» con Deshacer.
   useEffect(() => {
@@ -838,8 +914,14 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       const a = acciones('texto', '');
       for (const g of guardados) {
         if (g.tipo === 'resultado') {
-          mostrarRef.current(g.resultado, 'texto', '');
+          mostrarRef.current(g.resultado, 'texto', '', g.tarjeta);
           continue;
+        }
+        // Salió de «Cambiar»: ya quedó guardado aquí. Con la tarjeta viva, su «Sí» lo registraría otra vez.
+        if (g.tarjeta !== undefined) {
+          resolver(g.tarjeta);
+          if (confirmacionRef.current?.id === g.tarjeta) cancelarConfirmacion.current();
+          terminarRevision();
         }
         if (g.tipo === 'mensaje') {
           agregar(turnoRegistro(a, { id: nuevoId('listo'), texto: g.mensaje }));
@@ -859,7 +941,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     };
     recoger();
     return suscribirGuardadosR2(recoger);
-  }, [acciones, agregar, nuevoId, refrescar]);
+  }, [acciones, agregar, nuevoId, refrescar, resolver, terminarRevision]);
 
   const hayEfectivo = cuentas.tienes.some((c) => c.subtipo === 'efectivo');
   const hayTarjetas = cuentas.debes.some((d) => d.tipo === 'tarjeta');

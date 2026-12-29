@@ -24,7 +24,7 @@ import { programarRespaldoAutomatico } from '../src/respaldo/programar';
 import { SincronizarRespaldoAutomatico } from '../src/pantallas/respaldo/SincronizarRespaldoAutomatico';
 import { SincronizarWidget } from '../src/widget/SincronizarWidget';
 import { programarTareaDiaria } from '../src/tareas/programar';
-import { CortinaBloqueo, useBloqueo, useOcultarEnMultitarea } from '../src/seguridad';
+import { ContextoBloqueo, CortinaBloqueo, useBloqueo, useOcultarEnMultitarea } from '../src/seguridad';
 import { crearComprasExpo } from '../src/suscripciones/expo';
 import { ProveedorPlan } from '../src/suscripciones/ProveedorPlan';
 import { mensajeBloqueoApagadoSinSeguridad } from '../src/pantallas/ajustes/textos';
@@ -300,50 +300,52 @@ function AppProtegida({
         />
         {/* Cola de captura en segundo plano mientras la lectura de avisos bancarios está activa. */}
         <SincronizarCaptura />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
-          <Stack.Screen name="ajustes" />
-          <Stack.Screen name="buscar" />
-          <Stack.Screen name="automatizaciones" />
-          <Stack.Screen name="simulador" />
-          <Stack.Screen name="calendario" />
-          <Stack.Screen name="deudas" />
-          <Stack.Screen name="bienes/nuevo" />
-          <Stack.Screen name="bienes/[id]" />
-          <Stack.Screen name="memoria" />
-          <Stack.Screen name="reporte" />
-          <Stack.Screen name="importar" />
-          {/*
+        <ContextoBloqueo.Provider value={bloqueo.bloqueado}>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="ajustes" />
+            <Stack.Screen name="buscar" />
+            <Stack.Screen name="automatizaciones" />
+            <Stack.Screen name="simulador" />
+            <Stack.Screen name="calendario" />
+            <Stack.Screen name="deudas" />
+            <Stack.Screen name="bienes/nuevo" />
+            <Stack.Screen name="bienes/[id]" />
+            <Stack.Screen name="memoria" />
+            <Stack.Screen name="reporte" />
+            <Stack.Screen name="importar" />
+            {/*
             R2 (Ola 7 §2): la presentación se declara aquí y no solo dentro de la ruta, porque la pila nativa decide
             la animación al empujar la pantalla; un `presentation` que llega desde la pantalla ya montada no la cambia.
           */}
-          <Stack.Screen name="registrar" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="tarjetas/[id]" />
-          <Stack.Screen name="tarjetas/nueva" />
-          <Stack.Screen name="cuentas/nueva" />
-          <Stack.Screen name="pagos-fijos/nuevo" />
-          <Stack.Screen name="metas/nueva" />
-          <Stack.Screen name="metas/[id]" />
-          <Stack.Screen name="presupuestos/nuevo" />
-          <Stack.Screen name="presupuestos/[id]" />
-          <Stack.Screen name="persona/[id]" />
-          <Stack.Screen name="tandas/index" />
-          <Stack.Screen name="tandas/[id]" />
-          <Stack.Screen name="compartido/index" />
-          <Stack.Screen name="compartido/[id]" />
-          <Stack.Screen name="suscripciones" />
-          <Stack.Screen name="deducciones" />
-          <Stack.Screen name="expo-sharing" />
-          <Stack.Screen name="estado-cuenta" />
-          <Stack.Screen name="arqueo" />
-          <Stack.Screen name="me-alcanza" />
-          <Stack.Screen name="plan" />
-          <Stack.Screen name="privacidad" />
-          <Stack.Screen name="respaldo" />
-          <Stack.Screen name="restaurar" />
-          <Stack.Screen name="terminos" />
-        </Stack>
+            <Stack.Screen name="registrar" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="tarjetas/[id]" />
+            <Stack.Screen name="tarjetas/nueva" />
+            <Stack.Screen name="cuentas/nueva" />
+            <Stack.Screen name="pagos-fijos/nuevo" />
+            <Stack.Screen name="metas/nueva" />
+            <Stack.Screen name="metas/[id]" />
+            <Stack.Screen name="presupuestos/nuevo" />
+            <Stack.Screen name="presupuestos/[id]" />
+            <Stack.Screen name="persona/[id]" />
+            <Stack.Screen name="tandas/index" />
+            <Stack.Screen name="tandas/[id]" />
+            <Stack.Screen name="compartido/index" />
+            <Stack.Screen name="compartido/[id]" />
+            <Stack.Screen name="suscripciones" />
+            <Stack.Screen name="deducciones" />
+            <Stack.Screen name="expo-sharing" />
+            <Stack.Screen name="estado-cuenta" />
+            <Stack.Screen name="arqueo" />
+            <Stack.Screen name="me-alcanza" />
+            <Stack.Screen name="plan" />
+            <Stack.Screen name="privacidad" />
+            <Stack.Screen name="respaldo" />
+            <Stack.Screen name="restaurar" />
+            <Stack.Screen name="terminos" />
+          </Stack>
+        </ContextoBloqueo.Provider>
         <Aviso aviso={aviso ? { id: 'restaurado', mensaje: aviso } : null} alCerrar={() => setAviso(null)} />
         <CortinaBloqueo bloqueo={bloqueo} />
       </View>

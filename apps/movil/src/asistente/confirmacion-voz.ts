@@ -18,7 +18,8 @@ export type { CambioConfirmacion, ContextoConfirmacion };
 
 export type LecturaConfirmacion =
   | { readonly tipo: 'si' }
-  | { readonly tipo: 'no' }
+  /** `descartar`: pidió no guardarlo («cancela», «no lo guardes»); un «no» a secas es que algo está mal. */
+  | { readonly tipo: 'no'; readonly descartar?: true }
   /**
    * Corrige algo. `cambios`: las filas y valores leídos (vacío si la corrección no es de una fila de la tarjeta,
    * p. ej. «no, cada semana» en el onboarding). `texto`: lo dicho sin el «no» / «sí, pero» del principio, para
@@ -33,6 +34,12 @@ const ENTRADA =
 /** Arranques de una corrección («no, …», «fue …», «con …», «ponle …») aunque el resto no se lea como fila. */
 const PARECE_CAMBIO =
   /^\s*(?:(?:ah\s+)?(?:no|nel|nop)\b|s[ií][\s,]+pero\b|pero\b|mejor\b|m[aá]s\s+bien\b|fue\b|fueron\b|era\b|eran\b|es\b|son\b|con\b|en\b|pon(?:le|lo|la)?\b|c[aá]mbia(?:lo|la|le)?\b|l[oa]\s+pagu[eé]\b)/i;
+
+/** «Cancela», «olvídalo», «no lo guardes», «mejor no»: no quiere corregirlo, quiere que no se guarde. */
+const DESCARTA =
+  /(?:^|[\s,])(?:cancel(?:a|ar|al[oa])|olvid(?:al[oa]|ate)|no l[oa] (?:registres|guardes|agregues|anotes)|mejor no|no,? gracias)(?:$|[\s,.!])/i;
+
+const sinAcentos = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '');
 
 function sinEntrada(texto: string): string {
   return texto
@@ -49,6 +56,8 @@ export function leerConfirmacion(texto: string, contexto: ContextoConfirmacion =
   const lectura = leerConfirmacionNlu(texto, contexto);
   if (lectura?.tipo === 'cambio')
     return { tipo: 'cambio', texto: sinEntrada(texto), cambios: lectura.cambios };
+  if (lectura?.tipo === 'no')
+    return DESCARTA.test(sinAcentos(texto)) ? { tipo: 'no', descartar: true } : lectura;
   if (lectura) return lectura;
   // Parece corrección pero no se lee como fila («no, cada semana», «fue con la Coppel»): sin cambios, con el texto
   // para quien tenga más contexto (el lector del paso en el onboarding, los chips de una fila). Nunca confirma.
@@ -58,12 +67,14 @@ export function leerConfirmacion(texto: string, contexto: ContextoConfirmacion =
 
 /** Un turno de escucha dura a lo más esto; si no oye nada, la tarjeta se queda esperando el toque. */
 export const LIMITE_CONFIRMACION_MS = 6000;
+/** Si ya empezó a contestar, no se le corta: el turno termina tras este silencio y vale lo que se oyó. */
+export const SILENCIO_CONFIRMACION_MS = 3000;
 
 export interface OpcionesConfirmacionPorVoz {
   /** La tarjeta «Entendí» está a la vista, vino de un registro dictado y espera respuesta. */
   activo: boolean;
   alSi: () => void;
-  alNo: () => void;
+  alNo: (descartar: boolean) => void;
   /** Cambios legibles a filas de la tarjeta («no, fue con la Nu», «eran 40»). */
   alCambio: (cambio: { texto: string; cambios: readonly CambioConfirmacion[] }) => void;
   /** Se oyó algo que no es sí, no ni un cambio de fila. Por omisión no pasa nada: la tarjeta espera el toque. */
@@ -87,7 +98,7 @@ export interface ConfirmacionPorVoz {
 }
 
 /**
- * Tras un registro dictado con tarjeta «Entendí», escucha **un** turno de hasta 6 s y llama la acción que
+ * Tras un registro dictado con tarjeta «Entendí», escucha **un** turno (6 s para empezar a hablar) y llama la acción que
  * corresponde. Respeta Ajustes › Voz «Confirmar por voz»; no escucha si el teléfono no tiene dictado. Se cancela
  * con `cancelar()` (la pantalla lo llama en cuanto la persona toca algo), al pasar `activo` a `false` o al
  * desmontarse; un turno cancelado no hace nada aunque llegue un resultado tarde. Requiere `ProveedorSesion`.
@@ -116,7 +127,7 @@ export function useConfirmacionPorVoz(o: OpcionesConfirmacionPorVoz): Confirmaci
       const { alSi, alNo, alCambio, alOtro, contexto } = opciones.current;
       const lectura = leerConfirmacion(texto, contexto);
       if (lectura?.tipo === 'si') alSi();
-      else if (lectura?.tipo === 'no') alNo();
+      else if (lectura?.tipo === 'no') alNo(lectura.descartar === true);
       else if (lectura?.tipo === 'cambio' && lectura.cambios.length > 0)
         alCambio({ texto: lectura.texto, cambios: lectura.cambios });
       else alOtro?.(texto);
@@ -125,7 +136,7 @@ export function useConfirmacionPorVoz(o: OpcionesConfirmacionPorVoz): Confirmaci
   );
 
   const microfono = useMicrofono({ alTerminar, ...(o.motor ? { motor: o.motor } : {}) });
-  const { disponible, iniciar, cancelar: cancelarMicrofono } = microfono;
+  const { disponible, iniciar, cancelar: cancelarMicrofono, detener: detenerMicrofono, parcial } = microfono;
 
   const cancelar = useCallback(() => {
     limpiarTemporizador();
@@ -145,6 +156,13 @@ export function useConfirmacionPorVoz(o: OpcionesConfirmacionPorVoz): Confirmaci
     temporizador.current = setTimeout(cancelar, limite);
     return cancelar;
   }, [escuchar, o.clave, limite, iniciar, cancelar, cancelarMicrofono]);
+
+  // Ya está hablando: el límite de 6 s era para empezar. Cada palabra nueva reinicia la espera del silencio.
+  useEffect(() => {
+    if (parcial === '' || cerrado.current) return;
+    limpiarTemporizador();
+    temporizador.current = setTimeout(detenerMicrofono, SILENCIO_CONFIRMACION_MS);
+  }, [parcial, detenerMicrofono, limpiarTemporizador]);
 
   return { escuchando: microfono.escuchando, parcial: microfono.parcial, cancelar };
 }

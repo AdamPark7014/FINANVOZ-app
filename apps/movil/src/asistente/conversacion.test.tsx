@@ -344,6 +344,20 @@ describe('asistente/conversacion · sesión', () => {
     expect(chipQueNombra(chips, 'BBVA')?.valor).toBe('bbva');
     expect(chipQueNombra(chips, 'la oro')).toBeNull();
     expect(chipQueNombra(chips, '  ')).toBeNull();
+    expect(chipQueNombra(chips, 'con la Nu')?.valor).toBe('nu');
+  });
+
+  it('chipQueNombra: solo palabras completas; «noche» no es «No»', () => {
+    const chips = [
+      { valor: 'si', etiqueta: 'Sí' },
+      { valor: 'no', etiqueta: 'No' },
+    ];
+    expect(chipQueNombra(chips, 'gasté 50 en la noche')).toBeNull();
+    expect(chipQueNombra(chips, 'fui al cine casi nuevo')).toBeNull();
+    expect(chipQueNombra(chips, 'gasté 50, no 60')).toBeNull();
+    expect(chipQueNombra(chips, 'no, gracias')?.valor).toBe('no');
+    expect(chipQueNombra(chips, 'sí, claro')?.valor).toBe('si');
+    expect(chipQueNombra([{ valor: 'nu', etiqueta: 'Nu ••4410' }], 'con la nueva')).toBeNull();
   });
 
   it('respuestaDeTexto: chip si lo nombra, monto si la pregunta es de dinero, si no el texto', () => {

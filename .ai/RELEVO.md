@@ -1,7 +1,7 @@
 # RELEVO
 
 - **Último turno:** claude-code (hilo del documento maestro, en la PC)
-- **Fecha:** 2026-12-29 08:44 UTC
+- **Fecha:** 2026-12-29 10:35 UTC
 - **Rama:** main
 - **Tarea:** Sistema operativo financiero con IA, por fases (`docs/11-PLAN-MAESTRO.md`).
 
@@ -13,11 +13,13 @@
 - Fases 10 y 11, primera parte: Movimientos por partes y búsqueda rápida; teléfono nuevo sin llave, copias de la caché e iCloud (`modules/proteccion-ios`).
 - Teclado del iPhone que tapaba «Continuar» (`EvitarTeclado`), observaciones de Inicio en la mitad de tiempo, millones en la voz, y bienes, inversiones y créditos por voz (`patrimonio-voz.ts`, `06 §9.14`).
 - Recorridos de iPhone: los 9 pasan en `711b405` (corrida 52426901469). Por vigilar: en `98e3c81` (52412354706) la app no avanzó en 16 s tras tocar «Ver mi día», una vez, primer flujo del simulador recién encendido; causa sin confirmar.
-- Frases naturales, segunda tanda (29-12): 91 de 105 nuevas en el teléfono; pagar una tarjeta ya no puede guardarse como gasto. Vigía de trabas en la prueba de iPhone (`scripts/ios/vigilar-trabas.py`): falta confirmar en una corrida que deja `vigia.log` y `trabas/`.
+- Frases naturales, segunda tanda (29-12): 91 de 105 nuevas en el teléfono; pagar una tarjeta ya no puede guardarse como gasto. Vigía de trabas en la prueba de iPhone (`scripts/ios/vigilar-trabas.py`): ya deja `trabas/` (52487485278). Ahí falló el 01: solo llegó «B» de «BBVA» y la app no estaba trabada; causa sin probar, ver si se repite.
 - Reporte del año: lee los movimientos solo al compartir (`77246b6`).
 - Pantallas nuevas (hilo de diseño): `/bienes/nuevo`, `/bienes/[id]`, `/deudas`, `/calendario`. `3148296` pasó el recorrido completo de Android (claro, letra grande, oscuro) y el CI: es el commit probado para el siguiente envío. Falta teléfono físico e iPhone a ojo.
 - Repaso de seguridad por control, app y servidor (`docs/13-SEGURIDAD.md §5`): migración `20261302000000_permisos_minimos.sql`, `_shared/cuerpo.ts`, topes de gastos compartidos y registro de Kong sin consulta. **En el repositorio, sin desplegar**: espera el sí de Adam. No usar `desplegar-backend.sh` completo: aplicaría también la migración del admin, que no está autorizada.
 - Revisión con ojos nuevos (29-12, hilo aparte): nueve defectos arreglados con prueba (corregir por voz con la tarjeta «Entendí» abierta tocaba el gasto anterior; pago para no generar intereses corto; CSV de tarjeta al revés; compra a meses fantasma; corrección con meses a medias; aviso de $0; gastos compartidos trabados; sesión de la nube reemplazada con un 429/5xx; modo explicar sin reintento). **Cambia lo que ve la persona: ese commit repite los recorridos antes de ir a tiendas.** `llm/turno.ts` cambia y no está desplegado. Lo «notado, no tocado» (12 puntos con `ruta:línea`) está en `docs/BITACORA.md`, entrada del 29-12 10:30 UTC.
+- Revisión con ojos nuevos, segunda tanda (29-12, `a94d3ab`, local sin push): pago de tarjeta que viene en los dos CSV queda como un solo pago; «Deshacer» de importar regresa lo movido; segundo «¿Ajusto?»; la cola corre al volver a primer plano; Plus por confirmar en la tarjeta de Inicio. La respuesta en la plática (`asistente/registro.ts`) ya lo dice también. Falta traducir `limite` en gastos compartidos (con el despliegue del servidor). Entrada de bitácora «segunda tanda».
+- Defectos de voz de esa revisión (29-12, hilo del documento maestro): «Cambiar» y guardar ya no deja viva la tarjeta (se duplicaba el gasto); lo dictado durante «Un segundo…» espera su turno; «cancela» no guarda; chips por palabra completa; el micrófono del widget espera al desbloqueo; la confirmación no corta a media frase; reintento de dictado en Android sin es-MX. **Cambia lo que ve la persona: repetir recorridos.** Todo con micrófono simulado, sin teléfono real.
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
 - Logo e ícono nuevos (la F, aprobada por Adam el 28-12): archivos y reglas en `assets/marca/README.md`. Falta verlo en un teléfono y rehacer las capturas de tienda.

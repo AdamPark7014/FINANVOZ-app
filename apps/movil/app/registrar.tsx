@@ -8,6 +8,7 @@ import {
   avisarGuardadoR2,
   pedirAlAsistente,
   tomarPrellenadoR2,
+  tomarTarjetaAbierta,
 } from '../src/pantallas/asistente/r2';
 import { BarraDeEstado } from '../src/ui/navegacion';
 
@@ -37,6 +38,8 @@ export default function Registrar() {
     return esFlujoLargo(flujo) ? 'largo' : 'r2';
   });
   const [prellenado] = useState(() => (destino === 'r2' ? tomarPrellenadoR2() : null));
+  // La tarjeta cuyo «Cambiar» abrió este formulario: al guardar aquí se retira, para no registrarlo dos veces.
+  const [tarjeta] = useState(() => (destino === 'asistente' ? null : tomarTarjetaAbierta()));
   if (destino === 'asistente') return <Redirect href="/hoy" />;
   const cerrar = () => (router.canGoBack() ? router.back() : router.replace('/hoy'));
   return (
@@ -48,11 +51,15 @@ export default function Registrar() {
         <PantallaFormularioLargo
           flujo={flujo}
           alCerrar={cerrar}
-          alResultado={(resultado) => avisarDesdeRegistrar({ tipo: 'resultado', resultado })}
-          alMensaje={(mensaje) => avisarDesdeRegistrar({ tipo: 'mensaje', mensaje })}
+          alResultado={(resultado) => avisarDesdeRegistrar({ tipo: 'resultado', resultado }, tarjeta)}
+          alMensaje={(mensaje) => avisarDesdeRegistrar({ tipo: 'mensaje', mensaje }, tarjeta)}
         />
       ) : (
-        <PantallaR2 prellenado={prellenado} alCerrar={cerrar} alGuardado={avisarGuardadoR2} />
+        <PantallaR2
+          prellenado={prellenado}
+          alCerrar={cerrar}
+          alGuardado={(g) => avisarGuardadoR2(g, tarjeta)}
+        />
       )}
     </>
   );

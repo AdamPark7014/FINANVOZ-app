@@ -349,3 +349,31 @@ Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: 
 - Lo de voz de la entrada de las 10:30 sigue con el hilo de voz.
 
 Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: mismo código, sin verlo en un teléfono. API y web: no aplica.
+
+## 2026-12-29 10:35 UTC · Los defectos de voz de la revisión
+
+**Desde:** hilo del documento maestro, en la PC (claude-code). Encargo de Adam: «Continúa»; los puntos de voz de la lista «notado, no tocado» del 29-12 10:30. Nada se desplegó; no se gastó IA. Commit local, sin push: lo sube el hilo de rediseño junto con `a94d3ab`.
+
+**Arreglado, cada uno con su prueba**
+
+1. «Cambiar» y guardar en el formulario dejaba viva la tarjeta «Entendí»; su «Sí» registraba el gasto otra vez. Ahora el formulario sabe de qué tarjeta salió y al guardar la retira; si se cierra sin guardar, la tarjeta sigue (`pantallas/asistente/r2.ts`, `app/registrar.tsx`, `useAsistente.ts`). Vale para R2, meses, tanda y cuenta dividida.
+2. Lo dictado mientras decía «Un segundo…» se perdía. Ahora espera su turno y se manda de una en una (`useAsistente.ts`, `enEspera`). Un «sí» dicho antes de ver la tarjeta no confirma nada.
+3. «Cancela», «olvídalo», «no lo guardes», «mejor no» y «no, gracias» abrían el formulario. Ahora retiran la tarjeta y contestan «Va, no lo guardé.»; un «no» a secas sigue abriendo «Cambiar» (`confirmacion-voz.ts`).
+4. «Gasté 50 en la noche» contestaba «No» a una pregunta con chips. Ahora se compara por palabra completa (`conversacion.ts`, `chipQueNombra`).
+5. El micrófono del widget escuchaba detrás de la cortina de bloqueo. Ahora espera a que se desbloquee, y si se bloquea a media escucha, para (`seguridad/ContextoBloqueo.ts`, `app/_layout.tsx`).
+6. La confirmación hablada cortaba a los 6 s aunque la persona siguiera hablando. Los 6 s son para empezar; ya hablando, termina tras 3 s de silencio y vale lo oído (`confirmacion-voz.ts`).
+7. Android sin es-MX en el teléfono: el cierre del intento fallido ya no tumba el reintento en línea (`voz/useDictado.ts`).
+8. «¿Por qué…?» con Plus recién comprado: la plática dice que aún no puede confirmar el Plus, como la tarjeta de Inicio (`asistente/registro.ts`).
+
+**Notado, no tocado**
+
+- «Cambiar algo» de tarjeta nueva, arqueo y pago de tarjeta abre pantallas que no avisan a la plática lo que guardan: su tarjeta «Entendí» sigue viva después de guardar ahí.
+- Falta un botón visible «No guardar» en la tarjeta «Entendí»: hoy se dice o se escribe. Es de la parte visual.
+- Pedir el token de la nube al abrir el micrófono (latencia de la primera frase de cada hora).
+- En el onboarding por voz, «cancela» sigue abriendo «Cambiar».
+
+**Prueba de iPhone sobre `ad838b8`** (corrida 52487485278): 8 de 9 recorridos. El 01 no encontró «BBVA»: la app pide «Escribe el nombre y el saldo de la cuenta» y el teclado seguía en el nombre con una sola letra, «B»; el resto de lo tecleado no llegó. El vigía sirvió: en `trabas/03-…` el hilo principal estaba desocupado, o sea que la app no estaba trabada en ese momento. Sin causa probada (pérdida de teclas del simulador o campo que las descarta): no se tocó la app ni la prueba; si se repite en la siguiente corrida, investigar el campo del nombre. `vigia.log` salía vacío por el búfer de Python: ahora corre con `-u`.
+
+**Pruebas:** 51 archivos de pantalla y ganchos (jest, 532 de 532), `src/asistente` y `src/voz` en Vitest (113 de 113), tipos y lint de lo tocado en verde. No se corrió `pnpm test` completo aquí: lo corre el CI.
+
+Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: mismo código, sin verlo en un teléfono. API y web: no aplica.

@@ -419,6 +419,7 @@ Detalle en [`docs/PROGRESO-70.md`](PROGRESO-70.md). HEAD: `b852b4a`.
 | 2026-12-29 | Plan maestro · 32 | Los respaldos se suben solo con la dirección firmada; se quita la política que dejaba subir directo con la sesión | La app nunca la usó y se saltaba el máximo de 4 archivos | `13 §5`, `migrations/20261302000000_permisos_minimos.sql` |
 | 2026-12-29 | Plan maestro · 32 | Gastos compartidos: 10 grupos nuevos por persona y 1,000 eventos por grupo cada 24 horas (429 `limite`) | Muy por encima del uso de una pareja; sin tope, una cuenta anónima podía llenar el disco del servidor | `services/proxy/README.md` |
 | 2026-12-29 | Plan maestro · 32 | Un grupo compartido se borra con sus eventos cuando sus dos miembros borraron la cuenta | Nadie podría volver a leerlos: guardarlos no sirve a nadie | `13 §5` |
+| 2026-12-29 | Plan maestro · 5 | Al contestar la tarjeta «Entendí», «cancela» y «no lo guardes» la retiran sin guardar; «no» a secas sigue abriendo «Cambiar» | Quien dice «cancela» no quiere corregir: abrirle un formulario era lo contrario de lo que pidió | `02 §7`, `06 §14.1` |
 
 ## Pendientes
 

@@ -8,6 +8,7 @@ import { crearMotorFalso } from '../voz/__pruebas__/motor-falso';
 import {
   leerConfirmacion,
   LIMITE_CONFIRMACION_MS,
+  SILENCIO_CONFIRMACION_MS,
   useConfirmacionPorVoz,
   type ContextoConfirmacion,
   type OpcionesConfirmacionPorVoz,
@@ -80,7 +81,41 @@ describe('useConfirmacionPorVoz', () => {
     await h.esperarInicio();
     await h.decir('no');
     expect(h.acciones.alNo).toHaveBeenCalledTimes(1);
+    expect(h.acciones.alNo).toHaveBeenCalledWith(false);
     expect(h.acciones.alSi).not.toHaveBeenCalled();
+  });
+
+  it.each(['cancela', 'cancélalo', 'no lo guardes', 'olvídalo', 'mejor no', 'no, gracias'])(
+    '«%s» pide no guardarlo',
+    async (frase) => {
+      const h = montar({ activo: true });
+      await h.esperarInicio();
+      await h.decir(frase);
+      expect(h.acciones.alNo).toHaveBeenCalledWith(true);
+    },
+  );
+
+  it('si ya está hablando no se le corta a los 6 s; termina tras el silencio y vale lo que dijo', async () => {
+    jest.useFakeTimers();
+    const h = montar({ activo: true, contexto: CONTEXTO });
+    await h.esperarInicio();
+    await h.emitir({ tipo: 'inicio' });
+    act(() => {
+      jest.advanceTimersByTime(LIMITE_CONFIRMACION_MS - 1000);
+    });
+    await h.emitir({ tipo: 'resultado', texto: 'no fue con', final: false });
+    act(() => {
+      jest.advanceTimersByTime(SILENCIO_CONFIRMACION_MS - 1);
+    });
+    expect(h.motor.abortar).not.toHaveBeenCalled();
+    expect(h.motor.detener).not.toHaveBeenCalled();
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(h.motor.detener).toHaveBeenCalledTimes(1);
+    await h.emitir({ tipo: 'resultado', texto: 'no, fue con la Nu', final: true });
+    await h.emitir({ tipo: 'fin' });
+    expect(h.acciones.alCambio).toHaveBeenCalledTimes(1);
   });
 
   it('«no, fue con la Nu» cambia la fila de cuenta con el alias del contexto', async () => {
@@ -208,7 +243,8 @@ describe('leerConfirmacion (fachada)', () => {
     ['ándale', { tipo: 'si' }],
     ['así es', { tipo: 'si' }],
     ['nel', { tipo: 'no' }],
-    ['mejor no', { tipo: 'no' }],
+    ['mejor no', { tipo: 'no', descartar: true }],
+    ['está mal', { tipo: 'no' }],
   ])('«%s»', (texto, esperado) => {
     expect(leerConfirmacion(texto, CONTEXTO)).toEqual(esperado);
   });

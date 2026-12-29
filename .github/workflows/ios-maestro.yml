@@ -170,7 +170,7 @@ jobs:
           set -o pipefail
           cd "$SALIDA"
           # Si una espera se alarga, guarda qué hace cada hilo de la app (scripts/ios/vigilar-trabas.py). No bloquea.
-          python3 "$GITHUB_WORKSPACE/scripts/ios/vigilar-trabas.py" "$SALIDA" "$SALIDA/trabas" > "$SALIDA/vigia.log" 2>&1 &
+          python3 -u "$GITHUB_WORKSPACE/scripts/ios/vigilar-trabas.py" "$SALIDA" "$SALIDA/trabas" > "$SALIDA/vigia.log" 2>&1 &
           VIGIA=$!
           trap 'kill "$VIGIA" 2>/dev/null || true' EXIT
           maestro --device "$UDID" test \

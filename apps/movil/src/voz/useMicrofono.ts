@@ -36,6 +36,8 @@ export interface Microfono {
   boton: BotonHablar;
   /** Empieza a escuchar (callando la respuesta en voz y cualquier otro micrófono). */
   iniciar: () => Promise<void>;
+  /** Deja de escuchar y entrega lo oído. */
+  detener: () => void;
   /** Descarta lo dictado. */
   cancelar: () => void;
   /** El volumen mientras escucha (0 a 1) para la onda de «Te escucho»; `null` si el reconocedor no lo da. */
@@ -118,5 +120,16 @@ export function useMicrofono({
     : error
       ? mensajes[error]
       : null;
-  return { disponible, escuchando, parcial, aviso, sinPermiso, boton, iniciar, cancelar, suscribirVolumen };
+  return {
+    disponible,
+    escuchando,
+    parcial,
+    aviso,
+    sinPermiso,
+    boton,
+    iniciar,
+    detener,
+    cancelar,
+    suscribirVolumen,
+  };
 }

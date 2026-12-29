@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { abrirPruebaPantalla, activarPlus, conEscenario } from '../principal/__pruebas__/base';
 import {
   aceptarConsentimiento,
@@ -9,7 +9,12 @@ import {
 } from '../../servicios';
 import { crearMotorFalso, navegacionFalsa, renderConSesion } from '../principal/__pruebas__/arnes';
 import { PantallaAsistente } from './PantallaAsistente';
-import { avisarGuardadoR2, reiniciarR2 } from './r2';
+import { REBOTE_MS } from '../../voz/useBotonHablar';
+import { nubeFalsa } from '../../servicios/__pruebas__/nube';
+import { ContextoBloqueo } from '../../seguridad/ContextoBloqueo';
+import { ProveedorSesion } from '../../sesion/ProveedorSesion';
+import { ProveedorAvisos } from '../principal/ProveedorAvisos';
+import { avisarGuardadoR2, pedirAlAsistente, reiniciarR2 } from './r2';
 import { etiquetaHablada } from '../../ui';
 import type { NavegacionAsistente } from './useAsistente';
 
@@ -208,15 +213,108 @@ describe('Asistente · «Entendí» y R2 (criterio 2)', () => {
       categoria: 'servicios',
       origenId: movimientosCuenta(p),
     } as never);
+    // Si cierra el formulario sin guardar, la tarjeta sigue ahí.
+    expect(screen.getByTestId('entendi-confirmar')).toBeTruthy();
+    const { reemplaza } = jest.mocked(nav.alAbrirR2 as jest.Mock).mock.calls[0]?.[0] as {
+      reemplaza?: string;
+    };
+    expect(reemplaza).toBeDefined();
     await act(async () => {
-      avisarGuardadoR2({
-        mensaje: 'Registré: luz $6,000',
-        deshacer: r.deshacer,
-        transaccionId: r.transaccionId,
-      });
+      avisarGuardadoR2(
+        { mensaje: 'Registré: luz $6,000', deshacer: r.deshacer, transaccionId: r.transaccionId },
+        reemplaza,
+      );
     });
     expect(screen.getByTestId('aviso-texto')).toHaveTextContent('Registré luz $6,000.');
+    // La tarjeta ya no está: su «Sí» lo habría registrado otra vez.
+    expect(screen.queryByTestId('entendi-confirmar')).toBeNull();
+    expect(movimientos(p.ctx)).toHaveLength(1);
     expect(within(screen.getByTestId('aviso')).getByText('Deshacer')).toBeTruthy();
+    p.cerrar();
+  });
+
+  it('«cancela» retira la tarjeta sin guardar ni abrir el formulario', async () => {
+    const { p, nav } = montar();
+    await escribir('pagué la luz 6000 con la bbva');
+    expect(screen.getByTestId('entendi-confirmar')).toBeTruthy();
+    await escribir('cancela');
+    expect(screen.queryByTestId('entendi-confirmar')).toBeNull();
+    expect(screen.getByText('Va, no lo guardé.')).toBeTruthy();
+    expect(nav.alAbrirR2).not.toHaveBeenCalled();
+    expect(movimientos(p.ctx)).toHaveLength(0);
+    p.cerrar();
+  });
+
+  it('lo que se dice mientras interpreta la frase anterior espera su turno y se registra', async () => {
+    const p = conEscenario('e4-01');
+    const f = nubeFalsa({
+      'lo de siempre con doña Mari': {
+        intencion: 'registrar',
+        movimientos: [
+          { tipo: 'gasto', monto: 9900, fecha: p.e.hoy, descripcion: 'comida', origen: { tipo: 'efectivo' } },
+        ],
+      },
+    });
+    let soltar = () => {};
+    const puerta = new Promise<void>((resolve) => {
+      soltar = resolve;
+    });
+    const nube = {
+      ...f.nube,
+      cliente: {
+        interpretar: async (...a: Parameters<typeof f.nube.cliente.interpretar>) => {
+          await puerta;
+          return f.nube.cliente.interpretar(...a);
+        },
+      },
+    };
+    const { motor, emitir } = crearMotorFalso();
+    renderConSesion(p.ctx, <PantallaAsistente navegacion={navegacion()} motor={motor} />, nube);
+    // El botón ignora dos toques casi seguidos (`REBOTE_MS`): entre frase y frase pasa un momento.
+    const dictar = async (frase: string) => {
+      await act(() => new Promise<void>((listo) => setTimeout(listo, REBOTE_MS + 50)));
+      await hablar(motor, emitir, frase);
+    };
+    await dictar('lo de siempre con doña Mari');
+    await dictar('coca 25 en efectivo');
+    await dictar('tacos 80 en efectivo');
+    // Un «sí» dicho antes de ver la tarjeta no confirma nada.
+    await dictar('sí');
+    expect(movimientos(p.ctx)).toHaveLength(0);
+    await act(async () => soltar());
+    await waitFor(
+      () =>
+        expect(movimientos(p.ctx).map((m) => m.monto)).toEqual(expect.arrayContaining([9900, 2500, 8000])),
+      { timeout: 20_000 },
+    );
+    expect(f.recibidas).toHaveLength(1);
+    p.cerrar();
+  });
+
+  it('con la app bloqueada el micrófono del widget espera a que se desbloquee', async () => {
+    const p = conEscenario('e4-01');
+    const { motor } = crearMotorFalso();
+    const nav = navegacion();
+    const ui = (bloqueada: boolean) => (
+      <ProveedorSesion ctx={p.ctx} nube={null}>
+        <ProveedorAvisos>
+          <ContextoBloqueo.Provider value={bloqueada}>
+            <PantallaAsistente navegacion={nav} motor={motor} />
+          </ContextoBloqueo.Provider>
+        </ProveedorAvisos>
+      </ProveedorSesion>
+    );
+    pedirAlAsistente({ tipo: 'dictar' });
+    const { rerender } = render(ui(true));
+    await act(async () => {});
+    expect(motor.iniciar).not.toHaveBeenCalled();
+    rerender(ui(false));
+    await act(async () => {});
+    expect(motor.iniciar).toHaveBeenCalledTimes(1);
+    // Si se bloquea mientras escucha, deja de escuchar.
+    rerender(ui(true));
+    await act(async () => {});
+    expect(motor.abortar).toHaveBeenCalled();
     p.cerrar();
   });
 

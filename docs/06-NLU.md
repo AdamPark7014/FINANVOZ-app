@@ -880,8 +880,9 @@ del contexto, nunca del reloj; nada de lo oído va a logs (regla 9).
 ### 14.1 Respuesta a «Entendí» (`leerConfirmacion`, `packages/nlu/src/pasos/confirmacion.ts`)
 
 Tras un registro dictado con tarjeta «Entendí» (y en el onboarding por voz), la voz dice la tarjeta y el micrófono
-escucha **un** turno de hasta 6 s (`apps/movil/src/asistente/confirmacion-voz.ts`, Ajustes › Voz «Confirmar por
-voz»). La lectura consume la frase completa:
+escucha **un** turno: 6 s para empezar a hablar y, ya hablando, hasta 3 s de silencio
+(`apps/movil/src/asistente/confirmacion-voz.ts`, Ajustes › Voz «Confirmar por voz»). De los `NO`, «cancela», «olvídalo»,
+«no lo guardes», «mejor no» y «no, gracias» descartan la tarjeta; los demás abren «Cambiar». La lectura consume la frase completa:
 
 ```
 CONFIRMACION := SI | NO | CAMBIO

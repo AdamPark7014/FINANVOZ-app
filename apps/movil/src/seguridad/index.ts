@@ -31,4 +31,5 @@ export {
   useOcultarEnMultitarea,
   type ControlCaptura,
 } from './multitarea';
+export { ContextoBloqueo, useAppBloqueada } from './ContextoBloqueo';
 export { CortinaBloqueo, pistaDesbloquear } from './CortinaBloqueo';

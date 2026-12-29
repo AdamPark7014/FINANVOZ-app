@@ -6,6 +6,7 @@ import { conEscenario } from '../pantallas/principal/__pruebas__/base';
 import {
   MENSAJE_EXPLICAR_ERROR,
   MENSAJE_EXPLICAR_SIN_RED,
+  MENSAJE_EXPLICAR_PLUS_POR_CONFIRMAR,
   MENSAJE_EXPLICAR_SOLO_PLUS,
   MENSAJE_GUARDADA,
   MENSAJE_NO_ENCONTRE,
@@ -771,6 +772,9 @@ describe('asistente/registro · consultas, explicar y pantallas (criterio 4)', (
     expect(turnoDeExplicacion('e', { tipo: 'solo_plus' }, o)).toMatchObject({
       texto: MENSAJE_EXPLICAR_SOLO_PLUS,
     });
+    expect(turnoDeExplicacion('e', { tipo: 'solo_plus', porConfirmar: true }, o)).toMatchObject({
+      texto: MENSAJE_EXPLICAR_PLUS_POR_CONFIRMAR,
+    });
     expect(turnoDeExplicacion('e', { tipo: 'sin_red' }, o)).toMatchObject({
       texto: MENSAJE_EXPLICAR_SIN_RED,
     });
@@ -865,7 +869,7 @@ describe('asistente/registro · flujos conversacionales (§6)', () => {
     expect(textoDe(agregados[2])).toBe('Sí, completa');
     expect(entendi.propuesta.filas[0]?.valor).toBe('320000');
     entendi.propuesta.cambiar?.accion();
-    expect(o.abrirRuta).toHaveBeenCalledWith('/tarjetas/nueva');
+    expect(o.abrirRuta).toHaveBeenCalledWith('/tarjetas/nueva', entendi.id);
     await entendi.propuesta.confirmar.accion();
     expect(reemplazados.at(-1)).toMatchObject({
       id: entendi.id,

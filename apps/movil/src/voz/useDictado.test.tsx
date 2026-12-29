@@ -93,6 +93,22 @@ describe('useDictado', () => {
     expect(result.current).toMatchObject({ estado: 'error', error: 'no_disponible' });
   });
 
+  it('el «fin» del intento sin idioma no cierra el segundo intento: lo dicho llega', async () => {
+    const { motor, emitir } = crearMotorFalso();
+    const alTerminar = jest.fn();
+    const { result } = renderHook(() => useDictado({ motor, alTerminar }));
+    await act(() => result.current.iniciar());
+    emitir({ tipo: 'inicio' });
+    emitir({ tipo: 'error', codigo: 'language-not-supported' });
+    emitir({ tipo: 'fin' });
+    expect(result.current.estado).toBe('escuchando');
+    emitir({ tipo: 'inicio' });
+    emitir({ tipo: 'resultado', texto: 'coca 25', final: true });
+    emitir({ tipo: 'fin' });
+    expect(alTerminar).toHaveBeenCalledTimes(1);
+    expect(alTerminar).toHaveBeenCalledWith('coca 25');
+  });
+
   it('no escuchar nada es "sin voz"', async () => {
     const { motor, emitir } = crearMotorFalso();
     const alTerminar = jest.fn();

@@ -6,10 +6,14 @@ import type { MovimientoGuardado } from '../principal/FormularioMovimiento';
  * Lo que vuelve al asistente desde `/registrar`: un movimiento del formulario corto, el resultado de un formulario
  * largo de un flujo (compra a meses, cuenta dividida) o solo un mensaje (tanda guardada).
  */
-export type GuardadoR2 =
+export type GuardadoR2 = (
   | { readonly tipo: 'movimiento'; readonly movimiento: MovimientoGuardado }
   | { readonly tipo: 'resultado'; readonly resultado: ResultadoTexto }
-  | { readonly tipo: 'mensaje'; readonly mensaje: string };
+  | { readonly tipo: 'mensaje'; readonly mensaje: string }
+) & {
+  /** La tarjeta «Entendí» cuyo «Cambiar» abrió el formulario: ya se guardó por aquí y se retira. */
+  readonly tarjeta?: string;
+};
 
 /**
  * R2 (formulario corto, modal `/registrar`): lo dicho viaja en memoria, nunca en la ruta (regla 9: montos,
@@ -19,11 +23,13 @@ export type GuardadoR2 =
 
 let pendiente: PrellenadoR2 | null = null;
 let guardados: GuardadoR2[] = [];
+let tarjetaAbierta: string | null = null;
 const oyentes = new Set<() => void>();
 
 /** Abre R2 con lo dicho (o vacío). */
 export function abrirR2(router: { push: (ruta: '/registrar') => void }, prellenado?: PrellenadoR2): void {
   pendiente = prellenado ?? null;
+  tarjetaAbierta = prellenado?.reemplaza ?? null;
   router.push('/registrar');
 }
 
@@ -34,14 +40,26 @@ export function tomarPrellenadoR2(): PrellenadoR2 | null {
   return p;
 }
 
+/** «Cambiar algo» de un flujo: qué tarjeta abrió el formulario largo de `/registrar?flujo=…`. */
+export function dejarTarjetaAbierta(id: string): void {
+  tarjetaAbierta = id;
+}
+
+/** `/registrar` la lee una sola vez al abrir y la devuelve con lo que guarde. */
+export function tomarTarjetaAbierta(): string | null {
+  const t = tarjetaAbierta;
+  tarjetaAbierta = null;
+  return t;
+}
+
 /** R2 avisa que guardó; el asistente lo muestra como turno. */
-export function avisarGuardadoR2(g: MovimientoGuardado): void {
-  avisarDesdeRegistrar({ tipo: 'movimiento', movimiento: g });
+export function avisarGuardadoR2(g: MovimientoGuardado, tarjeta: string | null = null): void {
+  avisarDesdeRegistrar({ tipo: 'movimiento', movimiento: g }, tarjeta);
 }
 
 /** Cualquier pantalla de `/registrar` (R2 o un formulario largo) avisa lo guardado. */
-export function avisarDesdeRegistrar(g: GuardadoR2): void {
-  guardados = [...guardados, g];
+export function avisarDesdeRegistrar(g: GuardadoR2, tarjeta: string | null = null): void {
+  guardados = [...guardados, tarjeta === null ? g : { ...g, tarjeta }];
   for (const o of oyentes) o();
 }
 
@@ -95,5 +113,6 @@ export function suscribirPedidosAsistente(oyente: () => void): () => void {
 export function reiniciarR2(): void {
   pendiente = null;
   guardados = [];
+  tarjetaAbierta = null;
   pedido = null;
 }
