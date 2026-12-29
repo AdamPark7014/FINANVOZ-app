@@ -43,7 +43,10 @@ export async function turno(solicitud: SolicitudTurno, opciones: OpcionesTurno):
   let ultimaFalla: FallaProveedor | undefined;
   let ultimo: AdaptadorTurno | undefined;
 
-  for (const adaptador of opciones.adaptadores.slice(0, 2)) {
+  const [principal, alterno] = opciones.adaptadores;
+  // Sin alterno (un solo proveedor, como en producción), el segundo intento es con el mismo, igual que `interpretar`.
+  const candidatos = principal ? [principal, alterno ?? principal] : [];
+  for (const adaptador of candidatos) {
     // Sin presupuesto para el alterno se responde con la falla del principal (el manejador devuelve el cupo).
     const tiempo = plazo();
     if (tiempo === null) break;

@@ -58,13 +58,17 @@ export function pagosPosterioresAlCorte(ctx: Contexto, tarjetaId: string, corte:
 
 function vista(ctx: Contexto, f: typeof estadoCuenta.$inferSelect): EstadoCuentaVista {
   const pagos = pagosPosterioresAlCorte(ctx, f.tarjetaId, f.corte);
+  // El revolvente al corte se lee del libro, no de la fila guardada: una compra anotada el mismo día del corte
+  // después de cerrarlo («ayer gasté…» también) o un cargo borrado de un periodo cerrado cambian lo facturado, y
+  // con el valor guardado el pago para no generar intereses salía corto (regla 12) o de más.
+  const saldoCorte = 0 - ctx.libro.saldo(f.tarjetaId, f.corte);
   return {
     tarjetaId: f.tarjetaId,
     corte: f.corte,
     limite: f.limite,
-    saldoCorte: f.saldoCorte,
+    saldoCorte,
     pagosPosteriores: pagos,
-    pngi: pngiDe(f.saldoCorte, pagos),
+    pngi: pngiDe(saldoCorte, pagos),
   };
 }
 

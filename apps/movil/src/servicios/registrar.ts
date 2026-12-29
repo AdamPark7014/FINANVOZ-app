@@ -1017,21 +1017,25 @@ export function aplicarEleccion(
           if (e.meses) return aplicarEleccion(ctx, { ...e, accion: 'pasar_a_meses' }, origen, fraseId);
           return { resultado: 'no_soportado', motivo: 'correccion' };
         }
-        const r = aplicarCorreccion(ctx, e.transaccionId, cambios, {
-          origen,
-          ...(fraseId ? { claveIdempotencia: `corr:frase:${fraseId}` } : {}),
+        // Todo o nada: si «a 12 meses» no se puede (el cargo no es de tarjeta), el monto tampoco cambia. Antes
+        // decía que no se pudo y dejaba el monto nuevo guardado, sin «Deshacer».
+        return enTransaccion(ctx, (): ResultadoTexto => {
+          const r = aplicarCorreccion(ctx, e.transaccionId, cambios, {
+            origen,
+            ...(fraseId ? { claveIdempotencia: `corr:frase:${fraseId}` } : {}),
+          });
+          if (e.meses) {
+            const m = pasarAMeses(ctx, r.despues.transaccionId, e.meses, { origen });
+            // Deshacer vuelve al cargo de antes de la corrección.
+            return {
+              resultado: 'corregido',
+              antes: r.antes,
+              despues: resumenTransaccion(ctx, m.transaccionId),
+              deshacer: `m:${m.transaccionId}:${e.transaccionId}`,
+            };
+          }
+          return { resultado: 'corregido', ...r };
         });
-        if (e.meses) {
-          const m = pasarAMeses(ctx, r.despues.transaccionId, e.meses, { origen });
-          // Deshacer vuelve al cargo de antes de la corrección.
-          return {
-            resultado: 'corregido',
-            antes: r.antes,
-            despues: resumenTransaccion(ctx, m.transaccionId),
-            deshacer: `m:${m.transaccionId}:${e.transaccionId}`,
-          };
-        }
-        return { resultado: 'corregido', ...r };
       }
     }
   } catch (error) {

@@ -102,7 +102,11 @@ export function crearSesionNube(opciones: OpcionesSesionNube): SesionNube {
       }),
       limite,
     ]).finally(() => clearTimeout(temporizador));
-    if (r.status < 200 || r.status >= 300) return null;
+    if (r.status < 200 || r.status >= 300) {
+      // Solo estos estados dicen «esta sesión ya no vale». Un 429 o un 5xx es pasajero: se trata como falta de red.
+      if (r.status === 400 || r.status === 401 || r.status === 403 || r.status === 422) return null;
+      throw new Error('auth_no_disponible');
+    }
     return guardarSesionAuth(opciones.almacen, await r.json().catch(() => null), ahora());
   }
 
@@ -115,7 +119,9 @@ export function crearSesionNube(opciones: OpcionesSesionNube): SesionNube {
       });
       if (renovada) return renovada.access_token;
     }
-    // Sin sesión (o el refresh ya no sirve): usuario anónimo nuevo.
+    // Sin sesión (o Auth dijo que el refresh ya no sirve): usuario anónimo nuevo. Si la renovación falló por algo
+    // pasajero, `pedir` ya rechazó y la sesión guardada se conserva: un usuario nuevo perdería Plus, el respaldo
+    // con correo y los gastos compartidos.
     const nueva = await pedir('/auth/v1/signup', { data: {} });
     return nueva?.access_token ?? null;
   }

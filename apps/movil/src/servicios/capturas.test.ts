@@ -199,6 +199,27 @@ describe('e-captura (CA-M5-01, CI)', () => {
   });
 });
 
+describe('un aviso de $0.00', () => {
+  it('no se registra ni atasca la cola: la compra que viene detrás sí entra, y repetir la cola no truena', async () => {
+    const p = preparar();
+    const [n01] = ejemplos();
+    if (!n01) throw new Error('falta N-01');
+    const banco = p.e.cuentas['banco_a'] as string;
+    const inicial = p.ctx.libro.saldo(banco);
+    const cero = cruda(
+      { ...n01, id: 'N-CERO', texto: n01.texto.replace(/\$[\d,.]+\d/, '$0.00') },
+      INICIO_E_CAPTURA,
+    );
+    expect(cero.texto).toContain('$0.00');
+    const buena = cruda(n01, INICIO_E_CAPTURA + MINUTO);
+    for (let intento = 0; intento < 2; intento++) {
+      const r = await ingerirNotificaciones(p.ctx, [cero, buena], opcionesPrueba);
+      expect(r).toHaveLength(2);
+    }
+    expect(p.ctx.libro.saldo(banco)).toBe(inicial - 25_000);
+  });
+});
+
 describe('huella (CA-M5-10)', () => {
   it('la misma notificación dos veces (reconexión) se registra una vez; con cuando distinto, dos veces', async () => {
     const p = preparar();

@@ -261,7 +261,11 @@ export function registrarCaptura(
     tipo: interpretacion.tipo,
     banco: interpretacion.banco,
     plantilla: interpretacion.plantilla,
-    ...(interpretacion.monto !== undefined ? { monto: interpretacion.monto } : {}),
+    // Un aviso de «$0.00» (una validación de tarjeta) no trae monto que registrar. Guardarlo en 0 dejaba una fila
+    // que ya no se podía leer: la ingesta tronaba en cada intento y lo que venía detrás nunca se registraba.
+    ...(interpretacion.monto !== undefined && interpretacion.monto >= 1
+      ? { monto: interpretacion.monto }
+      : {}),
     ...(interpretacion.comercio ? { comercio: interpretacion.comercio } : {}),
     ...(interpretacion.ultimos4 ? { ultimos4: interpretacion.ultimos4 } : {}),
     ...(interpretacion.contraparte ? { contraparte: interpretacion.contraparte } : {}),

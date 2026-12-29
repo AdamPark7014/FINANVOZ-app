@@ -27,8 +27,14 @@ export function servidorCompartidoFalso() {
   const lugarDe = (g: Grupo, usuario: string): 'a' | 'b' | null =>
     g.miembros.a === usuario ? 'a' : g.miembros.b === usuario ? 'b' : null;
 
-  /** Cliente de una sesión; `red.caida` simula estar sin conexión. */
-  function cliente(usuario: string, red = { caida: false }): ClienteCompartido & { red: { caida: boolean } } {
+  /**
+   * Cliente de una sesión; `red.caida` simula estar sin conexión y `red.perderRespuesta`, que el servidor guardó lo
+   * publicado pero la respuesta no llegó (una vez).
+   */
+  function cliente(
+    usuario: string,
+    red: { caida: boolean; perderRespuesta?: boolean } = { caida: false },
+  ): ClienteCompartido & { red: { caida: boolean; perderRespuesta?: boolean } } {
     const conRed = <T>(f: () => T): Promise<T | { ok: false; error: 'sin_red' }> =>
       Promise.resolve(red.caida ? { ok: false as const, error: 'sin_red' as const } : f());
     const miembro = (grupoId: string) => {
@@ -84,6 +90,12 @@ export function servidorCompartidoFalso() {
           const m = miembro(grupoId);
           if (!m) return { ok: false as const, error: 'no_miembro' as const };
           if (m.g.cerradoEn) return { ok: false as const, error: 'grupo_cerrado' as const };
+          // Como el servidor real: el mismo `id` con otro contenido u otro autor no se acepta.
+          for (const e of eventos) {
+            const previo = m.g.eventos.find((x) => x.id === e.id);
+            if (previo && (previo.blob !== e.blob || previo.autor !== m.lugar))
+              return { ok: false as const, error: 'conflicto' as const };
+          }
           const recibidos = eventos.map((e) => {
             const previo = m.g.eventos.find((x) => x.id === e.id);
             if (previo) return { id: e.id, recibidoEn: previo.recibidoEn };
@@ -91,6 +103,10 @@ export function servidorCompartidoFalso() {
             m.g.eventos.push(fila);
             return { id: e.id, recibidoEn: fila.recibidoEn };
           });
+          if (red.perderRespuesta) {
+            red.perderRespuesta = false;
+            return { ok: false as const, error: 'sin_red' as const };
+          }
           return { ok: true as const, recibidos };
         }),
       descargar: (grupoId, desde) =>

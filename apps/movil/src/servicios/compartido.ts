@@ -615,32 +615,17 @@ function cerrarLocal(ctx: Contexto, g: FilaGrupo, cerradoEn: string, por: 'yo' |
   });
 }
 
-/**
- * Publica lo pendiente y descarga lo nuevo (`03 §6`). Si el grupo se cerró, termina de descargar, cierra aquí y
- * borra la llave. Un evento ilegible detiene la descarga sin avanzar el cursor (no se pierde nada).
- */
-export async function sincronizarGrupo(
+type ResultadoDescargar =
+  { ok: true; cerradoEn: string | null } | { ok: false; error: ErrorAccionCompartido };
+
+/** Descarga desde el cursor todo lo nuevo y lo incorpora. Un evento ilegible detiene sin avanzar el cursor. */
+async function descargarNuevos(
   ctx: Contexto,
-  deps: DependenciasCompartido,
-  grupoId: string,
-): Promise<ResultadoAccion> {
-  const g = grupoPorId(ctx, grupoId);
-  const llave = obtenerLlaveGrupo(deps.almacen, grupoId);
-  if (g.cerradoEn !== null) {
-    // Ya cerrado aquí: solo queda borrar la llave si un cierre anterior no alcanzó a hacerlo.
-    if (llave) await borrarLlaveGrupo(deps.almacen, grupoId);
-    return { ok: true };
-  }
-  if (!llave) {
-    cambiarEstado(ctx, grupoId, { revincular: true });
-    return falla('sin_llave');
-  }
-  if (!deps.cliente) return falla('sin_servicio');
-  const conCliente = { ...deps, cliente: deps.cliente };
-
-  const pub = await publicarPendientes(ctx, conCliente, g, llave);
-  if (!pub.ok) return pub;
-
+  deps: DependenciasCompartido & { cliente: ClienteCompartido },
+  g: FilaGrupo,
+  llave: Uint8Array,
+): Promise<ResultadoDescargar> {
+  const grupoId = g.id;
   let cursor = leerEstado(ctx, grupoId).cursor;
   let cerradoEn: string | null = null;
   for (let pagina = 0; pagina < MAX_PAGINAS; pagina++) {
@@ -673,6 +658,48 @@ export async function sincronizarGrupo(
     if (!r.mas) break;
     if (pagina === MAX_PAGINAS - 1) return falla('servidor');
   }
+  return { ok: true, cerradoEn };
+}
+
+/**
+ * Descarga lo nuevo y publica lo pendiente (`03 §6`). Si el grupo se cerró, termina de descargar, cierra aquí y
+ * borra la llave. Un evento ilegible detiene la descarga sin avanzar el cursor (no se pierde nada).
+ *
+ * Primero se descarga: si una publicación anterior sí llegó al servidor pero su respuesta se perdió, la descarga
+ * la marca como recibida. Publicarla otra vez la cifraría de nuevo (otro nonce, otro contenido), el servidor la
+ * rechazaría como conflicto y el grupo no volvería a sincronizar nunca.
+ */
+export async function sincronizarGrupo(
+  ctx: Contexto,
+  deps: DependenciasCompartido,
+  grupoId: string,
+): Promise<ResultadoAccion> {
+  const g = grupoPorId(ctx, grupoId);
+  const llave = obtenerLlaveGrupo(deps.almacen, grupoId);
+  if (g.cerradoEn !== null) {
+    // Ya cerrado aquí: solo queda borrar la llave si un cierre anterior no alcanzó a hacerlo.
+    if (llave) await borrarLlaveGrupo(deps.almacen, grupoId);
+    return { ok: true };
+  }
+  if (!llave) {
+    cambiarEstado(ctx, grupoId, { revincular: true });
+    return falla('sin_llave');
+  }
+  if (!deps.cliente) return falla('sin_servicio');
+  const conCliente = { ...deps, cliente: deps.cliente };
+
+  let descarga = await descargarNuevos(ctx, conCliente, g, llave);
+  if (!descarga.ok) return descarga;
+  if (descarga.cerradoEn === null) {
+    const pub = await publicarPendientes(ctx, conCliente, g, llave);
+    if (!pub.ok) return pub;
+    // Se cerró entre la descarga y la publicación: se trae el cierre.
+    if (pub.cerrado) {
+      descarga = await descargarNuevos(ctx, conCliente, g, llave);
+      if (!descarga.ok) return descarga;
+    }
+  }
+  const cerradoEn = descarga.cerradoEn;
   if (cerradoEn !== null) {
     cerrarLocal(ctx, g, cerradoEn, 'otro');
     await borrarLlaveGrupo(deps.almacen, grupoId);
@@ -723,13 +750,14 @@ export async function salirDelGrupo(
   const llave = obtenerLlaveGrupo(deps.almacen, grupoId);
   if (!llave) return falla('sin_llave');
   if (!deps.cliente) return falla('sin_servicio');
-  const pub = await publicarPendientes(ctx, { ...deps, cliente: deps.cliente }, g, llave);
-  if (!pub.ok) return pub;
+  // Descarga y publica lo pendiente (en ese orden, ver `sincronizarGrupo`).
+  const previa = await sincronizarGrupo(ctx, deps, grupoId);
+  if (!previa.ok) return previa;
+  // La otra persona ya lo había cerrado: quedó cerrado aquí al sincronizar.
+  if (grupoPorId(ctx, grupoId).cerradoEn !== null) return { ok: true };
   const r = await deps.cliente.salir(grupoId);
   if (!r.ok) return r;
-  if (leerEstado(ctx, grupoId).cerrado_por === null && !pub.cerrado) {
-    cambiarEstado(ctx, grupoId, { cerrado_por: 'yo' });
-  }
+  if (leerEstado(ctx, grupoId).cerrado_por === null) cambiarEstado(ctx, grupoId, { cerrado_por: 'yo' });
   return sincronizarGrupo(ctx, deps, grupoId);
 }
 

@@ -230,6 +230,13 @@ describe('analítica modo_explicar (03 §8, pendiente 87)', () => {
 });
 
 describe('modo explicar: límites y fallas', () => {
+  it('si el cupo se acaba a media pregunta, muestra lo ya consultado en vez de tirarlo', async () => {
+    const p = semilla();
+    const t = conTurnos([pide(['mayores_gastos']), { tipo: 'limite', codigo: 'limite_mensual' }]);
+    const r = await explicar(p.ctx, '¿en qué se me va el dinero?', { nube: t.nube });
+    expect(r.tipo).toBe('plantilla');
+  });
+
   it('Gratis: solo_plus sin preguntar nada a la nube', async () => {
     const p = semilla({ plus: false });
     const t = conTurnos([]);

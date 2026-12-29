@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Centavos } from '@cartera/core';
-import type { Interpretacion, TurnoAnterior } from '@cartera/nlu';
+import { interpretarReglas, type Interpretacion, type TurnoAnterior } from '@cartera/nlu';
 import { abrirDestino, destinoVoz, RESPUESTA_ABRIR } from '../../asistente/abrir';
 import { compartirReporte } from '../../reportes/compartir';
 import { obtenerReporte, textoReporte } from '../../reportes/datos';
 import { RESPUESTA_DESPEDIDA, RESPUESTA_GRACIAS, respuestaCharla } from '../../asistente/charla';
 import { chipsIntencion, unirPrefijo, type ChipIntencion } from '../../asistente/chips';
-import { useConfirmacionPorVoz } from '../../asistente/confirmacion-voz';
+import { leerConfirmacion, useConfirmacionPorVoz } from '../../asistente/confirmacion-voz';
 import { leerPuedoGastar, turnoPuedoGastar, turnosPuedoGastar } from '../../asistente/puedo-gastar';
 import {
   derivarTurnosDelDia,
@@ -160,6 +160,19 @@ export interface Asistente {
   readonly hablando: boolean;
   /** Para la raíz de la pantalla: cualquier toque calla la voz. */
   readonly cortarAlTocar: ReturnType<typeof useVozAsistente>['cortarAlTocar'];
+}
+
+/** Se dijo algo que suena a corrección de la tarjeta, pero no se leyó qué fila cambiar. */
+const NO_SUPE_QUE_CAMBIAR = 'No supe qué cambiar. Toca «Cambiar» para corregirlo o dímelo de otra forma.';
+
+/** La tarjeta «Entendí» que sigue esperando respuesta: es lo último que dijo el asistente. */
+function entendiPendiente(turnos: readonly TurnoConversacion[]): Extract<Turno, { clase: 'entendi' }> | null {
+  for (let i = turnos.length - 1; i >= 0; i--) {
+    const t = turnos[i];
+    if (!t || t.de !== 'asistente') continue;
+    return t.clase === 'entendi' ? t : null;
+  }
+  return null;
 }
 
 /**
@@ -502,6 +515,51 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           return;
         }
       }
+      // Una tarjeta «Entendí» sin contestar: lo que se diga o se escriba le contesta primero a ella. Sin esto, «eran
+      // 5,800», «no, en efectivo» o «cancélalo» corregían o borraban el movimiento anterior, que ya estaba guardado.
+      let anterior = anteriorRef.current;
+      const pendiente = nueva ? null : entendiPendiente(turnosRef.current);
+      if (pendiente) {
+        const propuesta = pendiente.propuesta;
+        const contexto = contextoInterprete(ctx);
+        // Un movimiento completo («tacos 80 en efectivo») es frase nueva, no respuesta a la tarjeta.
+        const esNueva = interpretarReglas(limpio, contexto)?.intencion === 'registrar';
+        const mov = movimientoDeEntendi(propuesta);
+        const lectura = esNueva
+          ? null
+          : leerConfirmacion(limpio, {
+              ...contexto,
+              filas: [
+                ...(propuesta.monto !== undefined ? ['monto'] : []),
+                ...propuesta.filas.map((f) => f.clave),
+              ],
+              ...(mov ? { movimiento: mov } : {}),
+            });
+        if (lectura) {
+          setTexto('');
+          if (confirmacionRef.current) cancelarConfirmacion.current();
+          if (lectura.tipo === 'si') {
+            // Con «Sí» inactivo (falta elegir la cuenta) no guarda: la tarjeta espera el toque.
+            if (!propuesta.confirmar.deshabilitado) {
+              Promise.resolve()
+                .then(() => propuesta.confirmar.accion())
+                .catch((e: unknown) =>
+                  agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) }),
+                );
+            }
+          } else if (lectura.tipo === 'no') {
+            void propuesta.cambiar?.accion();
+          } else {
+            const nuevo = lectura.cambios.length > 0 ? corregirEntendi(propuesta, lectura.cambios) : null;
+            if (nuevo) reemplazar(nuevo);
+            else
+              agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: NO_SUPE_QUE_CAMBIAR });
+          }
+          return;
+        }
+        // Frase nueva con la tarjeta todavía abierta: no es seguimiento del movimiento de antes.
+        anterior = null;
+      }
       setTexto('');
       const previa = ultimaRespuesta(turnosRef.current);
       agregar({ id: nuevoId('persona'), de: 'persona', texto: limpio, porVoz });
@@ -509,10 +567,15 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       // El turno anterior (lo dicho y lo entendido) da sentido a «¿y la semana pasada?» o «no, en efectivo» (06 §15);
       // lo que se entienda ahora será el anterior de la siguiente frase.
       const conversacion = {
-        anterior: anteriorRef.current,
+        anterior,
         alInterpretar: (i: Interpretacion) => {
           anteriorRef.current = { frase: limpio, interpretacion: i };
         },
+      };
+      // Lo que queda en una tarjeta por confirmar todavía no está guardado: no puede ser el «anterior» que una
+      // corrección («no, eran 40») vaya a cambiar.
+      const olvidarSiEsperaConfirmacion = (r: ResultadoTexto) => {
+        if (r.resultado.startsWith('confirmar')) anteriorRef.current = null;
       };
       let local: ResultadoTexto | null;
       try {
@@ -590,19 +653,23 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         return;
       }
       if (local) {
+        olvidarSiEsperaConfirmacion(local);
         mostrar(local, origen, limpio);
         return;
       }
       medicion.current.nivel = 'nube';
       setInterpretando(true);
       registrarTexto(ctx, limpio, origen, { nube, ...conversacion })
-        .then((r) => mostrar(r, origen, limpio))
+        .then((r) => {
+          olvidarSiEsperaConfirmacion(r);
+          mostrar(r, origen, limpio);
+        })
         .catch((e: unknown) =>
           agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) }),
         )
         .finally(() => setInterpretando(false));
     },
-    [acciones, agregar, contestarEnVoz, ctx, interpretando, mostrar, nube, nuevoId],
+    [acciones, agregar, contestarEnVoz, ctx, interpretando, mostrar, nube, nuevoId, reemplazar],
   );
   useEffect(() => {
     enviarRef.current = enviar;

@@ -94,6 +94,34 @@ describe('sesión anónima de Supabase', () => {
     expect(await rechazada.obtenerToken()).toBeNull();
   });
 
+  it.each([429, 500, 503])(
+    'si renovar falla con %i conserva la sesión y no crea otro usuario',
+    async (status) => {
+      const almacen = almacenEnMemoria();
+      let ahora = 0;
+      const { transporte, llamadas } = auth(
+        { status: 200, cuerpo: token(1) },
+        { status, cuerpo: {} },
+        { status: 200, cuerpo: token(2) },
+      );
+      const sesion = crearSesionNube({
+        url: URL_PROYECTO,
+        llaveAnonima: 'anon',
+        almacen,
+        transporte,
+        ahora: () => ahora,
+      });
+      expect(await sesion.obtenerToken()).toBe('jwt-1');
+      ahora = 3_600_000;
+      await expect(sesion.obtenerToken()).rejects.toThrow();
+      expect(llamadas).toHaveLength(2);
+      expect(JSON.parse(almacen.obtener(CLAVE_SESION_NUBE) ?? '').refresh_token).toBe('rt-1');
+      // Al siguiente intento renueva con el mismo refresh token.
+      expect(await sesion.obtenerToken()).toBe('jwt-2');
+      expect(llamadas[2]?.url).toBe(`${URL_PROYECTO}/auth/v1/token?grant_type=refresh_token`);
+    },
+  );
+
   it('"Borrar todo" elimina los tokens de la sesión', () => {
     expect(LLAVES_ALMACEN).toContain(CLAVE_SESION_NUBE);
   });

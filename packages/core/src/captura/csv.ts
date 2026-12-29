@@ -142,6 +142,10 @@ function leerFecha(celda: string, orden: OrdenFecha): PlainDate | null {
   return `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
 
+/** Renglón de un estado de tarjeta que es un abono: el pago de la persona, una devolución o una bonificación. */
+const PISTA_ABONO_TARJETA =
+  /\b(su pago|pago recibido|gracias|abono|bonificacion|devolucion|reembolso|pago (por )?(spei|en linea|tdc|de tarjeta))\b/;
+
 export interface MovimientoCsv {
   /** Posición entre los movimientos leídos, desde 0. */
   readonly indice: number;
@@ -207,8 +211,20 @@ export function leerMovimientosCsv(
   const buenos = crudos.filter((x) => x !== null);
   const negativos = buenos.filter((x) => x.monto < 0).length;
   const unaColumna = c.monto !== null;
+  // En una tarjeta la mayoría engaña en un periodo con pocos cargos (un pago y una compra, o solo el pago): los
+  // renglones que dicen ser un pago o una devolución dan el signo de lo que entra. Sin esa pista, la mayoría.
+  const pistas = opciones.esTarjeta
+    ? buenos.filter((x) => PISTA_ABONO_TARJETA.test(normalizar(x.descripcion)))
+    : [];
+  const pistasNegativas = pistas.filter((x) => x.monto < 0).length;
+  const pistasPositivas = pistas.length - pistasNegativas;
   const positivoSale =
-    unaColumna && (negativos === 0 || (opciones.esTarjeta && negativos * 2 < buenos.length));
+    unaColumna &&
+    (negativos === 0 ||
+      (opciones.esTarjeta &&
+        (pistasNegativas !== pistasPositivas
+          ? pistasNegativas > pistasPositivas
+          : negativos * 2 < buenos.length)));
   return {
     movimientos: buenos.map((x, indice) => ({
       indice,

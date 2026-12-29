@@ -14,8 +14,9 @@ import {
   corregirSaldoTarjeta,
   editarTarjeta,
 } from './config-tarjetas';
+import { anularPorVoz } from './correcciones';
 import { deshacer } from './deshacer';
-import { registrarMovimiento } from './formulario';
+import { anularMovimiento, registrarMovimiento } from './formulario';
 import { obtenerHoy } from './hoy';
 import { listarMovimientos } from './movimientos';
 import {
@@ -35,7 +36,7 @@ import {
   configurarIngresoVariable,
 } from './onboarding';
 import { escribirAjuste } from './preferencias';
-import { confirmarCompraMsi, registrarTexto } from './registrar';
+import { aplicarEleccion, confirmarCompraMsi, registrarTexto } from './registrar';
 import { cargarEscenario } from './semilla';
 import { cuotasMsiPendientes, tarjetaPorId } from './tarjetas';
 import { detalleTarjeta, listarTarjetas, tarjetaDelDia } from './vista-tarjetas';
@@ -272,6 +273,71 @@ describe('M4 · tarjetas, MSI y compromisos', () => {
     pagar(500_000, '2026-11-14');
     expect(detalleTarjeta(p.ctx, oro).pngi).toBe(0);
     expect(p.ctx.libro.comprobarIntegridad()).toEqual([]);
+  });
+
+  it('una compra anotada el día del corte, después de cerrarlo, entra al pago para no generar intereses', () => {
+    const p = preparar('2026-10-11');
+    const oro = p.tarjeta('tarj_banamex_8812', { saldo: 100_000 });
+    const compra = (monto: number, fecha: PlainDate) =>
+      registrarMovimiento(p.ctx, { tipo: 'gasto', monto, fecha, categoria: 'super', origenId: oro });
+    p.reloj.fijar('2026-11-10');
+    procesarApertura(p.ctx); // la app se abre en la mañana del corte y lo cierra
+    compra(300_000, '2026-11-10'); // la compra de la tarde
+    p.reloj.fijar('2026-11-11');
+    compra(50_000, '2026-11-10'); // «ayer gasté 500»
+    expect(listarTarjetas(p.ctx)[0]?.ultimoCorte).toMatchObject({ saldoCorte: 450_000, pngi: 450_000 });
+    // Borrar un cargo de un periodo ya cerrado lo saca del pago.
+    const borrada = compra(70_000, '2026-11-10');
+    expect(detalleTarjeta(p.ctx, oro).pngi).toBe(520_000);
+    deshacer(p.ctx, borrada.deshacer);
+    expect(detalleTarjeta(p.ctx, oro).pngi).toBe(450_000);
+  });
+
+  it('borrar una compra a meses, deshacer y borrarla otra vez no deja la cuota facturada como deuda', () => {
+    const p = preparar('2026-10-11');
+    const oro = p.tarjeta('tarj_banamex_8812');
+    const c = registrarCompraMsi(p.ctx, {
+      tarjetaId: oro,
+      monto: 1_200_000,
+      meses: 12,
+      categoria: 'tecnologia',
+    });
+    p.reloj.fijar('2026-11-11');
+    procesarApertura(p.ctx); // se factura la primera cuota
+    const deuda = () => 0 - p.ctx.libro.saldo(oro);
+    expect(deuda()).toBe(100_000);
+    for (let vuelta = 0; vuelta < 2; vuelta++) {
+      const compra = listarMovimientos(p.ctx)
+        .flatMap((d) => d.movimientos)
+        .find((m) => m.tipo === 'compra_msi');
+      const borrada = anularPorVoz(p.ctx, compra?.id ?? c.transaccionId);
+      expect(deuda()).toBe(0);
+      deshacer(p.ctx, borrada.deshacer);
+      expect(deuda()).toBe(100_000);
+    }
+    const compra = listarMovimientos(p.ctx)
+      .flatMap((d) => d.movimientos)
+      .find((m) => m.tipo === 'compra_msi');
+    anularMovimiento(p.ctx, compra?.id ?? '');
+    expect(deuda()).toBe(0);
+    expect(p.ctx.libro.comprobarIntegridad()).toEqual([]);
+  });
+
+  it('«eran $6,000 y a 12 meses» sobre un cargo de débito: no se puede y el monto queda como estaba', () => {
+    const p = preparar('2026-10-11');
+    const g = registrarMovimiento(p.ctx, {
+      tipo: 'gasto',
+      monto: 500_000,
+      categoria: 'super',
+      origenId: p.bbva,
+    });
+    const r = aplicarEleccion(
+      p.ctx,
+      { accion: 'corregir', transaccionId: g.transaccionId, cambios: { monto: 600_000 }, meses: 12 },
+      'texto',
+    );
+    expect(r).toMatchObject({ resultado: 'no_soportado', motivo: 'meses_sin_tarjeta' });
+    expect(listarMovimientos(p.ctx).flatMap((d) => d.movimientos.map((m) => m.monto))).toEqual([500_000]);
   });
 
   it('CA-M4-03 · con la semilla e5-10 la tarjeta del día es "Banamex Oro ••8812" con 50 días', () => {

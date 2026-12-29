@@ -154,6 +154,23 @@ describe('CA-M16-03 · dos teléfonos con los gastos de E12-20', () => {
     expect(obtenerGrupoCompartido(t.B.ctx, t.B.almacen, t.grupo).saldo.texto).toBe('Le debes $600 a Ana');
   });
 
+  it('si el servidor guardó lo publicado pero la respuesta se perdió, el siguiente intento no se traba', async () => {
+    const t = await pareja();
+    gastoDeVector(t, { id: 'x', total: 120000, pago: 'a', proporcion_a_bp: 5000 });
+    t.A.cliente.red.perderRespuesta = true;
+    expect(await sincronizarGrupo(t.A.ctx, t.A.deps, t.grupo)).toEqual({ ok: false, error: 'sin_red' });
+    expect(obtenerGrupoCompartido(t.A.ctx, t.A.almacen, t.grupo).pendientes).toBe(1);
+    await sincronizarAmbos(t);
+    expect(obtenerGrupoCompartido(t.A.ctx, t.A.almacen, t.grupo).pendientes).toBe(0);
+    expect(obtenerGrupoCompartido(t.B.ctx, t.B.almacen, t.grupo).saldo.texto).toBe('Le debes $600 a Ana');
+    // Y también puede dejar de compartir tras otra respuesta perdida.
+    gastoDeVector(t, { id: 'y', total: 20000, pago: 'a', proporcion_a_bp: 5000 });
+    t.A.cliente.red.perderRespuesta = true;
+    expect(await salirDelGrupo(t.A.ctx, t.A.deps, t.grupo)).toEqual({ ok: false, error: 'sin_red' });
+    expect(await salirDelGrupo(t.A.ctx, t.A.deps, t.grupo)).toEqual({ ok: true });
+    expect(t.A.ctx.libro.comprobarIntegridad()).toEqual([]);
+  });
+
   it('pendiente 145 · sincronizar todos los grupos abiertos: uno que falla no detiene a los demás', async () => {
     const t = await pareja();
     const otro = await crearGrupoCompartido(t.A.ctx, t.A.deps, 'Caro');

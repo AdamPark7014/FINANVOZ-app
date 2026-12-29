@@ -57,6 +57,21 @@ describe('CSV del banco', () => {
     ]);
   });
 
+  it('tarjeta con pocos cargos: el renglón del pago dice qué signo entra, aunque los negativos no sean minoría', () => {
+    const sentidos = (csv: string) => leer(csv, true).movimientos.map((m) => m.sentido);
+    const cab = 'Fecha,Descripcion,Importe\n';
+    expect(sentidos(`${cab}15/12/2026,SU PAGO GRACIAS,-5000.00\n17/12/2026,OXXO,85.00`)).toEqual([
+      'entrada',
+      'salida',
+    ]);
+    expect(sentidos(`${cab}15/12/2026,SU PAGO GRACIAS,-5000.00`)).toEqual(['entrada']);
+    // El banco que pone los cargos en negativo y el pago en positivo.
+    expect(sentidos(`${cab}15/12/2026,PAGO RECIBIDO,5000.00\n17/12/2026,OXXO,-85.00`)).toEqual([
+      'entrada',
+      'salida',
+    ]);
+  });
+
   it('sin negativos todo cuenta como gasto y se avisa; igual con fechas que no dicen cuál es el mes', () => {
     const r = leer('Fecha,Descripcion,Monto\n01/02/2026,A,10\n03/04/2026,B,20');
     expect(r.movimientos.map((m) => [m.fecha, m.sentido])).toEqual([

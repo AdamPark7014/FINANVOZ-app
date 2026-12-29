@@ -237,6 +237,50 @@ describe('Asistente · «Entendí» y R2 (criterio 2)', () => {
   });
 });
 
+describe('Asistente · «Entendí» pendiente: lo que se dice le contesta a la tarjeta', () => {
+  const guardado = (p: ReturnType<typeof conEscenario>) =>
+    movimientos(p.ctx).map((m) => [m.descripcion, m.monto, m.saleDe]);
+
+  it.each(['eran 5800', 'no, en efectivo', 'cancélalo', 'no, bórralo', 'fue ayer'])(
+    '«%s» con la tarjeta de la luz abierta no toca la coca ya guardada',
+    async (frase) => {
+      const { p } = montar();
+      await escribir('coca 25 con la bbva');
+      const antes = guardado(p);
+      expect(antes).toHaveLength(1);
+      await escribir('pagué la luz 6000 con la bbva');
+      expect(screen.getByTestId('entendi')).toBeTruthy();
+      await escribir(frase);
+      expect(guardado(p)).toEqual(antes);
+      p.cerrar();
+    },
+  );
+
+  it('«eran 5800» cambia el monto de la tarjeta y «sí» escrito la guarda', async () => {
+    const { p } = montar();
+    await escribir('coca 25 con la bbva');
+    await escribir('pagué la luz 6000 con la bbva');
+    await escribir('eran 5800');
+    expect(screen.getByTestId('entendi')).toHaveTextContent(/5,800/);
+    await escribir('sí');
+    expect(screen.queryByTestId('entendi')).toBeNull();
+    expect(
+      movimientos(p.ctx)
+        .map((m) => m.monto)
+        .sort(),
+    ).toEqual([2_500, 580_000]);
+    p.cerrar();
+  });
+
+  it('un gasto completo con la tarjeta abierta es frase nueva y se registra', async () => {
+    const { p } = montar();
+    await escribir('pagué la luz 6000 con la bbva');
+    await escribir('tacos 80 en efectivo');
+    expect(movimientos(p.ctx).map((m) => m.monto)).toEqual([8_000]);
+    p.cerrar();
+  });
+});
+
 function movimientosCuenta(p: ReturnType<typeof conEscenario>): string {
   const { listarCuentas } = jest.requireActual<typeof import('../../servicios')>('../../servicios');
   return listarCuentas(p.ctx).tienes.find((c) => c.subtipo === 'debito')?.id ?? '';

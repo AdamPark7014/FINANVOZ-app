@@ -69,4 +69,32 @@ describe('turno · presupuesto total de la petición', () => {
     });
     expect(llamadas).toEqual(['anthropic', 'openai']);
   });
+
+  it('con un solo proveedor, un 5xx rápido se reintenta con el mismo', async () => {
+    const { opciones, llamadas } = armar(
+      [{ ms: 300, falla: new FallaProveedor('servidor', 529) }, { ms: 900 }],
+      [],
+    );
+    const [unico] = opciones.adaptadores;
+    expect(await turno(SOLICITUD, { ...opciones, adaptadores: unico ? [unico] : [] })).toMatchObject({
+      ok: true,
+      proveedor: 'anthropic',
+      llamadas: 2,
+    });
+    expect(llamadas).toEqual(['anthropic', 'anthropic']);
+  });
+
+  it('con un solo proveedor, un 4xx no se reintenta', async () => {
+    const { opciones, llamadas } = armar(
+      [{ ms: 300, falla: new FallaProveedor('cliente', 400) }, { ms: 900 }],
+      [],
+    );
+    const [unico] = opciones.adaptadores;
+    expect(await turno(SOLICITUD, { ...opciones, adaptadores: unico ? [unico] : [] })).toMatchObject({
+      ok: false,
+      codigo: 'proveedor_fallo',
+      llamadas: 1,
+    });
+    expect(llamadas).toEqual(['anthropic']);
+  });
 });

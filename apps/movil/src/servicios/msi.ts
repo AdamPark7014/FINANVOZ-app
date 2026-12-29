@@ -311,21 +311,43 @@ export function pasarAMeses(
 export function anularCuotasDelPlan(ctx: Contexto, altaId: string): void {
   const plan = ctx.db.select().from(planMsi).where(eq(planMsi.transaccionAltaId, altaId)).get();
   if (!plan) return;
-  const claves = Array.from({ length: plan.meses }, (_, i) => `msi:${plan.id}:${i + 1}`);
   let desde: PlainDate | null = null;
-  for (const clave of claves) {
-    const tx = ctx.db.select().from(transaccion).where(eq(transaccion.claveIdempotencia, clave)).get();
-    if (!tx) continue;
-    const anulada = ctx.db
+  for (let k = 1; k <= plan.meses; k++) {
+    const cuota = ultimaCopiaDeCuota(ctx, plan.id, k);
+    if (!cuota || cuota.anulada) continue;
+    ctx.libro.anular(cuota.tx.id);
+    if (desde === null || cuota.tx.fecha < desde) desde = cuota.tx.fecha;
+  }
+  if (desde) recalcularCortesDesde(ctx, plan.tarjetaId, desde);
+}
+
+/**
+ * La copia más reciente de la cuota `k` ya facturada: la original (`msi:{plan}:{k}`) o, si se anuló y se restauró
+ * con «Deshacer», la restaurada (`restaura:{id}`), tantas veces como haya pasado. Sin seguir la cadena, borrar la
+ * compra por segunda vez dejaba viva la cuota restaurada y la tarjeta debía una compra que ya no existe.
+ */
+function ultimaCopiaDeCuota(ctx: Contexto, planId: string, k: number) {
+  let tx = ctx.db
+    .select()
+    .from(transaccion)
+    .where(eq(transaccion.claveIdempotencia, `msi:${planId}:${k}`))
+    .get();
+  while (tx) {
+    const reversa = ctx.db
       .select({ id: transaccion.id })
       .from(transaccion)
       .where(eq(transaccion.revierteA, tx.id))
       .get();
-    if (anulada) continue;
-    ctx.libro.anular(tx.id);
-    if (desde === null || tx.fecha < desde) desde = tx.fecha;
+    if (!reversa) return { tx, anulada: false };
+    const copia = ctx.db
+      .select()
+      .from(transaccion)
+      .where(eq(transaccion.claveIdempotencia, `restaura:${tx.id}`))
+      .get();
+    if (!copia) return { tx, anulada: true };
+    tx = copia;
   }
-  if (desde) recalcularCortesDesde(ctx, plan.tarjetaId, desde);
+  return null;
 }
 
 /**
@@ -338,18 +360,9 @@ export function restaurarPlanDe(ctx: Contexto, altaAnuladaId: string, nuevaAltaI
   ctx.db.update(planMsi).set({ transaccionAltaId: nuevaAltaId }).where(eq(planMsi.id, plan.id)).run();
   let desde: PlainDate | null = null;
   for (let k = 1; k <= plan.meses; k++) {
-    const tx = ctx.db
-      .select()
-      .from(transaccion)
-      .where(eq(transaccion.claveIdempotencia, `msi:${plan.id}:${k}`))
-      .get();
-    if (!tx) continue;
-    const anulada = ctx.db
-      .select({ id: transaccion.id })
-      .from(transaccion)
-      .where(eq(transaccion.revierteA, tx.id))
-      .get();
-    if (!anulada) continue;
+    const cuota = ultimaCopiaDeCuota(ctx, plan.id, k);
+    if (!cuota || !cuota.anulada) continue;
+    const { tx } = cuota;
     const asientos = ctx.db
       .select({ cuentaId: asiento.cuentaId, monto: asiento.monto })
       .from(asiento)

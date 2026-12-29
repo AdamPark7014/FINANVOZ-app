@@ -223,6 +223,8 @@ export async function explicar(
     const r = await cliente.turno(mensajes, HERRAMIENTAS_EXPLICAR);
     if (r.tipo === 'solo_plus') return { tipo: 'solo_plus' };
     if (r.tipo === 'limite') {
+      // El cupo se acabó a media pregunta: lo ya consultado se muestra, no se tira.
+      if (respuestas.length > 0) return plantilla(ctx, respuestas, vueltas, opciones);
       const plan = obtenerPlan(ctx).plan;
       return { tipo: 'limite', codigo: r.codigo, mensaje: mensajeLimiteExplicar(r.codigo, plan) };
     }

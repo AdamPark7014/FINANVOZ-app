@@ -291,3 +291,41 @@ Android: hecho. iOS: mismo código, compila; sin revisar a ojo. Web y API: no ap
 **Pruebas:** paquete de voz completo, plática de la app (75), tipos y eslint limpios. **Falta:** la voz en un teléfono real.
 
 Referencias: ninguna aplica (gramática propia). Android e iOS: mismo código. Web y API: no aplica.
+
+## 2026-12-29 10:30 UTC · Revisión con ojos nuevos: once defectos arreglados y lista de lo que queda
+
+**Desde:** hilo «revisión con ojos nuevos», en la PC (claude-code). Pedido de Adam: «a ver qué puedes mejorar en el sistema».
+
+Cuatro lecturas en paralelo (motores y libro, servidor y cliente de IA, servicios de la app, flujo de voz). Los graves se reprodujeron con una prueba antes de arreglarlos. Nada se desplegó; no se gastó IA.
+
+**Arreglado, cada uno con su prueba**
+
+1. Voz: con una tarjeta «Entendí» abierta, «eran 5,800», «no, en efectivo» o «cancélalo» corregían o borraban el gasto **anterior**, ya guardado. Ahora lo dicho o escrito le contesta primero a la tarjeta (sí, no, cambio de fila), y lo que está por confirmar no cuenta como «turno anterior» (`useAsistente.ts`).
+2. Tarjetas: el pago para no generar intereses salía corto si se anotaba una compra el día del corte después de abrir la app (o «ayer gasté…» al día siguiente), y de más al borrar un cargo de un periodo cerrado. El saldo al corte ahora se lee del libro (`cortes.ts`, `vista`).
+3. CSV de tarjeta con pocos renglones (un pago y una compra): el pago entraba como gasto y la compra como devolución. Ahora el renglón del pago decide el signo (`core/captura/csv.ts`).
+4. Compra a meses: borrar, deshacer y volver a borrar dejaba la cuota ya facturada como deuda de una compra que no existe (`msi.ts`, `ultimaCopiaDeCuota`).
+5. «Eran $6,000 y a 12 meses» sobre un cargo de débito decía que no se pudo y dejaba el monto cambiado. Ahora es todo o nada (`registrar.ts`, `aplicarEleccion`).
+6. Un aviso del banco de «$0.00» dejaba una fila ilegible y la captura tronaba en cada intento (latente: aún no hay plantillas reales) (`capturas.ts`).
+7. Gastos compartidos: si el servidor guardaba lo publicado y la respuesta se perdía, el grupo no volvía a sincronizar ni dejaba «Dejar de compartir». Ahora descarga antes de publicar (`compartido.ts`); el servidor de prueba ya rechaza el mismo id con otro contenido, como el real.
+8. Sesión de la nube: un 429 o 5xx al renovar creaba un usuario anónimo nuevo encima del anterior (se perdían Plus, el respaldo con correo y los grupos). Ahora conserva la sesión y se trata como falta de red (`nube/sesion.ts`).
+9. Modo explicar: con un solo proveedor no reintentaba nunca un 5xx (`llm/turno.ts`); y si el cupo se acababa a media pregunta tiraba lo ya consultado (`explicar.ts`).
+
+**Notado, no tocado (por valor para quien usa la app)**
+
+- Voz: lo que se dicta mientras dice «Un segundo…» se pierde sin aviso (`useAsistente.ts`, `if (… || interpretando) return`). Encolarlo.
+- Voz: «Cambiar» y guardar en el formulario deja viva la tarjeta original; tocar «Sí» duplica el gasto (`registro.ts:665-680`). Falta también un botón «No guardar»: hoy «cancela» abre el formulario.
+- Voz, Android sin paquete es-MX en el teléfono: el reintento en línea lo cierra el `end` de la sesión fallida (`useDictado.ts:76-95`). Poner `esperaInicio = true` antes de reiniciar. Sin probar en teléfono.
+- Voz: una pregunta abierta con chips se contesta por subcadena («gasté 50 en la noche» responde «No») (`conversacion.ts:334-345`).
+- Voz: el micrófono del widget escucha detrás de la cortina de bloqueo (`app/registrar.tsx`, `?dictar=1`).
+- Voz: los 6 s de la confirmación hablada cortan a media frase (`confirmacion-voz.ts:145`).
+- Importar: el pago de tarjeta importado por los dos lados (CSV de la tarjeta y CSV de débito) se resta doble (`importar.ts:210-236`).
+- Estado de cuenta: el segundo «¿Ajusto?» del mismo corte no hace nada y dice que sí (clave fija en `estados-cuenta.ts:657`).
+- Importar CSV: «Deshacer» no regresa los movimientos que cambió de cuenta (`importar.ts:282`).
+- Cola: «lo intento más tarde» solo ocurre al reabrir la app o al volver la red (`useProcesarCola.ts`); correrla al volver a primer plano.
+- Plus recién comprado: si el aviso de la tienda no ha llegado al servidor, la app dice «es parte de Plus» a quien ya pagó (`explicar.ts:224`).
+- Latencia: pedir el token al abrir el micrófono para que la renovación de cada hora no se sume a la primera frase.
+- La traba de 16 s tras «Ver mi día»: leyendo arranque y onboarding no apareció causa.
+
+**Pruebas:** las de cada archivo tocado en verde (asistente 195/195 en jest; tarjetas, capturas, compartido, sesión, explicar, turno y CSV en Vitest). Resultado de la corrida completa en el relevo.
+
+Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: mismo código, sin verlo en un teléfono. API: `llm/turno.ts` cambia y **no está desplegado**. Web: no aplica.
