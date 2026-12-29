@@ -195,7 +195,8 @@
           ]
         }
       ],
-      "./plugins/con-firma-android.js"
+      "./plugins/con-firma-android.js",
+      "./plugins/sin-gwp-asan.js"
     ],
     "experiments": {
       "typedRoutes": true
