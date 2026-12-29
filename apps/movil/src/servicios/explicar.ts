@@ -91,8 +91,11 @@ export type RespuestaExplicar =
       readonly filtro: FiltroMovimientos;
       readonly vueltas: number;
     }
-  /** En Gratis (o el servidor dice que Plus ya no está vigente): no se pregunta nada. */
-  | { readonly tipo: 'solo_plus' }
+  /**
+   * En Gratis no se pregunta nada. `porConfirmar`: el teléfono dice Plus y el servidor todavía no (la compra
+   * acaba de hacerse y su aviso no ha llegado, o Plus venció): no se le vende Plus a quien ya lo pagó.
+   */
+  | { readonly tipo: 'solo_plus'; readonly porConfirmar?: true }
   | { readonly tipo: 'sin_red' }
   | { readonly tipo: 'limite'; readonly codigo: CodigoLimite; readonly mensaje: string }
   | { readonly tipo: 'error' };
@@ -221,7 +224,7 @@ export async function explicar(
   for (let vuelta = 0; vuelta <= LLAMADAS_MAXIMAS_EXPLICAR; vuelta++) {
     vueltas += 1;
     const r = await cliente.turno(mensajes, HERRAMIENTAS_EXPLICAR);
-    if (r.tipo === 'solo_plus') return { tipo: 'solo_plus' };
+    if (r.tipo === 'solo_plus') return { tipo: 'solo_plus', porConfirmar: true };
     if (r.tipo === 'limite') {
       // El cupo se acabó a media pregunta: lo ya consultado se muestra, no se tira.
       if (respuestas.length > 0) return plantilla(ctx, respuestas, vueltas, opciones);

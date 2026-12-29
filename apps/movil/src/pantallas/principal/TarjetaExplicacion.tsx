@@ -11,7 +11,16 @@ import { useVista } from '../../sesion/ProveedorSesion';
 import { usePlanTienda } from '../../suscripciones/ProveedorPlan';
 import { Boton, espacio, Tarjeta, Texto } from '../../ui';
 import { useAnuncio } from './ProveedorAvisos';
-import { BTN_LISTO, BTN_VER_MOVIMIENTOS_CHEVRON, BTN_VER_PLUS, MENSAJE_EXPLICAR_SOLO_PLUS } from './textos';
+import {
+  BTN_LISTO,
+  BTN_VER_MOVIMIENTOS_CHEVRON,
+  BTN_VER_PLUS,
+  MENSAJE_EXPLICAR_PLUS_POR_CONFIRMAR,
+  MENSAJE_EXPLICAR_SOLO_PLUS,
+} from './textos';
+
+const mensajeSoloPlus = (r: { readonly porConfirmar?: true }) =>
+  r.porConfirmar ? MENSAJE_EXPLICAR_PLUS_POR_CONFIRMAR : MENSAJE_EXPLICAR_SOLO_PLUS;
 
 /** Lo que TalkBack lee por la región viva de cada tipo de respuesta; en iOS se anuncia aparte. */
 function textoAnunciado(respuesta: ExplicacionMostrable): string {
@@ -21,7 +30,7 @@ function textoAnunciado(respuesta: ExplicacionMostrable): string {
     case 'plantilla':
       return AVISO_SIN_EXPLICACION;
     case 'solo_plus':
-      return MENSAJE_EXPLICAR_SOLO_PLUS;
+      return mensajeSoloPlus(respuesta);
     case 'limite':
       return respuesta.mensaje;
   }
@@ -72,7 +81,7 @@ export function TarjetaExplicacion({
   const filtro = respuesta.tipo === 'solo_plus' || respuesta.tipo === 'limite' ? null : respuesta.filtro;
   const mostrarVerPlus =
     abrirPlan &&
-    (respuesta.tipo === 'solo_plus' ||
+    ((respuesta.tipo === 'solo_plus' && !respuesta.porConfirmar) ||
       (respuesta.tipo === 'limite' && respuesta.codigo === 'limite_mensual' && plan === 'gratis'));
   const mostrarPie = respuesta.tipo !== 'solo_plus' && respuesta.tipo !== 'limite';
   useAnuncio(textoAnunciado(respuesta));
@@ -98,7 +107,7 @@ export function TarjetaExplicacion({
       ) : null}
       {respuesta.tipo === 'solo_plus' ? (
         <Texto variante="cuerpo" accessibilityLiveRegion="polite" testID="explicacion-solo-plus">
-          {MENSAJE_EXPLICAR_SOLO_PLUS}
+          {mensajeSoloPlus(respuesta)}
         </Texto>
       ) : null}
       {respuesta.tipo === 'limite' ? (

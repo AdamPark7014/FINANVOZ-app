@@ -196,7 +196,14 @@ interface Candidato extends MovimientoExistente {
  * Movimientos vigentes de la tarjeta (o de sus subcuentas MSI, o de las cuentas puente) entre `desde` y `hasta`,
  * en orden de registro, sin los absorbidos por otro estado de cuenta.
  */
-export function candidatos(ctx: Contexto, tarjeta: string, desde: PlainDate, hasta: PlainDate): Candidato[] {
+export function candidatos(
+  ctx: Contexto,
+  tarjeta: string,
+  desde: PlainDate,
+  hasta: PlainDate,
+  /** Movimientos que un «Deshacer» regresó a su cuenta puente: su renglón ya no los cubre. */
+  liberados: ReadonlySet<string> = new Set(),
+): Candidato[] {
   const subcuentas = ctx.db
     .select({ id: cuenta.id })
     .from(cuenta)
@@ -229,7 +236,8 @@ export function candidatos(ctx: Contexto, tarjeta: string, desde: PlainDate, has
   const vistos = new Set<string>();
   const salida: Candidato[] = [];
   for (const f of filas) {
-    if (vistos.has(f.id) || TIPOS_FUERA.has(f.tipo) || absorbidos.has(f.id)) continue;
+    if (vistos.has(f.id) || TIPOS_FUERA.has(f.tipo)) continue;
+    if (absorbidos.has(f.id) && !liberados.has(f.id)) continue;
     const enPuente =
       f.cuentaId === CUENTAS_SISTEMA.porAsignar || f.cuentaId === CUENTAS_SISTEMA.porAsignarEntradas;
     // Una puente solo cuenta en su sentido: las salidas en `por_asignar`, las entradas en `por_asignar_entradas`.
@@ -632,7 +640,9 @@ function propuestaConciliacion(
 
 /**
  * "¿Ajusto?" → Sí (`02 §26`, caso 22): una `conciliacion` fechada al corte por la diferencia, para que al corte la
- * tarjeta diga lo mismo que el banco. Idempotente por tarjeta y corte; se recalcula el saldo de ese corte.
+ * tarjeta diga lo mismo que el banco. Si ya cuadra no hace nada; se recalcula el saldo de ese corte. Cada ajuste
+ * lleva su propia clave: si después de ajustar algo cambió (se borró un cargo, se deshizo el ajuste), el segundo
+ * «Sí» también ajusta.
  */
 export function ajustarSaldoConEstado(ctx: Contexto, p: PropuestaConciliacionEstado): string | null {
   exigirConsentimiento(ctx);
@@ -654,7 +664,7 @@ export function ajustarSaldoConEstado(ctx: Contexto, p: PropuestaConciliacionEst
       tipo: m.tipo,
       fecha: p.corte,
       origen: 'estado_cuenta',
-      claveIdempotencia: `estado_cuenta:${p.tarjetaId}:${p.corte}:conciliacion`,
+      claveIdempotencia: `estado_cuenta:${p.tarjetaId}:${p.corte}:conciliacion:${ctx.generarId()}`,
       asientos: m.asientos,
     });
     recalcularCortesDesde(ctx, p.tarjetaId, p.corte);

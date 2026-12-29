@@ -2,13 +2,15 @@
  * Movimientos desde un CSV del banco (`07 §8.1`): se leen en el teléfono, se comparan con lo que ya tienes (E9.3) y la
  * persona confirma antes de guardar. El archivo no se conserva ni sale del teléfono.
  */
-import { and, asc, eq, like } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, like, lte } from 'drizzle-orm';
 import {
   completarConEstado,
   construirGasto,
   construirIngreso,
   construirPagoRecibidoPendiente,
+  construirPagoTarjeta,
   construirRetiroEfectivo,
+  diferenciaDias,
   ErrorDominio,
   leerMovimientosCsv,
   leerTablaCsv,
@@ -23,6 +25,7 @@ import {
 import { CUENTAS_SISTEMA, esquema, idCategoria } from '@cartera/datos';
 import { exigirConsentimiento } from '../privacidad/consentimiento';
 import { cuentaEfectivo, internos, vigenteDe } from './capturas';
+import { liberarOcurrencias } from './cobertura';
 import { enTransaccion, type Contexto } from './contexto';
 import { procesarCortes, recalcularCortesDesde } from './cortes';
 import { candidatos, moverDePuente } from './estados-cuenta';
@@ -130,11 +133,18 @@ function preparar(
       .map((f) => [f.huella, f]),
   );
   // Lo que se importó y luego se borró se vuelve a ofrecer; lo que la persona quitó de la lista, no.
+  const liberados = new Set<string>();
   const revisados = new Set(
     movimientos
       .filter((m) => {
         const p = previas.get(huellas[m.indice] as string);
-        return p !== undefined && (p.estado === 'descartada' || vigenteDe(ctx, p.tx) !== null);
+        if (p === undefined) return false;
+        if (p.estado === 'descartada') return true;
+        const vigente = vigenteDe(ctx, p.tx);
+        if (vigente === null) return false;
+        if (!volvioAlPuente(ctx, vigente, cuentaId)) return true;
+        liberados.add(vigente);
+        return false;
       })
       .map((m) => m.indice),
   );
@@ -145,6 +155,7 @@ function preparar(
     cuentaId,
     sumarDias(fechas[0] as PlainDate, -2),
     sumarDias(fechas.at(-1) as PlainDate, 2),
+    liberados,
   );
   const decisiones = completarConEstado({
     tarjeta: cuentaId,
@@ -160,6 +171,104 @@ function preparar(
       : d;
   });
   return { fila, movimientos, decisiones, existentes, huellas, lectura };
+}
+
+/**
+ * Tras «Deshacer», lo que la importación había pasado a esta cuenta vuelve a su cuenta puente (o a «en camino»): ya
+ * no está aquí, así que el archivo lo ofrece otra vez. Lo que la persona cambió a otra cuenta suya sigue revisado.
+ */
+function volvioAlPuente(ctx: Contexto, transaccionId: string, cuentaId: string): boolean {
+  const cuentas = internos.asientosDe(ctx, transaccionId).map((a) => a.cuentaId);
+  const puentes: string[] = [
+    CUENTAS_SISTEMA.porAsignar,
+    CUENTAS_SISTEMA.porAsignarEntradas,
+    CUENTAS_SISTEMA.transito,
+  ];
+  return !cuentas.includes(cuentaId) && cuentas.some((c) => puentes.includes(c));
+}
+
+/** «PAGO TARJETA DE CREDITO», «PAGO TDC», «SU PAGO GRACIAS»: el renglón dice que es el pago de una tarjeta. */
+const PAGO_DE_TARJETA = /\b(pago|spei|transferencia|gracias)\b/i;
+const PAGO_A_TARJETA = /\bpago\b.*\b(tarjeta|tdc|t\.?d\.?c|cr[eé]dito)\b|\b(tarjeta|tdc)\b.*\bpago\b/i;
+/** Días entre que el banco descuenta el pago y la tarjeta lo muestra. */
+const DIAS_PAREJA_PAGO = 3;
+const LIQUIDAS = new Set(['debito', 'billetera', 'ahorro']);
+
+/**
+ * La otra mitad de un pago de tarjeta que ya entró por el otro archivo (caso 17 y E9.4): el mismo monto, a tres
+ * días o menos, y el renglón dice que es un pago. Sin eso, o si hay dos candidatos igual de cerca, no hay pareja
+ * y se cuenta de más (regla 12).
+ */
+function mitadDelPago(
+  ctx: Contexto,
+  fila: Plan['fila'],
+  m: MovimientoCsv,
+): {
+  readonly id: string;
+  readonly tarjeta: string;
+  readonly origen: string;
+  readonly fechaTarjeta: PlainDate;
+} | null {
+  const esTarjeta = fila.subtipo === 'tarjeta_credito';
+  if (esTarjeta ? m.sentido !== 'entrada' || !PAGO_DE_TARJETA.test(m.descripcion) : m.sentido !== 'salida')
+    return null;
+  if (!esTarjeta && !PAGO_A_TARJETA.test(m.descripcion)) return null;
+  const filas = ctx.db
+    .select({ id: tv.id, fecha: tv.fecha, tipo: tv.tipo, comercio: tv.comercio })
+    .from(tv)
+    .where(
+      and(
+        gte(tv.fecha, sumarDias(m.fecha, -DIAS_PAREJA_PAGO)),
+        lte(tv.fecha, sumarDias(m.fecha, DIAS_PAREJA_PAGO)),
+        inArray(tv.tipo, esTarjeta ? ['gasto', 'transferencia_pendiente'] : ['transferencia_pendiente']),
+      ),
+    )
+    .orderBy(asc(tv.registradaEn), asc(tv.id))
+    .all();
+  const lejos = (fecha: PlainDate) => Math.abs(diferenciaDias(fecha, m.fecha));
+  const mitades = filas
+    .flatMap((t) => {
+      const asientos = internos.asientosDe(ctx, t.id);
+      if (asientos.length !== 2) return [];
+      if (esTarjeta) {
+        // Del lado del banco: la salida que se importó como gasto, o la que quedó «en camino».
+        const salida = asientos.find((a) => a.monto === -m.monto && LIQUIDAS.has(a.c.subtipo));
+        if (!salida || salida.c.archivada === 1) return [];
+        const esGastoDePago = t.tipo === 'gasto' && PAGO_A_TARJETA.test(t.comercio ?? '');
+        const enCamino =
+          t.tipo === 'transferencia_pendiente' &&
+          asientos.some((a) => a.cuentaId === CUENTAS_SISTEMA.transito && a.monto === m.monto);
+        return esGastoDePago || enCamino
+          ? [
+              {
+                id: t.id,
+                tarjeta: fila.id,
+                origen: salida.cuentaId,
+                fechaTarjeta: m.fecha,
+                lejos: lejos(t.fecha),
+              },
+            ]
+          : [];
+      }
+      // Del lado de la tarjeta: el pago recibido que espera ver de dónde salió.
+      const recibido = asientos.find((a) => a.monto === m.monto && a.c.subtipo === 'tarjeta_credito');
+      const espera = asientos.some((a) => a.cuentaId === CUENTAS_SISTEMA.transito && a.monto === -m.monto);
+      return recibido && espera
+        ? [
+            {
+              id: t.id,
+              tarjeta: recibido.cuentaId,
+              origen: fila.id,
+              fechaTarjeta: t.fecha,
+              lejos: lejos(t.fecha),
+            },
+          ]
+        : [];
+    })
+    .sort((a, b) => a.lejos - b.lejos);
+  const [primera, segunda] = mitades;
+  if (!primera || (segunda && segunda.lejos === primera.lejos)) return null;
+  return primera;
 }
 
 const renglon = (ctx: Contexto, m: MovimientoCsv): RenglonImportado => ({
@@ -224,7 +333,7 @@ function registroDe(
     };
   }
   if (esTarjeta) {
-    if (/\b(pago|spei|transferencia|gracias)\b/i.test(m.descripcion)) {
+    if (PAGO_DE_TARJETA.test(m.descripcion)) {
       // Caso 17: resta de lo libre hasta ver de dónde salió.
       return {
         mov: construirPagoRecibidoPendiente({
@@ -269,6 +378,8 @@ export function guardarCsv(
     if ('tipo' in p) throw new ErrorDominio('archivo_no_reconocido', 'no se pudo leer ese archivo');
     const omitir = new Set(decisiones.omitir ?? []);
     const agregados: string[] = [];
+    /** Lo que ya existía y la importación cambió: «Deshacer» lo regresa como estaba. */
+    const cambiados: string[] = [];
     let primera: PlainDate | null = null;
     for (const d of p.decisiones) {
       if (d.decision === 'revisado' || d.decision === 'anterior') continue;
@@ -281,20 +392,41 @@ export function guardarCsv(
       let tx: string | null = null;
       if (d.decision === 'existente' || (d.decision === 'dudoso' && respuesta === 'mismo')) {
         tx = d.puente ? moverDePuente(ctx, d.transaccion, cuentaId, `importado:${id}:puente`) : d.transaccion;
+        if (d.puente) cambiados.push(`r:${tx}:${d.transaccion}`);
       } else if (!omitir.has(d.indice)) {
-        const { mov, revisar } = registroDe(ctx, p.fila, m);
-        tx = ctx.libro.registrar({
-          tipo: mov.tipo,
-          fecha: m.fecha,
-          origen: 'estado_cuenta',
-          claveIdempotencia: `importado:${id}`,
-          asientos: mov.asientos,
-          comercio: m.descripcion,
-          porRevisar: revisar !== null,
-          meta: JSON.stringify({ captura: id, ...(revisar === null ? {} : { revisar: [revisar] }) }),
-        }).transaccion.id;
-        trasRegistrar(ctx, tx);
-        agregados.push(tx);
+        const mitad = mitadDelPago(ctx, p.fila, m);
+        if (mitad) {
+          // El pago ya entró por el otro archivo: una sola transacción, no un gasto más.
+          const pago = construirPagoTarjeta({ tarjeta: mitad.tarjeta, origen: mitad.origen, monto: m.monto });
+          tx = ctx.libro.reemplazar(mitad.id, {
+            tipo: pago.tipo,
+            // El día que cuenta para el corte es el que vio la tarjeta.
+            fecha: mitad.fechaTarjeta,
+            origen: 'estado_cuenta',
+            claveIdempotencia: `importado:${id}:par`,
+            asientos: pago.asientos,
+            comercio: m.descripcion,
+            meta: JSON.stringify({ captura: id }),
+          }).nueva.id;
+          liberarOcurrencias(ctx, mitad.id);
+          trasRegistrar(ctx, tx);
+          cambiados.push(`r:${tx}:${mitad.id}`);
+          if (mitad.tarjeta !== cuentaId) recalcularCortesDesde(ctx, mitad.tarjeta, mitad.fechaTarjeta);
+        } else {
+          const { mov, revisar } = registroDe(ctx, p.fila, m);
+          tx = ctx.libro.registrar({
+            tipo: mov.tipo,
+            fecha: m.fecha,
+            origen: 'estado_cuenta',
+            claveIdempotencia: `importado:${id}`,
+            asientos: mov.asientos,
+            comercio: m.descripcion,
+            porRevisar: revisar !== null,
+            meta: JSON.stringify({ captura: id, ...(revisar === null ? {} : { revisar: [revisar] }) }),
+          }).transaccion.id;
+          trasRegistrar(ctx, tx);
+          agregados.push(tx);
+        }
       }
       if (tx !== null && (primera === null || m.fecha < primera)) primera = m.fecha;
       const estado = tx === null ? ('descartada' as const) : ('vinculada' as const);
@@ -318,6 +450,7 @@ export function guardarCsv(
     }
     if (primera !== null && p.fila.subtipo === 'tarjeta_credito')
       recalcularCortesDesde(ctx, cuentaId, primera);
-    return { agregados: agregados.length, deshacer: agregados.length > 0 ? agregados.join(',') : null };
+    const deshacer = [...agregados, ...cambiados];
+    return { agregados: agregados.length, deshacer: deshacer.length > 0 ? deshacer.join(',') : null };
   });
 }

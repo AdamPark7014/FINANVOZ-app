@@ -18,6 +18,7 @@ import {
   type AnalisisEstadoCuenta,
   type LecturaEstadoCuenta,
 } from './estados-cuenta';
+import { anularMovimiento } from './formulario';
 import { agregarCuenta, agregarTarjetaCredito } from './onboarding';
 import { abrirPrueba, estadoCuentaEsperado, paginasEstadoCuenta } from './__pruebas__/base';
 
@@ -205,6 +206,13 @@ describe('CA-M15-02 · 42 movimientos de los que 39 ya existen', () => {
     // Ya cuadra: no se vuelve a proponer ni a ajustar.
     expect(listo(analizarEstadoCuentaPdf(p.ctx, PAGINAS_B)).coincide).toBe(true);
     expect(ajustarSaldoConEstado(p.ctx, r.conciliacion as NonNullable<typeof r.conciliacion>)).toBeNull();
+    // Se borra el ajuste: vuelve a diferir y el segundo «Sí» ajusta de verdad, no devuelve el ajuste borrado.
+    anularMovimiento(p.ctx, id as string);
+    expect(listo(analizarEstadoCuentaPdf(p.ctx, PAGINAS_B)).coincide).toBe(false);
+    const otro = ajustarSaldoConEstado(p.ctx, r.conciliacion as NonNullable<typeof r.conciliacion>);
+    expect(otro).not.toBeNull();
+    expect(otro).not.toBe(id);
+    expect(listo(analizarEstadoCuentaPdf(p.ctx, PAGINAS_B)).coincide).toBe(true);
   });
 
   it('el estado de cuenta guardado actualiza el saldo del corte cerrado', () => {

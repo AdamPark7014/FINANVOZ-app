@@ -329,3 +329,23 @@ Cuatro lecturas en paralelo (motores y libro, servidor y cliente de IA, servicio
 **Pruebas:** las de cada archivo tocado en verde (asistente 195/195 en jest; tarjetas, capturas, compartido, sesión, explicar, turno y CSV en Vitest). Resultado de la corrida completa en el relevo.
 
 Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: mismo código, sin verlo en un teléfono. API: `llm/turno.ts` cambia y **no está desplegado**. Web: no aplica.
+
+## 2026-12-29 10:15 UTC · Revisión con ojos nuevos, segunda tanda: importar, «¿Ajusto?», cola y Plus
+
+**Desde:** hilo «revisión con ojos nuevos», en la PC (claude-code). Encargo: seguir con lo «notado, no tocado» que no es de voz (lo de voz lo lleva el hilo del documento maestro). Nada se desplegó; no se gastó IA. Commit local, sin push hasta que terminen las corridas sobre `5920b93`.
+
+**Arreglado, cada uno con su prueba**
+
+1. Importar: el pago de la tarjeta que viene en los dos archivos (CSV de la tarjeta y CSV del banco) se restaba dos veces de lo libre. Ahora, si el monto es el mismo, están a tres días o menos y el renglón dice que es un pago, queda una sola transacción `pago_tarjeta` (fecha: la que vio la tarjeta), en cualquier orden de importación. Sin esas tres cosas, o con dos candidatos igual de cerca, no se emparejan y se cuenta de más (regla 12) (`importar.ts`, `mitadDelPago`).
+2. Importar: «Deshacer» no regresaba lo que el archivo había pasado de una cuenta puente al banco, ni el pago emparejado. Ahora el token lleva `r:<nuevo>:<original>` por cada uno, y volver a importar el mismo archivo los reconoce otra vez (`importar.ts`; `candidatos` de `estados-cuenta.ts` recibe los liberados).
+3. Estado de cuenta: el segundo «¿Ajusto?» del mismo corte (tras borrar el ajuste o cambiar algo) devolvía el ajuste viejo y no hacía nada. Cada ajuste lleva su clave; si ya cuadra sigue sin hacer nada (`estados-cuenta.ts`, `ajustarSaldoConEstado`).
+4. Cola de frases: «lo intento más tarde» solo corría al abrir la app o al volver la red. Ahora también al volver a primer plano, una corrida a la vez (`nube/useProcesarCola.ts`).
+5. Plus recién comprado: si el servidor todavía no lo ve, la tarjeta de Inicio ya no dice «es parte de Plus» con botón de compra; dice que aún no puede confirmar tu Plus y que preguntes en un minuto (`explicar.ts` `porConfirmar`, `TarjetaExplicacion.tsx`, `textos.ts`). **Falta una línea** en `asistente/registro.ts` (`case 'solo_plus'`), archivo que tiene abierto el hilo de voz: se le pasó por el coordinador.
+
+**Notado, no tocado**
+
+- Gastos compartidos no traduce `limite` del servidor (`nube/compartido-nube.ts`, mapa `ERRORES`): los topes del servidor están en el repo sin desplegar y sin autorizar; se hace junto con ese despliegue.
+- Importar: cuando solo se emparejó un pago, la pantalla dice «no agregué ninguno» y ofrece «Deshacer» (`pantallas/importar/textos.ts`, `fraseHecho`). Falta una frase para «uní 1 con lo que ya tenías».
+- Lo de voz de la entrada de las 10:30 sigue con el hilo de voz.
+
+Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: mismo código, sin verlo en un teléfono. API y web: no aplica.

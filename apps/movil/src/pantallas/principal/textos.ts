@@ -400,6 +400,8 @@ export const MENSAJE_EXPLICANDO = 'Revisando tus datos…';
 export const MENSAJE_EXPLICAR_SIN_RED =
   'Necesito internet para responderte eso. Pregúntame de nuevo cuando tengas conexión.';
 export const MENSAJE_EXPLICAR_ERROR = 'No pude responderte ahora. Pregúntame de nuevo en un rato.';
+export const MENSAJE_EXPLICAR_PLUS_POR_CONFIRMAR =
+  'Todavía no puedo confirmar tu Plus. Si lo acabas de comprar, espera un minuto y pregúntame otra vez.';
 export const MENSAJE_EXPLICAR_SOLO_PLUS =
   'Preguntarme lo que quieras sobre tu dinero es parte de Plus. Tu «hoy puedes» sigue en tu plan.';
 

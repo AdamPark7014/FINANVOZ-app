@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { esquema } from '@cartera/datos';
+import { construirGasto } from '@cartera/core';
+import { CUENTAS_SISTEMA, esquema, idCategoria } from '@cartera/datos';
 import { aceptarConsentimiento } from '../privacidad/consentimiento';
 import { deshacer } from './deshacer';
 import { registrarMovimiento } from './formulario';
@@ -113,5 +114,97 @@ describe('importar un CSV del banco', () => {
     expect(JSON.stringify(p.ctx.db.select().from(esquema.captura).all())).not.toMatch(/OXXO|DEPOSITO/);
     expect(analizarCsv(p.ctx, 'a,b,c\n1,2,3', banco).tipo).toBe('elegir_columnas');
     expect(analizarCsv(p.ctx, '', banco).tipo).toBe('vacio');
+  });
+
+  it('Deshacer también regresa a su lugar lo dictado sin cuenta que el archivo había pasado al banco', () => {
+    const dictado = construirGasto({
+      categoria: idCategoria('antojos'),
+      pago: CUENTAS_SISTEMA.porAsignar,
+      monto: 4_550,
+    });
+    p.ctx.libro.registrar({
+      tipo: dictado.tipo,
+      fecha: '2026-10-02',
+      origen: 'voz',
+      claveIdempotencia: 'dictado-sin-cuenta',
+      asientos: dictado.asientos,
+    });
+    const r = guardarCsv(p.ctx, CSV, banco);
+    expect(r.agregados).toBe(3);
+    expect(saldo(CUENTAS_SISTEMA.porAsignar)).toBe(0);
+    deshacer(p.ctx, r.deshacer as string);
+    expect(saldo(banco)).toBe(200_000);
+    expect(saldo(CUENTAS_SISTEMA.porAsignar)).toBe(-4_550);
+    // Y el archivo lo vuelve a reconocer: importar otra vez deja lo mismo que la primera.
+    expect(guardarCsv(p.ctx, CSV, banco).agregados).toBe(3);
+    expect(saldo(CUENTAS_SISTEMA.porAsignar)).toBe(0);
+    expect(saldo(banco)).toBe(200_000 - 9_100 - 30_000 + 100_000);
+  });
+});
+
+describe('el pago de la tarjeta que viene en los dos archivos', () => {
+  const DE_LA_TARJETA =
+    'Fecha,Descripción,Importe\n13/10/2026,CINE,150\n14/10/2026,SUPER,250\n15/10/2026,SU PAGO GRACIAS,-100';
+  const DEL_BANCO =
+    'Fecha,Concepto,Retiros,Depósitos\n14/10/2026,PAGO TARJETA DE CREDITO,100.00,\n16/10/2026,FARMACIA,80.00,';
+  let tarjeta: string;
+  beforeEach(() => {
+    p.reloj.fijar('2026-10-01');
+    tarjeta = agregarTarjetaCredito(p.ctx, {
+      nombre: 'Oro',
+      ultimos4: '8812',
+      diaCorte: 10,
+      diasParaPagar: 20,
+      limiteCredito: 3_000_000,
+      modo: 'totalero',
+      saldo: 0,
+    }).cuentaId;
+    p.reloj.fijar('2026-10-20');
+  });
+  const gastos = () =>
+    p.ctx.db
+      .select()
+      .from(esquema.transaccionVigente)
+      .all()
+      .filter((t) => t.tipo === 'gasto').length;
+  const cuadra = () => {
+    expect(saldo(tarjeta)).toBe(-30_000);
+    expect(saldo(banco)).toBe(200_000 - 10_000 - 8_000);
+    expect(saldo(CUENTAS_SISTEMA.transito)).toBe(0);
+    // Cine, súper y farmacia: el pago no es un gasto.
+    expect(gastos()).toBe(3);
+  };
+
+  it('primero la tarjeta y luego el banco: se cuenta una sola vez', () => {
+    guardarCsv(p.ctx, DE_LA_TARJETA, tarjeta);
+    expect(saldo(CUENTAS_SISTEMA.transito)).toBe(-10_000);
+    const r = guardarCsv(p.ctx, DEL_BANCO, banco);
+    cuadra();
+    expect(listo(DEL_BANCO)).toMatchObject({ nuevos: [], yaLosTenias: 2 });
+    // Deshacer el segundo archivo deja el pago esperando su salida, como antes.
+    deshacer(p.ctx, r.deshacer as string);
+    expect(saldo(banco)).toBe(200_000);
+    expect(saldo(tarjeta)).toBe(-30_000);
+    expect(saldo(CUENTAS_SISTEMA.transito)).toBe(-10_000);
+    guardarCsv(p.ctx, DEL_BANCO, banco);
+    cuadra();
+  });
+
+  it('primero el banco y luego la tarjeta: el gasto del pago se vuelve pago', () => {
+    guardarCsv(p.ctx, DEL_BANCO, banco);
+    expect(gastos()).toBe(2);
+    guardarCsv(p.ctx, DE_LA_TARJETA, tarjeta);
+    cuadra();
+  });
+
+  it('sin un renglón que diga que es el pago, o con otro monto, no se emparejan (se cuenta de más)', () => {
+    guardarCsv(p.ctx, DE_LA_TARJETA, tarjeta);
+    guardarCsv(
+      p.ctx,
+      'Fecha,Concepto,Retiros,Depósitos\n14/10/2026,SPEI ENVIADO,100.00,\n14/10/2026,PAGO TARJETA DE CREDITO,99.00,',
+      banco,
+    );
+    expect(saldo(CUENTAS_SISTEMA.transito)).toBe(-10_000);
+    expect(saldo(banco)).toBe(200_000 - 19_900);
   });
 });

@@ -310,6 +310,8 @@ describe('modo explicar: límites y fallas', () => {
     const p = semilla();
     expect(await explicar(p.ctx, '¿?', { nube: conTurnos([{ tipo: 'solo_plus' }]).nube })).toEqual({
       tipo: 'solo_plus',
+      // El teléfono dice Plus: no se le vuelve a vender, se le pide esperar.
+      porConfirmar: true,
     });
   });
 
