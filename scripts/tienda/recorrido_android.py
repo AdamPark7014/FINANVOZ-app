@@ -366,6 +366,82 @@ def camara():
     toca('escaner-cancelar')
 
 
+def lee(q, tramos=4):
+    """Baja por la pantalla hasta ver un texto que cumpla «q»; False si no aparece."""
+    for i in range(tramos + 1):
+        ns = nodos()
+        if any(re.search(q, n['t']) or re.search(q, n['d']) for n in ns):
+            return True
+        if i < tramos:
+            desliza(tramo=900)
+    return False
+
+
+def corrige_tarjeta_abierta():
+    """Con «Entendí» abierta, «eran 5800» cambia esa tarjeta y no el gasto anterior, ya guardado."""
+    abre('hoy')
+    di('pan 31 en efectivo')
+    di('pague la luz 6000 en efectivo')
+    if not espera('entendi', 8):
+        raise RuntimeError('$6,000 no abrió la tarjeta «Entendí»')
+    foto('entendi-6000')
+    di('eran 5800')
+    revisa('entendi-5800', 'entendi')
+    foto('entendi-5800')
+    if not lee(r'5,800', 0):
+        raise RuntimeError('«eran 5800» no cambió la tarjeta abierta')
+    di('si')
+    if busca('entendi'):
+        raise RuntimeError('«si» no guardó la tarjeta')
+    foto('entendi-guardada')
+    cierra_teclado()
+    abre('movimientos')
+    foto('movimientos-corregido')
+    faltan = {r'5,800', r'\$31\b'}
+    for _ in range(6):
+        ns = nodos()
+        faltan = {q for q in faltan if not any(re.search(q, n['t'] + ' ' + n['d']) for n in ns)}
+        if not faltan:
+            return
+        desliza(tramo=900)
+    foto('movimientos-corregido-abajo')
+    raise RuntimeError(f'en Movimientos faltan {sorted(faltan)}: se corrigió el gasto que no era')
+
+
+def paga_tarjeta():
+    """Paga 500 de la tarjeta de crédito desde el efectivo y mira que la deuda baje de 8,000 a 7,500."""
+    abre('cuentas')
+    n = None
+    for _ in range(5):
+        n = busca('tarjeta-credito-[0-9a-f-]{36}')
+        if n:
+            break
+        desliza(tramo=600)
+    if not n:
+        raise RuntimeError('no está la tarjeta de crédito en Cuentas')
+    toca('cuenta-' + n['id'].removeprefix('tarjeta-credito-'), bajar=3)
+    if not espera('pantalla-tarjeta', 8):
+        raise RuntimeError('no abrió la tarjeta')
+    revisa('pagar-antes', 'pantalla-tarjeta')
+    foto('pagar-antes')
+    toca('tarjeta-pagar', bajar=5)
+    toca('pagar-monto', bajar=3)
+    sh('input keyevent 123' + ' 67' * 12)
+    escribe('500')
+    cierra_teclado()
+    toca('pagar-origen-[0-9a-f-]{36}', bajar=3)
+    foto('pagar-lleno')
+    toca('pagar-guardar', bajar=4)
+    time.sleep(2)
+    revisa('pagar-despues', 'pantalla-tarjeta')
+    foto('pagar-despues')
+    for _ in range(4):
+        desliza(arriba=True)
+    if not lee(r'7,500'):
+        raise RuntimeError('la deuda no bajó a $7,500')
+    foto('pagar-deuda')
+
+
 def icono():
     sh('input keyevent 3')
     time.sleep(2)
@@ -419,6 +495,9 @@ def main():
     paso('tema', tema_oscuro)
     for r in RUTAS:
         pantalla(*r)
+    lote = 'flujos'  # al final: mueven dinero y cambiarían las capturas de los otros lotes
+    paso('corrige-tarjeta-abierta', corrige_tarjeta_abierta)
+    paso('paga-tarjeta', paga_tarjeta)
     log = adb('logcat', '-d')
     with open(os.path.join(SALIDA, 'logcat.txt'), 'w', encoding='utf8') as f:
         f.write(log)
