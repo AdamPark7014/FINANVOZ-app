@@ -17,8 +17,11 @@ export function CuadroFecha({ fecha }: { fecha: string }) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={{
-        width: LADO_CUADRO_FECHA,
-        height: LADO_CUADRO_FECHA,
+        // Mínimos, no medidas fijas: con la letra grande del teléfono el cuadro crece con la fecha.
+        minWidth: LADO_CUADRO_FECHA,
+        minHeight: LADO_CUADRO_FECHA,
+        paddingHorizontal: 4,
+        paddingVertical: 4,
         borderRadius: 12,
         backgroundColor: c.superficieAlterna,
         alignItems: 'center',

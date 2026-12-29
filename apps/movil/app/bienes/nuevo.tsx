@@ -10,7 +10,9 @@ export default function NuevoBienRuta() {
   return (
     <>
       <BarraNativa salida="/cuentas" />
+      {/* La llave la rehace si llega otra clase con la pantalla ya abierta. */}
       <PantallaNuevoBien
+        key={clase === 'deuda' ? 'deuda' : 'activo'}
         claseInicial={clase === 'deuda' ? 'deuda' : 'activo'}
         alGuardar={(confirmacion) => {
           dejarConfirmacion(confirmacion);
