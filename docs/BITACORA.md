@@ -437,3 +437,23 @@ Referencias: ninguna aplica (textos sobre cálculo propio). Android e iOS: mismo
 - `104d797`: la prueba de la frase de Plan corría en vitest y tumbó el CI de `e30aa55`; las pruebas que cargan pantallas van en `.test.tsx`.
 
 Referencias: ninguna aplica. Android e iOS: mismo código. API y web: no aplica.
+
+## 2026-12-29 22:00 UTC · `eb06ee4` queda probado completo en Android y en iPhone
+
+**Desde:** hilo de rediseño, en la PC (claude-code).
+
+- **Commit probado:** `eb06ee4` es el último que cambia la app. Los tres siguientes (`c0514b9`, `998f32f`, `96c463c`) solo cambian la prueba de iPhone.
+- **Android** (52580444129): recorrido completo en claro, letra grande y oscuro, 0 fallas y 35 avisos. Se compararon 279 capturas con las de `e30aa55` y se vieron a ojo las que cambiaron.
+- **iPhone** (52606612357): 9 de 9 con el binario de `eb06ee4` (`run-id` 52580404850). Se vieron a ojo 59 capturas. Esta corrida fue la cuarta con ese binario; las tres anteriores fallaron por la prueba o el simulador:
+  - 52589040914, 0 de 9: el aviso de iOS «¿Abrir en Finanvoz?» se quedó abierto y tapó todo. Ahora se insiste en «Abrir».
+  - 52595068104, 2 de 9: calentar el simulador con Maestro dañó su controlador. No usar Maestro para calentar.
+  - 52599453907, 8 de 9: el segundo toque de respaldo en «Aceptar» era obligatorio y la app ya iba en el paso siguiente. Ahora es opcional; llegar al paso 3 se sigue exigiendo.
+- **Pausa al tocar «Ver mi día»** (visto en 52573072510): el hilo principal esperaba el candado de carga de bibliotecas de iOS, retenido por otro hilo que esperaba a un proceso que observa la app. No es lógica de Finanvoz. No se ha visto en un teléfono real, pero tampoco se ha probado en uno.
+- El Mac de GitHub llega a una carga de 310 con 3 núcleos al encender el simulador y seguía en 45 a los ocho minutos. La prueba espera a que baje, con tope, y sigue.
+- «iOS · Maestro» corre por push si cambia `.maestro/` y usa la última app compilada en verde: comprobar siempre `run-id`.
+
+**Calificación de diseño:** 9 de 10, a ojo, sobre lo visto. El capataz automático no mide apps nativas. **No es el 10 que pide la regla para publicar.** No se ha visto: teléfono físico, voz real, iPhone chico, iPhone oscuro o con letra grande, tableta, horizontal, letra al doble, respuesta real de la IA y gastos compartidos.
+
+**Notado, no tocado:** en Inicio con el teclado abierto, «¿Qué registro?» queda pegado a la esfera; «No te alcanza» lleva un punto verde al lado; en Android, en el paso de ingreso con teclado, el texto de ayuda queda detrás de «Continuar»; «Tú» dice «Finanvoz 0.1.0»; los Términos dicen «Beta»; «Gastos compartidos» no está activado.
+
+Referencias: ninguna aplica (pruebas propias). Android e iOS: hecho. API y web: no aplica.
