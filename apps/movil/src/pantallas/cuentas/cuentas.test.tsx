@@ -492,6 +492,16 @@ describe('Lista de pagos fijos y de personas', () => {
     p.cerrar();
   });
 
+  it('personas: sin nadie todavía, el vacío ofrece registrar el primer préstamo', () => {
+    const p = preparar();
+    const alRegistrar = jest.fn();
+    renderConSesion(p.ctx, <PantallaPersonas alAbrirPersona={jest.fn()} alRegistrar={alRegistrar} />);
+    fireEvent.press(screen.getByTestId('personas-registrar'));
+    expect(alRegistrar).toHaveBeenCalledTimes(1);
+    expect(auditar(screen.toJSON() as never)).toEqual([]);
+    p.cerrar();
+  });
+
   it('personas: te debe, le debes y a mano; cada una abre su ficha', async () => {
     const p = preparar();
     const caro = crearPersona(p.ctx, { nombre: 'Caro' });

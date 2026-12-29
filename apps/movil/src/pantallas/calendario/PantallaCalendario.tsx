@@ -77,8 +77,8 @@ export function PantallaCalendario() {
   };
   const dia = dias.get(elegido) ?? dias.get(p.hoy);
   const agenda = [...dias.values()].filter((d) => d.eventos.length > 0 && inicioDeMes(d.fecha) === mes);
-  // A sangre salvo 4 a cada lado, para que cada casilla se toque bien.
-  const lado = Math.floor((width - 8) / 7);
+  // Alineada al margen de la pantalla; donde la casilla mide menos de 48, `hitSlop` completa el toque.
+  const lado = Math.floor((width - margenPantalla * 2) / 7);
   return (
     <Pantalla
       testID="pantalla-calendario"
@@ -124,7 +124,7 @@ export function PantallaCalendario() {
               testID="calendario-siguiente"
             />
           </View>
-          <View style={{ marginHorizontal: 4 - margenPantalla }}>
+          <View style={{ alignItems: 'center' }}>
             <View
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"

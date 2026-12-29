@@ -3,6 +3,8 @@
 export const SECCION_AVISOS = 'Avisos';
 
 export const AVISOS_APAGADOS_EN_TELEFONO = 'Los avisos están apagados en tu teléfono.';
+/** En el renglón de Ajustes, cuando el teléfono no deja mandarlos. */
+export const VALOR_AVISOS_APAGADOS = 'Apagados en tu teléfono';
 export const BTN_PERMITIR_AVISOS = 'Permitir avisos';
 export const BTN_ABRIR_AJUSTES_TELEFONO = 'Abrir ajustes del teléfono';
 

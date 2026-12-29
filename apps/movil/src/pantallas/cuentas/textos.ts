@@ -233,6 +233,8 @@ export const PISTA_VER_PERSONAS =
   'Abre la lista de personas: a quién le debes, quién te debe y con quién estás a mano';
 export const TITULO_PERSONAS = 'Personas';
 export const INTRO_PERSONAS = 'A quién le prestaste, quién te prestó y con quién dividiste cuentas.';
+export const BTN_REGISTRAR_PRESTAMO = 'Registrar un préstamo';
+export const PISTA_REGISTRAR_PRESTAMO = 'Abre el registro para anotar a quién le prestaste';
 export const TEXTO_PERSONAS_VACIO =
   'Todavía no hay personas. Aparecen cuando registras algo como «le presté 200 a Caro».';
 export const PISTA_ABRIR_PERSONA = 'Abre su ficha: cobrar, registrar un pago o el recordatorio';

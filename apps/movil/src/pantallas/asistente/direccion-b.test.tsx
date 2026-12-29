@@ -92,7 +92,7 @@ describe('Dirección B · textos (02 §4)', () => {
     });
     expect(filas.map((f) => [f.etiqueta, f.valor])).toEqual([
       ['Tienes en efectivo y BBVA', '$5,224'],
-      ['Reservado: Nu, internet y tanda', '−$2,849'],
+      ['Apartado: Nu, internet y tanda', '−$2,849'],
       ['Colchón', '−$1,300'],
       ['Los tenis', '−$500'],
       ['Libre $575 entre 4 días', '$143 al día'],

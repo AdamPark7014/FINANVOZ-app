@@ -62,7 +62,7 @@ export interface OpcionChip<T> {
 
 /**
  * Chips de una sola opción (`02 §1`: opciones tocables, la más probable primero). Cada chip se anuncia como
- * opción con su estado; el seleccionado no depende solo del color (lleva borde grueso y "✓").
+ * opción con su estado. El elegido se ve igual que en `GrupoChips`: lleno de pino y en negritas.
  */
 export function Chips<T extends string | number>({
   etiqueta,
@@ -118,17 +118,22 @@ export function Chips<T extends string | number>({
                 paddingHorizontal: espacio.l,
                 paddingVertical: espacio.s,
                 borderRadius: radio.pastilla,
-                borderWidth: activo ? 2 : 1,
-                borderColor: activo ? c.acentoTexto : c.borde,
-                backgroundColor: activo ? c.iconoFondo : c.superficie,
+                borderWidth: 1,
+                borderColor: activo ? c.acento : c.borde,
+                backgroundColor: activo ? c.acento : c.superficie,
               }}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.xs + 2 }}>
-                {activo ? <Icono nombre="palomita" color={c.acentoTexto} tamano={16} grosor={2.4} /> : null}
-                <Texto variante="etiqueta" tono={activo ? 'acento' : 'normal'}>
-                  {o.etiqueta}
-                </Texto>
-              </View>
+              <Texto
+                variante="etiqueta"
+                style={{
+                  fontSize: 15,
+                  textAlign: 'center',
+                  fontWeight: activo ? '700' : '600',
+                  ...(activo ? { color: c.sobreAcento } : null),
+                }}
+              >
+                {o.etiqueta}
+              </Texto>
             </Pressable>
           );
         })}

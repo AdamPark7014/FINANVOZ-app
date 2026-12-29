@@ -126,7 +126,7 @@ export const PREGUNTAS_FRECUENTES: readonly PreguntaFrecuente[] = [
     id: 'permisos',
     pregunta: '¿Qué permisos pide la app y para qué?',
     respuesta: [
-      'Micrófono mientras mantienes el botón de voz; acceso a notificaciones para la captura (si Android te bloquea, «Permitir ajustes restringidos» en la app); avisos de cortes y arqueos; huella o rostro si activas el bloqueo.',
+      'Micrófono cuando tocas el botón de voz y, si lo dejas encendido en Voz, unos segundos después de hablarte; acceso a notificaciones para la captura (si Android te bloquea, «Permitir ajustes restringidos» en la app); avisos de cortes y arqueos; huella o rostro si activas el bloqueo.',
       'Ninguno es obligatorio: puedes escribir todo a mano. Los revisas en Ajustes › Privacidad › Revisar permisos en tu teléfono.',
     ],
   },

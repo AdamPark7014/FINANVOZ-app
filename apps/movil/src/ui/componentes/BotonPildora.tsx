@@ -9,7 +9,7 @@ export type VariantePildora = 'contorno' | 'lleno' | 'suave';
 /**
  * Botón en píldora de la dirección B (`docs/diseno/direccion-b/`): las respuestas de un toque del asistente («Ya la
  * pagué», «Todavía no»), «Lo compré» y «Deshacer». `contorno`: fondo de tarjeta con filo pino de 1.5; `lleno`: pino
- * con texto blanco; `suave`: relleno gris verdoso. 44 pt de alto como en los tableros, con el toque ampliado a 48.
+ * con texto blanco; `suave`: relleno gris verdoso. 48 de alto, lo mínimo para tocar sin fallar.
  */
 export function BotonPildora({
   etiqueta,
@@ -21,7 +21,7 @@ export function BotonPildora({
   cargando = false,
   icono,
   ancho = 'contenido',
-  alto = 44,
+  alto = OBJETIVO_TACTIL_MIN,
   testID,
   style,
 }: {

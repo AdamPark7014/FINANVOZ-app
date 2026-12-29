@@ -127,7 +127,10 @@ export function pistaPermisosTelefono(os?: string): string {
 }
 
 export const PERMISOS: readonly { readonly nombre: string; readonly para: string }[] = [
-  { nombre: 'Micrófono', para: 'Para registrar hablando. Solo escucha mientras mantienes el botón.' },
+  {
+    nombre: 'Micrófono',
+    para: 'Para registrar hablando. Escucha cuando tocas el micrófono y, si lo dejas encendido en Voz, unos segundos después de hablarte.',
+  },
   {
     nombre: 'Acceso a notificaciones',
     para: 'Para la captura automática. Solo lee las apps de banco que elijas; las demás se ignoran sin guardarse.',
@@ -138,7 +141,10 @@ export const PERMISOS: readonly { readonly nombre: string; readonly para: string
 
 /** iPhone: no hay acceso a notificaciones de otras apps (la captura automática es solo de Android). */
 export const PERMISOS_IOS: readonly { readonly nombre: string; readonly para: string }[] = [
-  { nombre: 'Micrófono', para: 'Para registrar hablando. Solo escucha mientras mantienes el botón.' },
+  {
+    nombre: 'Micrófono',
+    para: 'Para registrar hablando. Escucha cuando tocas el micrófono y, si lo dejas encendido en Voz, unos segundos después de hablarte.',
+  },
   { nombre: 'Reconocimiento de voz', para: 'Para convertir en texto lo que dictas.' },
   { nombre: 'Notificaciones', para: 'Para avisarte de cortes, fechas límite y arqueos.' },
   { nombre: 'Face ID', para: 'Solo si activas el bloqueo de la app.' },

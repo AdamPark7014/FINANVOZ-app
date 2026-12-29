@@ -95,6 +95,7 @@ export function Chip({
         tono={deshabilitado ? 'secundario' : 'normal'}
         style={{
           fontSize: 15,
+          textAlign: 'center',
           fontWeight: seleccionado ? '700' : '600',
           ...(seleccionado ? { color: c.sobreAcento } : null),
         }}

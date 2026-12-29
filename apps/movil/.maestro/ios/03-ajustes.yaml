@@ -5,32 +5,34 @@ tags:
   - recorrido
   - capturas
 ---
+# Esperas de 30 s: en la corrida 52442931513 la pantalla de Bloqueo sí abrió, pero una sola lectura de la pantalla
+# tardó 9 s en el simulador y el tope de 10 s venció sin volver a mirar. Se comprueba lo mismo, con más tiempo.
 - runFlow: subflujos/onboarding-rapido.yaml
 - tapOn:
     id: pestana-cuentas
 - extendedWaitUntil:
     visible:
       id: pantalla-cuentas
-    timeout: 10000
+    timeout: 30000
 - tapOn:
     id: boton-ajustes
 - extendedWaitUntil:
     visible:
       id: ajustes
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: ajustes
 # Ingreso
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-cambiar-ingreso } }
 - extendedWaitUntil:
     visible:
       id: editar-ingreso
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: ajustes-ingreso
 - runFlow: subflujos/atras.yaml
 - extendedWaitUntil:
     visible:
       id: ajustes
-    timeout: 10000
+    timeout: 30000
 # Colchón
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-cambiar-colchon } }
 - extendedWaitUntil:
@@ -45,7 +47,7 @@ tags:
 - extendedWaitUntil:
     visible:
       id: ajustes-pantalla-bloqueo
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: ajustes-bloqueo
 - tapOn:
     id: ajustes-multitarea
@@ -53,13 +55,13 @@ tags:
 - extendedWaitUntil:
     visible:
       id: ajustes
-    timeout: 10000
+    timeout: 30000
 # Voz
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-abrir-voz } }
 - extendedWaitUntil:
     visible:
       id: ajustes-pantalla-voz
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: ajustes-voz
 - tapOn:
     id: ajustes-voz-contestar
@@ -67,13 +69,13 @@ tags:
 - extendedWaitUntil:
     visible:
       id: ajustes
-    timeout: 10000
+    timeout: 30000
 # Avisos: «Permitir avisos» saca el aviso de iOS
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-abrir-avisos } }
 - extendedWaitUntil:
     visible:
       id: ajustes-pantalla-avisos
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: ajustes-avisos
 - runFlow:
     when:
@@ -86,7 +88,7 @@ tags:
       - extendedWaitUntil:
           notVisible:
             id: ajustes-avisos-permitir
-          timeout: 10000
+          timeout: 30000
 # El horario de silencio se guarda al tocar el chip (B-2b): ya no hay botón «Guardar horario»
 - runFlow:
     { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-seccion-frase, ID: 'ajustes-silencio-inicio-23:00' } }
@@ -98,7 +100,7 @@ tags:
 - extendedWaitUntil:
     visible:
       id: ajustes
-    timeout: 10000
+    timeout: 30000
 # Captura y widget: en iPhone no se ofrecen (#31, 02 §25); se revisa junto a Bloqueo, que sí está
 - scrollUntilVisible:
     element:
@@ -115,7 +117,7 @@ tags:
 - extendedWaitUntil:
     visible:
       id: respaldo
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: respaldo
 - scrollUntilVisible:
     element:
@@ -125,18 +127,18 @@ tags:
 - extendedWaitUntil:
     visible:
       id: restaurar
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: restaurar
 - runFlow: subflujos/atras.yaml
 - extendedWaitUntil:
     visible:
       id: respaldo
-    timeout: 10000
+    timeout: 30000
 - runFlow: subflujos/atras.yaml
 - extendedWaitUntil:
     visible:
       id: ajustes
-    timeout: 10000
+    timeout: 30000
 # Datos de cobro: está arriba, en «Tu dinero»; `tocar` solo busca hacia abajo y aquí la lista quedó en Respaldo
 - scrollUntilVisible:
     element:
@@ -155,7 +157,7 @@ tags:
 - extendedWaitUntil:
     visible:
       id: pantalla-plan
-    timeout: 10000
+    timeout: 30000
 - assertVisible:
     id: '(plan-solo-ios|plan-plus-de-prueba)'
 - takeScreenshot: plan
@@ -163,30 +165,30 @@ tags:
 - extendedWaitUntil:
     visible:
       id: ajustes
-    timeout: 10000
+    timeout: 30000
 # Ayuda y Términos
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-abrir-ayuda } }
 - extendedWaitUntil:
     visible:
       id: ayuda
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: ayuda
 - runFlow: subflujos/atras.yaml
 - extendedWaitUntil:
     visible:
       id: ajustes
-    timeout: 10000
+    timeout: 30000
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-terminos } }
 - extendedWaitUntil:
     visible:
       id: terminos
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: terminos
 - runFlow: subflujos/atras.yaml
 - extendedWaitUntil:
     visible:
       id: ajustes
-    timeout: 10000
+    timeout: 30000
 # Privacidad y «Revisar permisos en tu teléfono» (sale a Ajustes de iOS; va al final)
 # Privacidad también queda arriba de Ayuda y Términos
 - scrollUntilVisible:
@@ -198,7 +200,7 @@ tags:
 - extendedWaitUntil:
     visible:
       id: privacidad
-    timeout: 10000
+    timeout: 30000
 - takeScreenshot: privacidad
 - scrollUntilVisible:
     element:

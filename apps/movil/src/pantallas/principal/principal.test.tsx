@@ -168,7 +168,7 @@ describe('Hoy', () => {
     expect(screen.getByText(`Libre ${formatearCentavos(v.esperado.libre)} entre 4 días`)).toBeTruthy();
     expect(screen.getByText('Libre $856 entre 4 días')).toBeTruthy();
     expect(textoDe('desglose-libre-valor')).toBe('$214 al día');
-    expect(screen.getByText('Reservado: Nu ••4410, tanda y internet')).toBeTruthy();
+    expect(screen.getByText('Apartado: Nu ••4410, tanda y internet')).toBeTruthy();
     expect(screen.queryByTestId('tarjeta-accion-0')).toBeNull();
   });
 

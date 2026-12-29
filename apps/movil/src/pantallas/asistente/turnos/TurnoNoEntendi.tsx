@@ -20,7 +20,8 @@ export function TurnoNoEntendi({
       <Texto variante="cuerpo" testID={`${testID}-texto`}>
         {textoNoEntendi(turno.oido)}
       </Texto>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s }}>
+      {/* Hasta la orilla derecha de la pantalla: la burbuja deja ese aire solo para el texto. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s, marginRight: -espacio.xl }}>
         {turno.opciones.map((o) => (
           <View key={o.valor} style={{ flexBasis: '47%', flexGrow: 1 }}>
             <Chip

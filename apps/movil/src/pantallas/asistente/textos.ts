@@ -329,7 +329,8 @@ export function unirConY(nombres: readonly string[]): string {
 }
 
 function menos(centavos: number): string {
-  return `−${formatearCentavos(Math.abs(centavos))}`;
+  // Sin nada que restar va «$0», no «−$0».
+  return centavos === 0 ? formatearCentavos(0) : `−${formatearCentavos(Math.abs(centavos))}`;
 }
 
 interface DatosCalculo {
@@ -352,7 +353,7 @@ export function filasCalculo(d: DatosCalculo, prefijo = 'desglose'): FilaCalculo
       testID: `${prefijo}-liquidez`,
     },
     {
-      etiqueta: d.reservado.nombres.length > 0 ? `Reservado: ${unirConY(d.reservado.nombres)}` : 'Reservado',
+      etiqueta: d.reservado.nombres.length > 0 ? `Apartado: ${unirConY(d.reservado.nombres)}` : 'Apartado',
       valor: menos(d.reservado.monto),
       centavos: -d.reservado.monto,
       testID: `${prefijo}-reservado`,

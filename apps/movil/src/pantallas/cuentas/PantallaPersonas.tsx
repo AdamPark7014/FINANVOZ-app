@@ -2,14 +2,16 @@ import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { View } from 'react-native';
 import { listarPersonas } from '../../servicios';
 import { useVista } from '../../sesion/ProveedorSesion';
-import { Cifra, EstadoVacio, Pantalla } from '../../ui';
+import { Boton, Cifra, EstadoVacio, Pantalla } from '../../ui';
 import { Fila, Grupo, Inicial } from '../../ui/componentes/Lista';
 import { Encabezado } from './Encabezado';
 import {
+  BTN_REGISTRAR_PRESTAMO,
   estadoPersona,
   etiquetaPersona,
   INTRO_PERSONAS,
   PISTA_ABRIR_PERSONA,
+  PISTA_REGISTRAR_PRESTAMO,
   TEXTO_PERSONAS_VACIO,
   TITULO_PERSONAS,
 } from './textos';
@@ -21,10 +23,13 @@ import {
 export function PantallaPersonas({
   alVolver,
   alAbrirPersona,
+  alRegistrar,
 }: {
   /** Si no se pasa, la ruta usa la barra nativa (`PLAN-UX` 3.3). */
   alVolver?: () => void;
   alAbrirPersona: (personaId: string) => void;
+  /** El botón del vacío: anotar el primer préstamo. */
+  alRegistrar?: () => void;
 }) {
   const personas = useVista(listarPersonas);
   return (
@@ -40,7 +45,16 @@ export function PantallaPersonas({
         testID="personas"
       />
       {personas.length === 0 ? (
-        <EstadoVacio icono="personas" texto={TEXTO_PERSONAS_VACIO} testID="personas-vacio" />
+        <EstadoVacio icono="personas" texto={TEXTO_PERSONAS_VACIO} testID="personas-vacio">
+          {alRegistrar ? (
+            <Boton
+              etiqueta={BTN_REGISTRAR_PRESTAMO}
+              pista={PISTA_REGISTRAR_PRESTAMO}
+              alPresionar={alRegistrar}
+              testID="personas-registrar"
+            />
+          ) : null}
+        </EstadoVacio>
       ) : (
         <View accessibilityRole="list" testID="personas-lista">
           <Grupo sangria={40}>

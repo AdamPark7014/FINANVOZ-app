@@ -480,9 +480,8 @@ export function AccionPildora({
       accessibilityRole="button"
       accessibilityLabel={etiquetaAccesible ?? etiquetaHablada(etiqueta)}
       accessibilityHint={pista}
-      hitSlop={{ top: 2, bottom: 2, left: 2, right: 2 }}
       style={({ pressed }) => ({
-        minHeight: 44,
+        minHeight: OBJETIVO_TACTIL_MIN,
         flexDirection: 'row',
         alignItems: 'center',
         gap: espacio.xs + 2,

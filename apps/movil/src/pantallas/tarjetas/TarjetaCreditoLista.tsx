@@ -172,7 +172,7 @@ export function TarjetaCreditoLista({
         </View>
       ) : t ? (
         <Texto variante="secundario" tono="secundario" testID={`cuenta-${d.id}-limite-pago`}>
-          {`Fecha límite: ${t.etiquetaFechaLimite} · próximo corte: ${t.etiquetaProximoCorte}`}
+          {`Fecha límite de pago: ${t.etiquetaFechaLimite}`}
         </Texto>
       ) : d.limiteCredito !== null ? (
         <Texto variante="secundario" tono="secundario">

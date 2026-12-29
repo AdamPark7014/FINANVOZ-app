@@ -46,7 +46,7 @@ export const MENSAJE_IMPORTAR_ERROR =
 
 /** Lista de facturas del ejercicio vacía (`02 §24`). */
 export const TEXTO_FACTURAS_VACIO =
-  'Todavía no tienes facturas de este año. Comparte el XML o un ZIP desde tu correo, el portal del SAT o el botón de abajo.';
+  'Todavía no tienes facturas de este año. Comparte aquí el XML o un ZIP desde tu correo o el portal del SAT, o toca «Importar facturas».';
 
 export const TITULO_TUS_FACTURAS = 'Tus facturas';
 

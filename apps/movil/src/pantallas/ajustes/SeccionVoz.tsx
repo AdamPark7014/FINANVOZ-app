@@ -14,6 +14,7 @@ import {
   Boton,
   espacio,
   GrupoChips,
+  Icono,
   Interruptor,
   OBJETIVO_TACTIL_MIN,
   radio,
@@ -349,9 +350,12 @@ function FilaVoz({
         })}
       >
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Texto variante="cuerpo" tono={elegida ? 'acento' : 'normal'}>
-            {elegida ? `✓ ${opcion.etiqueta}` : opcion.etiqueta}
-          </Texto>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.xs + 2 }}>
+            {elegida ? <Icono nombre="palomita" color={c.acentoTexto} tamano={18} grosor={2.4} /> : null}
+            <Texto variante="cuerpo" tono={elegida ? 'acento' : 'normal'} style={{ flexShrink: 1 }}>
+              {opcion.etiqueta}
+            </Texto>
+          </View>
           <Texto variante="secundario" tono="secundario">
             {opcion.descripcion}
           </Texto>

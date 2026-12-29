@@ -284,7 +284,11 @@ export function PantallaMovimientos({
                 justifyContent: 'center',
               }}
             >
-              <Icono nombre="alerta" color={c.sobreAtencion} grosor={2} />
+              <Icono
+                nombre="alerta"
+                color={esquema === 'claro' ? c.superficie : c.sobreAtencion}
+                grosor={2}
+              />
             </View>
             <View style={{ flex: 1, gap: 1 }}>
               <Text

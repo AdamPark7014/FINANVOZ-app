@@ -283,6 +283,14 @@ describe('ajustes', () => {
     expect(obtenerPreferenciasAvisos(ctx)).toMatchObject({ tanda: false, compromiso: false, ingreso: false });
   });
 
+  it('si el teléfono no deja mandar avisos, el renglón lo dice en lugar de contarlos como encendidos', async () => {
+    mockNotificaciones = notificacionesEnMemoria('denegado');
+    renderRouter(RUTAS, { initialUrl: '/ajustes' });
+    await waitFor(() =>
+      expect(screen.getByTestId('ajustes-abrir-avisos')).toHaveTextContent(/Apagados en tu teléfono/),
+    );
+  });
+
   it('cada parte larga es un renglón que dice cómo está y abre su pantalla; atrás regresa a Ajustes', () => {
     const r = renderRouter(RUTAS, { initialUrl: '/ajustes' });
     expect(screen.getByTestId('ajustes-abrir-bloqueo')).toHaveTextContent(/Bloqueo.*Apagado/);

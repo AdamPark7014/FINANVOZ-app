@@ -493,9 +493,7 @@ describe('Tarjetas', () => {
     const alAbrirTarjeta = jest.fn();
     montar(p.ctx, <PantallaCuentas alAbrirTarjeta={alAbrirTarjeta} />);
     const t = listarTarjetas(p.ctx).find((x) => x.id === p.oro);
-    expect(textoDe(`cuenta-${p.oro}-limite-pago`)).toBe(
-      `Fecha límite: ${t?.etiquetaFechaLimite} · próximo corte: ${t?.etiquetaProximoCorte}`,
-    );
+    expect(textoDe(`cuenta-${p.oro}-limite-pago`)).toBe(`Fecha límite de pago: ${t?.etiquetaFechaLimite}`);
     fireEvent.press(screen.getByTestId(`cuenta-${p.oro}`));
     expect(alAbrirTarjeta).toHaveBeenCalledWith(p.oro);
 

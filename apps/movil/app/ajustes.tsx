@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
-import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { AppState, Platform, Pressable, View } from 'react-native';
 import { ESCENARIOS_DEV } from '../src/pantallas/ajustes/escenarios';
 import {
   BTN_TERMINOS,
@@ -28,6 +28,7 @@ import {
   mensajeErrorCargarEscenario,
 } from '../src/pantallas/ajustes';
 import { SeccionApariencia } from '../src/pantallas/ajustes/SeccionApariencia';
+import { VALOR_AVISOS_APAGADOS } from '../src/pantallas/ajustes/avisos-textos';
 import { SeccionColchon } from '../src/pantallas/ajustes/SeccionColchon';
 import { SeccionDatosCobro } from '../src/pantallas/ajustes/SeccionDatosCobro';
 import { SeccionIngreso } from '../src/pantallas/ajustes/SeccionIngreso';
@@ -37,6 +38,7 @@ import {
   TITULO as TITULO_MEMORIA,
   VALOR_AJUSTES as VALOR_MEMORIA,
 } from '../src/pantallas/memoria/textos';
+import { useNotificaciones } from '../src/pantallas/avisos/notificaciones';
 import { CabeceraSeccion } from '../src/pantallas/navegacion/CabeceraSeccion';
 import { PlacaSeccion } from '../src/pantallas/navegacion/PlacaSeccion';
 import { SeccionPlan } from '../src/pantallas/plan';
@@ -210,17 +212,47 @@ export function PantallaAjustes({ enPestana = false }: { enPestana?: boolean }) 
   );
 }
 
+/** Si el teléfono no deja mandar avisos; se vuelve a preguntar al regresar a Ajustes o a la app. */
+function useAvisosApagados(): boolean {
+  const notificaciones = useNotificaciones();
+  const [apagados, setApagados] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (!notificaciones) return;
+      let vigente = true;
+      const revisar = () => {
+        notificaciones
+          .permiso()
+          .then((p) => vigente && setApagados(p !== 'concedido'))
+          .catch(() => undefined);
+      };
+      revisar();
+      const oyente = AppState.addEventListener('change', (estado) => {
+        if (estado === 'active') revisar();
+      });
+      return () => {
+        vigente = false;
+        oyente.remove();
+      };
+    }, [notificaciones]),
+  );
+  return apagados;
+}
+
 /** El renglón de una parte de Ajustes que tiene su pantalla: cómo está y a dónde lleva. */
 function FilaSeccion({ clave }: { clave: ClaveSeccion }) {
   const router = useRouter();
   const s = SECCIONES[clave];
+  const estado = useVista(s.estado);
+  const avisosApagados = useAvisosApagados();
   return (
     <FilaAjuste
       testID={`ajustes-abrir-${clave}`}
       icono={s.icono}
       familia={s.familia}
       titulo={s.titulo}
-      valor={useVista(s.estado)}
+      // Encendidos aquí pero bloqueados en el teléfono no llega ninguno: el renglón lo dice.
+      valor={clave === 'avisos' && avisosApagados ? VALOR_AVISOS_APAGADOS : estado}
       pista={s.pista}
       alPresionar={() => router.push({ pathname: '/ajustes/[seccion]', params: { seccion: clave } })}
     />

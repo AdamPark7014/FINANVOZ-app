@@ -367,7 +367,6 @@ export function TurnoPuedoGastar({
           <BotonPildora
             key={a.etiqueta}
             etiqueta={a.etiqueta}
-            alto={46}
             alPresionar={() => tocar(a.accion)}
             {...(a.testID ? { testID: a.testID } : {})}
             {...(a.pista ? { pista: a.pista } : {})}

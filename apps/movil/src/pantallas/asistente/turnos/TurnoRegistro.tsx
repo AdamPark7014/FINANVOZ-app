@@ -285,13 +285,12 @@ function TarjetaRegistro({
                   key={x.clave}
                   testID={`${testID}-chip-${x.clave}`}
                   onPress={() => setAbierto(abierto === x.clave ? null : x.clave)}
-                  hitSlop={{ top: 2, bottom: 2, left: 0, right: 0 }}
                   accessibilityRole="button"
                   accessibilityLabel={etiquetaChipRegistro(NOMBRE_CAMBIO_REGISTRO[x.clave], x.actual)}
                   accessibilityState={{ expanded: abierto === x.clave }}
                   style={({ pressed }) => ({
-                    minHeight: 44,
-                    borderRadius: 22,
+                    minHeight: OBJETIVO_TACTIL_MIN,
+                    borderRadius: 24,
                     paddingHorizontal: 10,
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -349,7 +348,6 @@ function TarjetaRegistro({
                     <Pressable
                       key={o.valor}
                       testID={`${testID}-opcion-${elegido.clave}-${o.valor}`}
-                      hitSlop={{ top: 2, bottom: 2, left: 0, right: 0 }}
                       onPress={() => {
                         setAbierto(null);
                         if (!actual) alCambiar(elegido, o.valor);
@@ -358,8 +356,8 @@ function TarjetaRegistro({
                       accessibilityLabel={o.etiqueta}
                       accessibilityState={{ selected: actual }}
                       style={({ pressed }) => ({
-                        minHeight: 44,
-                        borderRadius: 22,
+                        minHeight: OBJETIVO_TACTIL_MIN,
+                        borderRadius: 24,
                         paddingHorizontal: espacio.l,
                         justifyContent: 'center',
                         backgroundColor: actual ? c.acento : c.superficie,

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { View } from 'react-native';
 import {
   bajarUltimoRespaldo,
   obtenerCentroPrivacidad,
@@ -128,6 +129,8 @@ export function Restaurar({ alVolver }: { alVolver?: () => void }) {
     await respaldo.restaurar(listo);
   };
 
+  // Para elegir solo hay botones: sin caja, que un botón dentro de otra caja se ve encimado.
+  const Caja = paso.tipo === 'elegir' ? View : Tarjeta;
   return (
     <>
       {alVolver ? (
@@ -156,7 +159,7 @@ export function Restaurar({ alVolver }: { alVolver?: () => void }) {
       {!respaldo ? (
         <Texto variante="cuerpo">{RESTAURAR_NO_DISPONIBLE}</Texto>
       ) : (
-        <Tarjeta testID="restaurar-paso" style={{ gap: espacio.m }}>
+        <Caja testID="restaurar-paso" style={{ gap: espacio.m }}>
           {paso.tipo === 'elegir' ? (
             <>
               {nube ? (
@@ -289,7 +292,7 @@ export function Restaurar({ alVolver }: { alVolver?: () => void }) {
               {error}
             </Texto>
           ) : null}
-        </Tarjeta>
+        </Caja>
       )}
     </>
   );
