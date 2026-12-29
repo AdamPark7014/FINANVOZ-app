@@ -341,8 +341,9 @@ function FilaVoz({
           flex: 1,
           minHeight: OBJETIVO_TACTIL_MIN,
           justifyContent: 'center',
-          paddingHorizontal: espacio.m,
-          paddingVertical: espacio.s,
+          // El borde grueso se descuenta del relleno: elegir una voz no cambia el ancho del texto ni sus renglones.
+          paddingHorizontal: espacio.m - (elegida ? 2 : 1),
+          paddingVertical: espacio.s - (elegida ? 2 : 1),
           borderRadius: radio.m,
           borderWidth: elegida ? 2 : 1,
           borderColor: elegida ? c.acentoTexto : c.bordeControl,
@@ -357,20 +358,22 @@ function FilaVoz({
             </Texto>
           </View>
           <Texto variante="secundario" tono="secundario">
-            {opcion.descripcion}
+            {opcion.descripcion.replace(' · ', '\n')}
           </Texto>
         </View>
       </Pressable>
       {sonando ? <IndicadorVoz activo alto={24} testID={`ajustes-voz-sonando-${indice}`} /> : null}
-      <Boton
-        testID={`ajustes-voz-escuchar-${indice}`}
-        etiqueta={ETIQUETA_ESCUCHAR}
-        etiquetaAccesible={etiquetaEscucharVoz(opcion.etiqueta)}
-        pista={PISTA_ESCUCHAR}
-        variante="secundario"
-        ancho="contenido"
-        alPresionar={alEscuchar}
-      />
+      <View>
+        <Boton
+          testID={`ajustes-voz-escuchar-${indice}`}
+          etiqueta={ETIQUETA_ESCUCHAR}
+          etiquetaAccesible={etiquetaEscucharVoz(opcion.etiqueta)}
+          pista={PISTA_ESCUCHAR}
+          variante="secundario"
+          ancho="contenido"
+          alPresionar={alEscuchar}
+        />
+      </View>
     </View>
   );
 }
