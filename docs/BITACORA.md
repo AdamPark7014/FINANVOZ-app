@@ -377,3 +377,13 @@ Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: 
 **Pruebas:** 51 archivos de pantalla y ganchos (jest, 532 de 532), `src/asistente` y `src/voz` en Vitest (113 de 113), tipos y lint de lo tocado en verde. No se corrió `pnpm test` completo aquí: lo corre el CI.
 
 Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: mismo código, sin verlo en un teléfono. API y web: no aplica.
+
+## 2026-12-29 12:40 UTC · Se quita la tarjeta de explicación que ya nadie usaba
+
+**Desde:** proyecto de Claude «Finanvoz», hilo de revisión con ojos nuevos, en la PC de Adam.
+
+- Se borró `apps/movil/src/pantallas/principal/TarjetaExplicacion.tsx`: ninguna pantalla ni prueba la importaba. La explicación sale como texto en la plática (`asistente/registro.ts`, `turnoDeExplicacion`), que ya dice «Todavía no puedo confirmar tu Plus» cuando el servidor no lo confirma.
+- Se quitó el texto `BTN_VER_MOVIMIENTOS_CHEVRON`, que solo usaba esa tarjeta. No tenía prueba propia.
+- Pruebas: tipos de `apps/movil` y lint de lo tocado. Commit local sin subir (lo sube el hilo de rediseño tras la prueba de iPhone).
+
+Referencias: ninguna aplica (limpieza). Android e iOS: mismo código, sin cambio visible. API y web: no aplica.

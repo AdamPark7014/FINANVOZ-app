@@ -119,7 +119,6 @@ export const TEXTO_PRIMER_USO =
 /** Te deben en Cuentas: abre la ficha (`02 §17`, `02 §15`). */
 export const PISTA_COBRAR_DESDE_CUENTAS = 'Abre su ficha para cobrarle';
 export const BTN_VER_MOVIMIENTOS = 'Ver movimientos';
-export const BTN_VER_MOVIMIENTOS_CHEVRON = 'Ver movimientos ›';
 export const BTN_LISTO = 'Listo';
 
 /** Sin internet y fuera del nivel de reglas (`02 §5`, punto 8): se interpreta al volver la conexión. */
