@@ -21,5 +21,24 @@ name: Subflujo · cerrar el teclado
       id: ${ANCLA}
     direction: UP
     timeout: 90000
+# En el onboarding la barra «Paso N de 6» va fija encima del contenido. Con el contenido un poco corrido, el título queda
+# debajo de ella: Maestro lo da por visible (y=45), el toque cae en la barra y el teclado sigue abierto; el siguiente
+# campo queda detrás del pie, no recibe el foco y lo escrito se va al campo anterior (corridas 52487485278 y
+# 52505810372, «BBVA»). Por eso el contenido baja hasta su inicio, arrastrando arriba del pie, y se comprueba el cierre.
+- runFlow:
+    when:
+      true: ${ANCLA == 'onb-titulo-paso'}
+    commands:
+      - swipe:
+          start: 50%, 28%
+          end: 50%, 48%
+      - waitForAnimationToEnd:
+          timeout: 2000
 - tapOn:
     id: ${ANCLA}
+- runFlow:
+    when:
+      true: ${ANCLA == 'onb-titulo-paso'}
+    commands:
+      - assertNotVisible:
+          id: shift

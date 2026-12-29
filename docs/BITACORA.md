@@ -387,3 +387,19 @@ Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: 
 - Pruebas: tipos de `apps/movil` y lint de lo tocado. Commit local sin subir (lo sube el hilo de rediseño tras la prueba de iPhone).
 
 Referencias: ninguna aplica (limpieza). Android e iOS: mismo código, sin cambio visible. API y web: no aplica.
+
+## 2026-12-29 12:40 UTC · La falla de «BBVA» en iPhone es de la prueba, no de la app
+
+**Desde:** hilo del documento maestro, en la PC (claude-code). Corridas 52487485278 y 52505810372, recorrido 01.
+
+**Qué se comprobó con los registros del simulador**
+
+- Las cuatro letras de «BBVA» y las cuatro cifras de «4200» llegaron a la app y el teclado las insertó, igual que en las corridas buenas. La «B» del teclado era una sugerencia atrasada: nunca se vio el campo con una sola letra. Se corrige lo dicho en la entrada de las 10:35.
+- Lo que falló fue cerrar el teclado entre un campo y otro. En las dos corridas malas el título del paso quedó en y=45, debajo de la barra fija «Paso 4 de 6»: el toque cayó en la barra y el teclado siguió abierto. El saldo quedó detrás del pie de «Continuar» (toque en y=529, con el pie de 462 a 539), no recibió el foco y «4200» se escribió con el foco todavía en el nombre. En las dos buenas comparadas el título estaba en y=129 y todo pasó.
+- Por qué empezó ahora: desde `fe5d10c` la tarjeta «Dímelo» se oculta si el teléfono no tiene dictado, como el simulador. El paso quedó más corto y el título ya no sale por completo de la pantalla, así que la prueba no se desliza hacia arriba.
+
+**En un iPhone real:** no se pierden letras. Quien toca el saldo lo ve; el toque a un campo tapado solo lo hace la prueba. No se cambió la app.
+
+**Arreglo:** `.maestro/ios/subflujos/cerrar-teclado.yaml`: en el onboarding baja el contenido a su inicio antes de tocar el título y comprueba que el teclado de letras se cerró. La prueba queda más exigente: si no se cierra, falla ahí y no tres pasos después. **Sin correr todavía**: Maestro para iPhone solo corre en GitHub.
+
+Referencias: ninguna aplica (arreglo de una prueba propia). iOS: solo la prueba. Android, API y web: no aplica.
