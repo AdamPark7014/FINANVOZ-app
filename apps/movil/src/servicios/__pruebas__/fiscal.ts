@@ -91,7 +91,7 @@ export const CONSULTA_MEDICA = 'consulta médica de 800 en efectivo';
  * la interpretación que devuelve la nube falsa de las pruebas.
  */
 export const CONSULTA_MEDICA_NUBE = {
-  texto: 'fui al doctor y me cobró 800 en efectivo',
+  texto: 'llevé al niño al doctor y fueron 800 en efectivo',
   interpretacion: {
     intencion: 'registrar',
     movimientos: [

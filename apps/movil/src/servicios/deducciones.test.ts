@@ -408,6 +408,10 @@ describe('CA-M12-04 · aviso preventivo al registrar salud en efectivo', () => {
     expect(AVISO_DEDUCIBLE_EFECTIVO).toBe(
       'Si lo pagas con tarjeta o transferencia y pides factura, lo puedes deducir.',
     );
+    // Dicho como la gente lo dice, también sin internet (paráfrasis, 06 §9.12).
+    const doctor = await registrarTexto(ctx, 'fui al doctor y me cobró 800 en efectivo', 'voz');
+    if (doctor.resultado !== 'registrado') throw new Error(doctor.resultado);
+    expect(doctor.movimientos[0]).toMatchObject({ monto: 80_000, categoria: 'Salud', avisoDeducible: true });
     const coca = await registrarTexto(ctx, 'coca 25 en efectivo', 'texto');
     if (coca.resultado !== 'registrado') throw new Error(coca.resultado);
     expect(coca.movimientos[0]?.avisoDeducible).toBe(false);
