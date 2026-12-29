@@ -89,6 +89,8 @@ tags:
     }
 - runFlow:
     { file: subflujos/escribir.yaml, env: { ANCLA: onb-titulo-paso, CAMPO: onb-cuenta-saldo, TEXTO: '4200' } }
+# El campo tocado debe quedar arriba del pie, no detrás (se revisa a ojo).
+- takeScreenshot: o4-saldo-con-teclado
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: onb-titulo-paso, ID: onb-cuenta-agregar } }
 - assertVisible: 'BBVA'
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: onb-titulo-paso, ID: onb-agregar-tarjeta } }

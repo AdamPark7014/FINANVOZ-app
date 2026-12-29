@@ -1,7 +1,8 @@
 import { HeaderShownContext } from 'expo-router/react-navigation';
-import { useContext, type ReactNode } from 'react';
+import { useContext, useRef, type ReactNode } from 'react';
 import { Platform, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+import { useCampoALaVista } from '../campo-a-la-vista';
 import { useTema } from '../tema';
 import { espacio, margenPantalla } from '../tokens';
 import { EvitarTeclado } from './EvitarTeclado';
@@ -28,7 +29,7 @@ export interface PantallaProps {
  *
  * Teclado: se dibuja encima en los dos sistemas (en Android la app va de borde a borde y `adjustResize` ya no encoge
  * la ventana), así que:
- * - en Android, y en iPhone con pie fijo (o sin desplazamiento), todo va dentro de `EvitarTeclado`: el área desplazable se encoge y el pie ("Continuar", "Registrar") queda justo arriba del teclado;
+ * - en Android, y en iPhone con pie fijo (o sin desplazamiento), todo va dentro de `EvitarTeclado`: el área desplazable se encoge y el pie ("Continuar", "Registrar") queda justo arriba del teclado. En iPhone además se trae a la vista el campo tocado (`useCampoALaVista`);
  * - en iPhone sin pie, el `ScrollView` ajusta sus márgenes al teclado y desplaza el campo enfocado a la vista
  *   (`automaticallyAdjustKeyboardInsets`, solo existe en iOS). No se combinan: los dos sumarían el alto del teclado.
  * Arrastrar el contenido cierra el teclado (interactivo en iPhone) y un toque en un botón no se pierde
@@ -48,19 +49,28 @@ export function Pantalla({
   const bordesEfectivos = conBarraNativa ? bordes.filter((b) => b !== 'top') : bordes;
   const ios = Platform.OS === 'ios';
   const evitarTeclado = !ios || Boolean(pie) || !desplazable;
+  const marco = useRef<View>(null);
+  const lista = useRef<ScrollView>(null);
+  const alDesplazar = useCampoALaVista(ios && evitarTeclado && desplazable, marco, lista);
   const contenido: ViewStyle = { padding: margenPantalla, gap: espacio.xl };
   const cuerpo = (
     <>
       {desplazable ? (
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={[contenido, contenidoStyle]}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode={ios ? 'interactive' : 'on-drag'}
-          automaticallyAdjustKeyboardInsets={ios && !evitarTeclado}
-        >
-          {children}
-        </ScrollView>
+        // Se mide el marco: es lo que queda visible entre la cabecera y el pie.
+        <View ref={marco} collapsable={false} style={{ flex: 1 }}>
+          <ScrollView
+            ref={lista}
+            onScroll={alDesplazar}
+            scrollEventThrottle={16}
+            style={{ flex: 1 }}
+            contentContainerStyle={[contenido, contenidoStyle]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={ios ? 'interactive' : 'on-drag'}
+            automaticallyAdjustKeyboardInsets={ios && !evitarTeclado}
+          >
+            {children}
+          </ScrollView>
+        </View>
       ) : (
         <View style={[{ flex: 1 }, contenido, contenidoStyle]}>{children}</View>
       )}

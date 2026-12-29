@@ -403,3 +403,15 @@ Referencias: ninguna aplica (limpieza). Android e iOS: mismo código, sin cambio
 **Arreglo:** `.maestro/ios/subflujos/cerrar-teclado.yaml`: en el onboarding baja el contenido a su inicio antes de tocar el título y comprueba que el teclado de letras se cerró. La prueba queda más exigente: si no se cierra, falla ahí y no tres pasos después. **Sin correr todavía**: Maestro para iPhone solo corre en GitHub.
 
 Referencias: ninguna aplica (arreglo de una prueba propia). iOS: solo la prueba. Android, API y web: no aplica.
+
+## 2026-12-29 12:50 UTC · «No guardar» en «Entendí» y el campo que quedaba detrás de «Continuar» en iPhone
+
+**Desde:** hilo de rediseño, en la PC (claude-code).
+
+- `3a61520`: la tarjeta «Entendí» trae el botón «No guardar»; hace lo mismo que decir «cancela». `db35c35`: el recorrido de Android descarta la tarjeta de las dos formas, guarda desde «Cambiar» y pregunta por qué.
+- **iPhone, pantallas con botón fijo abajo:** al abrirse el teclado el área se encogía, pero el campo tocado podía quedar detrás del pie y se escribía a ciegas (más en un iPhone chico, con unos 200 puntos libres). Ahora `Pantalla` lo trae a la vista (`apps/movil/src/ui/campo-a-la-vista.ts`). En Android lo hace el propio `ScrollView`, así que no cambia. Con prueba; **falta verlo**: el recorrido 01 deja la captura `o4-saldo-con-teclado`. El simulador es de pantalla grande: un iPhone chico no se ha visto.
+- `sin-gwp-asan` (`ad838b8`): al abrir, la app se cerró una vez en el emulador x86_64 por una falla abierta de Hermes con GWP-ASan (facebook/hermes#2225). Se apaga en el manifiesto. No se reprodujo después; no está probado forzándola.
+- Resultados sobre `44f6881`: CI y compilaciones en verde; Android, todas las pantallas (falló un paso nuevo de la prueba, ya corregido); iPhone, 8 de 9 («BBVA», ver la entrada anterior).
+- **Trampa:** un push que toca `.maestro/` lanza el recorrido de iPhone con la app de la compilación verde anterior, no con la nueva. El que vale es el que dispara «iOS simulador» al terminar (`workflow_run`): comprobar `run-id` en su registro.
+
+Referencias: ninguna aplica (correcciones sobre código propio). Android e iOS: mismo código. API y web: no aplica.

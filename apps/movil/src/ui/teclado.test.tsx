@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import {
   InputAccessoryView,
   Keyboard,
@@ -8,7 +8,9 @@ import {
   TextInput,
   type View,
 } from 'react-native';
+import { desplazamientoParaVer } from './campo-a-la-vista';
 import { Boton, CampoMonto, CampoTexto, Pantalla, Texto } from './index';
+import { espacio } from './tokens';
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -66,6 +68,58 @@ describe('Pantalla y el teclado', () => {
     fireEvent(caja, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 402, height: 723 } } });
     expect(medir).toHaveBeenCalled();
     expect(evitar().props.keyboardVerticalOffset).toBe(117);
+  });
+
+  describe('el campo tocado queda a la vista', () => {
+    // iPhone SE: cabecera de 97, pie de 85 y teclado con barra de 304 dejan 181 puntos (de 97 a 278).
+    const visible = { y: 97, alto: 181 };
+    it.each([
+      ['detrás del pie: sube hasta verse completo', { y: 400, alto: 49 }, 195],
+      ['ya se ve: no se mueve', { y: 150, alto: 49 }, 0],
+      ['debajo de la cabecera: baja', { y: 60, alto: 49 }, -61],
+      ['más alto que el hueco: manda su principio', { y: 300, alto: 400 }, 179],
+    ])('%s', (_caso, campo, esperado) => {
+      expect(desplazamientoParaVer(campo, visible, 24)).toBe(esperado);
+    });
+
+    /** Abre el teclado con el campo enfocado en y=400 y devuelve el espía del desplazamiento. */
+    const abrirTeclado = (os: 'ios' | 'android') => {
+      jest.replaceProperty(Platform, 'OS', os);
+      const oyentes = jest.spyOn(Keyboard, 'addListener');
+      oyentes.mockClear();
+      conPie();
+      const scroll = screen.UNSAFE_getByType(ScrollView);
+      const mover = jest.spyOn(scroll.instance as ScrollView, 'scrollTo').mockImplementation(() => {});
+      mover.mockClear();
+      let marco = scroll.parent;
+      while (marco && !(marco.instance && 'measureInWindow' in marco.instance)) marco = marco.parent;
+      if (!marco) throw new Error('sin el marco que mide');
+      jest
+        .spyOn(marco.instance as View, 'measureInWindow')
+        .mockImplementation((listo) => listo(0, visible.y, 375, visible.alto));
+      jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockReturnValue({
+        measureInWindow: (listo: (x: number, y: number, ancho: number, alto: number) => void) =>
+          listo(16, 400, 343, 49),
+      } as unknown as ReturnType<typeof TextInput.State.currentlyFocusedInput>);
+      fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { x: 0, y: 30 } } });
+      const evento = { endCoordinates: { screenX: 0, screenY: 363, width: 375, height: 304 } };
+      act(() => {
+        for (const [nombre, f] of oyentes.mock.calls) {
+          if (nombre === 'keyboardDidShow') f(evento as Parameters<typeof f>[0]);
+        }
+      });
+      return mover;
+    };
+
+    it('iPhone con pie: al abrirse el teclado desplaza hasta el campo enfocado', () => {
+      const mover = abrirTeclado('ios');
+      expect(mover).toHaveBeenCalledTimes(1);
+      expect(mover.mock.calls[0]?.[0]).toMatchObject({ y: 30 + 400 + 49 + espacio.xl - 278 });
+    });
+
+    it('Android: lo hace el propio desplazamiento, sin segundo ajuste', () => {
+      expect(abrirTeclado('android')).not.toHaveBeenCalled();
+    });
   });
 
   it('Android sin pie: también se encoge con el teclado (no hay ajuste automático del desplazamiento)', () => {
