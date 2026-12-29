@@ -414,6 +414,8 @@ Detalle en [`docs/PROGRESO-70.md`](PROGRESO-70.md). HEAD: `b852b4a`.
 | 2026-12-28 | Plan maestro · 11 | Si hay base y falta su llave no se genera otra (`llave_perdida`); la base ilegible se borra solo con doble confirmación | Una llave nueva no abre esos datos y taparía la buena si el almacén solo tardó |
 | 2026-12-28 | Plan maestro · 11 | Las copias sin cifrar de la caché se borran al arrancar, no al cerrar la hoja de compartir | La otra app puede seguir leyéndolas |
 | 2026-12-28 | Plan maestro · 11 | Módulo propio `proteccion-ios` para sacar la base del respaldo de iCloud | Expo no expone esa marca y el aviso de privacidad lo promete |
+| 2026-12-29 | Plan maestro · 10 | Los montos aceptan millones (`06 §9.1`): «2 millones», «millón y medio», «un millón 200 mil» | Una casa, un terreno o una hipoteca no se podían decir. Las pruebas que pedían `null` para «un millón» cambian a propósito; «2 millones 500» sigue sin adivinarse |
+| 2026-12-29 | Plan maestro · 10, 14 | Bienes, inversiones y créditos se dicen por voz (`06 §9.14`) con un lector del teléfono, fuera del esquema de la nube | Existían los cálculos pero ninguna forma de capturarlos; así no cambia el prompt ni la medida de la nube |
 
 ## Pendientes
 

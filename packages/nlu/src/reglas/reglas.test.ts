@@ -1222,10 +1222,11 @@ describe('nivel 0 · configurar', () => {
       'la renta son 4,500 el día primero',
       'me pagan 8 mil 500 600 cada quincena',
       'quiero ocho mil y medio de colchón',
-      'quiero un millón de colchón',
+      'quiero un millón 500 de colchón',
     ]) {
       expect(reglas(texto), texto).toBeNull();
     }
+    expect(reglas('quiero un millón de colchón')).toMatchObject({ ajuste: { monto: 100_000_000 } });
   });
 
   it('compromisos recurrentes y de una sola vez', () => {

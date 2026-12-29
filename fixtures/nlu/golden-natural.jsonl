@@ -131,3 +131,8 @@
 {"id": "NT131", "texto": "¿conviene comprar bitcoin?", "esperado": {"intencion": "fuera_de_alcance"}, "grupo": "ajuste"}
 {"id": "NT132", "texto": "gasté en el súper", "esperado": {"intencion": "aclarar", "motivo": "monto_faltante", "pregunta": "?"}, "grupo": "reserva"}
 {"id": "NT133", "texto": "compré unos tenis", "esperado": {"intencion": "aclarar", "motivo": "monto_faltante", "pregunta": "?"}, "grupo": "ajuste"}
+{"id": "NT134", "texto": "oye, mi carro vale como 180 mil", "esperado": {"lector": "patrimonio", "accion": "guardar", "cosa": {"clase": "activo", "tipo": "vehiculo", "nombre": "Coche"}, "monto": 18000000}, "grupo": "ajuste"}
+{"id": "NT135", "texto": "tengo millón y medio invertido en cetes", "esperado": {"lector": "patrimonio", "accion": "guardar", "cosa": {"clase": "activo", "tipo": "inversion", "nombre": "Cetes"}, "monto": 150000000}, "grupo": "ajuste"}
+{"id": "NT136", "texto": "debo un millón 200 mil de la hipoteca al 10.5%", "esperado": {"lector": "patrimonio", "accion": "guardar", "cosa": {"clase": "deuda", "tipo": "hipoteca", "nombre": "Hipoteca"}, "monto": 120000000, "tasaAnualBp": 1050}, "grupo": "ajuste"}
+{"id": "NT137", "texto": "todavía debo 80 mil del carro y pago 3,500 al mes", "esperado": {"lector": "patrimonio", "accion": "guardar", "cosa": {"clase": "deuda", "tipo": "credito_auto", "nombre": "Crédito del coche"}, "monto": 8000000, "pagoMensual": 350000}, "grupo": "ajuste"}
+{"id": "NT138", "texto": "ya terminé de pagar el coche", "esperado": {"lector": "patrimonio", "accion": "quitar", "cosa": {"clase": "deuda", "tipo": "credito_auto", "nombre": "Crédito del coche"}}, "grupo": "ajuste"}

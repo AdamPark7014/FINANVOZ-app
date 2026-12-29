@@ -89,7 +89,7 @@ describe('interpretarMonto · monto dictado en un campo (06 §9.4)', () => {
       'no tengo 500',
       'tengo no traigo nada',
       'ocho mil y medio',
-      'un millón',
+      '2 millones 500',
       'dos cincuenta',
       'un kilo de carne',
       'quinientos de la luz',

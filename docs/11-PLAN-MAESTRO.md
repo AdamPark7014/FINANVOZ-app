@@ -67,7 +67,7 @@ Supabase conectado. Son pasos que dependen de cuentas de Adam (§7).
 | 9 | Etiquetas y notas | Probada, con pantalla y por voz | `servicios/notas.ts`, migración 0007, `movimiento/FormularioNota.tsx` |
 | 9 | Adjuntos (foto del ticket) | Probada, con cámara y pantalla; sin verla en un teléfono | `servicios/fotos.ts`, migración 0009, ADR-021, `movimiento/CamaraTicket.tsx` |
 | 10 | Cuentas, efectivo, tarjetas, personas | Probada | `servicios/cuentas.ts` |
-| 10 | Patrimonio con bienes e inversiones | El total se ve en Cuentas; **falta dónde agregar un bien, una inversión o un préstamo** | `servicios/planeacion.ts` (E21), `cuentas/PlacaCuentas.tsx` |
+| 10 | Patrimonio con bienes e inversiones | Probada: el total se ve en Cuentas y se agrega por voz; **falta la pantalla para agregar y editar** | `servicios/planeacion.ts` (E21), `servicios/patrimonio-voz.ts`, `cuentas/PlacaCuentas.tsx` |
 | 10 | Varias monedas | Decidido (ADR-022): se guarda su valor en pesos como patrimonio | Falta convertir solo con un tipo de cambio oficial |
 | 11 | Dinero libre explicable | Probada | E4 |
 | 11 | Presupuestos por periodo | Probada, con pantalla | `servicios/presupuestos.ts` (E19), `app/presupuestos` |

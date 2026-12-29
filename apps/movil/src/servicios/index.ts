@@ -715,4 +715,5 @@ export {
   type RecordatorioVista,
 } from './recordatorios';
 export { recordarPorVoz } from './recordatorios-voz';
+export { patrimonioPorVoz } from './patrimonio-voz';
 export { faltaLaLlave } from './llave-perdida';

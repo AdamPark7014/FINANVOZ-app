@@ -149,7 +149,7 @@ describe('interpretarPaso · ante la duda, null', () => {
     ['pagos_fijos', 'la renta son 0 cada mes'],
     ['pagos_fijos', 'la renta son 4500 cada dos meses el 5'],
     ['colchon', 'quiero más de 500 de colchón'],
-    ['colchon', 'quiero un millón de colchón'],
+    ['colchon', 'quiero un millón 500 de colchón'],
     ['tanda', 'son 10'],
     ['tanda', 'entré a una tanda'],
     ['tanda', 'somos 1'],

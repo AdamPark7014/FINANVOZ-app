@@ -213,3 +213,10 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 - Hallazgo: el aviso de privacidad (app y web) no menciona el respaldo opcional con correo ni los gastos compartidos, que esta versión sí ofrece y que en Seguridad de los datos hay que declarar. El texto nuevo espera el sí de Adam; al cambiar pide otro consentimiento, otro paquete y publicar la web.
 - Sin probar: iPhone (compila en simulador; su recorrido no ha corrido sobre este commit) y voz, huella, cámara y rendimiento en un teléfono. El capataz seguía en 0/10 en su última ronda.
 - Paridad: Android e iOS enviados a prueba; Web y API no aplican. Referencias: ninguna aplica.
+
+## 2026-12-29 01:00 UTC · Bienes, inversiones y créditos por voz; la voz entiende millones (claude-code)
+
+- Hallazgo: el patrimonio y el plan de deudas se calculaban, pero no había forma de decirle a la app cuánto vale tu casa o cuánto debes de la hipoteca, ni por voz ni en pantalla. Ahora se dice (`06 §9.14`): «mi coche vale 180 mil», «debo 900 mil de la hipoteca al 11 % y pago 8 mil al mes», «ya no tengo la moto». Repetirlo actualiza, no duplica; se deshace; no toca el libro ni el dinero libre.
+- Los montos no entendían millones en ninguna parte (también campos dictados y gastos). Ahora sí (`06 §9.1`). Cuatro pruebas pedían `null` para «un millón»: cambian a propósito y queda en Decisiones; lo ambiguo («2 millones 500») sigue en `null`.
+- Todo corre en el teléfono: no cambia el esquema ni el prompt de la nube. Falta la pantalla para agregarlos y editarlos (hilo de diseño) y probarlo con voz real.
+- Paridad: Android e iOS (código común); Web no aplica; API no cambia. Referencias: ninguna aplica (gramática propia).

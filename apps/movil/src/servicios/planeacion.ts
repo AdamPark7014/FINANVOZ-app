@@ -302,6 +302,59 @@ export function deshacerValuacion(ctx: Contexto, partidaId: string, monto: strin
   valuar(ctx, partidaId, Monto0.parse(Number(monto)));
 }
 
+export interface PartidaDeclarada {
+  readonly id: string;
+  readonly clase: 'activo' | 'deuda';
+  readonly tipo: string;
+  readonly nombre: string;
+  readonly monto: Centavos;
+  readonly tasaAnualBp: number | null;
+  readonly pagoMensual: Centavos | null;
+}
+
+/** Los bienes, inversiones y créditos que declaró la persona, con su último valor. */
+export const listarPartidas = (ctx: Contexto): PartidaDeclarada[] => partidasActivas(ctx);
+
+const enTexto = (n: number | null) => (n === null ? '' : String(n));
+const deTexto = (s: string) => (s === '' ? null : z.int().min(0).parse(Number(s)));
+
+/** «Mi hipoteca es al 11 % y pago 8 mil al mes»: solo cambia lo que se dijo. */
+export function cambiarCondiciones(
+  ctx: Contexto,
+  partidaId: string,
+  cambio: { readonly tasaAnualBp?: number; readonly pagoMensual?: Centavos },
+): { deshacer: string } {
+  exigirConsentimiento(ctx);
+  const r = z
+    .strictObject({
+      tasaAnualBp: z.int().min(0).max(100_000).optional(),
+      pagoMensual: z.int().min(1).optional(),
+    })
+    .safeParse(cambio);
+  if (!r.success) throw new ErrorDominio('partida_invalida', 'revisa los datos');
+  return enTransaccion(ctx, () => {
+    const previa = ctx.db.select().from(partidaPatrimonio).where(eq(partidaPatrimonio.id, partidaId)).get();
+    if (previa?.clase !== 'deuda') throw new ErrorDominio('partida_inexistente', 'eso ya no existe');
+    ctx.db
+      .update(partidaPatrimonio)
+      .set({
+        tasaAnualBp: r.data.tasaAnualBp ?? previa.tasaAnualBp,
+        pagoMensual: r.data.pagoMensual ?? previa.pagoMensual,
+      })
+      .where(eq(partidaPatrimonio.id, partidaId))
+      .run();
+    return { deshacer: `d:${partidaId}:${enTexto(previa.tasaAnualBp)}:${enTexto(previa.pagoMensual)}` };
+  });
+}
+
+export function deshacerCondiciones(ctx: Contexto, partidaId: string, tasa: string, pago: string): void {
+  ctx.db
+    .update(partidaPatrimonio)
+    .set({ tasaAnualBp: deTexto(tasa), pagoMensual: deTexto(pago) })
+    .where(eq(partidaPatrimonio.id, partidaId))
+    .run();
+}
+
 export function archivarPartida(ctx: Contexto, partidaId: string, archivada: boolean): void {
   ctx.db
     .update(partidaPatrimonio)

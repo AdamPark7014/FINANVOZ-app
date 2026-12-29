@@ -159,8 +159,8 @@ describe('A1 · "N mil M"', () => {
     expect(leer('1.5 mil')).toBe(150_000);
   });
 
-  it('"millón" y "y medio" siguen en null', () => {
-    for (const texto of ['un millón', '1 millón', 'millón', 'ocho mil y medio', '8 mil y medio']) {
+  it('"millón" a secas y "mil y medio" siguen en null', () => {
+    for (const texto of ['millón', 'ocho mil y medio', '8 mil y medio']) {
       expect(leer(texto), texto).toBeNull();
     }
   });
@@ -190,5 +190,40 @@ describe('A2 · "MONTO pesos con N centavos"', () => {
       intencion: 'registrar',
       movimientos: [{ monto: 8_500, origen: { tipo: 'credito', alias: 'nu' } }],
     });
+  });
+});
+
+describe('millones', () => {
+  it.each([
+    ['2 millones', 2_000_000],
+    ['$2 millones', 2_000_000],
+    ['dos millones de pesos', 2_000_000],
+    ['1.5 millones', 1_500_000],
+    ['1.25 millones', 1_250_000],
+    ['un millón', 1_000_000],
+    ['millón y medio', 1_500_000],
+    ['un millón y medio de pesos', 1_500_000],
+    ['medio millón', 500_000],
+    ['un millón 200 mil', 1_200_000],
+    ['un millón doscientos mil pesos', 1_200_000],
+    ['2 millones 350,000', 2_350_000],
+    ['como 2 millones', 2_000_000],
+  ])('%s', (texto, pesos) => {
+    expect(leer(texto)).toBe(pesos * 100);
+  });
+
+  it.each([
+    '2 millones 500',
+    'dos mil millones',
+    '1.5 millones 300 mil',
+    '2 millones 3 millones',
+    '1,500 millones',
+  ])('ambiguo o a medias, no se adivina: %s', (texto) => {
+    expect(leer(texto)).toBeNull();
+  });
+
+  it('nunca registra dos pesos por dos millones', () => {
+    const r = interpretarReglas('compré un terreno de 2 millones', cargarContexto().contexto);
+    expect(r).toMatchObject({ intencion: 'registrar', movimientos: [{ monto: 200_000_000 }] });
   });
 });

@@ -321,7 +321,7 @@ Acepta únicamente estas formas; cualquier otra cosa → `null`. Mayúsculas, ac
 ### 9.1 Piezas comunes
 
 ```
-MONTO     := [APROX] (DIGITOS | DIGITOS mil [RESTO] | DIGITOS k | PALABRAS | PALABRAS mil [PALABRAS] | mil [PALABRAS] | JERGA)
+MONTO     := [APROX] (MILLONES | DIGITOS | DIGITOS mil [RESTO] | DIGITOS k | PALABRAS | PALABRAS mil [PALABRAS] | mil [PALABRAS] | JERGA)
              [MONEDA [CENTAVOS]] [APROX_FIN]
 DIGITOS   := [$] dígitos con "," de miles y "." decimal (≤ 2 decimales, ≤ 9 enteros)      "1,250.50" "$96" "1.5k" "8 mil" "1.5 mil"
 RESTO     := (A1) con DIGITOS entero de 1 a 999: 1 a 999 en dígitos sin coma ni decimales, o PALABRAS   "8 mil 500" "8 mil quinientos"
@@ -329,6 +329,8 @@ CENTAVOS  := (A2) con MONEDA = pesos|peso y un monto sin decimales: con N (centa
 PALABRAS  := cardinal bien formado: [CENTENA] [DECENA [y UNIDAD] | UNIDAD]                  "ochenta y cinco" "doscientos cincuenta" "veinticinco mil"
              (otra cifra pegada es ambigua: "dos cincuenta" → null; "un"/"una" solos son artículos, no un peso)
              (A0) tras "DECENA y", "un"/"una" son la unidad solo ante "mil" o la MONEDA: "treinta y un mil", "treinta y un pesos"
+MILLONES  := (N[.dd] | un | medio) (millón|millones) [y medio | [y] resto de 1,000 a 999,999] [de MONEDA]
+             "2 millones" "millón y medio" "un millón 200 mil"; "2 millones 500" y "dos mil millones" → null
 JERGA     := (N | medio) (kilo|kilos|luca|lucas) no seguido de de/del/y                     "un kilo" → 1,000; "medio kilo" → 500; "un kilo de carne" → null
 MONEDA    := pesos | peso | pesitos | varos | varo | baros | baro
 APROX     := como | aprox | aproximadamente | más o menos | unos | unas (solo ante una cifra) → aproximado: true
@@ -676,6 +678,24 @@ completa: si sobra una palabra, no hay lectura. La frase literal siempre gana.
 En una corrida el modelo registró una coca en $25 sin que nadie dijera el precio. El proxy cuenta las cifras de la frase (con
 números o palabras) y no acepta más movimientos que cifras: pide de nuevo y, si insiste, contesta `no_entendi`. No aplica con
 turno anterior («otra igual»). Límite: no detecta un monto cambiado, solo uno de más; por eso la tarjeta sigue enseñando todo.
+
+### 9.14 Lo que tienes y debes (29-12-2026, `packages/nlu/src/patrimonio.ts`)
+
+Bienes, inversiones y créditos que no son cuentas (`05 §E21, E22`). Corre en el teléfono cuando el nivel 0 dio `null`.
+
+```
+BIEN     := mi (coche|casa|terreno|inversiones|…) (vale|va en) MONTO | tengo un COCHE (que vale|de) MONTO
+          | tengo MONTO (en|invertidos en) (cetes|acciones|fondos|bitcoin|…)
+CREDITO  := debo MONTO de (la hipoteca|el coche|un préstamo|infonavit|…) [TASA] [PAGO]
+          | mi CREDITO es de MONTO [TASA] [PAGO] | tengo un CREDITO de MONTO [TASA] [PAGO]
+TASA     := [con una tasa] (al|del) N % [anual]       PAGO := (y pago|pagando|con pagos de) MONTO al mes
+COMPLETA := mi CREDITO es al N % | la tasa de mi CREDITO es de N %
+QUITA    := ya no tengo BIEN | (terminé de pagar|liquidé|ya no debo) CREDITO
+```
+
+`null` a propósito: una tasa mensual (no se convierte), «debo 500 de la tarjeta» y «le debo 500 a Juan» (tienen su
+producción), un bien fuera de la lista y «ya pagué la hipoteca» (puede ser la mensualidad). Coche, carro y auto son el mismo: decirlo otra
+vez actualiza el valor, no lo duplica. No toca el libro ni el dinero libre; se deshace.
 
 ## 10. Prompt del nivel nube (plantilla)
 

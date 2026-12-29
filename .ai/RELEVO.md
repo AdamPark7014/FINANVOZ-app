@@ -1,7 +1,7 @@
 # RELEVO
 
 - **Último turno:** claude-code (hilo del documento maestro, en la PC)
-- **Fecha:** 2026-12-28 17:30 UTC
+- **Fecha:** 2026-12-29 01:15 UTC
 - **Rama:** main
 - **Tarea:** Sistema operativo financiero con IA, por fases (`docs/11-PLAN-MAESTRO.md`).
 
@@ -11,6 +11,9 @@
 - Fase 4: «Seguir la plática». Fase 7: reportes PDF y Excel, gasto en varias categorías, notas y etiquetas (migración 0007). Fase 8: «¿qué pasa si…?». Fase 9: importar CSV y Excel, recordatorios y lista de automatizaciones (migración 0008). Fotos de tickets (migración 0009, ADR-021) y monedas decididas (ADR-022). Dependencias al día sin salto mayor.
 - Voz: paráfrasis en el teléfono, prompt afinado y candado contra montos inventados. La grabación de la nube en disco está incompleta: no subirla.
 - Fases 10 y 11, primera parte: Movimientos por partes y búsqueda rápida; teléfono nuevo sin llave, copias de la caché e iCloud (`modules/proteccion-ios`).
+- Teclado del iPhone que tapaba «Continuar» (`EvitarTeclado`), observaciones de Inicio en la mitad de tiempo, millones en la voz, y bienes, inversiones y créditos por voz (`patrimonio-voz.ts`, `06 §9.14`).
+- Recorridos de iPhone: 8 de 9 pasan; el 03 (Ajustes) se corrigió en `98e3c81` y falta verlo pasar.
+- Pantallas que faltan (hilo de diseño): agregar y editar bienes y créditos, comparar formas de pagar deudas, calendario con saldo.
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
 - Logo e ícono nuevos (la F, aprobada por Adam el 28-12): archivos y reglas en `assets/marca/README.md`. Falta verlo en un teléfono y rehacer las capturas de tienda.

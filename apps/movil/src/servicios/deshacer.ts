@@ -8,7 +8,7 @@ import { anularMovimiento } from './formulario';
 import { deshacerAgregarFoto, deshacerQuitarFoto } from './fotos';
 import { deshacerLiquidacion, deshacerPasarAMeses } from './msi';
 import { deshacerAnotacion } from './notas';
-import { archivarPartida, deshacerValuacion } from './planeacion';
+import { archivarPartida, deshacerCondiciones, deshacerValuacion } from './planeacion';
 import { deshacerAjustePresupuesto, deshacerPresupuesto } from './presupuestos';
 import { deshacerRecordatorio } from './recordatorios';
 
@@ -28,6 +28,7 @@ import { deshacerRecordatorio } from './recordatorios';
  * - `i:<regla>:<estado>`: regla de ingreso → vuelve a ese estado.
  * - `u:<nuevo>:<anterior>`: presupuesto fijado o quitado → vuelve el anterior. `j:<ajuste>`: su ajuste del periodo.
  * - `v:<partida>:<valor>`: valor declarado → vuelve el anterior. `w:<partida>:<0|1>`: partida quitada o agregada.
+ * - `d:<partida>:<tasa>:<pago>`: tasa y pago de un crédito → vuelven los anteriores (vacío = no se sabía).
  * - `o:<movimiento original>:<estado>`: nota o etiquetas → vuelven como estaban.
  * - `q:<recordatorio>:<estado>`: recordatorio creado, pausado o borrado → vuelve a ese estado.
  * - `f:<foto>`: foto agregada → se borra. `g:<movimiento original>:<foto>`: foto quitada → vuelve.
@@ -39,7 +40,7 @@ export function deshacer(ctx: Contexto, token: string): void {
   enTransaccion(ctx, () => {
     for (const parte of token.split(',')) {
       if (parte === '') continue;
-      const [prefijo, a, b] = parte.split(':');
+      const [prefijo, a, b, c] = parte.split(':');
       if (prefijo === 'r' && a && b) deshacerCorreccion(ctx, a, b);
       else if (prefijo === 'c' && a) restaurarAnulado(ctx, a);
       else if (prefijo === 'p' && a) deshacerCompromiso(ctx, a);
@@ -56,6 +57,7 @@ export function deshacer(ctx: Contexto, token: string): void {
       else if (prefijo === 'j' && a) deshacerAjustePresupuesto(ctx, a);
       else if (prefijo === 'v' && a && b) deshacerValuacion(ctx, a, b);
       else if (prefijo === 'w' && a) archivarPartida(ctx, a, b === '1');
+      else if (prefijo === 'd' && a) deshacerCondiciones(ctx, a, b ?? '', c ?? '');
       else if (prefijo === 'o' && a && b) deshacerAnotacion(ctx, a, b);
       else if (prefijo === 'q' && a && b) deshacerRecordatorio(ctx, a, b);
       else if (prefijo === 'f' && a) deshacerAgregarFoto(ctx, a);

@@ -49,6 +49,7 @@ import {
   registrarTexto,
   registrarTextoLocal,
   anotarPorVoz,
+  patrimonioPorVoz,
   recordarPorVoz,
   repartirPorVoz,
   simularPorVoz,
@@ -520,6 +521,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           repartirPorVoz(ctx, limpio, origen) ??
           anotarPorVoz(ctx, limpio, origen) ??
           recordarPorVoz(ctx, limpio, origen) ??
+          patrimonioPorVoz(ctx, limpio, origen) ??
           simularPorVoz(ctx, limpio);
       } catch (e) {
         agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) });

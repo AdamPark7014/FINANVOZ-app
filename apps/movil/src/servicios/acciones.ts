@@ -10,7 +10,12 @@ const { auditoria } = esquema;
 type Ajuste = Extract<Interpretacion, { intencion: 'configurar' }>['ajuste'];
 /** Una acción del asistente: la intención o, al configurar, el tipo de ajuste; `repartir`, `anotar` y `recordar` solo existen en el teléfono (§9.8, 9.10 y 9.11). */
 export type ClaveAccion =
-  Exclude<Interpretacion['intencion'], 'configurar'> | Ajuste['tipo'] | 'repartir' | 'anotar' | 'recordar';
+  | Exclude<Interpretacion['intencion'], 'configurar'>
+  | Ajuste['tipo']
+  | 'repartir'
+  | 'anotar'
+  | 'recordar'
+  | 'patrimonio';
 
 export interface PoliticaAccion {
   /**
@@ -45,6 +50,7 @@ export const CATALOGO_ACCIONES: Readonly<Record<ClaveAccion, PoliticaAccion>> = 
   repartir: PASADO,
   anotar: { ...VIRTUAL, enCola: false },
   recordar: { ...VIRTUAL, enCola: false },
+  patrimonio: { ...VIRTUAL, enCola: false },
   revisar_duplicados: { ...PASADO, confirma: 'siempre' },
   arqueo: PREGUNTA,
   gasto_compartido: PREGUNTA,

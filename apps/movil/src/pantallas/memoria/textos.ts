@@ -41,6 +41,7 @@ export const FRASE_ACCION: Readonly<Record<AccionHecha['accion'], string>> = {
   repartir: 'Repartí un gasto en varias categorías',
   anotar: 'Guardé una nota o etiqueta',
   recordar: 'Cambié un recordatorio',
+  patrimonio: 'Anoté algo que tienes o debes',
   revisar_duplicados: 'Revisé movimientos repetidos',
   arqueo: 'Conté tu efectivo',
   gasto_compartido: 'Anoté un gasto compartido',

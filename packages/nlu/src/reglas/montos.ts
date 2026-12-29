@@ -1,6 +1,7 @@
 /**
  * Montos del nivel 0 (docs/06-NLU.md §3.1 Montos y §9 MONTO): dígitos en formato mexicano, "N mil", "1.5k",
  * cardinales en palabras, jerga (varos, kilo, luca) y las marcas de aproximado. Siempre a centavos enteros.
+ * Millones: "2 millones", "millón y medio", "un millón 200 mil"; "2 millones 500" es ambiguo → `null`.
  * A0: "treinta y un mil" / "treinta y un pesos"; A1: "8 mil 500" / "8 mil quinientos"; A2: "85 pesos con 50 centavos".
  */
 import type { Centavos } from '@cartera/core';
@@ -270,6 +271,46 @@ function jerga(l: Lector): Centavos | null {
   return Math.round(miles * 100_000);
 }
 
+const MILLON = new Set(['millon', 'millones']);
+
+/** "2 millones", "1.5 millones", "un millón 200 mil", "millón y medio", "medio millón", "2 millones de pesos". */
+function millones(l: Lector): Centavos | null {
+  const inicio = l.marca();
+  const falla = () => {
+    l.volver(inicio);
+    return null;
+  };
+  l.palabra('$');
+  const digitos = /^\$?(\d{1,3})(?:\.(\d{1,2}))?$/.exec(l.ver() ?? '');
+  // Centésimas de millón: 1.25 millones = 125.
+  let centesimas: number;
+  if (digitos) {
+    centesimas = Number(digitos[1]) * 100 + Number((digitos[2] ?? '').padEnd(2, '0'));
+    l.pos++;
+  } else if (l.palabra('medio')) centesimas = 50;
+  // «Millón» a secas no es un monto; «millón y medio» sí.
+  else if (l.ver() === 'millon' && l.ver(1) === 'y' && l.ver(2) === 'medio') centesimas = 100;
+  else centesimas = (grupoEnPalabras(l) ?? 0) * 100;
+  if (centesimas === 0 || !MILLON.has(l.ver() ?? '')) return falla();
+  l.pos++;
+  let centavos = centesimas * 1_000_000;
+  if (centesimas % 100 === 0) {
+    if (l.secuencia('y', 'medio')) centavos += 50_000_000;
+    else {
+      const antes = l.marca();
+      l.palabra('y', 'con');
+      const pesos = cardinalEnPalabras(l);
+      const resto = pesos === null ? conDigitos(l) : pesos * 100;
+      if (resto === null) l.volver(antes);
+      else if (resto < 100_000 || resto >= 100_000_000) return falla();
+      else centavos += resto;
+    }
+  }
+  if (esCifraEnDigitos(l.ver()) || esPalabraNumero(l.ver())) return falla();
+  if (l.ver() === 'de' && MONEDA.has(l.ver(1) ?? '')) l.pos++;
+  return centavos;
+}
+
 /**
  * Lee un monto en la posición del cursor (lo consume, con la moneda y las marcas de aproximado si las hay).
  * Devuelve `null` sin mover el cursor si ahí no hay un monto bien formado o es ambiguo.
@@ -279,7 +320,8 @@ export function leerMonto(l: Lector): LecturaMonto | null {
   let aproximado = false;
   if (APROX_ANTES.some((s) => l.secuencia(...s))) aproximado = true;
   const despuesDeAprox = l.marca();
-  let monto = conDigitos(l);
+  let monto = millones(l);
+  if (monto === null) monto = conDigitos(l);
   if (monto === null) monto = jerga(l);
   if (monto === null) {
     const pesos = cardinalEnPalabras(l);
@@ -289,7 +331,8 @@ export function leerMonto(l: Lector): LecturaMonto | null {
     l.volver(inicio);
     return null;
   }
-  if (l.pos === despuesDeAprox) {
+  // "Dos mil millones", "2 millones 500": lo leído es solo un pedazo de la cifra.
+  if (l.pos === despuesDeAprox || MILLON.has(l.ver() ?? '')) {
     l.volver(inicio);
     return null;
   }

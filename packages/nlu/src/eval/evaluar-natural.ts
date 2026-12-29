@@ -5,6 +5,7 @@
 import { leerAbrir } from '../abrir';
 import { leerAnotar } from '../anotar';
 import type { ContextoInterprete } from '../contexto';
+import { leerPatrimonio } from '../patrimonio';
 import { leerRecordar } from '../recordar';
 import { interpretarReglas } from '../reglas';
 import { leerReparto } from '../repartir';
@@ -35,6 +36,7 @@ export function leerEnTelefono(texto: string, contexto: ContextoInterprete): Rec
     ['repartir', () => leerReparto(texto)],
     ['anotar', () => leerAnotar(texto)],
     ['recordar', () => leerRecordar(texto, contexto.fecha_referencia)],
+    ['patrimonio', () => leerPatrimonio(texto)],
     ['cambio', () => leerCambio(texto)],
     ['abrir', () => leerAbrir(texto)],
   ] as const;
