@@ -165,14 +165,14 @@ jobs:
 
       - name: Dejar que el simulador se asiente (no bloquea)
         # Recién encendido, el simulador sigue trabajando y la primera imagen que abre la app puede detenerla más de 15 s
-        # (52573072510). Se abre la app una vez y se espera a que baje la carga del Mac, 5 min como mucho. Sin Maestro a
+        # (52573072510). Se abre la app una vez y se espera a que baje la carga del Mac, 8 min como mucho. Sin Maestro a
         # propósito: si se cuelga aquí, su controlador estorba a los flujos (52595068104). Los flujos no cambian.
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 11
         run: |
           xcrun simctl launch "$UDID" "$APP_ID" || true
           NUCLEOS="$(sysctl -n hw.ncpu)"
-          for _ in $(seq 20); do
+          for _ in $(seq 32); do
             sleep 15
             CARGA="$(sysctl -n vm.loadavg | awk '{print $2}')"
             echo "carga $CARGA de $NUCLEOS núcleos"

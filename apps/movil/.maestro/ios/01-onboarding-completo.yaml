@@ -54,6 +54,7 @@ tags:
           timeout: 3000
       - tapOn:
           id: onb-aceptar
+          optional: true # si ya avanzó mientras se esperaba, no hay botón; lo que manda es ver O3 (52599453907)
 # O3
 - extendedWaitUntil:
     visible:
