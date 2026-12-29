@@ -377,9 +377,72 @@ def lee(q, tramos=4):
     return False
 
 
+def abre_inicio_arriba():
+    """Inicio conserva su desplazamiento: sube hasta que se vea cómo escribir."""
+    abre('hoy')
+    for _ in range(8):
+        if busca('campo-registrar|boton-escribir'):
+            return
+        desliza(arriba=True, tramo=1100)
+    raise RuntimeError('Inicio no deja escribir')
+
+
+def descarta_tarjeta():
+    """«cancela» y el botón «No guardar» retiran «Entendí» sin guardar."""
+    abre_inicio_arriba()
+    for como in ('cancela', 'boton'):
+        di('pague la luz 6000 en efectivo')
+        if not espera('entendi', 8):
+            raise RuntimeError('$6,000 no abrió la tarjeta «Entendí»')
+        cierra_teclado()
+        foto(f'entendi-{como}')
+        if como == 'cancela':
+            di('cancela')
+        else:
+            toca('entendi-descartar', bajar=2)
+        revisa(f'descartada-{como}')
+        foto(f'descartada-{como}')
+        if busca('entendi'):
+            raise RuntimeError(f'con {como} la tarjeta sigue abierta')
+        if not lee('no lo guardé', 0):
+            raise RuntimeError(f'con {como} no dijo que no lo guardó')
+    cierra_teclado()
+    abre('movimientos')
+    if lee(r'6,000'):
+        raise RuntimeError('se guardó un gasto que se descartó')
+
+
+def cambia_en_formulario():
+    """«Cambiar» abre el formulario y, al guardar ahí, la tarjeta desaparece (antes su «Sí» lo duplicaba)."""
+    abre_inicio_arriba()
+    di('pague el agua 6200 en efectivo')
+    cierra_teclado()
+    toca('entendi-cambiar', bajar=2)
+    if not espera('pantalla-registrar', 8):
+        raise RuntimeError('«Cambiar» no abrió el formulario')
+    cierra_teclado()
+    foto('cambiar-formulario')
+    toca('boton-guardar-movimiento', bajar=6)
+    time.sleep(2)
+    foto('cambiar-guardado')
+    if not espera('pantalla-hoy', 8):
+        raise RuntimeError('al guardar no volvió a Inicio')
+    if busca('entendi'):
+        raise RuntimeError('la tarjeta sigue abierta después de guardar')
+
+
+def pregunta_por_que():
+    """El modo explicar contesta algo claro (sin Plus o sin nube: que es de Plus o que falta conexión)."""
+    abre_inicio_arriba()
+    di('por que gaste mas este mes')
+    time.sleep(4)
+    revisa('explicar', 'respuesta|no-entendi|pregunta')
+    foto('explicar')
+
+
 def corrige_tarjeta_abierta():
     """Con «Entendí» abierta, «eran 5800» cambia esa tarjeta y no el gasto anterior, ya guardado."""
-    abre('hoy')
+    abre_inicio_arriba()
     di('pan 31 en efectivo')
     di('pague la luz 6000 en efectivo')
     if not espera('entendi', 8):
@@ -496,8 +559,11 @@ def main():
     for r in RUTAS:
         pantalla(*r)
     lote = 'flujos'  # al final: mueven dinero y cambiarían las capturas de los otros lotes
-    paso('corrige-tarjeta-abierta', corrige_tarjeta_abierta)
     paso('paga-tarjeta', paga_tarjeta)
+    paso('descarta-tarjeta', descarta_tarjeta)
+    paso('corrige-tarjeta-abierta', corrige_tarjeta_abierta)
+    paso('cambia-en-formulario', cambia_en_formulario)
+    paso('pregunta-por-que', pregunta_por_que)
     log = adb('logcat', '-d')
     with open(os.path.join(SALIDA, 'logcat.txt'), 'w', encoding='utf8') as f:
         f.write(log)
