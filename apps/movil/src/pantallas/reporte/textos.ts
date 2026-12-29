@@ -42,7 +42,7 @@ export function fechasDe(p: Periodo, hoy: PlainDate): { desde: PlainDate; hasta:
 
 /** La frase de la placa; las partes impares son cifras. */
 export function partesReporte(r: Reporte): string[] {
-  if (r.movimientos.length === 0) return [VACIO];
+  if (r.cuantos === 0) return [VACIO];
   const gastos = formatearCentavos(r.gastos, 'pesos');
   if (r.ingresos === 0) return ['Gastaste ', gastos, '. No hay ingresos registrados.'];
   const cifras = ['Te entraron ', formatearCentavos(r.ingresos, 'pesos'), ' y gastaste ', gastos];

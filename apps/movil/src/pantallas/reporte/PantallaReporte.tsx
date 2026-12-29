@@ -55,7 +55,7 @@ export function PantallaReporte({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` fuerza la relectura tras cada escritura
     [ctx, version, periodo],
   );
-  const hay = r.movimientos.length > 0;
+  const hay = r.cuantos > 0;
   const mayor = r.categorias[0]?.monto ?? 0;
 
   const compartir = async (formato: FormatoReporte) => {
@@ -168,7 +168,7 @@ export function PantallaReporte({
           </Texto>
           <Boton
             testID="reporte-movimientos"
-            etiqueta={`Ver ${r.movimientos.length === 1 ? 'el movimiento' : `los ${r.movimientos.length} movimientos`}`}
+            etiqueta={`Ver ${r.cuantos === 1 ? 'el movimiento' : `los ${r.cuantos} movimientos`}`}
             variante="texto"
             alPresionar={() => alVerMovimientos({ desde: r.desde, hasta: r.hasta })}
           />

@@ -240,3 +240,13 @@ Registro de cada sesión o tarea, para pasar entre proyectos de Claude sin perde
 
 Referencias: ninguna aplica (repaso de configuración propia contra las guías de OWASP).
 Web: no aplica · API: hecho, sin desplegar · Android e iOS: sin cambio visible; tratan el código nuevo como error del servidor y reintentan.
+
+## 2026-12-28 21:15 (hora de México) · Reporte del año más rápido
+
+**Desde:** hilo del documento maestro, en la PC (cuenta nueva de Claude).
+
+- `obtenerReporte` ya no lee todos los movimientos para enseñar totales: trae `cuantos` y lee `movimientos` solo al armar el PDF o el Excel. Las sumas de ingresos las hace la base.
+- Medido en la PC con 12,000 movimientos en el año: abrir pasa de cerca de 1 segundo a 224–320 ms. Compartir tarda lo mismo que antes. Falta medirlo en un teléfono.
+- Pruebas: reporte y pantalla del reporte pasan; tipos y formato limpios.
+
+Referencias: ninguna aplica (ajuste de una consulta propia). Android e iOS: hecho, mismo código. Web y API: no aplica.

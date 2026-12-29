@@ -541,7 +541,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         };
         agregar(turno);
         if (porVoz) void contestarEnVoz(turno);
-        if (reporte.movimientos.length > 0) {
+        if (reporte.cuantos > 0) {
           compartirReporte(reporte, /\bexcel\b/i.test(limpio) ? 'xlsx' : 'pdf').catch((e: unknown) =>
             agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) }),
           );

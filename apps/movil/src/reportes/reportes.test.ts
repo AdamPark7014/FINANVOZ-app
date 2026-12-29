@@ -1,7 +1,8 @@
 import { strFromU8, unzipSync } from 'fflate';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { destinoVoz } from '../asistente/abrir';
 import { anularMovimiento, registrarMovimiento } from '../servicios/formulario';
+import * as lista from '../servicios/movimientos';
 import { cargarEscenario, type EscenarioCargado } from '../servicios/semilla';
 import { abrirPrueba, escenario, type Prueba } from '../servicios/__pruebas__/base';
 import { obtenerReporte, textoReporte, tituloPeriodo } from './datos';
@@ -38,6 +39,7 @@ describe('reporte de un periodo', () => {
     expect(r.categorias[0]).toMatchObject({ monto: 45_050, cambio: 15_050 });
     expect(r.categorias.reduce((s, c) => s + c.monto, 0)).toBe(r.gastos);
     expect(r.movimientos).toHaveLength(3);
+    expect(r.cuantos).toBe(3);
     expect(tituloPeriodo(r)).toBe('Octubre 2026');
     expect(textoReporte(r)).toMatch(
       /^Octubre 2026: entraron \$1,000 y gastaste \$550\.50\. Lo más grande fue /,
@@ -47,7 +49,26 @@ describe('reporte de un periodo', () => {
   it('un movimiento anulado no cuenta', () => {
     const taxi = obtenerReporte(p.ctx, OCTUBRE).movimientos.find((m) => m.descripcion?.startsWith('taxi'));
     anularMovimiento(p.ctx, taxi?.id ?? '');
-    expect(obtenerReporte(p.ctx, OCTUBRE).gastos).toBe(45_050);
+    const despues = obtenerReporte(p.ctx, OCTUBRE);
+    expect(despues.gastos).toBe(45_050);
+    expect(despues.cuantos).toBe(2);
+    expect(despues.movimientos).toHaveLength(2);
+  });
+
+  it('armar los totales no lee los movimientos uno por uno; pedirlos dos veces los lee una', () => {
+    const espia = vi.spyOn(lista, 'listarMovimientos');
+    const r = obtenerReporte(p.ctx, OCTUBRE);
+    textoReporte(r);
+    expect(espia).not.toHaveBeenCalled();
+    expect(r.movimientos).toBe(r.movimientos);
+    expect(espia).toHaveBeenCalledTimes(1);
+    espia.mockRestore();
+  });
+
+  it('un periodo sin nada dice que no hay', () => {
+    const r = obtenerReporte(p.ctx, { desde: '2025-01-01', hasta: '2025-01-31' });
+    expect(r).toMatchObject({ ingresos: 0, gastos: 0, resultado: 0, cuantos: 0 });
+    expect(textoReporte(r)).toMatch(/no hay movimientos/);
   });
 
   it('Excel: montos exactos como número y textos que nunca son fórmula', () => {

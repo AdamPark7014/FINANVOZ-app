@@ -1,4 +1,4 @@
-import { and, eq, gte, lte, ne } from 'drizzle-orm';
+import { and, count, eq, gte, lte, ne, sql } from 'drizzle-orm';
 import { aDias, ErrorDominio, partes, sumarDias, type Centavos, type PlainDate } from '@cartera/core';
 import { esquema } from '@cartera/datos';
 import { gasto } from '../servicios/consultas';
@@ -25,13 +25,18 @@ export interface Reporte {
   readonly resultado: Centavos;
   readonly anterior: { readonly desde: PlainDate; readonly hasta: PlainDate; readonly gastos: Centavos };
   readonly categorias: readonly RenglonReporte[];
-  /** Vigentes, del más nuevo al más viejo; los anulados no salen. */
+  /** Cuántos movimientos trae el periodo, sin leerlos. */
+  readonly cuantos: number;
+  /**
+   * Vigentes, del más nuevo al más viejo; los anulados no salen. Se leen la primera vez que se piden (al armar el
+   * archivo): en un año son miles y la pantalla solo enseña los totales.
+   */
   readonly movimientos: readonly MovimientoVista[];
 }
 
 function ingresosEntre(ctx: Contexto, desde: PlainDate, hasta: PlainDate): Centavos {
   return ctx.db
-    .select({ monto: asiento.monto })
+    .select({ total: sql<number>`coalesce(sum(${asiento.monto}), 0)` })
     .from(asiento)
     .innerJoin(tv, eq(tv.id, asiento.transaccionId))
     .innerJoin(cuenta, eq(cuenta.id, asiento.cuentaId))
@@ -45,7 +50,16 @@ function ingresosEntre(ctx: Contexto, desde: PlainDate, hasta: PlainDate): Centa
       ),
     )
     .all()
-    .reduce((s, f) => s - f.monto, 0);
+    .reduce((s, f) => s - f.total, 0);
+}
+
+function contarEntre(ctx: Contexto, desde: PlainDate, hasta: PlainDate): number {
+  const fila = ctx.db
+    .select({ n: count() })
+    .from(tv)
+    .where(and(ne(tv.tipo, 'saldo_inicial'), gte(tv.fecha, desde), lte(tv.fecha, hasta)))
+    .get();
+  return fila?.n ?? 0;
 }
 
 export function obtenerReporte(ctx: Contexto, periodo: { desde: PlainDate; hasta: PlainDate }): Reporte {
@@ -57,6 +71,7 @@ export function obtenerReporte(ctx: Contexto, periodo: { desde: PlainDate; hasta
   const previo = gasto(ctx, antes.desde, antes.hasta, null);
   const montoPrevio = new Map(previo.porCategoria.map((c) => [c.slug, c.monto]));
   const ingresos = ingresosEntre(ctx, desde, hasta);
+  let movimientos: readonly MovimientoVista[] | null = null;
   return {
     desde,
     hasta,
@@ -69,7 +84,11 @@ export function obtenerReporte(ctx: Contexto, periodo: { desde: PlainDate; hasta
       monto: c.monto,
       cambio: c.monto - (montoPrevio.get(c.slug) ?? 0),
     })),
-    movimientos: listarMovimientos(ctx, { desde, hasta }).flatMap((d) => d.movimientos),
+    cuantos: contarEntre(ctx, desde, hasta),
+    get movimientos() {
+      movimientos ??= listarMovimientos(ctx, { desde, hasta }).flatMap((d) => d.movimientos);
+      return movimientos;
+    },
   };
 }
 
@@ -89,7 +108,7 @@ export const rangoPeriodo = (r: Pick<Reporte, 'desde' | 'hasta'>): string =>
 
 /** Lo que dice el asistente al entregar el reporte. */
 export function textoReporte(r: Reporte): string {
-  if (r.movimientos.length === 0) return `${tituloPeriodo(r)}: no hay movimientos en ese periodo.`;
+  if (r.cuantos === 0) return `${tituloPeriodo(r)}: no hay movimientos en ese periodo.`;
   const mayor = r.categorias[0];
   const partesTexto = [
     `${tituloPeriodo(r)}: entraron ${pesos(r.ingresos)} y gastaste ${pesos(r.gastos)}.`,
