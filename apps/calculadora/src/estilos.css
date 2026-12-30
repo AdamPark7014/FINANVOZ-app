@@ -1,3 +1,32 @@
+/* Las mismas letras que la app (licencia OFL). */
+@font-face {
+  font-family: Geist;
+  src: url('../../movil/assets/fuentes/Geist_400Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Geist;
+  src: url('../../movil/assets/fuentes/Geist_600SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Geist;
+  src: url('../../movil/assets/fuentes/Geist_700Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Figtree;
+  src: url('../../movil/assets/fuentes/Figtree_700Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   --fondo: #f6f8f7;
   --superficie: #ffffff;
@@ -12,6 +41,7 @@
   --no-fondo: #fcebe9;
   color-scheme: light dark;
   font-family:
+    Geist,
     system-ui,
     -apple-system,
     'Segoe UI',
@@ -65,6 +95,12 @@ main,
 .marca {
   font-weight: 700;
   font-size: 1.25rem;
+}
+
+h1,
+h2 {
+  font-family: Figtree, Geist, system-ui, sans-serif;
+  text-wrap: balance;
 }
 
 h1 {
@@ -328,4 +364,38 @@ a {
 
 .aviso-integral {
   padding-bottom: 2rem;
+}
+
+.aviso-integral nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.aviso-integral section {
+  margin-top: 1.75rem;
+}
+
+/* En monitores: el título a la izquierda y el texto a la derecha, con renglones que se leen bien. */
+@media (min-width: 75rem) {
+  .aviso-integral {
+    max-width: 80rem;
+  }
+
+  .aviso-integral section {
+    display: flow-root;
+    margin-top: 2.5rem;
+  }
+
+  .aviso-integral section h2 {
+    float: left;
+    width: calc(100% - 39rem);
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  .aviso-integral section p {
+    width: 36rem;
+    margin: 0 0 1rem auto;
+  }
 }
