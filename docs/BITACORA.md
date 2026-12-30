@@ -501,3 +501,18 @@ Para encenderlo, en orden y cada paso con el sí de Adam:
 4. Probar con dos teléfonos reales antes de tiendas.
 
 Android e iOS: construido, sin probar en teléfono. API: construida, sin desplegar. Web: no aplica. Referencias: ninguna aplica (se leyó el código de `expo-notifications`).
+
+## 2026-12-30 01:30 UTC · Refuerzos de seguridad en el servidor
+
+**Desde:** hilo del documento maestro, en la PC (claude-code).
+
+- Adam contestó «Haz todo» a la pregunta de reforzar el servidor, con respaldo antes y un corte de unos segundos.
+- **Desplegado a las 01:19 UTC**, desde la versión `5920b93` de `services/proxy`: la migración `20261302000000_permisos_minimos.sql`, `_shared/cuerpo.ts`, los cinco `manejador.ts`, `lista-espera/index.ts` y el `docker-compose.yml`. Se reinició `finanvoz-functions` y se volvió a crear `finanvoz-kong`; la base no se reinició.
+- **No se desplegó:** la IA (falta medirla, límite de gasto), `llm/turno.ts`, las notificaciones, la migración del admin ni `prospecto`.
+- Comprobado: `probar-backend.mjs --sin-ia` 28 de 28 antes y después; las tablas internas responden 401 o 403 sin permiso; un envío de 17 MB se corta con 413 y uno de 300 KB al intérprete con 400; publicar y descargar en gastos compartidos funciona; un grupo sin miembros se borra; el registro de la puerta ya no lleva la parte `?…`. Los datos de prueba se borraron y quedaron los mismos 5 usuarios.
+- Sin probar: la IA (se omitió), los topes diarios contra el servidor real (solo en las pruebas del repo) y la app en un teléfono después del cambio.
+- Respaldo en el servidor: `/opt/finanvoz-backend/respaldos/2026-12-30-antes-refuerzos` (base, esquema, archivos y sumas). Se leyó su índice; no se ensayó una restauración completa.
+- Para volver atrás: extraer `archivos.tgz` y volver a crear `kong` y reiniciar `functions`; los permisos anteriores están en `esquema.sql`.
+- Pendiente chico: la app no traduce el código `limite` de gastos compartidos (`nube/compartido-nube.ts`, `ERRORES`); lo trata como error del servidor.
+
+Web: no aplica · API: desplegado · Android e iOS: sin cambio visible. Referencias: ninguna aplica.

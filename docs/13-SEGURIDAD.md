@@ -52,8 +52,8 @@ hallazgos por corregir no se escriben aquí, porque este repositorio es público
 
 ## 5. Repaso por control (2026-12-29)
 
-«Probado» = hay una prueba automática. «Leído» = se revisó el código, sin prueba propia. Lo del servidor está en el
-repositorio; se despliega con el visto bueno de Adam.
+«Probado» = hay una prueba automática. «Leído» = se revisó el código, sin prueba propia. Lo del servidor
+está desplegado desde el 2026-12-30, salvo los avisos al teléfono, que siguen apagados y sin desplegar.
 
 ### El servidor (ASVS)
 
