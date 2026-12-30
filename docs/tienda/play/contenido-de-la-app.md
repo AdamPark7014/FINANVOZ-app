@@ -15,11 +15,18 @@ sigue siendo de Adam y el abogado (pendientes 4, 26 y 103); la URL no la bloquea
 
 **No, mi app no contiene anuncios.**
 
-## Acceso a la app
+## Datos de inicio de sesión (antes «Acceso a la app»)
 
-**Toda la funcionalidad está disponible sin restricciones de acceso.** No hace falta cuenta (la del respaldo en la nube, correo y código, es opcional). La
-captura automática depende de un permiso del sistema que la persona activa desde la app (divulgación destacada
-`08 §3.1`); si la revisión pide verla, el video de `PLAY-STORE.md` §5.9 (pendiente 25 de Adam).
+**Sin contestar al 30-12-2026.** La consola pregunta si alguna parte está restringida y cuenta como tal una cuenta con
+correo, un código de un solo uso, un código QR o una acción en otro dispositivo. La respuesta honesta es **Sí**: el
+respaldo en la nube pide correo y código, y los gastos compartidos se unen con un QR entre dos teléfonos. Al elegir
+«Sí» hay que afirmar que los datos dados abren **todas** las funciones, y hoy el respaldo no abre para nadie: el
+servidor no tiene correo configurado y el código no llega. No marcar «No» ni esa afirmación mientras siga así.
+
+Salidas: ocultar el respaldo en la versión de Play hasta que funcione, o configurar el correo y dar al revisor una
+cuenta que pueda usar sin recibir el código. Todo lo demás se usa sin cuenta.
+
+«Público objetivo» no abre hasta guardar esta declaración, y «Seguridad de los datos» no se cierra sin las dos.
 
 ## Clasificación del contenido (IARC)
 
