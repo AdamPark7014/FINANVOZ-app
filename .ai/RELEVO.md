@@ -45,7 +45,7 @@
 - Subir el límite de gasto de la cuenta de Claude (agotado hasta el 1-01; afecta a todos los productos). Después: medir con `--grabar` y desplegar la IA, **ya autorizado** por Adam el 28-12 (pasos en `docs/BITACORA.md`, 12:40).
 - En qué plan van las preguntas nuevas.
 - De antes: PR #33, precios/comisión, dominio, migración del admin, Edge `prospecto`, publicar la web.
-- Tiendas (29-12): TestFlight 1.0.0 (19) y Play 9 en prueba interna, ya enviados. Para la prueba cerrada faltan su sesión en Play Console (categoría y declaraciones) y su sí al aviso de privacidad con respaldo en la nube y gastos compartidos.
+- Tiendas (30-12, 01:08 UTC): TestFlight 1.0.0 (20) lista, desde `b9f501a`; Play sigue en 9, prueba interna. Libres: iOS 21, Play 10. Para la prueba cerrada faltan su sesión en Play Console (categoría y declaraciones) y su sí al aviso de privacidad con respaldo en la nube y gastos compartidos.
 
 ## No tocar
 

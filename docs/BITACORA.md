@@ -469,3 +469,13 @@ Referencias: ninguna aplica (pruebas propias). Android e iOS: hecho. API y web: 
 - Nuevo `services/proxy/scripts/subir-llave-push.sh`: sube la llave al servidor. **No se ha corrido:** ningún servicio la usa todavía.
 - Falta: la llave APNs en Firebase (la sube Adam), la huella de la firma de Google Play y construir las notificaciones en la app y el servidor.
 - 00:37 UTC: Adam cargó la llave APNs en Firebase, para desarrollo y producción; visto en la consola. Falta un envío real a un teléfono.
+
+## 2026-12-30 01:08 UTC · TestFlight 1.0.0 (20)
+
+**Desde:** hilo de envío a tiendas, en la PC (claude-code).
+
+- Adam pidió mandarla a TestFlight («Y si manda la test flight, por favor»), sabiendo que la nota de diseño es 9 de 10. Vale para TestFlight, no para la revisión pública.
+- Corrida 52643977439, desde `b9f501a`: el código de la app es el de `eb06ee4` (lo que sigue solo cambia pruebas de iPhone y documentos). En App Store Connect: válida, vence el 29-03-2027; el grupo interno tiene acceso a todas las versiones.
+- Sale sin los dos párrafos de privacidad (respaldo en la nube y gastos compartidos): esperan el sí de Adam.
+- Google Play no cambió: sigue el código 9 en prueba interna. La extensión de Claude en Chrome no conecta, así que faltan categoría y declaraciones.
+- Números libres: iOS 21, Play 10.
