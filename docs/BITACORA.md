@@ -457,3 +457,14 @@ Referencias: ninguna aplica. Android e iOS: mismo código. API y web: no aplica.
 **Notado, no tocado:** en Inicio con el teclado abierto, «¿Qué registro?» queda pegado a la esfera; «No te alcanza» lleva un punto verde al lado; en Android, en el paso de ingreso con teclado, el texto de ayuda queda detrás de «Continuar»; «Tú» dice «Finanvoz 0.1.0»; los Términos dicen «Beta»; «Gastos compartidos» no está activado.
 
 Referencias: ninguna aplica (pruebas propias). Android e iOS: hecho. API y web: no aplica.
+
+## 2026-12-30 00:40 UTC · Proyecto de Firebase para las notificaciones
+
+**Desde:** hilo de Google, Firebase y Apple, en la PC (claude-code).
+
+- Adam pidió crear el proyecto, guardar las llaves y subirlas al servidor con un script si hacen falta.
+- Creado `finanvoz-app` en Firebase, con las apps de Android y iPhone (`com.finanvoz.app`) y la huella de la llave de subida de Android. En Apple la app ya tenía activadas las notificaciones push.
+- Cuenta de servicio solo para enviar notificaciones (un único permiso). Google aceptó su llave en modo de validación; no se envió nada.
+- Los archivos y la llave están en `C:\dev\secrets\finanvoz-backend\firebase\`, fuera del repo.
+- Nuevo `services/proxy/scripts/subir-llave-push.sh`: sube la llave al servidor. **No se ha corrido:** ningún servicio la usa todavía.
+- Falta: la llave APNs en Firebase (la sube Adam), la huella de la firma de Google Play y construir las notificaciones en la app y el servidor.

@@ -27,6 +27,8 @@
 
 - Prueba en Android (28-12, 23:55 UTC): `559ddaa` pasó el recorrido completo en el emulador de GitHub (claro, letra grande, oscuro) y el CI. Lo reemplaza `eb06ee4`; el envío lo lleva otro hilo. Repetir: `gh workflow run android-capturas.yml --ref main`.
 
+- Firebase (30-12): proyecto `finanvoz-app` y llave de envío creados, fuera del repo; `subir-llave-push.sh` listo y sin correr. Falta construir las notificaciones. Bitácora, entrada 00:40.
+
 ## Dos hilos en esta carpeta
 
 - El hilo de diseño cambia pantallas, tokens, navegación y fuentes. Sus archivos sin commit no se tocan ni se suben con otro trabajo: commits con rutas explícitas.
