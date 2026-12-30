@@ -8,7 +8,7 @@ import { crearClienteNube, crearClienteTurno } from '@cartera/nlu';
 import { almacenExpo } from '../db/expo';
 import { crearPuertoEvidencia, type PuertoEvidencia } from '../privacidad/evidencia-servidor';
 import type { NivelNube, NubeRespaldo } from '../servicios';
-import { leerConfigNube, type ConfigNube } from './config';
+import { leerConfigNube, respaldoNubeEncendido, type ConfigNube } from './config';
 import { conectividadExpo } from './conectividad';
 import { crearClienteCompartido, type ClienteCompartido } from './compartido-nube';
 import { crearCuentaRespaldo } from './cuenta-respaldo';
@@ -56,9 +56,10 @@ export function crearPuertoEvidenciaExpo(): PuertoEvidencia | null {
 
 /**
  * Cuenta de respaldo (correo y código) y cliente del bucket `respaldos` (M9) sobre la misma sesión que el resto
- * de la app; `null` sin configuración (la pantalla de respaldo solo ofrece archivos).
+ * de la app; `null` sin configuración o con el respaldo en la nube apagado (la pantalla solo ofrece archivos).
  */
 export function crearNubeRespaldoExpo(): NubeRespaldo | null {
+  if (!respaldoNubeEncendido()) return null;
   const config = leerConfigNube(Constants.expoConfig?.extra);
   if (!config) return null;
   const sesion = sesionNubeExpo(config);

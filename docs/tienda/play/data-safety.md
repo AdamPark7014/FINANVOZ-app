@@ -3,7 +3,8 @@
 Play Console → Política → Contenido de la app → **Seguridad de los datos**. Fuente: `docs/08-CUMPLIMIENTO.md` §3.2
 y el código (`apps/movil/src/nube/expo.ts`). Las respuestas describen la build que hoy sale de «Android · Play»: **con
 nube** (las variables `EXPO_PUBLIC_SUPABASE_*` del repositorio están puestas desde el 23-10-2026: intérprete con
-proveedor de IA, respaldo en la nube y gastos compartidos), **sin** Sentry, PostHog ni RevenueCat con llave. Si entra
+proveedor de IA y gastos compartidos con su aviso), **sin** respaldo en la nube (apagado: `EXPO_PUBLIC_RESPALDO_NUBE`),
+Sentry, PostHog ni RevenueCat con llave. Si entra
 otra llave, el cuestionario se rehace con la tabla del §3 **en el mismo commit** (`PLAY-STORE.md` §8, fila 10).
 
 Revisar en el manifiesto de cada AAB que no aparezcan `AD_ID`, ubicación, contactos, almacenamiento, SMS ni registro
@@ -15,7 +16,7 @@ de llamadas.
 | --- | --- |
 | ¿Tu app recopila o comparte alguno de los tipos de datos de usuario requeridos? | **Sí** (recopila; no comparte: servidor e IA son encargados) |
 | ¿Todos los datos de usuario que recopila tu app se encriptan en tránsito? | **Sí** (HTTPS) |
-| ¿Tu app permite que los usuarios creen una cuenta? | **Sí**, opcional: correo y código, solo para el respaldo en la nube. La app se usa sin cuenta |
+| ¿Tu app permite que los usuarios creen una cuenta? | **No**: la app se usa sin cuenta y la sesión es anónima. Cambia a Sí al encender el respaldo en la nube (correo y código) |
 | ¿Proporcionas una forma de que los usuarios soliciten que se borren sus datos? | **Sí**: dentro de la app, Ajustes › Privacidad › «Borrar todos mis datos» (confirmación escribiendo BORRAR), sin pedirlo a nadie; y por correo a `gerencia@nexara.com.mx`. Si la consola pide URL de solicitud de eliminación: `https://adampark7014.github.io/FINANVOZ-app/soporte.html` (pregunta «¿Cómo descargo o borro mis datos?») |
 | ¿Tu app se sometió a una revisión de seguridad independiente? | **No** (opcional; MASVS L1 interno es el pendiente 112) |
 
@@ -23,8 +24,8 @@ Tipos de datos que se marcan en esta build (ninguno se comparte):
 
 | Tipo de dato de Play | De dónde sale | Efímero | Opcional | Finalidad |
 | --- | --- | --- | --- | --- |
-| Información financiera → Otra información financiera | Frases que el teléfono no entiende y resultados agregados de preguntas libres (IA); respaldo en la nube y gastos compartidos, cifrados de extremo a extremo | No (el respaldo se guarda) | Sí | Funciones de la app |
-| Información personal → Dirección de correo electrónico | Cuenta del respaldo en la nube | No | Sí | Funciones de la app, administración de la cuenta |
+| Información financiera → Otra información financiera | Frases que el teléfono no entiende y resultados agregados de preguntas libres (IA); gastos compartidos, cifrados de extremo a extremo | No (los gastos compartidos se guardan) | Sí | Funciones de la app |
+| IDs de dispositivo u otros IDs | Identificador de avisos del teléfono, si comparte gastos y acepta los avisos | No | Sí | Funciones de la app |
 | Información personal → IDs de usuario | Sesión anónima para la cuota mensual y la evidencia del aviso | No | No | Funciones de la app |
 
 Lo que **no** cuenta como recopilación y por qué:
@@ -35,8 +36,8 @@ Lo que **no** cuenta como recopilación y por qué:
 | Texto de las notificaciones bancarias (captura automática) | Se lee y procesa en el teléfono; no se transmite |
 | Voz | La convierte en texto el reconocimiento del sistema; la app no graba ni guarda audio |
 | Respaldo `.cartera` | Archivo cifrado que la persona exporta a donde quiera (Play exime la transferencia iniciada por el usuario a un destino que él elige) |
-| Cámara y fotos de tickets | La foto se guarda en la base cifrada del teléfono y no va en el respaldo de la nube; el QR se lee en el teléfono |
-| Avisos locales de tarjetas | Programados en el teléfono; `c2dm.RECEIVE` viene con expo-notifications pero no hay servidor de push |
+| Cámara y fotos de tickets | La foto se guarda en la base cifrada del teléfono y solo sale en el archivo que la persona exporta; el QR se lee en el teléfono |
+| Avisos locales de tarjetas | Programados en el teléfono. El aviso de gastos compartidos sí usa servidor: ver «IDs de dispositivo» arriba |
 
 ## 2. Prácticas de seguridad (si la consola las muestra)
 

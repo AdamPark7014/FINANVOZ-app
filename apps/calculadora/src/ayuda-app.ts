@@ -76,19 +76,19 @@ export const PREGUNTAS_FRECUENTES: readonly PreguntaFrecuente[] = [
     id: 'respaldo',
     pregunta: '¿Cómo respaldo mis datos o los paso a otro teléfono?',
     respuesta: [
-      'Ajustes › Respaldo: nube con tu correo, archivo .cartera a mano o copia automática semanal (opcional solo Wi-Fi). Va cifrado con una contraseña que solo tú conoces.',
-      'En otro teléfono: instala Finanvoz › «Restaurar respaldo» con correo y contraseña o tu archivo. El respaldo es gratis.',
+      'Ajustes › Respaldo: exporta un archivo .cartera y guárdalo fuera del teléfono, por ejemplo en Drive o en tu correo. Va cifrado con una contraseña que solo tú conoces.',
+      'En otro teléfono: instala Finanvoz › «Restaurar respaldo» con tu archivo y tu contraseña. El respaldo es gratis.',
     ],
     iphone: [
-      'Ajustes › Respaldo: exporta un archivo .cartera y guárdalo en Archivos o mándatelo. Si ves la opción de la nube, también puedes respaldar ahí con tu correo. Va cifrado con una contraseña que solo tú conoces.',
-      'En otro teléfono: instala Finanvoz › «Restaurar respaldo» con tu archivo (o tu correo, si respaldaste en la nube) y tu contraseña. El respaldo es gratis.',
+      'Ajustes › Respaldo: exporta un archivo .cartera y guárdalo en Archivos o mándatelo. Va cifrado con una contraseña que solo tú conoces.',
+      'En otro teléfono: instala Finanvoz › «Restaurar respaldo» con tu archivo y tu contraseña. El respaldo es gratis.',
     ],
   },
   {
     id: 'privacidad',
     pregunta: '¿Quién puede ver mis datos?',
     respuesta: [
-      'Cuentas, saldos y movimientos cifrados solo en tu teléfono. Solo salen dentro de tu respaldo cifrado si lo activas.',
+      'Cuentas, saldos y movimientos cifrados solo en tu teléfono. Solo salen dentro del respaldo cifrado que exportes o de los gastos que compartas.',
       'Las frases que no entiendo van al servidor para interpretarlas y no las guardamos. Con Plus, preguntas libres pueden llevar totales y nombres cortos de cuentas. En Ajustes › Privacidad ves qué sale y decides.',
     ],
   },
@@ -109,11 +109,11 @@ export const PREGUNTAS_FRECUENTES: readonly PreguntaFrecuente[] = [
     pregunta: '¿Cómo descargo o borro mis datos?',
     respuesta: [
       'Ajustes › Privacidad: «Descargar todos mis datos» (gratis) o «Borrar todos mis datos» en este teléfono; confirmas escribiendo BORRAR y no se deshace.',
-      'Respaldo en la nube: Ajustes › Respaldo › Borrar cuenta de respaldo. Borrar datos no cancela Plus; eso es en Google Play.',
+      'Borrar datos no cancela Plus; eso es en Google Play.',
     ],
     iphone: [
       'Ajustes › Privacidad: «Descargar todos mis datos» (gratis) o «Borrar todos mis datos» en este teléfono; confirmas escribiendo BORRAR y no se deshace.',
-      'Respaldo en la nube: Ajustes › Respaldo › Borrar cuenta de respaldo. Borrar tus datos no cancela una suscripción: eso se hace en la tienda donde la compraste.',
+      'Borrar tus datos no cancela una suscripción: eso se hace en la tienda donde la compraste.',
     ],
   },
   {
