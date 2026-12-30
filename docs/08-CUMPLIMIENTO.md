@@ -34,7 +34,7 @@ Textos fijos:
 
 > Google (Firebase) y Apple: si compartes gastos y aceptas los avisos, entregan a tu teléfono el aviso de que hay algo nuevo. Para eso guardamos el identificador de avisos de tu teléfono y tu horario silencioso. El aviso no lleva montos, nombres ni datos del grupo. Se borran al apagarlo en Ajustes › Avisos, al salir del grupo o al borrar tus datos.
 
-Al publicarlo cambia la versión del aviso. Falta también que el aviso cuente el respaldo en la nube y los gastos compartidos.
+Al publicarlo cambia la versión del aviso. El respaldo en la nube y los gastos compartidos ya están en el aviso desde la versión `2026-12-m9` (aprobado por Adam el 29-12-2026).
 
 ### 2.1 Lista de espera de M0
 

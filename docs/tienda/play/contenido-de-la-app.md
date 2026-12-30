@@ -8,7 +8,7 @@ PostHog); lo que cambia al activar servicios está al final.
 
 URL: `https://adampark7014.github.io/FINANVOZ-app/aviso-de-privacidad.html` (GitHub Pages del repositorio
 público, provisional hasta `finanvoz.com/aviso-privacidad`; el texto es el de `apps/calculadora/src/aviso-app.ts`,
-alineado con `apps/movil/src/pantallas/onboarding/aviso.ts`, versión `2026-10-m8`). La revisión legal del aviso
+alineado con `apps/movil/src/pantallas/onboarding/aviso.ts`, versión `2026-12-m9`). La revisión legal del aviso
 sigue siendo de Adam y el abogado (pendientes 4, 26 y 103); la URL no la bloquea.
 
 ## Anuncios

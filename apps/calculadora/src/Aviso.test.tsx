@@ -20,7 +20,7 @@ describe('Aviso', () => {
     render(<Aviso />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Aviso de privacidad/);
     expect(screen.getByText(`Versión ${VERSION_CONSENTIMIENTO}`)).toBeTruthy();
-    expect(VERSION_CONSENTIMIENTO).toBe('2026-10-m8');
+    expect(VERSION_CONSENTIMIENTO).toBe('2026-12-m9');
     for (const s of AVISO_COMPLETO) {
       expect(screen.getByRole('heading', { name: s.titulo })).toBeTruthy();
     }

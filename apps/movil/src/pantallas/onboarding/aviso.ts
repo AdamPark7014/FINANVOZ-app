@@ -19,6 +19,8 @@ export function etiquetaAvisoSimplificadoOnboarding(titulo: string, puntos: read
 export const AVISO_SIMPLIFICADO: readonly string[] = [
   `${RESPONSABLE.nombre} es responsable de tus datos.`,
   'Lo que anotas sobre tu dinero (cuentas, saldos, tarjetas, pagos y movimientos) se guarda cifrado solo en tu teléfono.',
+  'Si activas el respaldo en la nube, guardamos tu correo y una copia cifrada de tus datos. No podemos leerla y puedes borrarla cuando quieras.',
+  'Si usas gastos compartidos, lo que compartes viaja cifrado y solo lo ve la persona con la que lo compartes.',
   'Lo usamos para decirte cuánto puedes gastar hoy y recordarte tus pagos.',
   'Las frases que la app no entiende sola se envían para interpretarlas y no se guardan.',
   'Con Plus, si haces preguntas abiertas sobre tu dinero, enviamos tu pregunta y resúmenes agregados (montos formateados y nombres cortos de categorías o cuentas) al proveedor de inteligencia artificial para redactar la respuesta; no enviamos tu libro completo ni se guarda allí.',
@@ -57,6 +59,8 @@ export const AVISO_COMPLETO: readonly SeccionAviso[] = [
     titulo: 'Dónde viven',
     parrafos: [
       'Tus datos financieros se guardan cifrados en tu teléfono y no se copian en los respaldos del sistema. La llave para abrirlos vive en el almacén seguro de tu teléfono.',
+      'Si activas el respaldo en la nube, guardamos tu correo y una copia cifrada de tus datos. No podemos leerla y puedes borrarla cuando quieras.',
+      'Si usas gastos compartidos, lo que compartes viaja cifrado y solo lo ve la persona con la que lo compartes.',
     ],
   },
   {

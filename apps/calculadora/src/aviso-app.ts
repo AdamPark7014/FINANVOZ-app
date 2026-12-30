@@ -36,6 +36,8 @@ export const AVISO_COMPLETO: readonly SeccionAviso[] = [
     titulo: 'Dónde viven',
     parrafos: [
       'Tus datos financieros se guardan cifrados en tu teléfono y no se copian en los respaldos del sistema. La llave para abrirlos vive en el almacén seguro de tu teléfono.',
+      'Si activas el respaldo en la nube, guardamos tu correo y una copia cifrada de tus datos. No podemos leerla y puedes borrarla cuando quieras.',
+      'Si usas gastos compartidos, lo que compartes viaja cifrado y solo lo ve la persona con la que lo compartes.',
     ],
   },
   {

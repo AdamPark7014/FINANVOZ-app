@@ -44,6 +44,14 @@ describe('aviso de privacidad (pendiente 84 · modo explicar)', () => {
     expect(encargados?.parrafos.some((p) => /resultados agregados/i.test(p))).toBe(true);
   });
 
+  it('el aviso cuenta el respaldo en la nube y los gastos compartidos, en corto y completo', () => {
+    const viven = AVISO_COMPLETO.find((s) => s.titulo === 'Dónde viven');
+    for (const parrafos of [AVISO_SIMPLIFICADO, viven?.parrafos ?? []]) {
+      expect(parrafos.some((p) => /respaldo en la nube, guardamos tu correo/i.test(p))).toBe(true);
+      expect(parrafos.some((p) => /gastos compartidos, lo que compartes viaja cifrado/i.test(p))).toBe(true);
+    }
+  });
+
   it('los términos suben de versión con el aviso y mencinan el modo explicar', () => {
     expect(compararVersionAviso('2026-10-m7', VERSION_TERMINOS)).toBeLessThan(0);
     expect(VERSION_TERMINOS).toBe(VERSION_CONSENTIMIENTO);

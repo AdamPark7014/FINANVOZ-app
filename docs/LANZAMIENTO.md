@@ -136,13 +136,13 @@ Opcional (si no las pones, el build usa `responsable.json`):
 | 6 | Lighthouse móvil | Chrome DevTools o PageSpeed en la URL publicada | Rendimiento y accesibilidad ≥ 90 |
 | 7 | Limpieza | Editor SQL Supabase | Borrar filas de prueba |
 
-POST de ejemplo (sustituye correo si quieres; `version_aviso` debe coincidir con `apps/calculadora/src/config.ts`, hoy **`2026-10-m8`**):
+POST de ejemplo (sustituye correo si quieres; `version_aviso` debe coincidir con `apps/calculadora/src/config.ts`, hoy **`2026-12-m9`**):
 
 ```powershell
 curl.exe -X POST "https://<ref>.supabase.co/functions/v1/lista-espera" `
   -H "Origin: https://finanvoz.com" `
   -H "Content-Type: application/json" `
-  -d "{\"correo\":\"tu-correo@ejemplo.mx\",\"consentimiento\":true,\"version_aviso\":\"2026-10-m8\",\"sitio_web\":\"\",\"respuestas\":{\"telefono\":\"android\",\"notificaciones\":\"si\",\"precio\":\"50_99\",\"uso\":\"personal\"}}"
+  -d "{\"correo\":\"tu-correo@ejemplo.mx\",\"consentimiento\":true,\"version_aviso\":\"2026-12-m9\",\"sitio_web\":\"\",\"respuestas\":{\"telefono\":\"android\",\"notificaciones\":\"si\",\"precio\":\"50_99\",\"uso\":\"personal\"}}"
 ```
 
 **Cierre:** registra URL y fecha en `docs/ESTADO.md` (CA-M0-05, CA-M0-06, CA-M0-07) → **M0** listo. Pendientes **11** y **12** pasan a hecho.
