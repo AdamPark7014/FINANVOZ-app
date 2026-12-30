@@ -27,7 +27,7 @@
 
 - Prueba en Android (28-12, 23:55 UTC): `559ddaa` pasó el recorrido completo en el emulador de GitHub (claro, letra grande, oscuro) y el CI. Lo reemplaza `eb06ee4`; el envío lo lleva otro hilo. Repetir: `gh workflow run android-capturas.yml --ref main`.
 
-- Notificaciones de gastos compartidos (30-12): **servidor desplegado a las 02:56 UTC** con el sí de Adam y encendidas para la siguiente versión de prueba (`EXPO_PUBLIC_AVISOS_COMPARTIDO=1`). Aviso `2026-12-m10`. Falta ver llegar un aviso a un teléfono real. Vuelta atrás en `docs/BITACORA.md`, entrada 03:15.
+- Notificaciones de gastos compartidos (30-12): **servidor desplegado a las 02:54 UTC** con el sí de Adam y encendidas para la siguiente versión de prueba (`EXPO_PUBLIC_AVISOS_COMPARTIDO=1`). Aviso `2026-12-m10`. Falta ver llegar un aviso a un teléfono real. Vuelta atrás en `docs/BITACORA.md`, entrada 03:05.
 
 ## Dos hilos en esta carpeta
 

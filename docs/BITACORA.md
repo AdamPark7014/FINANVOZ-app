@@ -530,12 +530,12 @@ Web: no aplica · API: desplegado · Android e iOS: sin cambio visible. Referenc
 
 Web: publicada · Android e iOS: en `main`, falta versión nueva · API: no aplica. Capataz: 10/10 automático (informe `C:\dev\datos\capataz\finanvoz-aviso\2026-12-29_1931`). Referencias: ninguna aplica (texto legal y formularios).
 
-## 2026-12-30 03:15 UTC · Notificaciones de gastos compartidos encendidas para la siguiente versión de prueba
+## 2026-12-30 03:05 UTC · Notificaciones de gastos compartidos encendidas para la siguiente versión de prueba
 
 **Desde:** hilo de Google, Firebase y Apple, en la PC (claude-code).
 
 - Adam: «Si todo» y «Si», en respuesta a activar las notificaciones: servidor con sus llaves, párrafo de privacidad y versión de prueba en TestFlight y en la prueba interna de Google Play. No aprobó la revisión pública.
-- **Servidor, desplegado a las 02:56 UTC** desde `948b904`: solo la migración `20261402000000_avisos_push.sql`, `_shared/push/envio.ts`, `_shared/compartido/manejador.ts`, `compartido/index.ts`, el enrutador `main` y el `docker-compose.yml`; las cuatro llaves `PUSH_*` en el `.env` (600). Se volvió a crear solo `finanvoz-functions`. La IA, `llm/turno.ts`, el admin y `prospecto` siguen sin desplegar.
+- **Servidor, desplegado a las 02:54 UTC** desde `948b904`: solo la migración `20261402000000_avisos_push.sql`, `_shared/push/envio.ts`, `_shared/compartido/manejador.ts`, `compartido/index.ts`, el enrutador `main` y el `docker-compose.yml`; las cuatro llaves `PUSH_*` en el `.env` (600). Se volvió a crear solo `finanvoz-functions`. La IA, `llm/turno.ts`, el admin y `prospecto` siguen sin desplegar.
 - **Comprobado:** `probar-backend.mjs --sin-ia` 32 de 32, con cuatro pruebas nuevas: alta de un Android y un iPhone inventados, nadie más lee esos registros, y Google y Apple contestan desde el servidor que esos teléfonos no existen, así que se borran. Los datos de prueba se borraron: siguen los mismos 5 usuarios y 0 teléfonos.
 - **Aviso de privacidad `2026-12-m10`**, en la app y en la web, con el párrafo aprobado.
 - **GitHub:** secreto `GOOGLE_SERVICES_JSON_BASE64` y variable `EXPO_PUBLIC_AVISOS_COMPARTIDO=1`. Solo las leen «Android · Play» e «iOS · TestFlight». La versión la manda el hilo de tiendas.
@@ -543,4 +543,4 @@ Web: publicada · Android e iOS: en `main`, falta versión nueva · API: no apli
 - **Para volver atrás:** respaldo en `/opt/finanvoz-backend/respaldos/2026-12-30-antes-avisos` (base, esquema, archivos con el `.env` y sumas; índice leído, sin ensayar restauración). Extraer `archivos.tgz` y `docker compose up -d --no-deps functions`; la tabla nueva no estorba. Para apagarlo solo en la app: borrar la variable y sacar otra versión.
 - El disco del servidor está al 87 % (11 GB libres). No se tocó.
 
-API: desplegado · Web: aviso, se publica con este commit · Android e iOS: encendido en la siguiente versión. Referencias: ninguna aplica.
+API: desplegado · Web: aviso publicado (corrida 52667862983), capataz automático 10/10 · Android e iOS: encendido en la siguiente versión. Referencias: ninguna aplica.
