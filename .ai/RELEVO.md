@@ -27,7 +27,7 @@
 
 - Prueba en Android (28-12, 23:55 UTC): `559ddaa` pasó el recorrido completo en el emulador de GitHub (claro, letra grande, oscuro) y el CI. Lo reemplaza `eb06ee4`; el envío lo lleva otro hilo. Repetir: `gh workflow run android-capturas.yml --ref main`.
 
-- Firebase (30-12): proyecto `finanvoz-app` y llave de envío creados, fuera del repo; `subir-llave-push.sh` listo y sin correr. Falta construir las notificaciones. Bitácora, entrada 00:40.
+- Notificaciones de gastos compartidos (30-12): construidas en servidor y app, **apagadas y sin desplegar**. Se encienden con `EXPO_PUBLIC_AVISOS_COMPARTIDO=1`. Falta probarlas en teléfonos reales. Pasos en `docs/BITACORA.md`, entrada 01:25.
 
 ## Dos hilos en esta carpeta
 
@@ -44,6 +44,7 @@
 
 - Subir el límite de gasto de la cuenta de Claude (agotado hasta el 1-01; afecta a todos los productos). Después: medir con `--grabar` y desplegar la IA, **ya autorizado** por Adam el 28-12 (pasos en `docs/BITACORA.md`, 12:40).
 - En qué plan van las preguntas nuevas.
+- Notificaciones: su sí al párrafo del aviso de privacidad (`docs/08-CUMPLIMIENTO.md §2`), a desplegar esa parte del servidor y a una versión de prueba.
 - De antes: PR #33, precios/comisión, dominio, migración del admin, Edge `prospecto`, publicar la web.
 - Tiendas (30-12, 01:08 UTC): TestFlight 1.0.0 (20) lista, desde `b9f501a`; Play sigue en 9, prueba interna. Libres: iOS 21, Play 10. Para la prueba cerrada faltan su sesión en Play Console (categoría y declaraciones) y su sí al aviso de privacidad con respaldo en la nube y gastos compartidos.
 

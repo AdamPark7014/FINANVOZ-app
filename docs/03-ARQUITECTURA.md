@@ -45,7 +45,7 @@ flowchart LR
 | Validación | Zod | Fronteras: LLM, JSON en base, fixtures, respaldos, plantillas remotas |
 | Voz | `expo-speech-recognition` (es-MX, en el dispositivo cuando se soporte) | Sin costo ni audio a nuestros servidores |
 | Almacén seguro | `expo-secure-store`; `expo-local-authentication` para bloqueo | Llave de la base y biometría |
-| Avisos | `expo-notifications` (solo locales) | Sin servidor de push |
+| Avisos | `expo-notifications`: locales, y uno del servidor (gastos compartidos, `§5.10`) | Firebase para Android y Apple directo para iPhone; sin servicio intermedio |
 | Tareas en segundo plano | `expo-background-task` | Cortes, ocurrencias, respaldo automático, plantillas remotas |
 | Captura Android | Expo Module propio en Kotlin + config plugin | Control total del filtrado nativo (RF-CAP-02) |
 | Criptografía (M9, M10) | Primitivas nativas: scrypt, AES-256-GCM, Ed25519 y aleatorios seguros. Elegida en el spike de M9 (`docs/ESTADO.md`): scrypt con `react-native-quick-crypto` (en JS puro `n = 2^17` no cabe en 3 s sin JIT); AES-256-GCM y aleatorios con `expo-crypto`. Ed25519 (M10, solo verificar) con `@noble/curves`: JS puro y auditado, el mismo código en Node y en Hermes; verificar un archivo al día no necesita velocidad nativa | Respaldo cifrado y plantillas firmadas; `packages/respaldo` recibe la criptografía inyectada para probarla en Node |
@@ -165,6 +165,13 @@ Tablas de pertenencia: `grupos_compartidos` (`id`, `codigo_union_hash`, `codigo_
 
 Acceso: las funciones de `/compartido/*` (`§6`) verifican la pertenencia y el estado del grupo y responden 403 con un código (`no_miembro`, `grupo_cerrado`), para que la app sepa qué ofrecer. La RLS de las tres tablas es la segunda barrera: un miembro **lee** los eventos de los dos autores (también con el grupo cerrado) y **publica** solo con su propio `autor` y solo si el grupo no está cerrado; cualquier otra cuenta no ve filas.
 
+**Aviso al otro teléfono (apagado por omisión).** Al publicar un evento, el servidor avisa a los teléfonos de la **otra** persona del grupo: «Hay algo nuevo en un gasto compartido. Ábrelo para verlo.» El texto es fijo: el servidor no puede leer el evento, y ni Google ni Apple reciben nombres, montos o el grupo. Como mucho un aviso cada 5 minutos por teléfono; en el horario silencioso llega sin sonido.
+
+- `dispositivos_push`: `token`, `usuario`, plataforma, horario silencioso, diferencia con UTC y fechas. Solo la alcanza el servidor; máximo 5 por persona; se borra al apagar el aviso, al salir del grupo, al borrar todo, cuando Google o Apple dicen que ya no existe o a los 180 días sin renovarse.
+- El teléfono se da de alta solo con permiso de avisos, interruptor encendido y un grupo abierto (`apps/movil/src/compartido/avisar-push.ts`). Android no crea su identificador antes (`plugins/push-a-pedido.js`).
+- Android va por Firebase (HTTP v1) y iPhone directo a Apple con la llave del equipo (`_shared/push/envio.ts`). No se usa Firebase en el iPhone.
+- Se enciende por build con `EXPO_PUBLIC_AVISOS_COMPARTIDO=1`, después de desplegar el servidor y publicar el aviso de privacidad.
+
 ## 6. Proxy y servidor (`services/proxy`)
 
 | Endpoint | Entrada | Salida |
@@ -180,6 +187,7 @@ Acceso: las funciones de `/compartido/*` (`§6`) verifican la pertenencia y el e
 | `POST /compartido/unirse` (M16) | `{grupo_id, codigo_union}` | alta como `'b'` (grupo nuevo) o reemplazo de la sesión del lugar que indica el código; el código deja de servir |
 | `POST /compartido/salir` (M16) | `{grupo_id}` | marca `cerrado_en`; desde ahí, publicar responde 403 `grupo_cerrado` a los dos; descargar sigue permitido a los miembros |
 | `POST /compartido/eventos`, `GET /compartido/eventos?desde=` (M16) | blobs cifrados de un grupo | blobs en orden de llegada y `cerrado_en` del grupo |
+| `POST /compartido/dispositivo` (M16) | `{accion: 'alta', token, plataforma, silencio, desfase_min}` o `{accion: 'baja', token}` | `{ok: true}`; alta o baja del teléfono para el aviso de gastos compartidos |
 
 - **Autenticación:** JWT de Supabase (sesión anónima creada en el primer arranque; el respaldo en la nube enlaza esa sesión a un correo).
 - **Límites:** Gratis 30 interpretaciones/mes y 20/día; Plus 300/mes y 60/día; tope global diario con alerta. Respaldo: 4 archivos y 50 MB por usuario.

@@ -30,6 +30,12 @@ Textos fijos:
 - **Derechos ARCO en la app:** acceso = exportar (**siempre disponible y gratis**, también después de cancelar Plus); rectificación = editar; cancelación = borrar todo (destrucción de la llave, `04 §6`) y, si existe, borrar la cuenta de respaldo con sus archivos; oposición = apagar analítica, captura y respaldo automático. Además, correo de contacto para solicitudes formales, atendidas en los plazos de la ley.
 - **Medidas de seguridad:** cifrado en reposo, mínimo privilegio, inventario de datos (este documento + `03 §8`), registro de incidentes y procedimiento de notificación de vulneraciones.
 
+**Propuesta, sin publicar (espera el visto bueno de Adam).** Antes de encender el aviso de gastos compartidos, agregar a «Quién más los trata»:
+
+> Google (Firebase) y Apple: si compartes gastos y aceptas los avisos, entregan a tu teléfono el aviso de que hay algo nuevo. Para eso guardamos el identificador de avisos de tu teléfono y tu horario silencioso. El aviso no lleva montos, nombres ni datos del grupo. Se borran al apagarlo en Ajustes › Avisos, al salir del grupo o al borrar tus datos.
+
+Al publicarlo cambia la versión del aviso. Falta también que el aviso cuente el respaldo en la nube y los gastos compartidos.
+
 ### 2.1 Lista de espera de M0
 
 - Datos: correo y tres respuestas (¿Android o iPhone?, ¿tu banco te avisa cada compra?, ¿cuánto pagarías al mes?) más "¿Para qué lo usarías? Personal / Mi negocio o freelance / Soy contador".
@@ -74,6 +80,7 @@ Grabar un video corto de este flujo (desde Hoy hasta la captura de un movimiento
 | Respaldo en la nube (M9) | Sí, cifrado de extremo a extremo y opcional | Posición conservadora: Información financiera · recopilada · opcional · cifrada en tránsito; confirmar con la guía vigente de Play si los datos cifrados de extremo a extremo deben declararse |
 | Correo de la cuenta de respaldo (M9) | Sí, opcional | Información personal · correo · recopilado · funcionalidad de la app |
 | Gastos compartidos en pareja (M16) | Sí, cifrados de extremo a extremo y opcionales (solo los eventos del grupo; nunca el libro personal ni el nombre que le pones a tu pareja) | Posición conservadora: Información financiera · recopilada · opcional · cifrada en tránsito · compartida solo con la otra persona del grupo, que la acepta escaneando el QR; misma consulta que el respaldo sobre datos cifrados de extremo a extremo |
+| Identificador del teléfono para avisos (M16, apagado hasta publicar el aviso de privacidad) | Sí, si comparte gastos y acepta los avisos: a nuestro servidor, y de ahí a Google o Apple para entregar el aviso | Identificadores del dispositivo · recopilado · opcional · funcionalidad de la app |
 | Cámara (M16, ADR-021) | No: el QR del grupo se lee en el teléfono sin guardar la imagen; la foto del ticket se guarda cifrada en el teléfono y solo sale en el respaldo que la persona exporta | No recopilado (permiso `CAMERA`) |
 | Foto del ticket (opcional) | No: se queda en la base cifrada del teléfono, sin datos de lugar, y solo sale en el respaldo que la persona exporta | No recopilado (permiso `CAMERA`) |
 | Identificador anónimo de la app | Sí | Identificadores · recopilado · funcionalidad y cuenta |

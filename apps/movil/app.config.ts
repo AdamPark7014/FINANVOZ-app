@@ -54,6 +54,17 @@ export function plusSinTienda(entorno: string | undefined): boolean {
 }
 
 /**
+ * Avisos del servidor en Android: la ruta de `google-services.json` llega por GOOGLE_SERVICES_JSON (el archivo no va en
+ * el repositorio). Sin ella la app compila igual y ese teléfono no recibe el aviso de gastos compartidos.
+ */
+export function archivoGoogle(
+  entorno: string | undefined,
+): Pick<NonNullable<ExpoConfig['android']>, 'googleServicesFile'> {
+  const ruta = cadena(entorno);
+  return ruta ? { googleServicesFile: ruta } : {};
+}
+
+/**
  * Versión y número de build de la tienda (sentada 8, pendiente 109). Por omisión los de `app.json`; los flujos
  * «iOS · TestFlight» y «Android · Play» los pasan por variable para no commitear un número por cada subida:
  *   APP_VERSION       → `version` (CFBundleShortVersionString / versionName), p. ej. 1.0.0
@@ -68,7 +79,11 @@ function versionDeTienda(): Pick<ExpoConfig, 'version' | 'ios' | 'android'> {
   return {
     ...(version !== undefined ? { version } : {}),
     ios: { ...base.ios, ...(buildNumber !== undefined ? { buildNumber } : {}) },
-    android: { ...base.android, ...(versionCode !== undefined ? { versionCode } : {}) },
+    android: {
+      ...base.android,
+      ...archivoGoogle(process.env.GOOGLE_SERVICES_JSON),
+      ...(versionCode !== undefined ? { versionCode } : {}),
+    },
   };
 }
 

@@ -50,6 +50,14 @@ export interface ClienteCompartido {
       cerradoEn: string | null;
     }>
   >;
+  /** Este teléfono recibe el aviso cuando la otra persona publica. `silencio` en minutos desde la medianoche. */
+  registrarDispositivo(d: {
+    plataforma: 'android' | 'ios';
+    token: string;
+    silencio: { inicio: number; fin: number };
+    desfaseMin: number;
+  }): Promise<ResultadoCompartido<object>>;
+  quitarDispositivo(token: string): Promise<ResultadoCompartido<object>>;
 }
 
 /** Ruta de la Edge Function bajo la URL del proyecto. */
@@ -69,6 +77,8 @@ const Descargado = z.object({
   mas: z.boolean(),
   cerrado_en: Instante.nullable(),
 });
+
+const Hecho = z.object({ ok: z.literal(true) });
 
 const ERRORES: Record<string, ErrorCompartido> = {
   no_miembro: 'no_miembro',
@@ -178,6 +188,20 @@ export function crearClienteCompartido(opciones: {
         mas: r.datos.mas,
         cerradoEn: r.datos.cerrado_en,
       };
+    }),
+    registrarDispositivo: protegido(async (d: Parameters<ClienteCompartido['registrarDispositivo']>[0]) => {
+      const r = await funcion('POST', 'dispositivo', Hecho, {
+        accion: 'alta',
+        plataforma: d.plataforma,
+        token: d.token,
+        silencio: d.silencio,
+        desfase_min: d.desfaseMin,
+      });
+      return 'ok' in r ? r : { ok: true as const };
+    }),
+    quitarDispositivo: protegido(async (token: string) => {
+      const r = await funcion('POST', 'dispositivo', Hecho, { accion: 'baja', token });
+      return 'ok' in r ? r : { ok: true as const };
     }),
   };
 }

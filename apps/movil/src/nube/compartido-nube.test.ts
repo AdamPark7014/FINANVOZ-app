@@ -55,6 +55,22 @@ describe('cliente de /compartido/*', () => {
     expect(llamadas[1]?.peticion.method).toBe('GET');
   });
 
+  it('alta y baja del teléfono para los avisos', async () => {
+    const { c, llamadas } = cliente(() => respuesta(200, { ok: true }));
+    const silencio = { inicio: 1320, fin: 480 };
+    expect(
+      await c.registrarDispositivo({ plataforma: 'ios', token: 'abc', silencio, desfaseMin: -360 }),
+    ).toEqual({ ok: true });
+    expect(await c.quitarDispositivo('abc')).toEqual({ ok: true });
+    expect(llamadas.map((l) => [l.url, JSON.parse(String(l.peticion.body))])).toEqual([
+      [
+        `${URL_PROYECTO}${RUTA_COMPARTIDO}/dispositivo`,
+        { accion: 'alta', plataforma: 'ios', token: 'abc', silencio, desfase_min: -360 },
+      ],
+      [`${URL_PROYECTO}${RUTA_COMPARTIDO}/dispositivo`, { accion: 'baja', token: 'abc' }],
+    ]);
+  });
+
   it('ante un 401 renueva el token una vez', async () => {
     const { c, llamadas } = cliente((_u, _p, token) =>
       token === 'Bearer jwt-0'

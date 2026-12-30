@@ -1,9 +1,10 @@
 // Enrutador `main` del edge-runtime del backend de FinanVoz. Adaptado de supabase/supabase
-// docker/volumes/functions/main/index.ts (octubre de 2026) con tres cambios para servir las funciones del repo
+// docker/volumes/functions/main/index.ts (octubre de 2026) con cuatro cambios para servir las funciones del repo
 // tal como en Supabase Cloud:
 //   1. verify_jwt por función: FUNCIONES_SIN_JWT (coma) = las de supabase/config.toml con verify_jwt = false.
 //   2. Mapa de importaciones por función: <función>/deno.json si existe (el oficial usa uno común).
-//   3. FUNCIONES_URL_PUBLICA (coma): esas funciones reciben SUPABASE_PUBLIC_URL como SUPABASE_URL, porque firman
+//   3. Las llaves PUSH_* solo llegan a `compartido`, la función que avisa.
+//   4. FUNCIONES_URL_PUBLICA (coma): esas funciones reciben SUPABASE_PUBLIC_URL como SUPABASE_URL, porque firman
 //      URLs de Storage que usa el teléfono (`respaldo`). Las demás hablan con Kong por la red interna.
 // Solo registra el nombre de la función y códigos de error, nunca cuerpos ni encabezados (regla 9).
 import * as jose from 'jsr:@panva/jose@6';
@@ -27,6 +28,8 @@ const URL_PUBLICA = lista('FUNCIONES_URL_PUBLICA');
 const SUPABASE_PUBLIC_URL = env('SUPABASE_PUBLIC_URL');
 // Variables que solo usa este enrutador y no necesita ninguna función.
 const SOLO_ENRUTADOR = new Set(['JWT_SECRET', 'VERIFY_JWT', 'FUNCIONES_SIN_JWT', 'FUNCIONES_URL_PUBLICA']);
+// Las llaves de avisos (PUSH_*) solo las recibe la función que avisa.
+const AVISA = 'compartido';
 
 function error(estado: number, code: string, message: string): Response {
   return Response.json(
@@ -90,7 +93,9 @@ Deno.serve(async (req: Request) => {
 
   const variables: Record<string, string> = { ...Deno.env.toObject(), SUPABASE_FUNCTION_SLUG: nombre };
   if (URL_PUBLICA.has(nombre) && SUPABASE_PUBLIC_URL) variables.SUPABASE_URL = SUPABASE_PUBLIC_URL;
-  const envVars = Object.entries(variables).filter(([k]) => !SOLO_ENRUTADOR.has(k));
+  const envVars = Object.entries(variables).filter(
+    ([k]) => !SOLO_ENRUTADOR.has(k) && (nombre === AVISA || !k.startsWith('PUSH_')),
+  );
   const mapa = `${ruta}/deno.json`;
   const importMapPath = (await existe(mapa, 'archivo')) ? mapa : null;
 

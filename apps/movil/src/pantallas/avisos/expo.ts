@@ -1,4 +1,6 @@
 import { Linking } from 'react-native';
+import { avisoCompartidoEncendido } from '../../compartido/avisar-push';
+import { crearPuertoPush } from '../../compartido/push-expo';
 import { crearPuertoExpo } from '../../servicios';
 import type { Notificaciones, PermisoAvisos, RespuestaAviso } from './notificaciones';
 
@@ -11,7 +13,8 @@ function traducir(p: Awaited<ReturnType<ModuloExpo['getPermissionsAsync']>>): Pe
 }
 
 /**
- * Notificaciones locales con `expo-notifications` (solo programadas en el teléfono; nada de push ni tokens).
+ * Notificaciones con `expo-notifications`: las programadas en el teléfono y, para gastos compartidos, las que manda el
+ * servidor (`push`).
  * El módulo se carga aquí y no al importar: donde no existe (Expo Go, pruebas) la app sigue sin avisos.
  */
 export function crearNotificacionesExpo(): Notificaciones | null {
@@ -56,6 +59,7 @@ export function crearNotificacionesExpo(): Notificaciones | null {
   };
   return {
     puerto,
+    ...(avisoCompartidoEncendido() ? { push: crearPuertoPush(N) } : {}),
     permiso: async () => traducir(await N.getPermissionsAsync()),
     pedirPermiso: async () => traducir(await N.requestPermissionsAsync()),
     abrirAjustesSistema: () => void Linking.openSettings(),

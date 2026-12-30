@@ -58,16 +58,19 @@ export function crearAntirrebote(correr: () => Promise<unknown>, esperaMs: numbe
 /**
  * Gastos compartidos fuera de sus pantallas (M16, pendiente 145): deja registrada la tarea en segundo plano solo
  * mientras hay un grupo abierto (y la build trae el servicio) y, con la app abierta, sincroniza los grupos cada
- * vez que vuelve la red. Lo que se descarga ya quedó en la base; aquí solo se vuelven a leer las vistas.
+ * vez que vuelve la red o llega el aviso de que hay algo nuevo. Lo que se descarga ya quedó en la base; aquí solo se vuelven a leer las vistas.
  */
 export function SincronizarCompartido({
   deps,
   conectividad,
   programar,
+  alRecibirAviso,
 }: {
   deps: DependenciasCompartido;
   conectividad: Conectividad;
   programar: (activo: boolean) => Promise<void>;
+  /** Llegó con la app abierta el aviso de que hay algo nuevo: se descarga sin que la persona haga nada. */
+  alRecibirAviso?: ((f: () => void) => () => void) | undefined;
 }) {
   const { ctx, refrescar } = useSesion();
   const hayAbiertos = useVista((c) => {
@@ -91,12 +94,14 @@ export function SincronizarCompartido({
       if (vigente && r.grupos > 0) refrescar();
     }, ESPERA_SINCRONIZAR_MS);
     const dejar = conectividad.alReconectar(() => antirrebote.disparar());
+    const dejarAviso = alRecibirAviso?.(() => antirrebote.disparar());
     return () => {
       vigente = false;
       dejar();
+      dejarAviso?.();
       antirrebote.detener();
     };
-  }, [ctx, deps, conectividad, hayAbiertos, conServicio, refrescar]);
+  }, [ctx, deps, conectividad, alRecibirAviso, hayAbiertos, conServicio, refrescar]);
 
   return null;
 }

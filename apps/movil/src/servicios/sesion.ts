@@ -3,6 +3,7 @@
  * migraciones y arma el `Contexto` con reloj del dispositivo y UUIDv7. Las pruebas arman su contexto con
  * `db/node` y `relojFijo`.
  */
+import { olvidarPushApp } from '../compartido/push-expo';
 import type { BaseAbierta } from '../db/abrir';
 import { abrirBaseApp, aleatorioExpo, almacenExpo, puertoExpo } from '../db/expo';
 import { borrarTodo } from '../privacidad/borrar';
@@ -63,6 +64,8 @@ export async function borrarTodoApp(
   opciones: { readonly conservarSesionNube?: boolean } = {},
 ): Promise<void> {
   limpiarTemporalesApp();
+  // Antes de borrar la sesión de la nube: con ella se da de baja este teléfono.
+  await olvidarPushApp();
   await borrarTodo({
     base: sesion?.base ?? null,
     puerto: puertoExpo,

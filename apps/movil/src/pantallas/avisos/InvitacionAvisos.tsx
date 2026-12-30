@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { listarTarjetas } from '../../servicios';
+import { gruposAbiertos, listarTarjetas } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
 import { Boton, Tarjeta, Texto } from '../../ui';
 import { useNotificaciones, type PermisoAvisos } from './notificaciones';
@@ -7,10 +7,12 @@ import {
   BTN_INVITACION_AVISOS_NO,
   BTN_INVITACION_AVISOS_SI,
   CUERPO_INVITACION_AVISOS,
+  CUERPO_INVITACION_COMPARTIDO,
   etiquetaAccesibleInvitacionAvisos,
   PISTA_INVITACION_AVISOS_NO,
   PISTA_INVITACION_AVISOS_SI,
   TITULO_INVITACION_AVISOS,
+  TITULO_INVITACION_COMPARTIDO,
 } from './textos';
 
 /** "Ahora no" vale hasta cerrar la app: la invitación vuelve a salir la próxima vez, nunca dos veces seguidas. */
@@ -23,17 +25,23 @@ export function reiniciarInvitacionAvisos() {
 
 /**
  * Pide el permiso de avisos con amabilidad (`02 §1`): solo cuando ya hay una tarjeta y nunca se ha preguntado,
- * primero explica para qué es y el diálogo del sistema sale solo si la persona dice que sí.
+ * primero explica para qué es y el diálogo del sistema sale solo si la persona dice que sí. En Gastos compartidos
+ * (`para="compartido"`) sale cuando ya hay un grupo abierto y esta build recibe avisos.
  */
-export function InvitacionAvisos() {
+export function InvitacionAvisos({ para = 'tarjetas' }: { para?: 'tarjetas' | 'compartido' }) {
   const notificaciones = useNotificaciones();
   const { refrescar } = useSesion();
-  const hayTarjetas = useVista((ctx) => listarTarjetas(ctx).length > 0);
+  const conPush = notificaciones?.push !== undefined;
+  const hayMotivo = useVista((ctx) =>
+    para === 'tarjetas' ? listarTarjetas(ctx).length > 0 : conPush && gruposAbiertos(ctx).length > 0,
+  );
+  const titulo = para === 'tarjetas' ? TITULO_INVITACION_AVISOS : TITULO_INVITACION_COMPARTIDO;
+  const cuerpo = para === 'tarjetas' ? CUERPO_INVITACION_AVISOS : CUERPO_INVITACION_COMPARTIDO;
   const [permiso, setPermiso] = useState<PermisoAvisos | null>(null);
   const [oculta, setOculta] = useState(descartadaEnSesion);
 
   useEffect(() => {
-    if (!notificaciones || !hayTarjetas) return;
+    if (!notificaciones || !hayMotivo) return;
     let vigente = true;
     notificaciones
       .permiso()
@@ -42,13 +50,13 @@ export function InvitacionAvisos() {
     return () => {
       vigente = false;
     };
-  }, [notificaciones, hayTarjetas]);
+  }, [notificaciones, hayMotivo]);
 
-  if (!notificaciones || !hayTarjetas || oculta || permiso !== 'sin_preguntar') return null;
+  if (!notificaciones || !hayMotivo || oculta || permiso !== 'sin_preguntar') return null;
   return (
     <Tarjeta testID="invitacion-avisos" accionesAnidadas>
       <Texto variante="cuerpoFuerte" testID="invitacion-avisos-titulo" importantForAccessibility="no">
-        {TITULO_INVITACION_AVISOS}
+        {titulo}
       </Texto>
       <Texto
         variante="secundario"
@@ -56,9 +64,9 @@ export function InvitacionAvisos() {
         testID="invitacion-avisos-cuerpo"
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
-        accessibilityLabel={etiquetaAccesibleInvitacionAvisos()}
+        accessibilityLabel={etiquetaAccesibleInvitacionAvisos(titulo, cuerpo)}
       >
-        {CUERPO_INVITACION_AVISOS}
+        {cuerpo}
       </Texto>
       <Boton
         etiqueta={BTN_INVITACION_AVISOS_SI}

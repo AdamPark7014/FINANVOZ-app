@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
-import { fijarPreferenciasAvisos, obtenerPreferenciasAvisos, type PreferenciasAvisos } from '../../servicios';
+import {
+  fijarPreferenciasAvisos,
+  gruposAbiertos,
+  obtenerPreferenciasAvisos,
+  type PreferenciasAvisos,
+} from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
 import { Boton, espacio, GrupoChips, OCULTAR_ETIQUETA_VISIBLE, Texto } from '../../ui';
 import { CeldaGrupo, FilaInterruptor, Grupo } from '../../ui/componentes/Lista';
 import { anunciar } from '../../ui/anunciar';
 import { useNotificaciones, type PermisoAvisos } from '../avisos/notificaciones';
 import {
+  AVISO_COMPARTIDO,
   AVISO_COMPROMISO,
   AVISO_CORTE,
   AVISO_INGRESO,
@@ -19,6 +25,7 @@ import {
   BTN_PERMITIR_AVISOS,
   CONFIRMACION_HORARIO,
   DESC_HORARIO_SILENCIOSO,
+  DESC_COMPARTIDO,
   DESC_COMPROMISO,
   DESC_CORTE,
   DESC_INGRESO,
@@ -52,6 +59,8 @@ export function SeccionAvisos() {
   const { ctx, refrescar } = useSesion();
   const notificaciones = useNotificaciones();
   const pref = useVista(obtenerPreferenciasAvisos);
+  // Solo le sirve a quien comparte gastos con alguien, y si esta build recibe avisos del servidor.
+  const comparte = useVista((c) => gruposAbiertos(c).length > 0) && notificaciones?.push !== undefined;
   const [permiso, setPermiso] = useState<PermisoAvisos | null>(null);
   const [mensaje, setMensajeBase] = useState<string | null>(null);
   // VoiceOver no lee la región viva del mensaje: en iPhone se anuncia aparte.
@@ -169,6 +178,15 @@ export function SeccionAvisos() {
           valor={pref.ingreso}
           alCambiar={(ingreso) => guardar({ ingreso })}
         />
+        {comparte ? (
+          <FilaInterruptor
+            testID="ajustes-aviso-compartido"
+            titulo={AVISO_COMPARTIDO}
+            apoyo={DESC_COMPARTIDO}
+            valor={pref.compartido}
+            alCambiar={(compartido) => guardar({ compartido })}
+          />
+        ) : null}
       </Grupo>
       <Grupo>
         <CeldaGrupo>

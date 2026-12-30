@@ -52,6 +52,7 @@ CALCULADORA_ORIGEN=https://finanvoz.com
 REVENUECAT_WEBHOOK_SECRET=$(leer REVENUECAT_WEBHOOK_SECRET)
 ANTHROPIC_API_KEY=$llave_ia
 EOF
+  bash "$aqui/llaves-push.sh"
   if [ -s "$secretos/smtp.env" ]; then tr -d '\r' <"$secretos/smtp.env"; fi
 } | "${ssh_cmd[@]}" "set -e; umask 077; mkdir -p '$dir'; cd '$dir'; cat > .env.nuevo
   base='$base_fija'

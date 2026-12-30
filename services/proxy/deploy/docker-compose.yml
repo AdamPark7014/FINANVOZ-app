@@ -212,6 +212,11 @@ services:
       LISTA_ESPERA_SAL: ${LISTA_ESPERA_SAL}
       CALCULADORA_ORIGEN: ${CALCULADORA_ORIGEN:-https://finanvoz.com}
       REVENUECAT_WEBHOOK_SECRET: ${REVENUECAT_WEBHOOK_SECRET:-}
+      # Avisos de gastos compartidos (compartido): Firebase para Android y Apple para iPhone. Vacías = sin avisos.
+      PUSH_FCM_B64: ${PUSH_FCM_B64:-}
+      PUSH_APNS_P8_B64: ${PUSH_APNS_P8_B64:-}
+      PUSH_APNS_ID: ${PUSH_APNS_ID:-}
+      PUSH_APNS_EQUIPO: ${PUSH_APNS_EQUIPO:-}
     command:
       ['start', '--user-worker-request-idle-timeout', '150000', '--main-service', '/home/deno/functions/main']
 

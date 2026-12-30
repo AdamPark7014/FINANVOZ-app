@@ -404,6 +404,7 @@ Siempre con `Authorization: Bearer <JWT>` (sesión anónima o de correo).
 | `POST /compartido/unirse` | `{grupo_id, codigo_union}` | `{grupo_id, autor}`: alta en el lugar del código o reemplazo de la sesión que lo ocupaba (esa sesión pierde el acceso); el código deja de servir |
 | `POST /compartido/salir` | `{grupo_id}` | `{cerrado_en}`: cierra el grupo para los dos (idempotente) |
 | `POST /compartido/eventos` | `{grupo_id, eventos: [{id, blob}]}` (1 a 50; `id` UUIDv4; blob base64 de 56 a 4,096 caracteres) | `{eventos: [{id, recibido_en}]}`. Idempotente por `id`; el `autor` lo pone el servidor |
+| `POST /compartido/dispositivo` | `{accion: 'alta', token, plataforma: 'android'\|'ios', silencio: {inicio, fin} \| null, desfase_min}` (minutos) o `{accion: 'baja', token}` | `{ok: true}`. Alta o baja del teléfono para el aviso «hay algo nuevo» (`_shared/push/envio.ts`) |
 | `GET /compartido/eventos?grupo_id=&desde=` | `desde` = el `cursor` anterior (opcional) | `{eventos: [{id, autor, blob, recibido_en}], cursor, mas, cerrado_en}` en orden de llegada, 200 por página. El cursor queda 30 s atrás del reloj del servidor: lo más reciente vuelve a llegar y la app lo descarta por `id` |
 
 Errores `{ "error": "<código>" }`: 400 `solicitud_invalida`, 401 `no_autorizado`, 403 `no_miembro` (también si el grupo no existe), 403 `grupo_cerrado` (publicar o pedir código en un grupo cerrado; descargar sigue permitido), 403 `codigo_invalido` (equivocado, vencido o ya usado), 409 `ya_miembro` (quien ya ocupa el otro lugar), 409 `conflicto` (el mismo `id` con otro blob), 429 `limite` (más de 10 grupos nuevos por persona o 1,000 eventos por grupo en 24 horas; el lote no se guarda a medias), 404 `ruta`, 405 `metodo`, 503 `sin_configurar`, 500 `error_interno`.
@@ -411,7 +412,7 @@ Errores `{ "error": "<código>" }`: 400 `solicitud_invalida`, 401 `no_autorizado
 ### Desplegar
 
 1. `supabase db push` aplica `20261201000000_compartido.sql`. En Table Editor deben aparecer las tres tablas con RLS activa.
-2. `supabase functions deploy compartido` (con la verificación de JWT del gateway activa; no uses `--no-verify-jwt`). No necesita secretos propios: usa `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`, que inyecta Supabase.
+2. `supabase functions deploy compartido` (con la verificación de JWT del gateway activa; no uses `--no-verify-jwt`). Para los avisos al teléfono usa `PUSH_FCM_B64`, `PUSH_APNS_P8_B64`, `PUSH_APNS_ID` y `PUSH_APNS_EQUIPO` (`scripts/subir-llave-push.sh`); sin ellas todo funciona, sin avisos. Además usa `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`, que inyecta Supabase.
 3. Prueba de humo con el `access_token` de una sesión anónima: `curl -X POST https://<ref>.supabase.co/functions/v1/compartido/grupos -H "Authorization: Bearer <token>"` responde `{grupo_id, codigo_union, vence_en}`; sin el encabezado, 401. Con otra sesión, `GET …/compartido/eventos?grupo_id=<ese grupo>` responde 403 `no_miembro`.
 4. Inspección (CA-M16-04): `select grupo_id, id, autor, left(blob, 40), recibido_en from eventos_compartidos limit 5;` solo muestra texto cifrado.
 

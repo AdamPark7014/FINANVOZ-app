@@ -29,6 +29,10 @@ export const DESC_COMPROMISO = 'Un día después, si un pago fijo sigue sin regi
 export const AVISO_INGRESO = 'Ingreso que no llegó';
 export const DESC_INGRESO = '3 días después, si no vi llegar tu ingreso.';
 
+export const AVISO_COMPARTIDO = 'Gastos compartidos';
+export const DESC_COMPARTIDO =
+  'Si la otra persona agrega o cambia algo. En tu horario silencioso llega sin sonido.';
+
 export const ETIQUETA_HORA_AVISOS = 'Hora de los avisos';
 export const EJEMPLO_HORA_AVISOS = '09:00';
 

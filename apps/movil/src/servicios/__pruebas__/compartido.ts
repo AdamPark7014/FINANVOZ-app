@@ -18,6 +18,10 @@ export function servidorCompartidoFalso() {
     eventos: EventoRemoto[];
   }
   const grupos = new Map<string, Grupo>();
+  const dispositivos = new Map<
+    string,
+    { usuario: string } & Parameters<ClienteCompartido['registrarDispositivo']>[0]
+  >();
   let tic = 0;
   const instante = () => {
     tic += 1;
@@ -122,10 +126,20 @@ export function servidorCompartidoFalso() {
             cerradoEn: m.g.cerradoEn,
           };
         }),
+      registrarDispositivo: (d) =>
+        conRed(() => {
+          dispositivos.set(d.token, { usuario, ...d });
+          return { ok: true as const };
+        }),
+      quitarDispositivo: (token) =>
+        conRed(() => {
+          if (dispositivos.get(token)?.usuario === usuario) dispositivos.delete(token);
+          return { ok: true as const };
+        }),
     };
   }
 
-  return { grupos, cliente };
+  return { grupos, dispositivos, cliente };
 }
 
 /** Dependencias de un teléfono de prueba: noble con bytes de `node:crypto` y el almacén en memoria. */

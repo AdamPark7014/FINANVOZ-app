@@ -1,5 +1,7 @@
+import { avisoCompartidoEncendido } from '../../compartido/avisar-push';
 import type { Contexto } from '../../servicios';
 import {
+  gruposAbiertos,
   obtenerAjustesWidget,
   obtenerBloqueo,
   obtenerEstadoCaptura,
@@ -81,9 +83,17 @@ export function esClaveSeccion(v: unknown): v is ClaveSeccion {
 
 function estadoAvisos(ctx: Contexto): string {
   const p = obtenerPreferenciasAvisos(ctx);
-  const n = [p.corte, p.fechaLimite, p.riesgo, p.respaldo, p.tanda, p.compromiso, p.ingreso].filter(
-    Boolean,
-  ).length;
+  const compartido = avisoCompartidoEncendido() && p.compartido && gruposAbiertos(ctx).length > 0;
+  const n = [
+    p.corte,
+    p.fechaLimite,
+    p.riesgo,
+    p.respaldo,
+    p.tanda,
+    p.compromiso,
+    p.ingreso,
+    compartido,
+  ].filter(Boolean).length;
   return n === 0 ? 'Todos apagados' : n === 1 ? '1 aviso encendido' : `${n} avisos encendidos`;
 }
 

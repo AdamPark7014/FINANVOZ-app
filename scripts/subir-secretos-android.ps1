@@ -14,6 +14,7 @@
       ANDROID_KEYSTORE_PASSWORD        storePassword de key.properties
       ANDROID_KEY_ALIAS                keyAlias de key.properties (finanvoz-upload)
       ANDROID_KEY_PASSWORD             keyPassword de key.properties
+      GOOGLE_SERVICES_JSON_BASE64      google-services.json en base64 (avisos del servidor); si no está, se omite
 
     Lo corre Adam (custodia de llaves). Requiere GitHub CLI con sesión (gh auth login).
 
@@ -23,7 +24,8 @@
 [CmdletBinding()]
 param(
     [string]$Repo = 'AdamPark7014/FINANVOZ-app',
-    [string]$Carpeta = (Join-Path $env:USERPROFILE 'Documents\LLAVES-ANDROID\FINANVOZ')
+    [string]$Carpeta = (Join-Path $env:USERPROFILE 'Documents\LLAVES-ANDROID\FINANVOZ'),
+    [string]$GoogleServices = 'C:\dev\secrets\finanvoz-backend\firebase\google-services.json'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -76,6 +78,10 @@ try {
     Poner 'ANDROID_KEYSTORE_PASSWORD' $props.storePassword
     Poner 'ANDROID_KEY_ALIAS' $props.keyAlias
     Poner 'ANDROID_KEY_PASSWORD' $props.keyPassword
+    if (Test-Path $GoogleServices) {
+        Poner 'GOOGLE_SERVICES_JSON_BASE64' ([Convert]::ToBase64String([System.IO.File]::ReadAllBytes($GoogleServices)))
+    }
+    else { Write-Host "  sin $GoogleServices : la app compila igual, sin el aviso de gastos compartidos" -ForegroundColor Yellow }
 }
 finally {
     $base64 = $null

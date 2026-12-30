@@ -138,11 +138,17 @@ function montar(
   red: ReturnType<typeof conectividadFalsa>,
   programar: (activo: boolean) => Promise<void>,
   deps: DependenciasCompartido = t.deps,
+  alRecibirAviso?: (f: () => void) => () => void,
 ) {
   return render(
     <ProveedorSesion ctx={t.ctx} nube={null}>
       <Refrescar />
-      <SincronizarCompartido deps={deps} conectividad={red.conectividad} programar={programar} />
+      <SincronizarCompartido
+        deps={deps}
+        conectividad={red.conectividad}
+        programar={programar}
+        alRecibirAviso={alRecibirAviso}
+      />
     </ProveedorSesion>,
   );
 }
@@ -207,6 +213,35 @@ describe('SincronizarCompartido (pendiente 145)', () => {
     ui.unmount();
     A.cerrar();
     B.cerrar();
+  });
+
+  it('al llegar el aviso con la app abierta descarga lo nuevo sin tocar nada', async () => {
+    const servidor = servidorCompartidoFalso();
+    const A = telefono(servidor, 'usuario-a');
+    const creado = await crearGrupoCompartido(A.ctx, A.deps, 'Beto');
+    if (!creado.ok) throw new Error(creado.error);
+    let llegar: () => void = () => {};
+    const dejar = jest.fn();
+    const descargar = jest.spyOn(A.cliente, 'descargar');
+    const ui = montar(
+      A,
+      conectividadFalsa(),
+      async () => {},
+      A.deps,
+      (f) => {
+        llegar = f;
+        return dejar;
+      },
+    );
+    expect(descargar).not.toHaveBeenCalled();
+    await act(async () => {
+      llegar();
+      await jest.runAllTimersAsync();
+    });
+    expect(descargar).toHaveBeenCalledTimes(1);
+    ui.unmount();
+    expect(dejar).toHaveBeenCalledTimes(1);
+    A.cerrar();
   });
 
   it('sin el servicio en la nube no registra la tarea aunque haya grupos', async () => {

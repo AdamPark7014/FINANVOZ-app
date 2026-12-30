@@ -1,5 +1,6 @@
 // Manejador de la Edge Function `compartido` (M16, docs/03-ARQUITECTURA.md §5.10 y §6, docs/05-MOTORES.md §E17):
-// `POST /compartido/grupos`, `/codigo`, `/unirse`, `/salir`, `/eventos` y `GET /compartido/eventos`. El servidor
+// `POST /compartido/grupos`, `/codigo`, `/unirse`, `/salir`, `/eventos`, `/dispositivo` y `GET /compartido/eventos`.
+// Tras publicar avisa al teléfono de la otra persona con un texto genérico (`../push/envio.ts`). El servidor
 // solo ve blobs cifrados en el teléfono y su `grupo_id`, `id` y `autor`: nunca descifra nada ni guarda la llave.
 // La pertenencia y el estado del grupo los decide la base (`compartido_*` en la migración `…_compartido.sql`), que
 // se inyecta (`llamar`): la Edge Function usa `supabase.rpc`; las pruebas, PGlite con la migración real.
@@ -7,8 +8,9 @@
 import { z } from 'zod';
 import { leerCuerpo } from '../cuerpo.ts';
 import type { Registrador } from '../nlu/registro.ts';
+import type { DestinoPush, ResultadoEnvio } from '../push/envio.ts';
 
-export const RUTAS_COMPARTIDO = ['grupos', 'codigo', 'unirse', 'salir', 'eventos'] as const;
+export const RUTAS_COMPARTIDO = ['grupos', 'codigo', 'unirse', 'salir', 'eventos', 'dispositivo'] as const;
 export type RutaCompartido = (typeof RUTAS_COMPARTIDO)[number];
 
 /** El código de unión vence en 10 minutos (03 §6). */
@@ -28,7 +30,11 @@ export type FuncionCompartido =
   | 'compartido_unirse'
   | 'compartido_salir'
   | 'compartido_publicar'
-  | 'compartido_descargar';
+  | 'compartido_descargar'
+  | 'compartido_dispositivo_alta'
+  | 'compartido_dispositivo_baja'
+  | 'compartido_avisar'
+  | 'compartido_dispositivos_invalidos';
 
 export interface DependenciasCompartido {
   /** `false` si faltan las variables de Supabase: responde 503. */
@@ -40,6 +46,10 @@ export interface DependenciasCompartido {
   aleatorio(n: number): Uint8Array;
   ahora(): number;
   registrar: Registrador;
+  /** Manda el aviso a los teléfonos; `null` sin llaves (nadie recibe avisos y lo demás sigue igual). */
+  enviarPush: ((destinos: readonly DestinoPush[]) => Promise<ResultadoEnvio>) | null;
+  /** Deja un trabajo corriendo después de responder: publicar nunca espera al aviso. */
+  despues(trabajo: Promise<void>): void;
 }
 
 export type CodigoCompartido =
@@ -94,6 +104,27 @@ const Publicar = z.strictObject({
     .refine((es) => new Set(es.map((e) => e.id)).size === es.length, 'ids repetidos'),
 });
 
+/** El identificador del teléfono, con la forma que dan Google (FCM) y Apple (hexadecimal). */
+const TokenAndroid = z.string().regex(/^[A-Za-z0-9_:.-]{32,4096}$/);
+const TokenIos = z.string().regex(/^[0-9a-fA-F]{64,200}$/);
+const Minuto = z.number().int().min(0).max(1439);
+const Horario = {
+  accion: z.literal('alta'),
+  silencio: z.strictObject({ inicio: Minuto, fin: Minuto }).nullable(),
+  desfase_min: z.number().int().min(-720).max(840),
+};
+const Dispositivo = z.union([
+  z.strictObject({ ...Horario, plataforma: z.literal('android'), token: TokenAndroid }),
+  z.strictObject({ ...Horario, plataforma: z.literal('ios'), token: TokenIos }),
+  z.strictObject({ accion: z.literal('baja'), token: TokenAndroid }),
+]);
+const Destinos = z.object({
+  codigo: z.literal('ok'),
+  destinos: z.array(
+    z.object({ token: z.string(), plataforma: z.enum(['android', 'ios']), silencio: z.boolean() }),
+  ),
+});
+
 const Respuesta = z.object({ codigo: z.string() }).passthrough();
 
 function responder(estado: number, cuerpo: unknown): Response {
@@ -128,11 +159,31 @@ export async function hashCodigo(codigo: string): Promise<string> {
 }
 
 function rutaDe(pathname: string): RutaCompartido | null {
-  const m = /\/compartido\/(grupos|codigo|unirse|salir|eventos)\/?$/.exec(pathname);
+  const m = /\/compartido\/(grupos|codigo|unirse|salir|eventos|dispositivo)\/?$/.exec(pathname);
   return m ? (m[1] as RutaCompartido) : null;
 }
 
 export function crearManejadorCompartido(deps: DependenciasCompartido): (req: Request) => Promise<Response> {
+  /** Avisa a la otra persona que hay algo nuevo. Nunca lanza: lo publicado ya quedó y ella lo verá al abrir. */
+  async function avisar(usuario: string, grupo: string): Promise<void> {
+    const registrar = (codigo: string, estado: number) =>
+      deps.registrar({ usuario_hash: null, endpoint: '/compartido/aviso', codigo, estado_http: estado });
+    try {
+      if (!deps.enviarPush) return;
+      const { destinos } = Destinos.parse(
+        await deps.llamar('compartido_avisar', { p_usuario: usuario, p_grupo: grupo }),
+      );
+      if (destinos.length === 0) return;
+      const r = await deps.enviarPush(destinos);
+      if (r.invalidos.length > 0) {
+        await deps.llamar('compartido_dispositivos_invalidos', { p_tokens: r.invalidos });
+      }
+      registrar(r.fallidos > 0 ? 'aviso_fallido' : 'ok', r.fallidos > 0 ? 502 : 200);
+    } catch {
+      registrar('aviso_fallido', 500);
+    }
+  }
+
   return async (req) => {
     let endpoint = '/compartido';
     const registrar = (codigo: string, estado: number) =>
@@ -249,7 +300,25 @@ export function crearManejadorCompartido(deps: DependenciasCompartido): (req: Re
             p_eventos: s.data.eventos,
           });
           if (!r.ok) return r.respuesta;
+          deps.despues(avisar(usuario, s.data.grupo_id));
           return ok({ eventos: r.datos.eventos });
+        }
+        case 'dispositivo': {
+          const s = Dispositivo.safeParse(cuerpo);
+          if (!s.success) return error('solicitud_invalida');
+          const d = s.data;
+          const r =
+            d.accion === 'baja'
+              ? await llamar('compartido_dispositivo_baja', { p_token: d.token })
+              : await llamar('compartido_dispositivo_alta', {
+                  p_token: d.token,
+                  p_plataforma: d.plataforma,
+                  p_silencio_inicio: d.silencio?.inicio ?? null,
+                  p_silencio_fin: d.silencio?.fin ?? null,
+                  p_desfase_min: d.desfase_min,
+                });
+          if (!r.ok) return r.respuesta;
+          return ok({ ok: true });
         }
       }
     } catch {

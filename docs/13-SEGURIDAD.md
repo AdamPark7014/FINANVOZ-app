@@ -70,6 +70,7 @@ repositorio; se despliega con el visto bueno de Adam.
 | Registros | Probado | Solo metadatos: sin frases, montos, usuarios ni la parte `?…` de las direcciones |
 | Errores | Probado | Un código fijo, nunca el mensaje interno |
 | Borrado de cuenta | Probado | Archivos, usuario, cupos y consentimiento; un grupo compartido sin nadie se borra con sus eventos |
+| Avisos al teléfono | Probado | Texto fijo sin datos; el identificador solo lo ve el servidor; llaves de envío solo en la función `compartido`; un aviso cada 5 minutos por teléfono |
 | Red | Leído | Solo https con HSTS; la base no publica puertos; llaves solo en variables del servidor |
 
 ### La app (MASVS)

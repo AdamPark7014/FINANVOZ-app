@@ -31,6 +31,8 @@ const PreferenciasAvisos = z.strictObject({
   tanda: z.boolean().optional(),
   compromiso: z.boolean().optional(),
   ingreso: z.boolean().optional(),
+  // Aviso del servidor cuando la otra persona cambia algo: igual, sin la clave queda encendido.
+  compartido: z.boolean().optional(),
 });
 
 export interface PreferenciasAvisos {
@@ -51,6 +53,8 @@ export interface PreferenciasAvisos {
   readonly compromiso: boolean;
   /** "Ingreso que no llegó": 3 días después de la fecha esperada (encendido por defecto). */
   readonly ingreso: boolean;
+  /** "Gastos compartidos": la otra persona agregó o cambió algo (encendido por defecto; llega del servidor). */
+  readonly compartido: boolean;
 }
 
 const CLAVE = 'avisos_tarjetas';
@@ -68,6 +72,7 @@ export function obtenerPreferenciasAvisos(ctx: Contexto): PreferenciasAvisos {
         tanda: g.tanda ?? true,
         compromiso: g.compromiso ?? true,
         ingreso: g.ingreso ?? true,
+        compartido: g.compartido ?? true,
       }
     : {
         silencio: HORARIO_SILENCIOSO_POR_OMISION,
@@ -79,6 +84,7 @@ export function obtenerPreferenciasAvisos(ctx: Contexto): PreferenciasAvisos {
         tanda: true,
         compromiso: true,
         ingreso: true,
+        compartido: true,
       };
 }
 
@@ -99,6 +105,7 @@ export function fijarPreferenciasAvisos(
     tanda: nuevas.tanda,
     compromiso: nuevas.compromiso,
     ingreso: nuevas.ingreso,
+    compartido: nuevas.compartido,
   });
   if (!r.success) throw new ErrorDominio('avisos_invalidos', 'revisa el horario de los avisos');
   escribirAjuste(ctx, CLAVE, PreferenciasAvisos, r.data);

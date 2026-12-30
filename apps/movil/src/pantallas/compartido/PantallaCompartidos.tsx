@@ -13,6 +13,7 @@ import {
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
 import { Boton, CampoTexto, EstadoVacio, etiquetaHablada, Pantalla, Texto } from '../../ui';
 import { useAnunciarEnIos } from '../avisos/anunciar';
+import { InvitacionAvisos } from '../avisos/InvitacionAvisos';
 import { MensajeError } from '../onboarding/componentes';
 import { CodigoQr } from './CodigoQr';
 import { EscanerQr } from './EscanerQr';
@@ -206,6 +207,7 @@ export function PantallaCompartidos({
           ) : null}
           {sinServicio ? null : (
             <>
+              <InvitacionAvisos para="compartido" />
               <Boton
                 testID="compartidos-crear"
                 etiqueta={BTN_CREAR_CON_ALGUIEN}

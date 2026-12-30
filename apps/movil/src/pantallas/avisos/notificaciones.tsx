@@ -1,6 +1,7 @@
 import { router, usePathname, type Href } from 'expo-router';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { destinoDeAviso } from '../../avisos/rutas';
+import type { PuertoPush } from '../../compartido/avisar-push';
 import {
   horaDispositivo,
   obtenerConsentimiento,
@@ -20,7 +21,8 @@ export type PermisoAvisos = 'concedido' | 'denegado' | 'sin_preguntar';
 
 /**
  * Notificaciones locales (`02 §13`): el puerto donde se programan y el permiso del sistema. La raíz pasa las de
- * `expo-notifications` (`./expo.ts`); las pruebas, `notificacionesEnMemoria`. Nada sale del teléfono.
+ * `expo-notifications` (`./expo.ts`); las pruebas, `notificacionesEnMemoria`. Lo que se programa no sale del teléfono; `push` es lo
+ * único que habla con el servidor.
  */
 export interface Notificaciones {
   readonly puerto: PuertoNotificaciones;
@@ -30,6 +32,8 @@ export interface Notificaciones {
   abrirAjustesSistema?: () => void;
   /** Toques a los avisos; sin esto, tocar uno solo abre la app. */
   respuestas?: RespuestasAvisos;
+  /** Avisos que manda el servidor (solo gastos compartidos); sin esto, la app solo tiene los del teléfono. */
+  push?: PuertoPush;
 }
 
 /** Un toque a un aviso: su id, la ruta que guardó al programarse y una clave distinta por toque. */

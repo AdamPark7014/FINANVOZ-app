@@ -8,6 +8,7 @@ import { SincronizarCaptura } from '../src/captura/SincronizarCaptura';
 import { puenteCaptura } from '../src/captura/puente';
 import { sha256Expo } from '../src/captura/sha256Expo';
 import { dependenciasCompartidoExpo } from '../src/compartido/expo';
+import { RegistrarPush } from '../src/compartido/RegistrarPush';
 import { programarSincronizacionCompartido } from '../src/compartido/programar';
 import { SincronizarCompartido } from '../src/compartido/SincronizarCompartido';
 import { conectividadExpo } from '../src/nube/conectividad';
@@ -18,7 +19,11 @@ import { DatosSinLlave } from '../src/pantallas/error/DatosSinLlave';
 import { limpiarTemporalesApp } from '../src/privacidad/temporales-expo';
 import { iniciarSentry } from '../src/observabilidad';
 import { crearNotificacionesExpo } from '../src/pantallas/avisos/expo';
-import { ProveedorNotificaciones, SincronizarAvisosTarjetas } from '../src/pantallas/avisos/notificaciones';
+import {
+  ProveedorNotificaciones,
+  SincronizarAvisosTarjetas,
+  useNotificaciones,
+} from '../src/pantallas/avisos/notificaciones';
 import { archivosRespaldoExpo, dependenciasRespaldoExpo } from '../src/respaldo/expo';
 import { programarRespaldoAutomatico } from '../src/respaldo/programar';
 import { SincronizarRespaldoAutomatico } from '../src/pantallas/respaldo/SincronizarRespaldoAutomatico';
@@ -114,7 +119,7 @@ export default function Raiz() {
   const sesion = estado.tipo === 'lista' ? estado.sesion : null;
   // Nivel 2 del intérprete; `null` si la build no trae `supabaseUrl` y `supabaseAnonKey` en `extra`.
   const nube = useMemo(() => crearNivelNubeExpo(), []);
-  // Avisos locales de corte y fecha límite (`02 §13`); nada de push.
+  // Avisos programados en el teléfono (`02 §13`) y el de gastos compartidos, que manda el servidor.
   const notificaciones = useMemo(() => crearNotificacionesExpo(), []);
   // Compras de Plus con RevenueCat (M7); `null` sin llave en producción (la cuenta queda en Gratis).
   const compras = useMemo(() => crearComprasExpo(), []);
@@ -275,6 +280,7 @@ function AppProtegida({
     },
   });
   useOcultarEnMultitarea(preferencias.ocultarEnMultitarea);
+  const push = useNotificaciones()?.push;
   useProcesarCola();
   useEvidenciaConsentimiento(evidencia);
   // Apertura del día en segundo plano (suscripciones, ocurrencias, cortes y widget); registrarla es idempotente.
@@ -297,7 +303,10 @@ function AppProtegida({
           deps={dependenciasCompartidoExpo()}
           conectividad={conectividadExpo}
           programar={programarSincronizacionCompartido}
+          alRecibirAviso={push?.alRecibir}
         />
+        {/* Alta de este teléfono para el aviso de gastos compartidos; se da de baja al apagarlo o salir del grupo. */}
+        <RegistrarPush deps={dependenciasCompartidoExpo()} />
         {/* Cola de captura en segundo plano mientras la lectura de avisos bancarios está activa. */}
         <SincronizarCaptura />
         <ContextoBloqueo.Provider value={bloqueo.bloqueado}>

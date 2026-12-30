@@ -141,7 +141,8 @@
       [
         "expo-notifications",
         {
-          "color": "#0A6B57"
+          "color": "#0A6B57",
+          "mode": "production"
         }
       ],
       [
@@ -196,7 +197,8 @@
         }
       ],
       "./plugins/con-firma-android.js",
-      "./plugins/sin-gwp-asan.js"
+      "./plugins/sin-gwp-asan.js",
+      "./plugins/push-a-pedido.js"
     ],
     "experiments": {
       "typedRoutes": true

@@ -47,6 +47,8 @@ jobs:
       EXPO_PUBLIC_PLUS_SIN_TIENDA: '1'
       # Nube del intérprete (Ola 6): variables de repositorio (no secretos), vacías mientras no exista el proyecto
       # de Supabase; app.config.ts ignora las cadenas vacías y la nube queda apagada.
+      # Aviso de gastos compartidos: vacío = apagado. Se pone en 1 con el servidor y el aviso de privacidad ya publicados.
+      EXPO_PUBLIC_AVISOS_COMPARTIDO: ${{ vars.EXPO_PUBLIC_AVISOS_COMPARTIDO }}
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
     steps:
@@ -96,6 +98,19 @@ jobs:
           # Las contraseñas viajan a keytool por variable de entorno (-storepass:env), no en la línea de comandos.
           keytool -list -keystore "$ruta" -storepass:env FINANVOZ_KEYSTORE_PASSWORD -alias "$FINANVOZ_KEY_ALIAS" > /dev/null
           echo "FINANVOZ_KEYSTORE_PATH=$ruta" >> "$GITHUB_ENV"
+      - name: Avisos del servidor (google-services.json, archivo temporal del job)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo '::warning::Sin GOOGLE_SERVICES_JSON_BASE64: esta versión no recibe el aviso de gastos compartidos.'
+            exit 0
+          fi
+          ruta="$RUNNER_TEMP/google-services.json"
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '\r\n' | base64 -d > "$ruta"
+          jq -e '[.client[].client_info.android_client_info.package_name] | index("com.finanvoz.app") != null' "$ruta" > /dev/null \
+            || { echo '::error::google-services.json no es de com.finanvoz.app.'; exit 1; }
+          echo "GOOGLE_SERVICES_JSON=$ruta" >> "$GITHUB_ENV"
       - name: Proyecto nativo (expo prebuild con la firma de release)
         working-directory: apps/movil
         run: |

@@ -66,6 +66,8 @@ jobs:
       EXPO_PUBLIC_PLUS_SIN_TIENDA: '1'
       # Nube (backend propio en el Hetzner, finanvoz-api.zynoratek.com, desde el 22-10-2026): variables de
       # repositorio (no secretos); app.config.ts ignora las cadenas vacías y entonces la nube queda apagada.
+      # Aviso de gastos compartidos: vacío = apagado. Se pone en 1 con el servidor y el aviso de privacidad ya publicados.
+      EXPO_PUBLIC_AVISOS_COMPARTIDO: ${{ vars.EXPO_PUBLIC_AVISOS_COMPARTIDO }}
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
     steps:

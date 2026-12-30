@@ -479,3 +479,25 @@ Referencias: ninguna aplica (pruebas propias). Android e iOS: hecho. API y web: 
 - Sale sin los dos párrafos de privacidad (respaldo en la nube y gastos compartidos): esperan el sí de Adam.
 - Google Play no cambió: sigue el código 9 en prueba interna. La extensión de Claude en Chrome no conecta, así que faltan categoría y declaraciones.
 - Números libres: iOS 21, Play 10.
+
+## 2026-12-30 01:25 UTC · Notificaciones de gastos compartidos, construidas y apagadas
+
+**Desde:** hilo de Google, Firebase y Apple, en la PC (claude-code).
+
+- Adam dijo «Si» a construir las notificaciones sin publicar nada. **Nada está desplegado ni publicado.**
+- Los avisos de pagos, tarjetas y cobros ya los programa el teléfono y no cambian. Lo nuevo es el único que necesita servidor: avisar a la otra persona de un gasto compartido.
+- Servidor: migración `20261402000000_avisos_push.sql`, ruta `POST /compartido/dispositivo`, `_shared/push/envio.ts`. Texto fijo, sin montos ni nombres; un aviso cada 5 minutos por teléfono; sin sonido en horario silencioso.
+- App: alta y baja del teléfono (`src/compartido/avisar-push.ts`, `RegistrarPush.tsx`), interruptor en Ajustes › Avisos, invitación en Gastos compartidos y descarga al llegar el aviso con la app abierta.
+- **Apagado por omisión:** se enciende con la variable de repositorio `EXPO_PUBLIC_AVISOS_COMPARTIDO=1`. Sin ella no se ve nada nuevo ni sale el identificador del teléfono.
+- iPhone va directo a Apple con la llave del equipo; la que se cargó en Firebase no se usa en este diseño y no estorba.
+- Pruebas: tipos y lint limpios. Suites completas: 3,883 de 3,885 y 1,052 de 1,054. Las cuatro restantes fallaron por tiempo con la PC cargada (`archivo-banco`, `rendimiento`, `me-alcanza`, `tarjetas`) y pasaron al repetirlas solas. Google aceptó su llave en modo de validación. Apple aceptó la suya: con un teléfono inventado respondió `BadDeviceToken`, no un error de llave.
+- **Sin probar:** un aviso real en un teléfono, el envío a Apple desde el servidor (HTTP/2 en edge-runtime), una compilación nativa con estos cambios y las dos piezas nuevas vistas en pantalla.
+
+Para encenderlo, en orden y cada paso con el sí de Adam:
+
+1. Publicar el aviso de privacidad (propuesta en `docs/08-CUMPLIMIENTO.md §2`).
+2. Servidor: aplicar solo esta migración, copiar funciones y compose, `scripts/subir-llave-push.sh` y volver a crear `functions`. No usar `desplegar-backend.sh` completo: aplicaría la migración del admin.
+3. `scripts/subir-secretos-android.ps1` (carga `google-services.json`), la variable de repositorio en 1 y una versión de prueba en los dos sistemas.
+4. Probar con dos teléfonos reales antes de tiendas.
+
+Android e iOS: construido, sin probar en teléfono. API: construida, sin desplegar. Web: no aplica. Referencias: ninguna aplica (se leyó el código de `expo-notifications`).
