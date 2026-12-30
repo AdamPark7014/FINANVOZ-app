@@ -609,3 +609,17 @@ Web: aviso y ayuda publicados · API: desplegado antes · Android: prueba intern
 - **Pendiente:** el hilo de tiendas manda iPhone 22 y Android 11 desde este código, solo a pruebas (Adam, 30-12, 06:08 UTC). Luego, que Adam repita su frase en el teléfono.
 
 Web: no aplica · API: no aplica · Android e iOS: recorridos verdes, falta el envío. Referencias: ninguna aplica (pruebas).
+
+## 2026-12-30 12:20 UTC · iPhone 22 y Android 11 a pruebas, con el registro por voz completo
+
+**Desde:** hilo de envío a tiendas, en la PC (claude-code).
+
+- **Autorizado por Adam** el 30-12 a las 06:08 UTC: «sí, manda la test flight, pero asegúrate ya de registrar todos los movimientos y parámetros posibles». Solo pruebas; nada a revisión pública.
+- **Código:** el de `4123bf0`. iPhone se compiló en `f2beec4`, que solo agrega documentos.
+- **Recorridos:** Android 52705005346, sin fallas ni cierres. iPhone 52712638910: en la primera vuelta el 01 y el 03 no avanzaron tras tocar «Empezar» y «Aceptar y continuar»; en la segunda pasaron los 9. Los demás flujos cruzaron ese mismo onboarding las dos veces. Causa probable, sin confirmar: simulador lento al arrancar. Por vigilar.
+- **Capturas vistas a ojo:** pantallas clave de Android (claro, oscuro, letra grande) y de iPhone (claro). «le preste 300 a Ana» sale como «Préstamo a Ana» y pide confirmar.
+- **Google Play:** código 11 en la prueba interna, confirmado por API (compilación 52726069390). **TestFlight:** 1.0.0 (22) VALID (52738742106), con novedades en español.
+- **Sin probar:** voz real en un teléfono y que llegue una notificación de gastos compartidos.
+- **Pendiente:** que Adam repita «Le presté 500 pesos a mi hermana». Prueba cerrada y revisión pública, solo con su sí. Libres: iOS 23, Play 12.
+
+Web: no aplica · API: sin cambios · Android: prueba interna · iOS: TestFlight. Referencias: ninguna aplica (envío).
