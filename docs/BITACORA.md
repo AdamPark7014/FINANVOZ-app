@@ -597,3 +597,15 @@ Web: no aplica · API: no aplica (no toca el servidor) · Android e iOS: en `mai
 - **Pendiente:** iPhone 22 / Android 11 cuando pasen los recorridos de `4123bf0`. Prueba cerrada y revisión pública, solo con el sí de Adam.
 
 Web: aviso y ayuda publicados · API: desplegado antes · Android: prueba interna · iOS: TestFlight. Referencias: ninguna aplica (envío).
+
+## 2026-12-30 05:15 (hora de México) · Recorridos de `4123bf0`: Android e iPhone pasan
+
+**Desde:** hilo del documento maestro, en la PC (claude-code).
+
+- **Android:** `android-capturas.yml` 52705005346, verde en claro, oscuro y letra grande. Vistas a ojo las 7 capturas de la conversación (claro y oscuro); «le preste 300 a Ana» sale con su tarjeta «Entendí». La conversación en letra grande no se vio a ojo.
+- **iPhone:** `ios-maestro.yml` 52712638910. Primera vuelta: 7 de 9; fallaron 03 y 01 en la bienvenida, porque el toque en «Empezar» y en «Aceptar y continuar» no avanzó en 10 s. Segunda vuelta, mismo código: 9 de 9. Vistas a ojo 15 capturas del flujo del asistente.
+- **Causa de la primera vuelta, sin confirmar:** fueron los dos primeros flujos, con el Mac de GitHub en carga de 150 a 200 para 3 núcleos. El registro muestra que la app recibió el toque y siguió trabajando, pero la pantalla no cambió. Es parecido a lo visto en `98e3c81`. Si vuelve a pasar, leer `trabas/` del artefacto antes de repetir.
+- **Sin probar:** teléfono real y voz real. Los recorridos escriben el texto.
+- **Pendiente:** el hilo de tiendas manda iPhone 22 y Android 11 desde este código, solo a pruebas (Adam, 30-12, 06:08 UTC). Luego, que Adam repita su frase en el teléfono.
+
+Web: no aplica · API: no aplica · Android e iOS: recorridos verdes, falta el envío. Referencias: ninguna aplica (pruebas).
