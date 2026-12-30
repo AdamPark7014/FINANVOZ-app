@@ -11,7 +11,7 @@ import { cubrirAutomaticamente, liberarOcurrencias } from './cobertura';
 import { exigirNoCompartido } from './formulario';
 import { restaurarPlanDe } from './msi';
 import { enTransaccion, type Contexto } from './contexto';
-import { anularMovimiento } from './formulario';
+import { anularMovimiento, construirMovimiento, type EntradaMovimiento } from './formulario';
 import { listarMovimientos, type MovimientoVista } from './movimientos';
 import { materializarOcurrencias } from './ocurrencias';
 import { proximoPago } from './onboarding';
@@ -157,6 +157,89 @@ export function historialMovimiento(ctx: Contexto, transaccionId: string): Versi
   return versiones;
 }
 
+/**
+ * La cuenta tuya de un movimiento: de donde salió o a donde llegó. Nunca la categoría ni la persona (corregir la cuenta de
+ * «mi hermana me pagó 500» no puede cambiar quién te pagó). Entre dos cuentas tuyas, la de salida.
+ */
+function indiceCuentaPropia(
+  asientos: readonly { readonly naturaleza: string; readonly monto: Centavos }[],
+): number {
+  const propia = (a: { readonly naturaleza: string }) =>
+    a.naturaleza === 'activo' || a.naturaleza === 'pasivo';
+  const sale = asientos.findIndex((a) => propia(a) && a.monto < 0);
+  return sale >= 0 ? sale : asientos.findIndex(propia);
+}
+
+const TIPOS_CAMBIABLES = new Set([
+  'gasto',
+  'ingreso',
+  'prestamo_otorgado',
+  'prestamo_recibido',
+  'cobro_prestamo',
+  'pago_prestamo',
+]);
+
+/**
+ * «No, fue un préstamo a mi hermana», «no, fue ingreso»: el mismo monto, día y cuenta, con otro tipo. Anula y reemplaza
+ * (regla 2). Devuelve el token de «Deshacer».
+ */
+export function cambiarTipoMovimiento(
+  ctx: Contexto,
+  transaccionId: string,
+  tipo: 'gasto' | 'ingreso' | 'prestamo_otorgado' | 'prestamo_recibido',
+  personaId: string | null,
+  origen: OrigenCorreccion,
+): string {
+  exigirConsentimiento(ctx);
+  return enTransaccion(ctx, () => {
+    if (estaAnulada(ctx, transaccionId)) throw new ErrorDominio('ya_anulada', 'ese movimiento ya no está');
+    exigirNoCompartido(ctx, transaccionId);
+    const { fila, asientos } = leer(ctx, transaccionId);
+    const propia = asientos[indiceCuentaPropia(asientos)];
+    const noSePuede = () =>
+      new ErrorDominio('correccion_no_soportada', 'ese movimiento no cambia de tipo así');
+    if (asientos.length !== 2 || !propia || !TIPOS_CAMBIABLES.has(fila.tipo)) throw noSePuede();
+    const entra = tipo === 'ingreso' || tipo === 'prestamo_recibido';
+    const { porAsignar, porAsignarEntradas } = CUENTAS_SISTEMA;
+    const sinCuenta = propia.cuentaId === porAsignar || propia.cuentaId === porAsignarEntradas;
+    // A una tarjeta de crédito no le llega dinero.
+    if (entra && propia.naturaleza === 'pasivo' && !sinCuenta) throw noSePuede();
+    const cuentaId = sinCuenta ? (entra ? porAsignarEntradas : porAsignar) : propia.cuentaId;
+    const comunes = {
+      monto: Math.abs(propia.monto),
+      ...(fila.descripcion ? { descripcion: fila.descripcion } : {}),
+    };
+    const conPersona = () => {
+      if (personaId === null) throw new ErrorDominio('persona_invalida', 'falta con quién fue');
+      return personaId;
+    };
+    const entrada: EntradaMovimiento =
+      tipo === 'gasto'
+        ? { tipo, ...comunes, categoria: 'otros_gastos', origenId: cuentaId }
+        : tipo === 'ingreso'
+          ? { tipo, ...comunes, categoria: 'otros_ingresos', destinoId: cuentaId }
+          : tipo === 'prestamo_otorgado'
+            ? { tipo, ...comunes, personaId: conPersona(), origenId: cuentaId }
+            : { tipo, ...comunes, personaId: conPersona(), destinoId: cuentaId };
+    const propuesto = construirMovimiento(ctx, entrada);
+    const r = ctx.libro.reemplazar(transaccionId, {
+      tipo: propuesto.tipo,
+      fecha: fila.fecha,
+      origen,
+      claveIdempotencia: `tipo:${ctx.generarId()}`,
+      asientos: propuesto.asientos,
+      descripcion: fila.descripcion,
+      comercio: tipo === 'gasto' ? fila.comercio : null,
+      porRevisar: false,
+      meta: fila.meta,
+    });
+    liberarOcurrencias(ctx, transaccionId);
+    cubrirAutomaticamente(ctx, r.nueva.id);
+    ejecutarReglasIngreso(ctx, r.nueva.id);
+    return `r:${r.nueva.id}:${transaccionId}`;
+  });
+}
+
 function estaAnulada(ctx: Contexto, id: string): boolean {
   return !!ctx.db.select({ id: transaccion.id }).from(transaccion).where(eq(transaccion.revierteA, id)).get();
 }
@@ -275,7 +358,7 @@ export function aplicarCorreccion(
       (nuevos[i] as { cuentaId: string }).cuentaId = categoriaNueva;
     }
     if (cambios.origenId !== undefined) {
-      const i = asientos.findIndex((a) => a.monto < 0 && !esCategoria(a.naturaleza));
+      const i = indiceCuentaPropia(asientos);
       if (i < 0) throw new ErrorDominio('correccion_no_soportada', 'ese movimiento no sale de una cuenta');
       (nuevos[i] as { cuentaId: string }).cuentaId = cambios.origenId;
     }

@@ -718,7 +718,7 @@ cuenta, fecha, «que me debía», nota) en cualquier orden, y solo si se consume
 nombres y apellidos comunes para reconocer una persona dicha sin mayúscula.
 
 - Falta el monto o la persona → se pregunta. Pedir prestado («me pidió 500») → «¿Se los prestaste a…?».
-- `null`: «Juan me pagó 300» a secas (¿deuda o ingreso?), dar dinero con una nota que suena a préstamo, un saldo («Juan me debe 500»).
+- `null`: «Juan me pagó 300» a secas (¿deuda o ingreso?), dar dinero con una nota que suena a préstamo, un saldo («Juan me debe 500», que lee §9.18).
 - `fixtures/nlu/banco-frases.json`: 18 grupos de plantillas por piezas, 10,958 frases. `banco.test.ts` exige leerlas todas y
   ninguna mal. Mide las formas que ya conocemos, **no** el habla real: para eso está §9.16.
 
@@ -734,6 +734,40 @@ cuentas divididas y lo que hizo otra persona; entonces la frase se guarda como a
 inventados. Al medir cada tanda **antes de ajustar**: gramática estricta sola 11 de 152; con esta lectura, 183 de 250 la
 segunda y **200 de 251** la tercera (24 mal, de ellas 6 por etiqueta de la IA; 27 sin leer). Después de ajustar, más de 9 de
 cada 10; ese número ya no es ciego. `falla: true` marca los 7 errores conocidos.
+
+### 9.17 Tropiezos del dictado (30-12-2026, `packages/nlu/src/tropiezos.ts`)
+
+`sinTropiezos` quita muletillas y palabras repetidas y se queda con lo último cuando la persona se corrige («gasté 200, no,
+perdón, 300 en tacos» → 300; también «digo»). Solo corre si la frase tal cual no se entendió. Lo que sale de ahí
+**siempre se confirma**, y nunca corrige ni borra algo ya registrado.
+
+### 9.18 Todo se registra hablando (30-12-2026, `declarar.ts`, `fijos.ts`, `anotar.ts`; app: `servicios/declarar-voz.ts`)
+
+Adam pidió poder registrar por voz todos los movimientos y sus datos. El aviso «Todavía no registro ese tipo de movimiento»
+ya no existe: cada frase se guarda, se confirma o pregunta lo que falta. La única excepción es aportar o cobrar una tanda
+cuando no hay ninguna, y ahí dice cómo agregarla.
+
+| Se dice | Qué pasa |
+|---|---|
+| «Juan me debe 500», «le debo 300 a Juan», «Juan me debe otros 200» | Tarjeta con cómo queda y cómo estaba. Es saldo inicial: ni gasto ni ingreso. La persona nueva se agrega al confirmar |
+| «¿cuánto me debe Juan?» | Contesta con el saldo del libro |
+| «agrega una cuenta de Banorte con 5000», «tengo 5000 en Banorte» (sin esa cuenta) | Tarjeta; sin saldo, lo pregunta. Deshacer la quita si no se ha usado |
+| «me dieron una tarjeta nueva de Banamex» | Abre las preguntas de la tarjeta |
+| «agrega a Juan a mis personas» | Tarjeta |
+| «no, fue un préstamo a mi hermana», «no, fue ingreso» | Tarjeta para cambiar el último movimiento (anular y reemplazar) |
+| «pago Netflix 299 al mes», «gano 20 mil al mes» | Se programa; sin día, lo pregunta. Nunca es un gasto de hoy |
+| «estoy en una tanda de 500 a la quincena, somos 12 y soy el 5» | Sigue el flujo de tandas con lo dicho |
+| «pasé 500 a mi ahorro» | Traspaso; pregunta de cuál salió. El ahorro solo entra si se nombra y no paga gastos (`04 §3.1`) |
+| «…con la etiqueta viaje, nota: era para la fiesta» | Nota y etiquetas aparte, en el mismo «Deshacer». No viajan a la nube |
+
+Lo que entiende la nube también se acomoda: varias cosas en una frase salen cada una con su tarjeta; lo del negocio se
+guarda como personal con «del negocio» en la descripción y se confirma; una compra dividida y a meses se divide y los meses
+quedan escritos. Si la nube no entendió, se intenta la lectura tolerante (§9.16).
+
+Pruebas: `declarar-voz.test.ts` cruza todos los tipos de movimiento con sus datos y exige guardar, confirmar o preguntar.
+
+`null` a propósito: «debo 500» (¿a quién o de qué?), «me deben 500 de la renta mis inquilinos». «Juan me pagó 500» a secas
+sigue en la nube o pregunta. Los pagos cada dos meses o cada año piden la fecha del próximo. Los dólares no se convierten.
 
 ## 10. Prompt del nivel nube (plantilla)
 

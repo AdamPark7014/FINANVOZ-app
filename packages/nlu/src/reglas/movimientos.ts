@@ -425,7 +425,8 @@ export function retiro(tokens: Tokens, env: Entorno): Resultado {
 }
 
 /**
- * TRANSFERENCIA := (pasé|transferí|moví|mandé) MONTO (de|del) [la|mi] ALIAS_A (a|al) [la|mi] ALIAS_B
+ * TRANSFERENCIA := (pasé|transferí|moví|mandé|metí|guardé…) MONTO (de|del) [la|mi] ALIAS_A (a|al) [la|mi] ALIAS_B
+ *                | (pasé|metí|guardé…) MONTO (a|en) [la|mi] ALIAS_B [(de|desde) [la|mi] ALIAS_A]
  *                | deposité [MONTO] [en] efectivo [MONTO] (a|en) [mi cuenta de|la|mi] ALIAS_DEB
  * Solo entre cuentas propias; ninguna de crédito.
  */
@@ -440,9 +441,21 @@ export function transferencia(tokens: Tokens, env: Entorno): Resultado {
       destino,
       ...(m.aproximado ? { aproximado: true } : {}),
     });
-  if (l.palabra('pase', 'transferi', 'movi', 'mande')) {
+  l.palabra('le');
+  if (l.palabra('pase', 'transferi', 'movi', 'mande', 'traspase', 'meti', 'guarde', 'puse', 'ahorre')) {
     const m = monto(l);
-    if (!m || !l.palabra('de', 'del')) return null;
+    // «pasé 500 a mi ahorro», «metí 1000 a mi ahorro desde BBVA»: si no se dijo de dónde salió, se pregunta.
+    if (m && l.palabra('a', 'al', 'en', 'para')) {
+      const hacia = env.alias(l, ['debito', 'efectivo']);
+      if (!hacia) return null;
+      // «puse 500 en efectivo» puede ser con qué se pagó: sin decir de dónde salió no es un traspaso.
+      if (l.fin && hacia.tipo === 'efectivo') return null;
+      if (l.fin) return mover(m, { tipo: 'desconocido' }, hacia);
+      if (!l.palabra('de', 'del', 'desde')) return null;
+      const desde = env.alias(l, ['debito', 'efectivo']);
+      return desde && l.fin && desde.alias !== hacia.alias ? mover(m, desde, hacia) : null;
+    }
+    if (!m || !l.palabra('de', 'del', 'desde')) return null;
     const origen = env.alias(l, ['debito', 'efectivo']);
     if (!origen || !l.palabra('a', 'al')) return null;
     const destino = env.alias(l, ['debito', 'efectivo']);

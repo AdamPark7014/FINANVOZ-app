@@ -25,7 +25,7 @@ import { obtenerHoy } from './hoy';
 import { desactivarProgramado, insertarProgramado, validarRegla } from './programados';
 import { tarjetaPorId } from './tarjetas';
 
-const { programado, tarjeta, planMsi } = esquema;
+const { cuenta, programado, tarjeta, planMsi, transaccion } = esquema;
 
 const Monto = z.int().min(1).max(Number.MAX_SAFE_INTEGER);
 const Saldo = z.int().min(0).max(Number.MAX_SAFE_INTEGER);
@@ -215,6 +215,21 @@ export function agregarCuentasDichas(
   ].map((c) => validar(EntradaCuenta, c, 'cuenta_invalida'));
   if (entradas.length === 0) throw new ErrorDominio('cuenta_invalida', 'no hay cuentas que agregar');
   return enTransaccion(ctx, () => entradas.map((e) => insertarCuentaConSaldo(ctx, e)));
+}
+
+/** Deshacer de una cuenta o persona agregada hablando (token `b:<cuenta>`): la quita si no tiene más movimientos. */
+export function deshacerCuentaDicha(ctx: Contexto, cuentaId: string): void {
+  enTransaccion(ctx, () => {
+    const inicial = ctx.db
+      .select({ id: transaccion.id })
+      .from(transaccion)
+      .where(eq(transaccion.claveIdempotencia, `saldo_inicial:${cuentaId}`))
+      .get();
+    if (inicial) ctx.libro.anular(inicial.id);
+    if (ctx.libro.saldo(cuentaId) !== 0)
+      throw new ErrorDominio('cuenta_en_uso', 'esa cuenta ya tiene otros movimientos');
+    ctx.db.update(cuenta).set({ archivada: 1 }).where(eq(cuenta.id, cuentaId)).run();
+  });
 }
 
 const MsiPrevio = z.strictObject({

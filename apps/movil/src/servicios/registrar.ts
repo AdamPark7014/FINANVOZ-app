@@ -11,6 +11,8 @@ import {
   anteriorParaNube,
   interpretarReglas,
   lecturaTolerante,
+  separarAnotaciones,
+  sinTropiezos,
   normalizarAlias,
   type Ajuste,
   type CodigoLimite,
@@ -19,6 +21,7 @@ import {
   type CuentaResolutor,
   type GastoCompartido,
   type Interpretacion,
+  type LecturaDe,
   type Movimiento,
   type RefCuenta,
   type ResultadoNube,
@@ -42,7 +45,15 @@ import {
 } from './consultas';
 import { funcionesPlan } from './plan';
 import { politicaDe, vigilar } from './acciones';
-import { buscarPersonas, crearPersona, deudaSinAnotar, registrarDeudaAnterior } from './personas';
+import {
+  buscarPersonas,
+  crearPersona,
+  deudaSinAnotar,
+  listarPersonas,
+  registrarDeudaAnterior,
+} from './personas';
+import { anotarMovimiento, normalizarEtiqueta } from './notas';
+import { proponerCuentasNuevas, type PropuestaDicha } from './declarar-voz';
 import type { AplicacionRegla } from './apartados';
 import { aplicarPlan, esAjustePlan, type ResultadoPlan } from './planear-voz';
 import { configurarCicloPorVoz, type TarjetaEditada, type TarjetaPorAgregar } from './config-tarjetas';
@@ -236,6 +247,12 @@ export interface PropuestaMovimiento {
   readonly persona?: PersonaDicha;
 }
 
+/** Nota y etiquetas dichas junto con el movimiento. */
+export interface AnotacionDicha {
+  readonly nota: string | null;
+  readonly etiquetas: readonly string[];
+}
+
 export interface PersonaDicha {
   readonly nombre: string;
   /** Todavía no está en la lista: se agrega al guardar. */
@@ -250,7 +267,8 @@ export type MotivoPorInterpretar = 'sin_nube' | 'sin_red' | 'limite' | 'error';
  * corregir un gasto compartido se hace desde Gastos compartidos, para que el cambio le llegue a tu pareja (M16).
  */
 export type MotivoNoSoportado =
-  | 'tipo_movimiento'
+  /** Aportación o cobro de tanda sin ninguna tanda dada de alta: el mensaje dice cómo agregarla hablando. */
+  | 'sin_tanda'
   | 'intencion'
   | 'ajuste'
   | 'consulta'
@@ -271,7 +289,15 @@ export type ResultadoTexto =
       readonly resultado: 'confirmar';
       readonly motivo: 'monto_alto' | 'cuenta' | 'aproximado' | 'impuestos' | 'persona' | 'platicado';
       readonly propuestas: readonly PropuestaMovimiento[];
+      /** Nota y etiquetas dichas en la misma frase: se ponen al guardar (`06 §9.18`). */
+      readonly anotar?: AnotacionDicha;
     }
+  /** Una frase con varias cosas que se guardan distinto («tenis a 6 meses y 80 de tacos»): cada una, su tarjeta. */
+  | { readonly resultado: 'varios'; readonly resultados: readonly ResultadoTexto[] }
+  /** Deuda que ya existía, cuenta o persona nueva, o cambio de tipo (`servicios/declarar-voz`): siempre se confirma. */
+  | { readonly resultado: 'confirmar_dicho'; readonly propuesta: PropuestaDicha }
+  /** Alta de una tanda dicha con datos por completar: el flujo pregunta lo que falte. */
+  | { readonly resultado: 'tanda_dicha'; readonly lectura: LecturaDe<'tanda'> }
   /** "Lo guardé; lo interpreto cuando tengas internet." */
   | {
       readonly resultado: 'por_interpretar';
@@ -429,7 +455,7 @@ function tipoResolutor(c: CuentaPropia): CuentaResolutor['tipo'] | null {
     case 'tarjeta_credito':
       return 'credito';
     default:
-      return null; // ahorro: no se paga ni se cobra con ella desde una frase
+      return null; // ahorro: solo si se nombra (`cuentasAhorro`)
   }
 }
 
@@ -443,6 +469,24 @@ export function cuentasResolutor(ctx: Contexto): CuentaResolutor[] {
   return salida;
 }
 
+const PALABRAS_AHORRO = ['ahorro', 'ahorros'];
+
+/**
+ * Las cuentas de ahorro: solo cuentan cuando se nombran («pasé 500 a mi ahorro»). Nunca son «la tarjeta» ni la cuenta
+ * que se supone cuando no se dijo ninguna.
+ */
+function cuentasAhorro(ctx: Contexto): CuentaResolutor[] {
+  return cuentasPropias(ctx)
+    .filter((c) => c.subtipo === 'ahorro')
+    .map((c) => ({
+      id: c.id,
+      tipo: 'debito' as const,
+      nombre: c.nombre,
+      alias: [...new Set([...c.alias, ...PALABRAS_AHORRO])],
+      espacio: 'personal' as const,
+    }));
+}
+
 /** Contexto mínimo del nivel 0 (`06 §4`): tipos y alias de cuentas, alias de contactos, fecha. */
 export function contextoInterprete(
   ctx: Contexto,
@@ -454,7 +498,11 @@ export function contextoInterprete(
   return {
     fecha_referencia: fecha,
     espacios: ['personal'],
-    cuentas: cuentas.map((c) => ({ tipo: c.tipo, alias: c.alias, espacio: 'personal' })),
+    cuentas: [...cuentas, ...cuentasAhorro(ctx)].map((c) => ({
+      tipo: c.tipo,
+      alias: c.alias,
+      espacio: 'personal',
+    })),
     contactos: contactosInterprete(ctx),
     ...(ultimoIngreso ? { ultimo_ingreso: ultimoIngreso } : {}),
     ...(proximoIngreso ? { proximo_ingreso: proximoIngreso } : {}),
@@ -463,7 +511,7 @@ export function contextoInterprete(
 
 type Resuelta = { id: string } | { falta: Omit<CuentaPorElegir, 'campo'> };
 
-function resolver(
+function resolverRef(
   ref: RefCuenta | undefined,
   sentido: 'sale' | 'entra',
   cuentas: readonly CuentaResolutor[],
@@ -514,7 +562,7 @@ const DESCRIPCION_PRESTAMO = {
 } as const;
 
 /** «mi hermana lety» dicho en minúsculas → «Hermana Lety», como lo escribiría la persona en su lista. */
-function nombrePropio(dicho: string): string {
+export function nombrePropio(dicho: string): string {
   return dicho
     .trim()
     .replace(/^(?:mi|a mi|el|la) (?=\S)/iu, '')
@@ -529,9 +577,31 @@ function nombrePropio(dicho: string): string {
 /** Convierte un movimiento interpretado en una entrada del formulario, o `null` si su tipo aún no se registra. */
 function aPropuesta(
   ctx: Contexto,
-  m: Movimiento,
-  cuentas: readonly CuentaResolutor[],
+  dicho: Movimiento,
+  sinAhorro: readonly CuentaResolutor[],
 ): PropuestaMovimiento | null {
+  const alias = normalizarAlias(dicho.origen?.alias ?? '');
+  // «Saqué 500 de mi ahorro»: en el libro es pasar dinero del ahorro al efectivo.
+  const delAhorro =
+    dicho.tipo === 'retiro_efectivo' &&
+    cuentasAhorro(ctx).some((c) => c.alias.some((a) => normalizarAlias(a) === alias));
+  const m: Movimiento = delAhorro
+    ? { ...dicho, tipo: 'transferencia', destino: dicho.destino ?? { tipo: 'efectivo' } }
+    : dicho;
+  // Del ahorro solo se pasa a otra cuenta o se paga una tarjeta (`04 §3.1`); un gasto pregunta de cuál salió.
+  const ahorros = m.tipo === 'transferencia' || m.tipo === 'pago_tarjeta' ? cuentasAhorro(ctx) : [];
+  // Una cuenta de ahorro solo entra si se nombró.
+  const resolver = (
+    ref: RefCuenta | undefined,
+    sentido: 'sale' | 'entra',
+    entre: readonly CuentaResolutor[],
+    puente: boolean,
+  ): Resuelta => {
+    const nombrada = ref?.alias === undefined ? [] : [normalizarAlias(ref.alias)];
+    const suyas = ahorros.filter((c) => c.alias.some((a) => nombrada.includes(normalizarAlias(a))));
+    return resolverRef(ref, sentido, suyas.length > 0 ? suyas : entre, puente);
+  };
+  const cuentas = sinAhorro;
   const base = { monto: m.monto, fecha: m.fecha, ...(m.descripcion ? { descripcion: m.descripcion } : {}) };
   const faltan: CuentaPorElegir[] = [];
   const cuenta = (campo: CuentaPorElegir['campo'], r: Resuelta): Record<string, string> => {
@@ -551,7 +621,6 @@ function aPropuesta(
       return porOmision;
     }
   };
-  if ((m.espacio ?? 'personal') !== 'personal') return null; // negocio: M11
   const quien = m.contraparte === undefined ? null : nombrePropio(m.contraparte);
   // Préstamos entre personas (`04 §4`, casos 7a–7d).
   const conPersona = (): { nombre: string; campos: Record<string, string> } | null => {
@@ -576,7 +645,7 @@ function aPropuesta(
     case 'prestamo_recibido':
     case 'cobro_prestamo': {
       const p = conPersona();
-      if (!p) return null;
+      if (!p) return null; // `registrarInterpretado` ya preguntó con quién
       const sale = m.tipo === 'prestamo_otorgado' || m.tipo === 'pago_prestamo';
       const nueva = !('personaId' in p.campos) && faltan.length === 0;
       return {
@@ -594,7 +663,6 @@ function aPropuesta(
       };
     }
     case 'gasto':
-      if (m.msi !== undefined || m.division !== undefined) return null;
       return {
         entrada: {
           tipo: 'gasto',
@@ -626,16 +694,24 @@ function aPropuesta(
         },
         faltan,
       };
-    case 'transferencia':
+    case 'transferencia': {
+      // La cuenta que ya se dijo no se ofrece del otro lado («pasé 500 a mi ahorro»: ¿de cuál salió?).
+      const origen = resolver(m.origen, 'sale', cuentas, false);
+      const destino = resolver(m.destino, 'entra', cuentas, false);
+      const sinLaOtra = (r: Resuelta, otra: Resuelta): Resuelta =>
+        'falta' in r && 'id' in otra
+          ? { falta: { ...r.falta, candidatas: r.falta.candidatas.filter((c) => c.id !== otra.id) } }
+          : r;
       return {
         entrada: {
           tipo: 'transferencia',
           ...base,
-          ...cuenta('origenId', resolver(m.origen, 'sale', cuentas, false)),
-          ...cuenta('destinoId', resolver(m.destino, 'entra', cuentas, false)),
+          ...cuenta('origenId', sinLaOtra(origen, destino)),
+          ...cuenta('destinoId', sinLaOtra(destino, origen)),
         },
         faltan,
       };
+    }
     case 'pago_tarjeta':
       return {
         entrada: {
@@ -712,42 +788,127 @@ function leerPlaticada(
   cuentas: readonly CuentaResolutor[],
   frase: Frase,
 ): { resultado: ResultadoTexto; interpretacion: Interpretacion } | null {
-  const i = lecturaTolerante(frase.texto, contextoInterprete(ctx, cuentas, frase.fecha));
+  const contexto = contextoInterprete(ctx, cuentas, frase.fecha);
+  const i = lecturaTolerante(sinTropiezos(frase.texto) ?? frase.texto, contexto);
   if (i?.intencion !== 'registrar') return null;
   // `aproximado` obliga a confirmar también en las tandas y las compras a meses.
   const movimientos = i.movimientos.map((m) => ({ ...m, aproximado: true as const }));
   const r = registrarInterpretado(ctx, movimientos, cuentas, { ...frase, platicada: true });
-  return r && !AUTOMATICOS.has(r.resultado) ? { resultado: r, interpretacion: i } : null;
+  return AUTOMATICOS.has(r.resultado) || r.resultado === 'no_entendi'
+    ? null
+    : { resultado: r, interpretacion: i };
+}
+
+const ESPECIAL = (m: Movimiento): boolean =>
+  m.tipo === 'cuenta_dividida' ||
+  m.division !== undefined ||
+  m.tipo === 'aportacion_tanda' ||
+  m.tipo === 'cobro_tanda' ||
+  m.tipo === 'compra_msi' ||
+  (m.tipo === 'gasto' && m.msi !== undefined);
+
+const PRESTAMOS: Readonly<Partial<Record<Movimiento['tipo'], string>>> = {
+  prestamo_otorgado: '¿A quién le prestaste?',
+  cobro_prestamo: '¿Quién te pagó?',
+  prestamo_recibido: '¿Quién te prestó?',
+  pago_prestamo: '¿A quién le pagaste?',
+};
+
+const conDetalle = (m: Movimiento, detalle: string): string =>
+  (m.descripcion ? `${m.descripcion} · ${detalle}` : detalle).slice(0, 120);
+
+/**
+ * Lleva lo entendido a lo que la app sí guarda (`06 §9.18`), sin perder nada de lo dicho: lo del negocio se anota como
+ * tuyo y lo dice en la descripción (se confirma siempre), y un dato que no cabe pasa a la descripción.
+ */
+function acomodar(m: Movimiento): Movimiento {
+  let r: Movimiento = m;
+  if (
+    m.tipo === 'retiro_dueno' ||
+    m.tipo === 'aportacion_dueno' ||
+    (m.espacio ?? 'personal') !== 'personal'
+  ) {
+    const { espacio: _espacio, categoria, ...resto } = m;
+    void _espacio;
+    const tipo = m.tipo === 'retiro_dueno' ? 'ingreso' : m.tipo === 'aportacion_dueno' ? 'gasto' : m.tipo;
+    r = {
+      ...resto,
+      ...(categoria && m.tipo === tipo ? { categoria } : {}),
+      tipo,
+      descripcion: conDetalle(m, m.tipo === 'aportacion_dueno' ? 'para el negocio' : 'del negocio'),
+      aproximado: true,
+    };
+  }
+  if (r.msi && r.msi.meses < 2) {
+    const { msi: _msi, ...resto } = r;
+    void _msi;
+    r = { ...resto, tipo: r.tipo === 'compra_msi' ? 'gasto' : r.tipo };
+  }
+  if (r.division && r.msi) {
+    const { msi, ...resto } = r;
+    r = { ...resto, tipo: 'cuenta_dividida', descripcion: conDetalle(r, `a ${msi.meses} meses`) };
+  }
+  if (ESPECIAL(r) && r.contraparte !== undefined) {
+    const { contraparte, ...resto } = r;
+    r = { ...resto, descripcion: conDetalle(r, nombrePropio(contraparte)) };
+  }
+  return r;
 }
 
 function registrarInterpretado(
   ctx: Contexto,
-  movimientos: readonly Movimiento[],
+  dichos: readonly Movimiento[],
   cuentas: readonly CuentaResolutor[],
   frase: Frase,
-): ResultadoTexto | null {
-  const divididas = movimientos.filter((m) => m.tipo === 'cuenta_dividida' || m.division !== undefined);
-  if (divididas.length > 0) {
-    const [unico] = movimientos;
-    // Una cuenta dividida se confirma sola (una frase con varias cosas no se registra por voz).
-    if (movimientos.length > 1 || !unico) return null;
-    return proponerCuentaDividida(ctx, unico, cuentas);
+): ResultadoTexto {
+  const movimientos = dichos.map(acomodar);
+  const especiales = movimientos.filter(ESPECIAL);
+  if (especiales.length > 0 && movimientos.length > 1) {
+    // Varias cosas que se guardan distinto: cada una con su tarjeta. Ninguna se guarda sola (todas `aproximado`), así
+    // nada queda a medias si la persona solo confirma una.
+    const sueltos = movimientos.filter((m) => !ESPECIAL(m));
+    const grupos = [...(sueltos.length > 0 ? [sueltos] : []), ...especiales.map((m) => [m])];
+    return {
+      resultado: 'varios',
+      resultados: grupos.map((g) =>
+        registrarInterpretado(
+          ctx,
+          g.map((m) => ({ ...m, aproximado: true })),
+          cuentas,
+          { ...frase, platicada: true },
+        ),
+      ),
+    };
   }
-  const tanda = registrarTandaInterpretada(ctx, movimientos, cuentas, frase);
-  if (tanda !== undefined) return tanda;
-  const msi = movimientos.filter(
-    (m) => m.tipo === 'compra_msi' || (m.tipo === 'gasto' && m.msi !== undefined),
-  );
-  if (msi.length > 0) {
-    const [unico] = movimientos;
-    // Una compra a meses se registra sola (una frase con varias cosas va al formulario).
-    if (movimientos.length > 1 || !unico) return null;
-    return registrarMsiInterpretado(ctx, unico, cuentas, frase);
+  const aclarar = (pregunta: string, opciones: readonly string[]): ResultadoTexto => ({
+    resultado: 'aclarar',
+    motivo: 'no_entendi',
+    pregunta,
+    opciones,
+    texto: frase.texto,
+  });
+  const [especial] = especiales;
+  if (especial) {
+    if (especial.tipo === 'cuenta_dividida' || especial.division !== undefined)
+      return proponerCuentaDividida(ctx, especial, cuentas);
+    if (especial.tipo === 'aportacion_tanda' || especial.tipo === 'cobro_tanda')
+      return registrarTandaInterpretada(ctx, especial, especial.tipo, cuentas, frase);
+    if (!especial.msi) return aclarar('¿A cuántos meses?', ['3 meses', '6 meses', '12 meses', '18 meses']);
+    return registrarMsiInterpretado(ctx, especial, especial.msi.meses, cuentas, frase);
+  }
+  const sinPersona = movimientos.find((m) => PRESTAMOS[m.tipo] !== undefined && !m.contraparte);
+  if (sinPersona) {
+    return aclarar(
+      PRESTAMOS[sinPersona.tipo] ?? '¿Con quién fue?',
+      listarPersonas(ctx)
+        .slice(0, 4)
+        .map((p) => p.nombre),
+    );
   }
   const propuestas: PropuestaMovimiento[] = [];
   for (const m of movimientos) {
     const p = aPropuesta(ctx, m, cuentas);
-    if (!p) return null;
+    if (!p) return { resultado: 'no_entendi' };
     propuestas.push(p);
   }
   // Política de confirmación (`06 §7`).
@@ -778,10 +939,8 @@ function proponerCuentaDividida(
   ctx: Contexto,
   m: Movimiento,
   cuentas: readonly CuentaResolutor[],
-): ResultadoTexto | null {
-  if ((m.espacio ?? 'personal') !== 'personal' || m.msi || m.contraparte !== undefined) return null;
-  if (m.tipo !== 'cuenta_dividida' && m.tipo !== 'gasto') return null;
-  const r = resolver(m.origen, 'sale', cuentas, true);
+): ResultadoTexto {
+  const r = resolverRef(m.origen, 'sale', cuentas, true);
   const aprendida = categoriaAprendida(ctx, null, m.descripcion, 'gasto');
   let categoria = aprendida ?? m.categoria ?? 'otros_gastos';
   try {
@@ -878,36 +1037,31 @@ function motivoConfirmarTanda(
 
 /**
  * Aportación o cobro de tanda dictados (`06 §3`, TK02): con una sola tanda activa, cuenta resuelta y sin
- * confirmación pendiente (`06 §7`) se registra directo; si no, tarjeta `confirmar_tanda` (o `null` sin tandas).
- * `undefined` si la frase no habla de tandas.
+ * confirmación pendiente (`06 §7`) se registra directo; si no, tarjeta `confirmar_tanda` (o cómo agregarla, sin tandas).
  */
 function registrarTandaInterpretada(
   ctx: Contexto,
-  movimientos: readonly Movimiento[],
+  m: Movimiento,
+  tipo: 'aportacion_tanda' | 'cobro_tanda',
   cuentas: readonly CuentaResolutor[],
   frase: Frase,
-): ResultadoTexto | null | undefined {
-  if (!movimientos.some((m) => m.tipo === 'aportacion_tanda' || m.tipo === 'cobro_tanda')) return undefined;
-  const [m] = movimientos;
-  if (movimientos.length !== 1 || !m || (m.espacio ?? 'personal') !== 'personal') return null;
-  if (m.tipo !== 'aportacion_tanda' && m.tipo !== 'cobro_tanda') return null;
-
-  const esCobro = m.tipo === 'cobro_tanda';
+): ResultadoTexto {
+  const esCobro = tipo === 'cobro_tanda';
   const tandas = listarTandas(ctx).map((t) => ({ id: t.id, nombre: t.nombre }));
   const tandaId = tandas.length === 1 ? (tandas[0]?.id ?? null) : null;
-  const r = resolver(esCobro ? m.destino : m.origen, esCobro ? 'entra' : 'sale', cuentas, true);
+  const r = resolverRef(esCobro ? m.destino : m.origen, esCobro ? 'entra' : 'sale', cuentas, true);
   const cuentaId = 'id' in r ? r.id : null;
   const faltaCuenta = 'falta' in r ? r.falta : null;
   const necesitaConfirmar =
     m.aproximado || m.monto > TOPE_OPTIMISTA || tandas.length !== 1 || faltaCuenta !== null;
 
   if (necesitaConfirmar) {
-    if (tandas.length === 0) return null;
+    if (tandas.length === 0) return { resultado: 'no_soportado', motivo: 'sin_tanda' };
     return {
       resultado: 'confirmar_tanda',
       motivo: motivoConfirmarTanda(m, tandas.length),
       propuesta: {
-        tipo: m.tipo,
+        tipo,
         monto: m.monto,
         fecha: m.fecha,
         tandaId,
@@ -919,7 +1073,7 @@ function registrarTandaInterpretada(
     };
   }
 
-  if (!tandaId || !cuentaId) return null;
+  if (!tandaId || !cuentaId) return { resultado: 'no_soportado', motivo: 'sin_tanda' };
   const comunes = {
     tandaId,
     cuentaId,
@@ -930,7 +1084,7 @@ function registrarTandaInterpretada(
   const movimiento = esCobro
     ? cobrarTanda(ctx, { ...comunes, fecha: m.fecha })
     : aportarTanda(ctx, { ...comunes, fechaPago: m.fecha });
-  return { resultado: 'registrado_tanda', tipo: m.tipo, movimiento };
+  return { resultado: 'registrado_tanda', tipo, movimiento };
 }
 
 /**
@@ -968,14 +1122,12 @@ export function confirmarTanda(
 function registrarMsiInterpretado(
   ctx: Contexto,
   m: Movimiento,
+  meses: number,
   cuentas: readonly CuentaResolutor[],
   frase: Frase,
-): ResultadoTexto | null {
-  if ((m.espacio ?? 'personal') !== 'personal' || !m.msi || m.msi.meses < 2 || m.contraparte || m.division) {
-    return null;
-  }
+): ResultadoTexto {
   const credito = cuentas.filter((c) => c.tipo === 'credito');
-  const r = resolver(m.origen ?? { tipo: 'credito' }, 'sale', credito, false);
+  const r = resolverRef(m.origen ?? { tipo: 'credito' }, 'sale', credito, false);
   const aprendida = categoriaAprendida(ctx, null, m.descripcion, 'gasto');
   let categoria = aprendida ?? m.categoria ?? 'otros_gastos';
   try {
@@ -985,7 +1137,7 @@ function registrarMsiInterpretado(
   }
   const entrada = {
     monto: m.monto,
-    meses: m.msi.meses,
+    meses,
     fecha: m.fecha,
     categoria,
     ...(m.descripcion ? { descripcion: m.descripcion } : {}),
@@ -1050,7 +1202,7 @@ function corregirInterpretado(
   const cambios: { -readonly [K in keyof CambiosResueltos]: CambiosResueltos[K] } = { ...resto };
   let faltaCuenta: CuentaPorElegir | undefined;
   if (origen) {
-    const r = resolver(origen, 'sale', cuentas, false);
+    const r = resolverRef(origen, 'sale', cuentas, false);
     if ('id' in r) {
       cambios.origenId = r.id;
       cambios.aliasDicho = origen.alias ?? null;
@@ -1171,9 +1323,25 @@ function conceptoIngreso(regla: Regla): string {
   return regla.tipo === 'semanal' ? 'semana' : 'sueldo';
 }
 
-/** Cuentas a las que se les puede escribir el saldo por voz: débito y billeteras (sin crédito ni efectivo). */
-const cuentasConSaldo = (cuentas: readonly CuentaResolutor[]) =>
-  cuentas.filter((c) => c.tipo === 'debito' || c.tipo === 'billetera');
+/** Un ajuste que leyó el teléfono fuera del nivel 0 (`servicios/declarar-voz`), con la misma vigilancia. */
+export function aplicarAjusteDicho(
+  ctx: Contexto,
+  ajuste: Ajuste,
+  texto: string,
+  origen: OrigenDictado,
+): ResultadoTexto {
+  return aplicarInterpretacion(ctx, { intencion: 'configurar', ajuste }, cuentasResolutor(ctx), {
+    texto,
+    origen,
+    fecha: ctx.reloj.hoy(),
+  });
+}
+
+/** Cuentas a las que se les puede escribir el saldo por voz: débito, billeteras y ahorro (sin crédito ni efectivo). */
+const cuentasConSaldo = (ctx: Contexto, cuentas: readonly CuentaResolutor[]) => [
+  ...cuentas.filter((c) => c.tipo === 'debito' || c.tipo === 'billetera'),
+  ...cuentasAhorro(ctx),
+];
 
 /**
  * `configurar` (nivel 0 o nube). Ciclo de tarjeta y compromisos se aplican con "Deshacer", como antes; la tanda
@@ -1197,14 +1365,30 @@ function aplicarAjuste(
     }
     case 'tanda': {
       const propuesta = proponerTandaPorVoz(ctx, a, frase.fecha);
-      return propuesta ? { resultado: 'tanda_por_crear', propuesta } : noSoportado;
+      if (propuesta) return { resultado: 'tanda_por_crear', propuesta };
+      // No cuadra (el turno pasa de los participantes): el flujo vuelve a preguntar con lo que sí se dijo.
+      return {
+        resultado: 'tanda_dicha',
+        lectura: {
+          paso: 'tanda',
+          aportacion: { monto: a.aportacion, aproximado: false },
+          participantes: a.participantes,
+        },
+      };
     }
     case 'compromiso': {
+      const { espacio, ...personal } = a;
+      const delNegocio = (espacio ?? 'personal') !== 'personal';
       const concepto = conceptoLimpio(a.concepto);
+      const nombre = delNegocio ? `${concepto ?? 'Pago fijo'} (negocio)` : concepto;
       try {
         return {
           resultado: 'configurado',
-          compromiso: configurarCompromiso(ctx, concepto ? { ...a, concepto } : a, frase.fecha),
+          compromiso: configurarCompromiso(
+            ctx,
+            nombre ? { ...personal, concepto: nombre } : personal,
+            frase.fecha,
+          ),
         };
       } catch (error) {
         if (error instanceof ErrorDominio && error.codigo === 'espacio_no_disponible') return noSoportado;
@@ -1227,8 +1411,17 @@ function aplicarAjuste(
       };
     }
     case 'ingreso_recurrente': {
-      // Sin monto o sin regla no hay qué guardar; un sueldo anual no existe en O3.
-      if (a.monto === undefined || a.regla === undefined || a.regla.tipo === 'anual') return noSoportado;
+      const falta = (pregunta: string, opciones: readonly string[]): ResultadoTexto => ({
+        resultado: 'aclarar',
+        motivo: 'no_entendi',
+        pregunta,
+        opciones,
+        texto: frase.texto,
+      });
+      if (a.monto === undefined) return falta('¿Cuánto te pagan?', []);
+      // Un ingreso anual no es el que marca tus quincenas: se pregunta cada cuándo te pagan.
+      if (a.regla === undefined || a.regla.tipo === 'anual')
+        return falta('¿Cada cuándo te pagan?', ['cada quincena', 'cada viernes', 'cada mes el 1']);
       let regla: Regla;
       try {
         regla = validarRegla(a.regla);
@@ -1250,13 +1443,18 @@ function aplicarAjuste(
       };
     }
     case 'saldo_cuenta': {
-      const candidatas = cuentasConSaldo(cuentas);
-      const r = resolver(
+      const candidatas = cuentasConSaldo(ctx, cuentas);
+      const r = resolverRef(
         { tipo: 'debito', ...(a.alias !== undefined ? { alias: a.alias } : {}) },
         'entra',
         candidatas,
         false,
       );
+      // «Tengo 5,000 en Banorte» y no hay ninguna cuenta Banorte: se ofrece agregarla.
+      if ('falta' in r && r.falta.motivo === 'no_encontrada') {
+        const nueva = proponerCuentasNuevas(ctx, frase.texto);
+        if (nueva) return nueva;
+      }
       const cuentaId = 'id' in r ? r.id : null;
       return {
         resultado: 'confirmar_ajuste',
@@ -1304,7 +1502,7 @@ export function confirmarAjuste(
       if (!Number.isSafeInteger(saldoReal) || saldoReal < 0) {
         throw new ErrorDominio('monto_invalido', 'revisa el saldo');
       }
-      if (cuentaId === null || !cuentasConSaldo(cuentasResolutor(ctx)).some((c) => c.id === cuentaId)) {
+      if (cuentaId === null || !cuentasConSaldo(ctx, cuentasResolutor(ctx)).some((c) => c.id === cuentaId)) {
         throw new ErrorDominio('cuenta_invalida', 'elige una cuenta de débito o billetera');
       }
       return enTransaccion(ctx, () => {
@@ -1353,12 +1551,7 @@ function resolverInterpretacion(
 ): ResultadoTexto {
   switch (i.intencion) {
     case 'registrar':
-      return (
-        registrarInterpretado(ctx, i.movimientos, cuentas, frase) ?? {
-          resultado: 'no_soportado',
-          motivo: 'tipo_movimiento',
-        }
-      );
+      return registrarInterpretado(ctx, i.movimientos, cuentas, frase);
     case 'corregir':
       return corregirInterpretado(ctx, i, cuentas, frase);
     case 'anular': {
@@ -1442,8 +1635,6 @@ function nivelCero(
   if (i.intencion === 'consultar' && i.consulta.tipo !== 'explicar' && !tienePlantilla(i.consulta.tipo))
     return null;
   const r = aplicarInterpretacion(ctx, i, cuentas, frase);
-  // Un movimiento que el teléfono todavía no sabe registrar le toca a la nube.
-  if (r.resultado === 'no_soportado' && r.motivo === 'tipo_movimiento') return null;
   alInterpretar?.(i);
   return r;
 }
@@ -1459,12 +1650,58 @@ export function registrarTextoLocal(
   opciones: OpcionesConversacion = {},
 ): ResultadoTexto | null {
   exigirConsentimiento(ctx);
-  return nivelCero(
+  return leerLocal(
     ctx,
-    cuentasResolutor(ctx),
     { texto, origen, fecha: ctx.reloj.hoy(), ...(opciones.anterior ? { anterior: opciones.anterior } : {}) },
     opciones.alInterpretar,
   );
+}
+
+/**
+ * Lo que el teléfono lee solo: la frase (aparte la nota y las etiquetas dichas al final, `06 §9.18`) y, si no se
+ * entiende, sin los tropiezos del dictado (`06 §9.17`).
+ */
+function leerLocal(
+  ctx: Contexto,
+  frase: Frase,
+  alInterpretar?: (i: Interpretacion) => void,
+): ResultadoTexto | null {
+  const cuentas = cuentasResolutor(ctx);
+  const leer = (f: Frase) =>
+    nivelCero(ctx, cuentas, f, alInterpretar) ?? leerConTropiezos(ctx, cuentas, f, alInterpretar);
+  const dicho = separarAnotaciones(frase.texto);
+  if (dicho) {
+    const r = enTransaccion(ctx, () => {
+      const sola = leer({ ...frase, texto: dicho.texto });
+      return sola && conAnotaciones(ctx, sola, dicho);
+    });
+    if (r) return r;
+  }
+  return leer(frase);
+}
+
+/** «Gasté 200, no, perdón, 300 en tacos»: lo que queda al limpiar la frase siempre se confirma antes de guardarse. */
+function leerConTropiezos(
+  ctx: Contexto,
+  cuentas: readonly CuentaResolutor[],
+  frase: Frase,
+  alInterpretar?: (i: Interpretacion) => void,
+): ResultadoTexto | null {
+  const limpia = sinTropiezos(frase.texto);
+  if (limpia === null) return null;
+  const i = interpretarReglas(limpia, contextoInterprete(ctx, cuentas, frase.fecha));
+  if (!i) return null;
+  if (i.intencion === 'registrar') {
+    const dudosos = i.movimientos.map((m) => ({ ...m, aproximado: true as const }));
+    const r = registrarInterpretado(ctx, dudosos, cuentas, { ...frase, texto: limpia, platicada: true });
+    if (r.resultado === 'no_entendi') return null;
+    alInterpretar?.(i);
+    return r;
+  }
+  // De lo demás, solo lo que no cambia nada: una corrección mal oída no se aplica sola.
+  if (politicaDe(i).riesgo !== 'lectura') return null;
+  alInterpretar?.(i);
+  return aplicarInterpretacion(ctx, i, cuentas, { ...frase, texto: limpia });
 }
 
 /** La conversación del asistente (`06 §15`): el turno anterior y quién se entera de lo que se entendió. */
@@ -1498,16 +1735,18 @@ export async function registrarTexto(
     fecha: ctx.reloj.hoy(),
     ...(opciones.anterior ? { anterior: opciones.anterior } : {}),
   };
-  const cuentas = cuentasResolutor(ctx);
-  const local = nivelCero(ctx, cuentas, frase, opciones.alInterpretar);
+  const local = leerLocal(ctx, frase, opciones.alInterpretar);
   if (local) return local;
-  const r = await interpretarEnNube(ctx, frase, opciones.nube ?? null);
+  // La nota y las etiquetas dichas al final no viajan: se ponen aquí, en lo que entienda la nube.
+  const dicho = separarAnotaciones(texto);
+  const enviada = dicho ? { ...frase, texto: dicho.texto } : frase;
+  const r = await interpretarEnNube(ctx, enviada, opciones.nube ?? null);
   if (r.tipo === 'ok') opciones.alInterpretar?.(r.interpretacion);
   if (r.tipo !== 'ok') {
-    const platicada = leerPlaticada(ctx, cuentasResolutor(ctx), frase);
+    const platicada = leerPlaticada(ctx, cuentasResolutor(ctx), enviada);
     if (platicada) {
       opciones.alInterpretar?.(platicada.interpretacion);
-      return platicada.resultado;
+      return (dicho && conAnotaciones(ctx, platicada.resultado, dicho)) ?? platicada.resultado;
     }
     if (r.tipo === 'invalida') return noEntendi(r);
     return {
@@ -1517,7 +1756,19 @@ export async function registrarTexto(
       ...(r.tipo === 'limite' ? { limite: r.codigo } : {}),
     };
   }
-  return aplicarInterpretacion(ctx, r.interpretacion, cuentasResolutor(ctx), frase);
+  const { interpretacion: i } = r;
+  if (i.intencion === 'aclarar' && i.motivo === 'no_entendi') {
+    // La nube no la entendió: antes de rendirse, lo que el teléfono alcance a leer.
+    const platicada = leerPlaticada(ctx, cuentasResolutor(ctx), enviada);
+    if (platicada) {
+      opciones.alInterpretar?.(platicada.interpretacion);
+      return (dicho && conAnotaciones(ctx, platicada.resultado, dicho)) ?? platicada.resultado;
+    }
+  }
+  return enTransaccion(ctx, () => {
+    const res = aplicarInterpretacion(ctx, i, cuentasResolutor(ctx), frase);
+    return (dicho && conAnotaciones(ctx, res, dicho)) ?? res;
+  });
 }
 
 /** `invalida`: la nube no puede con esta frase (respuesta inválida, texto largo o rechazo definitivo del proxy). */
@@ -1584,6 +1835,8 @@ export function confirmarRegistro(
     claveBase?: string;
     /** Con quién fue cada movimiento, en el orden de `entradas`: la persona nueva se agrega aquí mismo. */
     personas?: readonly (PersonaDicha | undefined)[];
+    /** Nota y etiquetas dichas en la misma frase. */
+    anotar?: AnotacionDicha;
   } = {},
 ): Extract<ResultadoTexto, { resultado: 'registrado' }> {
   exigirConsentimiento(ctx);
@@ -1620,10 +1873,68 @@ export function confirmarRegistro(
     return {
       resultado: 'registrado',
       // Deshacer también quita la deuda anterior que se anotó para saldarla.
-      deshacer: [...movimientos.map((m) => m.transaccionId), ...anteriores].join(','),
+      deshacer: [
+        ...(opciones.anotar ? anotarDicho(ctx, movimientos, opciones.anotar) : []),
+        ...movimientos.map((m) => m.transaccionId),
+        ...anteriores,
+      ].join(','),
       movimientos,
     };
   });
+}
+
+/** Pone la nota y las etiquetas dichas en cada movimiento; devuelve con qué deshacerlo. */
+function anotarDicho(
+  ctx: Contexto,
+  movimientos: readonly { readonly transaccionId: string }[],
+  a: AnotacionDicha,
+): string[] {
+  const cambios = {
+    ...(a.nota === null ? {} : { nota: a.nota }),
+    ...(a.etiquetas.length > 0 ? { etiquetas: [...new Set(a.etiquetas.map(normalizarEtiqueta))] } : {}),
+  };
+  return movimientos.map((m) => anotarMovimiento(ctx, m.transaccionId, cambios).deshacer);
+}
+
+const conNota = (descripcion: string | null | undefined, a: AnotacionDicha): string =>
+  [descripcion, a.nota, ...a.etiquetas.map((e) => `#${e}`)]
+    .filter((x) => x)
+    .join(' · ')
+    .slice(0, 120);
+
+/**
+ * El resultado con su nota y sus etiquetas. `null` si ese resultado no las lleva aparte (una compra a meses por
+ * confirmar): la frase se vuelve a leer completa y quedan en la descripción.
+ */
+function conAnotaciones(ctx: Contexto, r: ResultadoTexto, a: AnotacionDicha): ResultadoTexto | null {
+  switch (r.resultado) {
+    case 'registrado':
+      return { ...r, deshacer: [...anotarDicho(ctx, r.movimientos, a), r.deshacer].join(',') };
+    case 'registrado_msi':
+      return { ...r, deshacer: [...anotarDicho(ctx, [r.compra], a), r.deshacer].join(',') };
+    case 'registrado_tanda': {
+      const deshacer = [...anotarDicho(ctx, [r.movimiento], a), r.movimiento.deshacer].join(',');
+      return { ...r, movimiento: { ...r.movimiento, deshacer } };
+    }
+    case 'confirmar':
+      return { ...r, anotar: a };
+    // Estas tarjetas no llevan notas aparte: van escritas en la descripción, para no perderlas.
+    case 'confirmar_msi':
+      return {
+        ...r,
+        propuesta: {
+          ...r.propuesta,
+          entrada: { ...r.propuesta.entrada, descripcion: conNota(r.propuesta.entrada.descripcion, a) },
+        },
+      };
+    case 'confirmar_division':
+      return { ...r, propuesta: { ...r.propuesta, descripcion: conNota(r.propuesta.descripcion, a) } };
+    case 'varios':
+      return { ...r, resultados: r.resultados.map((x) => conAnotaciones(ctx, x, a) ?? x) };
+    default:
+      // Lo que ya se aplicó no se vuelve a leer (se aplicaría dos veces).
+      return AUTOMATICOS.has(r.resultado) ? r : null;
+  }
 }
 
 /** La entrada con su persona: la que se dijo si ya existe, o recién agregada. */

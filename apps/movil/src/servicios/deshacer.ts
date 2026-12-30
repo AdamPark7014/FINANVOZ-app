@@ -10,6 +10,7 @@ import { deshacerLiquidacion, deshacerPasarAMeses } from './msi';
 import { deshacerAnotacion } from './notas';
 import { archivarPartida, deshacerCondiciones, deshacerValuacion } from './planeacion';
 import { deshacerAjustePresupuesto, deshacerPresupuesto } from './presupuestos';
+import { deshacerCuentaDicha } from './onboarding';
 import { deshacerRecordatorio } from './recordatorios';
 
 /**
@@ -32,6 +33,7 @@ import { deshacerRecordatorio } from './recordatorios';
  * - `o:<movimiento original>:<estado>`: nota o etiquetas → vuelven como estaban.
  * - `q:<recordatorio>:<estado>`: recordatorio creado, pausado o borrado → vuelve a ese estado.
  * - `f:<foto>`: foto agregada → se borra. `g:<movimiento original>:<foto>`: foto quitada → vuelve.
+ * - `b:<cuenta>`: cuenta o persona agregada hablando → se quita (si no tiene más movimientos).
  * Una compra a meses se deshace con su id (anularla anula también el plan y sus cuotas facturadas).
  * El libro nunca se edita: deshacer siempre escribe transacciones nuevas (regla 2).
  */
@@ -62,6 +64,7 @@ export function deshacer(ctx: Contexto, token: string): void {
       else if (prefijo === 'q' && a && b) deshacerRecordatorio(ctx, a, b);
       else if (prefijo === 'f' && a) deshacerAgregarFoto(ctx, a);
       else if (prefijo === 'g' && a && b) deshacerQuitarFoto(ctx, a, b);
+      else if (prefijo === 'b' && a) deshacerCuentaDicha(ctx, a);
       else anularMovimiento(ctx, parte);
     }
   });

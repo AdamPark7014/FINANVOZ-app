@@ -570,3 +570,16 @@ Web: no aplica · API: desplegado · Android e iOS: en `main` local, falta subir
 - **Pendiente:** el precio del plan Negocio sigue sin decidir.
 
 Web, API, Android e iOS: no aplica (solo documentos y vector). Referencias: ninguna aplica.
+
+## 2026-12-30 06:40 UTC · Todo se registra hablando
+
+**Desde:** hilo del documento maestro, en la PC (claude-code).
+
+- Adam mandó otra captura de TestFlight 20 («Todavía no registro ese tipo de movimiento hablando») y pidió: «Y sí, manda la test flight, pero asegúrate ya de registrar todos los movimientos y parámetros posibles». **Autoriza** TestFlight y la prueba interna de Google Play con este cambio, después de repetir los recorridos. No autoriza la revisión pública.
+- **Cambió (`06 §9.17` y `§9.18`):** el aviso «no registro ese tipo» ya no existe. Por voz: deudas que ya existían, saldo con una persona, cuentas, tarjetas y personas nuevas, cambiar el tipo del último movimiento, pagos e ingresos que se repiten, tandas de corrido, traspasos al ahorro, notas y etiquetas en la misma frase, varias cosas en una frase y tropiezos del dictado («200, no, perdón, 300»). Lo que se cuenta sin ser un movimiento de hoy siempre pide confirmar y se deshace.
+- **Defecto arreglado:** corregir la cuenta de un cobro o préstamo recibido podía cambiar a la persona en vez de la cuenta.
+- **Comprobado:** 4,109 de 4,110 pruebas de motores y servicios (la que falló era nueva y estaba mal escrita; corregida, su archivo pasa 159 de 159), 1,058 de 1,058 de pantallas, tipos y estilo limpios, evaluación de reglas 174 de 174, oráculo igual. La frase de la captura está como prueba de pantalla, con micrófono simulado.
+- **No se convierte ni se adivina:** dólares a pesos, «debo 500» sin decir a quién, «Juan me pagó 500» sin más (lo resuelve la nube o se pregunta), pagos cada dos meses o cada año (piden la fecha del próximo).
+- **Sin probar:** teléfono real y recorridos de Android y iPhone. El push espera a que termine el envío de iPhone 21 / Android 10.
+
+Web: no aplica · API: no aplica (no toca el servidor) · Android e iOS: en `main` local, falta subir, recorridos y versión. Referencias: ninguna aplica (gramática propia).

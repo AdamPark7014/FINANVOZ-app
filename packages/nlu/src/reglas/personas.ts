@@ -658,7 +658,7 @@ function articuloDe(tokens: Tokens, contraparte: string): string {
   return i > 0 ? (tokens.t[i - 1] ?? '') : '';
 }
 
-function esPersonaSegura(quien: Quien, env: Entorno): boolean {
+export function esPersonaSegura(quien: Quien, env: Entorno): boolean {
   const plana = quien.contraparte
     .toLowerCase()
     .normalize('NFD')

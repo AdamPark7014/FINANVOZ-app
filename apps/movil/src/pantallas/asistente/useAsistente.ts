@@ -49,6 +49,7 @@ import {
   registrarTexto,
   registrarTextoLocal,
   anotarPorVoz,
+  declararPorVoz,
   patrimonioPorVoz,
   recordarPorVoz,
   repartirPorVoz,
@@ -608,7 +609,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       // Lo que queda en una tarjeta por confirmar todavía no está guardado: no puede ser el «anterior» que una
       // corrección («no, eran 40») vaya a cambiar.
       const olvidarSiEsperaConfirmacion = (r: ResultadoTexto) => {
-        if (r.resultado.startsWith('confirmar')) anteriorRef.current = null;
+        if (r.resultado.startsWith('confirmar') || r.resultado === 'varios') anteriorRef.current = null;
       };
       let local: ResultadoTexto | null;
       try {
@@ -618,6 +619,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           anotarPorVoz(ctx, limpio, origen) ??
           recordarPorVoz(ctx, limpio, origen) ??
           patrimonioPorVoz(ctx, limpio, origen) ??
+          declararPorVoz(ctx, limpio, origen) ??
           simularPorVoz(ctx, limpio);
       } catch (e) {
         agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) });

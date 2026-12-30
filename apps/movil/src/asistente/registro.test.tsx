@@ -343,9 +343,9 @@ const TABLA: readonly [string, ResultadoTexto, Clase | 'nada', string | RegExp |
   ['no_entendi texto_largo', { resultado: 'no_entendi', motivo: 'texto_largo' }, 'texto', TEXTO_FRASE_LARGA],
   [
     'no_soportado',
-    { resultado: 'no_soportado', motivo: 'tipo_movimiento' },
+    { resultado: 'no_soportado', motivo: 'sin_tanda' },
     'texto',
-    MENSAJE_NO_SOPORTADO.tipo_movimiento,
+    MENSAJE_NO_SOPORTADO.sin_tanda,
   ],
   [
     'fuera_de_alcance',

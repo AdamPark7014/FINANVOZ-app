@@ -48,6 +48,8 @@ describe('golden de reparación (Ola 7 §3, CA-O7 3)', () => {
       'REP27',
       'REP28',
       'REP30',
+      // Desde el 30-12, un traspaso a una cuenta propia sin decir de dónde salió (se pregunta).
+      'REP32',
       'REP33',
       'REP34',
       'REP35',

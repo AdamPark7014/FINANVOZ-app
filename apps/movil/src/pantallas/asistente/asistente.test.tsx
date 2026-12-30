@@ -4,6 +4,7 @@ import {
   aceptarConsentimiento,
   agregarCuenta,
   listarMovimientos,
+  listarPersonas,
   listarPorInterpretar,
   registrarMovimiento,
 } from '../../servicios';
@@ -578,6 +579,41 @@ describe('Asistente · desglose y Plus', () => {
     expect(screen.queryByTestId('boton-desglose')).toBeNull();
     fireEvent.press(screen.getByTestId('boton-configurar-ingreso'));
     expect(nav.alConfigurarIngreso).toHaveBeenCalled();
+    p.cerrar();
+  });
+});
+
+describe('Asistente · todo se registra hablando (06 §9.18)', () => {
+  it('«Le he puesto 500 pesos a mi hermana le presté»: nunca «no registro ese tipo»; tarjeta y préstamo guardado', async () => {
+    const { p, motor, emitir } = montar();
+    await hablar(motor, emitir, 'Le he puesto 500 pesos a mi hermana le presté');
+    expect(screen.queryByText(/Todavía no/)).toBeNull();
+    await waitFor(() => expect(screen.getByText('Sí, regístralo')).toBeTruthy());
+    await act(async () => {
+      fireEvent.press(screen.getByText('Sí, regístralo'));
+    });
+    expect(listarPersonas(p.ctx)).toMatchObject([{ nombre: 'Hermana', saldo: 50_000 }]);
+    p.cerrar();
+  });
+
+  it('«Juan me debe 500»: tarjeta, se guarda la deuda y se puede deshacer', async () => {
+    const { p, motor, emitir } = montar();
+    await hablar(motor, emitir, 'Juan me debe 500');
+    expect(screen.getAllByText('Te debe $500').length).toBeGreaterThan(0);
+    expect(listarPersonas(p.ctx)).toEqual([]);
+    // El «sí» dicho en voz alta la guarda igual que el botón.
+    emitir({ tipo: 'resultado', texto: 'sí', final: true });
+    await act(async () => {});
+    expect(listarPersonas(p.ctx)).toMatchObject([{ nombre: 'Juan', saldo: 50_000 }]);
+    expect(screen.getAllByText(/Anotado, Juan: te debe \$500/).length).toBeGreaterThan(0);
+    p.cerrar();
+  });
+
+  it('una tanda dicha de corrido abre sus preguntas con lo que falta', async () => {
+    const { p, motor, emitir } = montar();
+    await hablar(motor, emitir, 'estoy en una tanda de 500 a la quincena somos 12 y soy el 5');
+    expect(screen.queryByText(/No te entendí/)).toBeNull();
+    expect(screen.queryByText(/Todavía no/)).toBeNull();
     p.cerrar();
   });
 });

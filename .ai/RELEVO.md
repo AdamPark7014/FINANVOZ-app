@@ -1,7 +1,7 @@
 # RELEVO
 
 - **Último turno:** claude-code (hilo del documento maestro, en la PC)
-- **Fecha:** 2026-12-30 05:50 UTC
+- **Fecha:** 2026-12-30 06:40 UTC
 - **Rama:** main
 - **Tarea:** Sistema operativo financiero con IA, por fases (`docs/11-PLAN-MAESTRO.md`).
 
@@ -22,6 +22,7 @@
 - Revisión con ojos nuevos, segunda tanda (29-12, `a94d3ab`, local sin push): pago de tarjeta que viene en los dos CSV queda como un solo pago; «Deshacer» de importar regresa lo movido; segundo «¿Ajusto?»; la cola corre al volver a primer plano; Plus por confirmar en la tarjeta de Inicio. La respuesta en la plática (`asistente/registro.ts`) ya lo dice también. Falta traducir `limite` en gastos compartidos (con el despliegue del servidor). Entrada de bitácora «segunda tanda».
 - Defectos de voz de esa revisión (29-12, hilo del documento maestro): «Cambiar» y guardar ya no deja viva la tarjeta (se duplicaba el gasto); lo dictado durante «Un segundo…» espera su turno; «cancela» no guarda; chips por palabra completa; el micrófono del widget espera al desbloqueo; la confirmación no corta a media frase; reintento de dictado en Android sin es-MX. **Cambia lo que ve la persona: repetir recorridos.** Todo con micrófono simulado, sin teléfono real.
 - Dinero entre personas por voz y lectura tolerante (30-12, `06 §9.15` y `§9.16`): «Le presté a mi hermana 500 pesos» se entiende y se guarda sin IA. IA del servidor actualizada a las 04:12 UTC (35 de 35); `llm/turno.ts` sigue sin desplegar. **Cambia lo que ve la persona: repetir recorridos antes de tiendas.** El push se coordina con el hilo de tiendas: uno nuevo saca de la fila su prueba de iPhone.
+- Todo se registra hablando (30-12, `06 §9.17` y `§9.18`, `servicios/declarar-voz.ts`): en `main` local, **sin push** hasta que salga iPhone 21 / Android 10. Sigue: push, recorridos `android-capturas.yml` e `ios-maestro.yml`, y versión nueva a TestFlight y prueba interna de Google Play, **autorizada por Adam el 30-12 a las 06:08 UTC** con esas condiciones.
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
 - Logo e ícono nuevos (la F, aprobada por Adam el 28-12): archivos y reglas en `assets/marca/README.md`. Falta verlo en un teléfono y rehacer las capturas de tienda.

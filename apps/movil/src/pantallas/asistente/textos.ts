@@ -32,6 +32,18 @@ export const FILA_CUENTA = 'Cuenta';
 export const FILA_CATEGORIA = 'Categoría';
 export const FILA_CUANDO = 'Cuándo';
 export const FILA_PERSONA = 'Con quién';
+export const FILA_DESTINO = 'Llega a';
+export const FILA_NOTA = 'Nota';
+export const FILA_ETIQUETAS = 'Etiquetas';
+export const FILA_QUEDA = 'Queda así';
+export const FILA_ANTES = 'Antes';
+/** Lo que se cuenta y no es un movimiento de hoy (`06 §9.18`). */
+export const TITULO_ENTENDI_AGREGO = 'Entendí · ¿la agrego?';
+export const TITULO_ENTENDI_CAMBIO = 'Entendí · ¿lo cambio?';
+export const AYUDA_DEUDA_DICHA = 'Es algo que ya se debía: no cuenta como gasto ni ingreso de hoy.';
+export const AYUDA_DEUDA_PERSONA_NUEVA =
+  'Es algo que ya se debía: no cuenta como gasto ni ingreso de hoy. También la agrego a tus personas.';
+export const AYUDA_CUENTA_DICHA = 'Lo que hay ahí cuenta desde hoy como dinero tuyo.';
 export const VALOR_SIN_ELEGIR = 'Elige una';
 /** Bajo «Sí, regístralo» mientras falta la cuenta: el botón está inactivo y la fila «Cuenta» abre los chips. */
 export const MOTIVO_ELIGE_CUENTA = 'Elige la cuenta para poder registrarlo.';

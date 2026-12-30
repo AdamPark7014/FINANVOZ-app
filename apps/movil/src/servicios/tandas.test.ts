@@ -454,7 +454,7 @@ describe('tandas por voz', () => {
     const caso = golden('TK02');
     const f = nubeFalsa({ [caso.texto]: caso.esperado });
     const r = await registrarTexto(p.ctx, caso.texto, 'voz', { nube: f.nube });
-    expect(r).toEqual({ resultado: 'no_soportado', motivo: 'tipo_movimiento' });
+    expect(r).toEqual({ resultado: 'no_soportado', motivo: 'sin_tanda' });
   });
 
   it('TK02 con varias tandas abre confirmación en lugar de registrar directo', async () => {

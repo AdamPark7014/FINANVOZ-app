@@ -15,7 +15,8 @@ export type ClaveAccion =
   | 'repartir'
   | 'anotar'
   | 'recordar'
-  | 'patrimonio';
+  | 'patrimonio'
+  | 'declarar';
 
 export interface PoliticaAccion {
   /**
@@ -51,6 +52,7 @@ export const CATALOGO_ACCIONES: Readonly<Record<ClaveAccion, PoliticaAccion>> = 
   anotar: { ...VIRTUAL, enCola: false },
   recordar: { ...VIRTUAL, enCola: false },
   patrimonio: { ...VIRTUAL, enCola: false },
+  declarar: PREGUNTA,
   revisar_duplicados: { ...PASADO, confirma: 'siempre' },
   arqueo: PREGUNTA,
   gasto_compartido: PREGUNTA,

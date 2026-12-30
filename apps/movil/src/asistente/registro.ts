@@ -25,6 +25,10 @@ import {
   type ResultadoTexto,
   type ResumenMovimiento,
   type CambiosResueltos,
+  confirmarDicho,
+  describirSaldoPersona,
+  NOMBRE_NUEVO,
+  type PropuestaDicha,
 } from '../servicios';
 import { PIE_EXPLICAR } from '../servicios/explicar';
 import { textoReglasAplicadas } from '../servicios/planear-voz';
@@ -76,7 +80,17 @@ import {
   CHIP_ESCRIBIRLO,
   FILA_CATEGORIA,
   FILA_CUANDO,
+  AYUDA_CUENTA_DICHA,
+  AYUDA_DEUDA_DICHA,
+  AYUDA_DEUDA_PERSONA_NUEVA,
+  FILA_ANTES,
+  FILA_DESTINO,
+  FILA_ETIQUETAS,
+  FILA_NOTA,
   FILA_PERSONA,
+  FILA_QUEDA,
+  TITULO_ENTENDI_AGREGO,
+  TITULO_ENTENDI_CAMBIO,
   FILA_CUENTA,
   FILA_QUE,
   MOTIVO_ELIGE_CUENTA,
@@ -646,6 +660,9 @@ function propuestaConfirmar(
       });
     }
     filas.push({ clave: 'cuando', etiqueta: FILA_CUANDO, valor: cuandoDe(e.fecha ?? hoy, hoy) });
+    // El otro lado de un traspaso, un retiro o un pago de tarjeta: a dónde llegó.
+    if ('origenId' in e && 'destinoId' in e)
+      filas.push({ clave: 'destino', etiqueta: FILA_DESTINO, valor: nombre(e.destinoId) });
   } else {
     entradas.forEach((e, i) => {
       const campo = CAMPO_CUENTA[e.tipo];
@@ -657,6 +674,9 @@ function propuestaConfirmar(
       });
     });
   }
+  if (est.r.anotar?.nota) filas.push({ clave: 'nota', etiqueta: FILA_NOTA, valor: est.r.anotar.nota });
+  if (est.r.anotar && est.r.anotar.etiquetas.length > 0)
+    filas.push({ clave: 'etiquetas', etiqueta: FILA_ETIQUETAS, valor: est.r.anotar.etiquetas.join(', ') });
   const primera = entradas[0];
   const motivo = est.r.motivo;
   const persona = est.r.propuestas[0]?.persona;
@@ -696,6 +716,7 @@ function propuestaConfirmar(
         const r = confirmarRegistro(ctx, entradas, origenDe(o), {
           aprender,
           personas: est.r.propuestas.map((p) => p.persona),
+          ...(est.r.anotar ? { anotar: est.r.anotar } : {}),
         });
         o.mostrar(r, est.id);
       },
@@ -848,6 +869,73 @@ function turnoAjuste(ctx: Contexto, est: EstadoAjuste, o: AccionesRegistro): Tur
     };
   }
   return { id: est.id, de: 'asistente', clase: 'entendi', propuesta };
+}
+
+// ——— «Entendí» de lo que se cuenta: deudas que ya existían, cuentas y personas nuevas, cambio de tipo (06 §9.18) ———
+
+function turnoDicho(ctx: Contexto, p: PropuestaDicha, o: AccionesRegistro): TurnoConversacion {
+  const id = o.nuevoId('dicho');
+  const hoy = ctx.reloj.hoy();
+  const partes = ((): Pick<PropuestaEntendi, 'titulo' | 'monto' | 'filas' | 'efecto'> => {
+    switch (p.tipo) {
+      case 'deuda':
+        return {
+          titulo: TITULO_ENTENDI_GUARDO,
+          monto: Math.abs(p.despues),
+          filas: [
+            { clave: 'persona', etiqueta: FILA_PERSONA, valor: p.persona },
+            { clave: 'despues', etiqueta: FILA_QUEDA, valor: describirSaldoPersona(p.despues) },
+            ...(p.antes !== 0
+              ? [{ clave: 'antes', etiqueta: FILA_ANTES, valor: describirSaldoPersona(p.antes) }]
+              : []),
+          ],
+          efecto: p.personaId === null ? AYUDA_DEUDA_PERSONA_NUEVA : AYUDA_DEUDA_DICHA,
+        };
+      case 'cuentas':
+        return {
+          titulo: TITULO_ENTENDI_AGREGO,
+          filas: p.cuentas.map((c, i) => ({
+            clave: `cuenta-${i}`,
+            etiqueta: c.nombre,
+            valor: formatearCentavos(c.saldo),
+          })),
+          efecto: AYUDA_CUENTA_DICHA,
+        };
+      case 'persona':
+        return {
+          titulo: TITULO_ENTENDI_AGREGO,
+          filas: [{ clave: 'persona', etiqueta: FILA_PERSONA, valor: p.nombre }],
+        };
+      case 'cambiar_tipo':
+        return {
+          titulo: TITULO_ENTENDI_CAMBIO,
+          monto: p.monto,
+          filas: [
+            { clave: 'que', etiqueta: FILA_QUE, valor: capitalizar(p.movimiento) },
+            { clave: 'nuevo', etiqueta: FILA_QUEDA, valor: capitalizar(NOMBRE_NUEVO[p.nuevo](p.persona)) },
+            { clave: 'cuando', etiqueta: FILA_CUANDO, valor: cuandoDe(p.fecha, hoy) },
+          ],
+        };
+    }
+  })();
+  return {
+    id,
+    de: 'asistente',
+    clase: 'entendi',
+    propuesta: {
+      ...partes,
+      confirmar: {
+        etiqueta: BTN_SI_GUARDALO,
+        accion: () => {
+          const r = confirmarDicho(ctx, p, origenDe(o));
+          o.reemplazar(
+            turnoRegistro(o, { id, texto: r.texto, ...(r.deshacer ? { deshacer: r.deshacer } : {}) }),
+          );
+          o.refrescar?.();
+        },
+      },
+    },
+  };
 }
 
 // ——— Flujos conversacionales (§6, A-3) ———
@@ -1182,6 +1270,12 @@ export function turnosDesdeResultado(
       ];
     case 'confirmar_ajuste':
       return [turnoAjusteInicial(ctx, r, o)];
+    case 'confirmar_dicho':
+      return [turnoDicho(ctx, r.propuesta, o)];
+    case 'tanda_dicha':
+      return turnosDeFlujo(ctx, 'tanda', r.lectura, o) ?? [turnoNoEntendi(ctx, o, o.oido)];
+    case 'varios':
+      return r.resultados.flatMap((x) => turnosDesdeResultado(ctx, x, o));
     case 'confirmar_msi':
       return turnosDeFlujo(ctx, 'msi', r, o) ?? [tarjeta(o, r, origen)];
     case 'confirmar_division':

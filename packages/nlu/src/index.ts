@@ -53,7 +53,10 @@ export { leerCharla, TIPOS_CHARLA, type TipoCharla } from './charla';
 export { leerAbrir, PANTALLAS_VOZ, type Abrir, type PantallaVoz } from './abrir';
 export { leerReparto, type LecturaReparto, type ParteDicha } from './repartir';
 export { leerCambio, type CambioDicho, type NuevoDicho } from './simular-cambios';
-export { leerAnotar, type LecturaAnotar } from './anotar';
+export { leerAnotar, separarAnotaciones, type LecturaAnotar } from './anotar';
+export { leerDeclarar, type LecturaDeclarar } from './declarar';
+export { leerFijo, type LecturaFijo } from './fijos';
+export { sinTropiezos } from './tropiezos';
 export { leerRecordar, type LecturaRecordar } from './recordar';
 export {
   leerPatrimonio,

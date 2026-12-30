@@ -31,7 +31,7 @@ const ME_DEBIA =
 const LE_DEBIA =
   /\bles? (?:debia|debo|quede a deber)\b|\bme (?:presto|habia prestado|prestaron|adelanto|habia adelantado|fio)\b|\bqued(?:e|amos) a mano\b|\bpor el prestamo que\b|\bque le pedi\b|\bsalde (?:la|mi) deuda\b|\bliquide a\b|\bya l[ea]s? (?:regrese|devolvi)\b/;
 const DOY =
-  /\b(?:(?:s?e?l[ea]s? )?(?:di|mande|transferi|deposite|pase|envie|entregue|regale|solte)|le hice (?:un deposito|una transferencia|un spei)|ayude|apoye)\b/;
+  /\b(?:(?:s?e?l[ea]s? )?(?:di|mande|transferi|deposite|pase|envie|entregue|regale|solte)|l[ea]s? (?:puse|he puesto)|le hice (?:un deposito|una transferencia|un spei)|ayude|apoye)\b/;
 const LLEGA =
   /\b(?:(?:me|nos) (?:l[oa]s? )?(?:pagaron|pago|deposito|depositaron|cayo|cayeron|llego|llegaron|dio|dieron|regalo|regalaron|transfirio|transfirieron|mando|mandaron|paso|pasaron|entro|entraron|reembolsaron|reembolso|reintegro|reintegraron)|(?:entro|entraron)\b|(?:bono|quincena|nomina|deposito|sueldo|aguinaldo)(?: \S+){0,4} (?:llego|cayo)|vendi|vendimos|gane|ganamos|cobre|cobramos|recibi|recibimos)\b/;
 const GASTO =
@@ -48,12 +48,15 @@ const NEGADO =
   /\b(?:no|nunca|ni|casi|tampoco|jamas) (?:(?:me|le|les|se|te|nos|lo|la|los|las) )*(?:preste|presto|prestaron|di|dio|dieron|pague|pago|pagaron|gaste|gasto|compre|deposite|depositaron|regreso|regrese|saque|retire|mande|cobre|recibi|abone|transferi|cayo|llego)\b/;
 const OTRO_LO_HIZO = /\b(?:gasto|compro|presto|saco|retiro)\b/;
 
+/** Con qué o cuándo se pagó, no en qué. */
+const NO_ES_COSA =
+  /^(?:efectivo|cash|con|tarjeta|credito|debito|transferencia|spei|cuenta|ayer|hoy|antier|anoche|desde|del|para|por|mi|toda|todo|algo|eso|esto|casi|pesitos)$/;
 /** Un verbo en pasado que la persona hizo o le llegó. */
 const YA_PASO =
   /\b(?:pague|di|deposite|compre|gaste|preste|cobre|vendi|gane|(?:me|nos) (?:dio|dieron|pago|pagaron|presto|deposito|depositaron|cayo|llego|regreso|devolvio|toco))\b/;
 /** Se repite («la renta son 4,500 el día primero») o se reparte («los demás me deben su parte»): es otra cosa. */
 const SE_REPITE =
-  /\b(?:cada (?:mes|semana|quincena|año|dia)|todos los|todas las|el dia (?:primero|ultimo|\d{1,2})|son)\b/;
+  /\b(?:cada (?:mes|semana|quincena|año|dia)|(?:al|por) mes|a la (?:semana|quincena)|al año|mensual(?:es)?|quincenales|semanales|todos los|todas las|el dia (?:primero|ultimo|\d{1,2})|son)\b/;
 const SE_REPARTE =
   /\b(?:me deben|entre (?:todos|los|las|\d{1,2}|dos|tres|cuatro|cinco|seis)|cada quien|cada uno|su parte|sus partes|a mitades|mitad y mitad|dividimos|dividida?)\b/;
 
@@ -357,6 +360,9 @@ export function lecturaTolerante(texto: string, contexto: ContextoInterprete): I
   const prestado = /\bprestad[oa]s?\b|\bde prestamo\b/.test(v);
   // «bueno, se los presté»: la corrección manda.
   if (/\bse l[oa]s? preste\b/.test(v)) return conPersona('prestamo_otorgado', true);
+  // «le puse 500 a mi hermana, le presté»: lo dice después, y sigue siendo un préstamo.
+  if (Math.min(en.doy, en.gasto) === inicio && !cosa && /\bl[ea]s? (?:he prestado|preste)\b/.test(v))
+    return conPersona('prestamo_otorgado', true);
   if (en.presto === inicio && en.presto < Number.POSITIVE_INFINITY)
     return conPersona('prestamo_otorgado', true);
   if (en.leRegrese === inicio && en.leRegrese < Number.POSITIVE_INFINITY)
@@ -445,7 +451,7 @@ export function lecturaTolerante(texto: string, contexto: ContextoInterprete): I
   return registrar({
     tipo: 'gasto',
     ...comunes,
-    ...(descripcion && !FAMILIA.has(descripcion) ? { descripcion } : {}),
+    ...(descripcion && !FAMILIA.has(descripcion) && !NO_ES_COSA.test(descripcion) ? { descripcion } : {}),
     ...(cosa?.categoria ? { categoria: cosa.categoria } : {}),
     ...(pagado ? { contraparte: pagado.contraparte } : {}),
     origen: metodo ?? { tipo: 'desconocido' },

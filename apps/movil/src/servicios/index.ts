@@ -728,4 +728,11 @@ export {
 } from './recordatorios';
 export { recordarPorVoz } from './recordatorios-voz';
 export { patrimonioPorVoz } from './patrimonio-voz';
+export {
+  confirmarDicho,
+  declararPorVoz,
+  describirSaldoPersona,
+  NOMBRE_NUEVO,
+  type PropuestaDicha,
+} from './declarar-voz';
 export { faltaLaLlave } from './llave-perdida';

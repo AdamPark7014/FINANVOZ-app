@@ -141,7 +141,8 @@ export const MENSAJE_GUARDADA: Record<MotivoPorInterpretar, string> = {
 };
 
 export const MENSAJE_NO_SOPORTADO: Record<MotivoNoSoportado, string> = {
-  tipo_movimiento: 'Todavía no registro ese tipo de movimiento hablando. Usa el formulario.',
+  sin_tanda:
+    'Todavía no tengo tu tanda. Dime, por ejemplo: «entré a una tanda de 1,000 cada quincena, somos 10 y me toca el 4».',
   intencion: 'Eso todavía no lo hago. Llega pronto.',
   ajuste:
     'No encontré esa cuenta, o eso todavía no lo configuro hablando. Tus cuentas y tarjetas están en Cuentas; tu ingreso y tu colchón, en Ajustes.',
