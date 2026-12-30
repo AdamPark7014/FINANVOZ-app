@@ -146,7 +146,7 @@ describe('Botones que no deben tumbar la app', () => {
 
   it('"Descartar" con el servicio fallando lo dice en el aviso y la frase sigue por revisar', async () => {
     const p = conEscenario('e4-01');
-    await registrarTexto(p.ctx, 'ayer le pasé 200 a mi jefa', 'voz');
+    await registrarTexto(p.ctx, 'unas micheladas de 80 y otra de 25', 'voz');
     const [frase] = listarPorInterpretar(p.ctx);
     renderConSesion(p.ctx, <PantallaMovimientos alRegistrar={jest.fn()} />);
     // B4: las frases por revisar se abren desde su renglón.

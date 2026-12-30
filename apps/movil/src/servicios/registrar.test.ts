@@ -96,12 +96,16 @@ describe('registrar por voz o texto', () => {
 
   it('lo que el nivel 0 no cubre queda "por interpretar" sin tocar el libro', async () => {
     const p = conCuentas();
-    const r = await registrarTexto(p.ctx, 'ayer le pasé 200 a mi jefa', 'voz');
+    const r = await registrarTexto(p.ctx, 'unas micheladas de 80 y una coca de 25 con lo que traía', 'voz');
     expect(r).toMatchObject({ resultado: 'por_interpretar', motivo: 'sin_nube' });
     expect(listarMovimientos(p.ctx)).toEqual([]);
     expect(contarPorInterpretar(p.ctx)).toBe(1);
     const [frase] = listarPorInterpretar(p.ctx);
-    expect(frase).toMatchObject({ texto: 'ayer le pasé 200 a mi jefa', origen: 'voz', fecha: '2026-10-11' });
+    expect(frase).toMatchObject({
+      texto: 'unas micheladas de 80 y una coca de 25 con lo que traía',
+      origen: 'voz',
+      fecha: '2026-10-11',
+    });
     descartarPorInterpretar(p.ctx, frase?.id as string);
     expect(contarPorInterpretar(p.ctx)).toBe(0);
   });

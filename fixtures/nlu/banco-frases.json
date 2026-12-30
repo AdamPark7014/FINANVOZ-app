@@ -1,0 +1,179 @@
+{
+  "descripcion": "Banco de frases por plantillas (docs/06-NLU.md §9.13). Cada plantilla se dice con todas las personas o cosas de su pieza y va rotando montos, fechas y cuentas. Nombres inventados. `esperado` es el movimiento que debe salir; `null`, que el teléfono no debe leerla como movimiento.",
+  "piezas": {
+    "M": [["500", 50000], ["500 pesos", 50000], ["quinientos pesos", 50000], ["mil", 100000], ["1,200", 120000], ["$350", 35000], ["dos mil pesos", 200000], ["2 mil", 200000], ["ciento cincuenta", 15000], ["80 varos", 8000], ["mil quinientos", 150000], ["200", 20000], ["tres mil quinientos pesos", 350000], ["1500", 150000], ["750 pesos", 75000]],
+    "Q": [["mi hermana", "hermana"], ["mi hermano", "hermano"], ["mi mamá", "mamá"], ["mi papá", "papá"], ["Juan", "juan"], ["Caro", "caro"], ["mi primo", "primo"], ["mi tía", "tía"], ["mi amigo Beto", "beto"], ["mi vecina", "vecina"], ["mi compadre", "compadre"], ["mi novia", "novia"], ["mi esposo", "esposo"], ["Pedro", "pedro"], ["luz", "luz"], ["mi hermana Ana", "ana"], ["Juan Pérez", "juan pérez"], ["un amigo", "amigo"], ["mi cuñado", "cuñado"], ["mi sobrina", "sobrina"], ["mi compañero de trabajo", "compañero de trabajo"], ["la vecina", "vecina"], ["Lupita", "lupita"], ["maría josé", "maría josé"], ["mi hijo", "hijo"], ["mi suegra", "suegra"], ["Toño", "toño"], ["mi jefa", "jefa"], ["mi hermano el mayor", "hermano el mayor"], ["mi abuelita", "abuelita"]],
+    "QF": [["mi hermana", "hermana"], ["mi mamá", "mamá"], ["mi papá", "papá"], ["mi hijo", "hijo"], ["mi abuelita", "abuelita"], ["mi sobrina", "sobrina"], ["mi jefa", "jefa"], ["mi suegra", "suegra"]],
+    "QA": [["Pedro", "pedro"], ["mi amigo Beto", "beto"], ["mi novia", "novia"], ["mi vecina", "vecina"], ["un amigo", "amigo"], ["Juan Pérez", "juan pérez"]],
+    "OF": [["al plomero", "plomero"], ["al electricista", "electricista"], ["al albañil", "albañil"], ["a la niñera", "niñera"], ["a la señora de la limpieza", "señora de la limpieza"], ["al jardinero", "jardinero"], ["al mecánico", "mecánico"], ["al abogado", "abogado"], ["a la contadora", "contadora"], ["al carpintero", "carpintero"], ["al entrenador", "entrenador"]],
+    "F": [["ayer", -1], ["hoy", 0], ["antier", -2], ["el viernes", -2], ["hace 3 días", -3]],
+    "G": [["tacos", "comida_fuera"], ["gasolina", "gasolina"], ["la despensa", "super"], ["la farmacia", "salud"], ["el cine", "entretenimiento"], ["un café", "antojos"], ["unos tenis", "ropa"], ["croquetas", "mascotas"], ["el uber", "transporte"], ["la luz", "servicios"], ["la renta", "vivienda"], ["pizza", "comida_fuera"], ["medicinas", "salud"], ["el gimnasio", "deporte"]],
+    "E": [["en efectivo", "efectivo", null], ["con la Nu", "credito", "nu"], ["por transferencia", "debito", null], ["con débito", "debito", null]],
+    "EE": [["en efectivo", "efectivo", null], ["por transferencia", "debito", null]],
+    "NOTA": ["para el gas", "para la despensa", "para una emergencia", "porque andaba corto", "para su cumpleaños", "para completar la renta", "para el doctor"],
+    "NOTAP": ["me los paga el viernes", "me los paga la próxima semana", "me los regresa en la quincena", "quedó de pagarme el lunes"]
+  },
+  "grupos": [
+    {
+      "nombre": "Le presté a alguien",
+      "por": "Q",
+      "esperado": { "tipo": "prestamo_otorgado" },
+      "plantillas": [
+        "le presté {M} a {Q}", "le presté a {Q} {M}", "a {Q} le presté {M}", "presté {M} a {Q}", "presté a {Q} {M}", "{M} le presté a {Q}",
+        "ya le presté {M} a {Q}", "yo le presté {M} a {Q}", "{F} le presté {M} a {Q}", "{F} le presté a {Q} {M}", "le presté {M} a {Q} {F}", "le presté a {Q} {M} {F}",
+        "le presté {F} {M} a {Q}", "le presté {M} a {Q} {EE}", "le presté a {Q} {M} {EE}", "le presté {EE} {M} a {Q}", "le presté {M} {EE} a {Q}", "{F} le presté {M} a {Q} {EE}",
+        "le presté {M} a {Q} {NOTA}", "le presté a {Q} {M} {NOTA}", "le presté {M} a {Q}, {NOTAP}", "le presté a {Q} {M} y {NOTAP}", "le presté dinero a {Q}, {M}", "le presté dinero a {Q}, fueron {M}",
+        "le presté una lana a {Q}, {M}", "le acabo de prestar {M} a {Q}", "acabo de prestarle {M} a {Q}", "acabo de prestarle a {Q} {M}", "tuve que prestarle {M} a {Q}", "le tuve que prestar {M} a {Q}",
+        "le hice un préstamo a {Q} de {M}", "le hice un préstamo de {M} a {Q}", "hice un préstamo de {M} a {Q}", "préstamo a {Q} de {M}", "préstamo a {Q} {M}", "préstamo de {M} a {Q}", "un préstamo de {M} para {Q}",
+        "le di {M} prestados a {Q}", "le di prestados {M} a {Q}", "le di a {Q} {M} prestados", "le pasé {M} prestados a {Q}", "le mandé {M} prestados a {Q}", "le di {M} a {Q} de préstamo", "le di {M} a {Q} como préstamo",
+        "le transferí {M} a {Q}, es un préstamo", "le deposité {M} a {Q} de préstamo", "le di {M} a {Q} prestado", "{Q} me pidió {M} prestados y se los di", "{Q} me pidió prestados {M} y se los presté",
+        "me pidió {M} prestados {Q} y se los pasé", "anota que le presté {M} a {Q}", "apunta que le presté a {Q} {M}", "registra que le presté {M} a {Q}", "oye, le presté {M} a {Q}", "fíjate que le presté a {Q} {M}",
+        "pues le presté {M} a {Q}", "le presté como {M} a {Q}", "hoy en la mañana le presté {M} a {Q}", "le presté {M} a {Q} hace rato", "le presté otros {M} a {Q}", "le volví a prestar {M} a {Q}", "les presté {M} a {Q}",
+        "le he prestado {M} a {Q}", "presté {M}, a {Q}", "le presté, a {Q}, {M}", "le presté la cantidad de {M} a {Q}", "le terminé prestando {M} a {Q}", "le hice el paro a {Q} con {M}", "le hice un préstamo {F} a {Q} de {M}",
+        "agrega un préstamo de {M} a {Q}", "agrega un préstamo a {Q} de {M}", "registra un préstamo a {Q} por {M}", "anota un préstamo de {M} a {Q}", "le dejé prestados {M} a {Q}", "le solté {M} prestados a {Q}"
+      ]
+    },
+    {
+      "nombre": "Alguien me prestó",
+      "por": "Q",
+      "esperado": { "tipo": "prestamo_recibido" },
+      "plantillas": [
+        "{Q} me prestó {M}", "me prestó {M} {Q}", "me prestó {Q} {M}", "{F} {Q} me prestó {M}", "{F} me prestó {M} {Q}", "{Q} me prestó {M} {F}", "{Q} me prestó {M} {EE}", "{Q} me prestó {EE} {M}", "me prestó {M} {Q} {EE}",
+        "{Q} ya me prestó {M}", "{Q} me prestó {M} {NOTA}", "{Q} me prestó {M}, se los pago el viernes", "{Q} me prestó dinero, {M}", "{Q} me prestó dinero, fueron {M}", "{Q} me acaba de prestar {M}", "{Q} me hizo un préstamo de {M}",
+        "{Q} me dio {M} prestados", "{Q} me pasó {M} prestados", "{Q} me depositó {M} prestados", "{Q} me transfirió {M} de préstamo", "me dio {M} prestados {Q}", "le pedí prestados {M} a {Q}", "le pedí {M} prestados a {Q}",
+        "le pedí prestado a {Q} {M}", "pedí prestados {M} a {Q}", "pedí {M} prestados a {Q}", "le pedí prestado {M} a {Q}", "me prestaron {M}, fue {Q}", "me prestó unos {M} {Q}", "anota que {Q} me prestó {M}", "apunta que me prestó {M} {Q}",
+        "préstamo de {Q} de {M}", "préstamo de {Q}, {M}", "un préstamo de {Q} por {M}", "{Q} me fió {M}", "{Q} me hizo el paro con {M} prestados", "conseguí {M} prestados con {Q}", "recibí {M} prestados de {Q}", "recibí un préstamo de {M} de {Q}",
+        "{Q} me prestó como {M}", "oye, {Q} me prestó {M}", "{Q} me volvió a prestar {M}", "{Q} me prestó otros {M}", "tuve que pedirle prestados {M} a {Q}", "le tuve que pedir {M} prestados a {Q}", "agrega un préstamo de {Q} de {M}"
+      ]
+    },
+    {
+      "nombre": "Me pagaron lo que les presté",
+      "por": "Q",
+      "esperado": { "tipo": "cobro_prestamo" },
+      "plantillas": [
+        "{Q} me regresó {M}", "{Q} me devolvió {M}", "me regresó {M} {Q}", "me devolvió {Q} {M}", "{Q} ya me regresó {M}", "{Q} ya me regresó los {M}", "ya me regresó {Q} los {M}", "ya me regresó {M} {Q}", "{Q} me abonó {M}", "me abonó {M} {Q}",
+        "{Q} me pagó los {M} que le presté", "{Q} me pagó los {M} que me debía", "{Q} me pagó {M} que me debía", "{Q} me pagó {M} de lo que me debía", "{Q} me pagó {M} de lo que le presté", "me pagó {Q} los {M} que me debía",
+        "me pagó {Q} los {M} que le presté", "ya me pagó {Q} los {M} que me debía", "{Q} ya me pagó lo que me debía, {M}", "{Q} ya me pagó lo que me debía, fueron {M}", "me pagó {Q} lo que me debía, {M}", "{Q} me depositó los {M} que me debía",
+        "{Q} me transfirió los {M} que me debía", "{Q} me transfirió {M} de lo que me debía", "{Q} me dio los {M} que me debía", "{Q} me dio {M} de lo que me debe", "{Q} me pasó los {M} que le presté", "{F} {Q} me regresó {M}",
+        "{F} {Q} me pagó los {M} que me debía", "{Q} me regresó {M} {F}", "{Q} me regresó {M} {EE}", "{Q} me pagó {EE} los {M} que me debía", "{Q} me pagó los {M} que me debía {EE}", "cobré los {M} que le presté a {Q}", "cobré los {M} que me debía {Q}",
+        "me regresaron los {M} que le presté a {Q}", "recuperé los {M} que le presté a {Q}", "{Q} me regresó el préstamo, {M}", "{Q} me regresó {M} del préstamo", "{Q} me liquidó los {M} que me debía", "{Q} me terminó de pagar, {M}",
+        "{Q} me acaba de regresar {M}", "{Q} me acaba de pagar los {M} que me debía", "{Q} me dio un abono de {M}", "{Q} me regresó los {M} que le había prestado", "{Q} me regresó lo que le presté, {M}", "anota que {Q} me regresó {M}",
+        "apunta que {Q} me pagó los {M} que me debía", "por fin {Q} me pagó los {M} que me debía", "por fin me pagó {Q} los {M} que me debía", "{Q} me devolvió el dinero que le presté, {M}", "me devolvió {Q} el dinero que le presté, {M}",
+        "{Q} me debía {M} y ya me los pagó", "{Q} me debía {M} y me los regresó", "oye, {Q} me regresó {M}", "{Q} me completó los {M} que me debía", "{Q} me regresó sus {M}"
+      ]
+    },
+    {
+      "nombre": "Pagué lo que debía",
+      "por": "Q",
+      "esperado": { "tipo": "pago_prestamo" },
+      "plantillas": [
+        "le pagué {M} a {Q} que le debía", "le pagué a {Q} {M} que le debía", "le pagué a {Q} los {M} que le debía", "le pagué los {M} que le debía a {Q}", "le pagué a {Q} {M} de lo que me prestó", "le pagué {M} a {Q} de lo que me prestó",
+        "le regresé {M} a {Q}", "le regresé a {Q} {M}", "le regresé los {M} a {Q}", "le regresé a {Q} los {M} que me prestó", "le devolví {M} a {Q}", "le devolví a {Q} {M}", "le devolví a {Q} los {M} que me prestó", "le devolví los {M} que me prestó a {Q}",
+        "ya le regresé {M} a {Q}", "ya le pagué a {Q} los {M} que le debía", "ya le pagué a {Q} lo que le debía, {M}", "ya le pagué a {Q} lo que le debía, fueron {M}", "le aboné {M} a {Q}", "le aboné a {Q} {M}", "le aboné {M} a {Q} de lo que le debo",
+        "le di {M} a {Q} de lo que le debía", "le di a {Q} los {M} que le debía", "le transferí a {Q} los {M} que le debía", "le deposité {M} a {Q} que le debía", "le pasé a {Q} los {M} que me prestó", "{F} le regresé {M} a {Q}", "{F} le pagué a {Q} los {M} que le debía",
+        "le regresé {M} a {Q} {F}", "le regresé {M} a {Q} {EE}", "le pagué a {Q} {EE} los {M} que le debía", "le liquidé a {Q} los {M} que le debía", "le liquidé mi deuda a {Q}, {M}", "le terminé de pagar a {Q}, {M}", "le acabo de regresar {M} a {Q}",
+        "acabo de regresarle {M} a {Q}", "acabo de pagarle a {Q} los {M} que le debía", "a {Q} le regresé {M}", "a {Q} le pagué los {M} que le debía", "le di un abono de {M} a {Q}", "le regresé a {Q} lo que me prestó, {M}", "le regresé el dinero a {Q}, {M}",
+        "le debía {M} a {Q} y ya se los pagué", "le debía {M} a {Q} y se los regresé", "anota que le regresé {M} a {Q}", "apunta que le pagué a {Q} los {M} que le debía", "le regresé a {Q} sus {M}", "le pagué el préstamo a {Q}, {M}", "pagué los {M} que le debía a {Q}"
+      ]
+    },
+    {
+      "nombre": "Le di dinero a la familia",
+      "por": "QF",
+      "esperado": { "tipo": "gasto", "categoria": "apoyo_familiar" },
+      "plantillas": [
+        "le di {M} a {Q}", "le di a {Q} {M}", "a {Q} le di {M}", "le pasé {M} a {Q}", "le mandé {M} a {Q}", "le mandé a {Q} {M}", "le deposité {M} a {Q}", "le transferí {M} a {Q}", "le transferí a {Q} {M}", "{F} le di {M} a {Q}", "le di {M} a {Q} {F}",
+        "le di {M} a {Q} {EE}", "le di {M} a {Q} {NOTA}", "le di a {Q} {M} {NOTA}", "le mandé dinero a {Q}, {M}", "le ayudé a {Q} con {M}", "ayudé a {Q} con {M}", "apoyé a {Q} con {M}", "le envié {M} a {Q}", "le di dinero a {Q}, {M}",
+        "le hice una transferencia a {Q} de {M}", "le hice un depósito de {M} a {Q}", "ya le di {M} a {Q}", "ya le deposité a {Q} {M}", "le acabo de mandar {M} a {Q}", "mandé {M} a {Q}", "di {M} a {Q}", "le eché la mano a {Q} con {M}",
+        "anota que le di {M} a {Q}", "le di su gasto a {Q}, {M}", "le entregué {M} a {Q}"
+      ]
+    },
+    {
+      "nombre": "Le di dinero a alguien",
+      "por": "QA",
+      "esperado": { "tipo": "gasto" },
+      "plantillas": ["le di {M} a {Q}", "le di a {Q} {M}", "le pasé {M} a {Q}", "le transferí a {Q} {M}", "le mandé {M} a {Q} {EE}", "{F} le deposité {M} a {Q}", "le di {M} a {Q}, fue un gasto"]
+    },
+    {
+      "nombre": "Le regalé",
+      "por": "Q",
+      "esperado": { "tipo": "gasto", "categoria": "regalos" },
+      "plantillas": ["le regalé {M} a {Q}", "le regalé a {Q} {M}", "le di {M} a {Q} de regalo", "le di {M} a {Q} por su cumpleaños", "le di a {Q} {M} de cumpleaños", "le regalé {M} a {Q} por su cumple", "{F} le regalé {M} a {Q}", "a {Q} le regalé {M}"]
+    },
+    {
+      "nombre": "Me regalaron",
+      "por": "Q",
+      "esperado": { "tipo": "ingreso", "categoria": "regalo_recibido" },
+      "sinContraparte": true,
+      "plantillas": ["{Q} me regaló {M}", "me regaló {M} {Q}", "me regaló {Q} {M}", "{Q} me dio {M} de regalo", "{Q} me dio {M} por mi cumpleaños", "{F} {Q} me regaló {M}", "{Q} me regaló {M} {EE}", "{Q} me regaló {M} por mi cumple", "me dio {M} de regalo {Q}"]
+    },
+    {
+      "nombre": "Le pagué a quien me hizo un trabajo",
+      "por": "OF",
+      "esperado": { "tipo": "gasto" },
+      "plantillas": ["le pagué {M} {OF}", "le pagué {OF} {M}", "{OF} le pagué {M}", "le di {M} {OF}", "le di {OF} {M}", "{F} le pagué {M} {OF}", "le pagué {M} {OF} {EE}", "le pagué {OF} {EE} {M}", "ya le pagué {OF} {M}", "le transferí {M} {OF}", "le deposité {OF} {M}", "le pagué {M} {OF} por el trabajo", "anota que le pagué {M} {OF}", "me cobró {M} el plomero"]
+    },
+    {
+      "nombre": "Compras de todos los días",
+      "por": "G",
+      "esperado": { "tipo": "gasto" },
+      "plantillas": [
+        "gasté {M} en {G}", "gasté en {G} {M}", "pagué {M} de {G}", "pagué {G}, {M}", "{G}, {M}", "{G} {M}", "me gasté {M} en {G}", "se me fueron {M} en {G}", "{F} gasté {M} en {G}", "gasté {M} en {G} {F}", "gasté {M} en {G} {E}", "pagué {E} {M} de {G}",
+        "gasté {E} {M} en {G}", "{G} {M} {E}", "{G}, {M}, {E}", "{F} pagué {M} de {G} {E}", "fueron {M} de {G}", "me cobraron {M} por {G}", "acabo de gastar {M} en {G}", "acabo de pagar {M} de {G}", "en {G} gasté {M}", "en {G} se me fueron {M}", "{M} de {G}", "{M} en {G}",
+        "gastamos {M} en {G}", "me salió en {M} {G}", "{G} me costó {M}", "{G} me salió en {M}", "anota {M} de {G}", "apunta {M} en {G}", "registra {M} de {G}", "anota un gasto de {M} en {G}", "agrega {M} de {G}", "ponme {M} de {G}", "ya pagué {G}, {M}", "ya pagué {G}, fueron {M}",
+        "pagué {G}, fueron {M}", "me eché {M} en {G}", "le metí {M} a {G}", "hoy en la tarde gasté {M} en {G}", "tuve que pagar {M} de {G}", "tuve que gastar {M} en {G}", "invertí {M} en {G}", "solté {M} en {G}", "puse {M} para {G}", "di {M} por {G}"
+      ]
+    },
+    {
+      "nombre": "Ingresos",
+      "por": "M",
+      "esperado": { "tipo": "ingreso" },
+      "plantillas": [
+        "me depositaron {M}", "me pagaron la quincena, {M}", "me cayó la quincena, {M}", "me cayó la nómina, {M}", "me llegó mi sueldo, {M}", "cobré mi quincena, {M}", "recibí mi sueldo de {M}", "{F} me pagaron la quincena, {M}", "me depositaron la nómina de {M}",
+        "me pagaron {M} de la quincena", "me pagaron {M} por un trabajo", "gané {M} en la chamba", "me dieron {M} de aguinaldo", "me dieron un bono de {M}", "me cayó un depósito de {M}", "me llegaron {M}", "me entraron {M}", "vendí mi bici en {M}", "vendí unos zapatos en {M}",
+        "me gané {M}", "me dieron {M} de propinas", "saqué {M} de propinas", "me reembolsaron {M}", "me regalaron {M}", "me cayeron {M}", "me transfirieron {M}", "cobré {M} por un trabajo", "ingreso de {M}", "recibí {M}", "me pagaron mis vacaciones, {M}", "me dieron mi aguinaldo, {M}", "gané {M}", "me dieron {M} de comisión", "me cayó mi beca, {M}"
+      ]
+    },
+    {
+      "nombre": "Sacar efectivo",
+      "por": "M",
+      "esperado": { "tipo": "retiro_efectivo" },
+      "plantillas": ["saqué {M} del cajero", "retiré {M} del cajero", "saqué {M} de BBVA", "retiré {M} de mi cuenta de BBVA", "{F} saqué {M} del cajero", "fui al cajero y saqué {M}", "saqué {M} en efectivo", "retiré {M}", "saqué dinero del cajero, {M}", "acabo de sacar {M} del cajero", "saqué {M} del banco", "retiro de {M}", "saqué del cajero {M}", "retiré del cajero {M}", "hice un retiro de {M}", "saqué {M} de la tarjeta de débito", "fui a sacar {M} al cajero"]
+    },
+    {
+      "nombre": "Entre mis cuentas",
+      "por": "M",
+      "esperado": { "tipo": "transferencia" },
+      "plantillas": ["pasé {M} de BBVA a Mercado Pago", "transferí {M} de BBVA a Mercado Pago", "moví {M} de Mercado Pago a BBVA", "pasé de BBVA a Mercado Pago {M}", "transferí de BBVA a Mercado Pago {M}", "le pasé {M} a mi cuenta de Mercado Pago desde BBVA", "deposité {M} en efectivo a BBVA", "{F} pasé {M} de BBVA a Mercado Pago", "traspasé {M} de BBVA a Mercado Pago", "me transferí {M} de BBVA a Mercado Pago", "cambié {M} de BBVA a Mercado Pago", "transferencia de BBVA a Mercado Pago de {M}", "metí {M} en efectivo a BBVA", "acabo de pasar {M} de BBVA a Mercado Pago"]
+    },
+    {
+      "nombre": "Pagar la tarjeta",
+      "por": "M",
+      "esperado": { "tipo": "pago_tarjeta" },
+      "plantillas": ["pagué {M} de la Nu", "pagué la Nu, {M}", "pagué {M} a la Nu", "le pagué {M} a la Nu", "le aboné {M} a la Nu", "aboné {M} a la tarjeta Nu", "pagué mi tarjeta Nu, {M}", "pagué la tarjeta Nu con {M}", "{F} pagué {M} de la Nu", "pagué {M} de la Nu desde BBVA", "le deposité {M} a la Nu", "liquidé la Nu, {M}", "pagué la Nu, fueron {M}", "ya pagué la Nu, {M}", "acabo de pagar {M} de la Nu", "di {M} a la Nu", "pago de la Nu por {M}", "le metí {M} a la Nu", "pagué el mínimo de la Nu, {M}", "pago de tarjeta Nu {M}", "abono a la Nu de {M}"]
+    },
+    {
+      "nombre": "A meses",
+      "por": "M",
+      "esperado": { "tipo": "compra_msi" },
+      "plantillas": ["compré una tele de {M} a 12 meses", "compré una tele a 12 meses, {M}", "compré una laptop de {M} a 6 meses sin intereses con la Nu", "saqué una lavadora de {M} a 12 meses", "me compré un celular de {M} a 18 meses", "pagué unos tenis de {M} a 3 meses", "compré a 12 meses una tele de {M}", "{F} compré una tele de {M} a 12 meses", "compré con la Nu una tele de {M} a 12 meses", "una tele de {M} a 12 meses con la Nu", "saqué a meses una tele de {M}, a 12 meses"]
+    },
+    {
+      "nombre": "Tandas",
+      "por": "M",
+      "esperado": { "tipo": "aportacion_tanda" },
+      "plantillas": ["di mi tanda, {M}", "pagué la tanda, {M}", "pagué {M} de la tanda", "di {M} de la tanda", "di {M} para la tanda", "le puse {M} a la tanda", "puse {M} en la tanda", "aboné {M} a la tanda", "{F} pagué la tanda, {M}", "ya di mi tanda, {M}", "ya pagué la tanda, {M}", "metí {M} a la tanda", "me tocó dar {M} de la tanda", "aporté {M} a la tanda", "cooperé con {M} para la tanda"]
+    },
+    {
+      "nombre": "Me tocó la tanda",
+      "por": "M",
+      "esperado": { "tipo": "cobro_tanda" },
+      "plantillas": ["me tocó la tanda, {M}", "ya me tocó la tanda, {M}", "me dieron la tanda, {M}", "me dieron {M} de la tanda", "cobré la tanda, {M}", "me tocó la tanda y me dieron {M}", "recibí la tanda, {M}", "{F} me tocó la tanda, {M}", "me pagaron la tanda, {M}", "me tocó mi número de la tanda, {M}"]
+    },
+    {
+      "nombre": "No es un movimiento hecho",
+      "por": "Q",
+      "esperado": null,
+      "plantillas": ["no le presté {M} a {Q}", "le voy a prestar {M} a {Q}", "casi le presto {M} a {Q}", "¿le presté {M} a {Q}?", "¿{Q} me pagó los {M} que me debía?", "{Q} no me ha pagado los {M} que le presté", "{Q} no me regresó los {M}", "quiero prestarle {M} a {Q}", "si le presto {M} a {Q} me quedo sin nada", "le iba a prestar {M} a {Q}", "nunca le presté {M} a {Q}", "{Q} le prestó {M} a su mamá", "{Q} quiere que le preste {M}", "mañana le presto {M} a {Q}", "todavía no le pago los {M} a {Q}", "le presté mi coche a {Q}", "le presté {M} a {Q} y ya me los pagó", "tengo que pagarle {M} a {Q}", "¿cuánto le presté a {Q}?", "debería prestarle {M} a {Q}", "me van a prestar {M}", "{Q} me va a prestar {M}", "{Q} me va a pagar los {M} que me debe", "recuérdame cobrarle {M} a {Q}"]
+    }
+  ]
+}

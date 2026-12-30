@@ -10,6 +10,7 @@ import { CUENTAS_SISTEMA } from '@cartera/datos';
 import {
   anteriorParaNube,
   interpretarReglas,
+  lecturaTolerante,
   normalizarAlias,
   type Ajuste,
   type CodigoLimite,
@@ -41,6 +42,7 @@ import {
 } from './consultas';
 import { funcionesPlan } from './plan';
 import { politicaDe, vigilar } from './acciones';
+import { buscarPersonas, crearPersona, deudaSinAnotar, registrarDeudaAnterior } from './personas';
 import type { AplicacionRegla } from './apartados';
 import { aplicarPlan, esAjustePlan, type ResultadoPlan } from './planear-voz';
 import { configurarCicloPorVoz, type TarjetaEditada, type TarjetaPorAgregar } from './config-tarjetas';
@@ -171,7 +173,8 @@ export interface PropuestaGastoCompartido {
 
 /** Cuenta que falta elegir en la tarjeta de confirmación. */
 export interface CuentaPorElegir {
-  readonly campo: 'origenId' | 'destinoId';
+  /** `personaId`: hay dos personas con ese nombre («¿Cuál Juan?»). */
+  readonly campo: 'origenId' | 'destinoId' | 'personaId';
   readonly motivo: 'ambigua' | 'no_encontrada' | 'aproximado';
   /** Alias dicho (para "No tengo una cuenta «azul». ¿La agrego?"). */
   readonly alias: string | null;
@@ -229,6 +232,14 @@ export interface PropuestaMovimiento {
     readonly monto: Centavos;
   };
   readonly faltan: readonly CuentaPorElegir[];
+  /** Con quién fue un préstamo o un pago entre personas. */
+  readonly persona?: PersonaDicha;
+}
+
+export interface PersonaDicha {
+  readonly nombre: string;
+  /** Todavía no está en la lista: se agrega al guardar. */
+  readonly nueva: boolean;
 }
 
 /** Por qué una frase quedó "por interpretar". */
@@ -258,7 +269,7 @@ export type ResultadoTexto =
     }
   | {
       readonly resultado: 'confirmar';
-      readonly motivo: 'monto_alto' | 'cuenta' | 'aproximado' | 'impuestos';
+      readonly motivo: 'monto_alto' | 'cuenta' | 'aproximado' | 'impuestos' | 'persona' | 'platicado';
       readonly propuestas: readonly PropuestaMovimiento[];
     }
   /** "Lo guardé; lo interpreto cuando tengas internet." */
@@ -495,6 +506,26 @@ function resolver(
   }
 }
 
+const DESCRIPCION_PRESTAMO = {
+  prestamo_otorgado: (n: string) => `Préstamo a ${n}`,
+  pago_prestamo: (n: string) => `Pago a ${n}`,
+  prestamo_recibido: (n: string) => `Préstamo de ${n}`,
+  cobro_prestamo: (n: string) => `${n} te pagó`,
+} as const;
+
+/** «mi hermana lety» dicho en minúsculas → «Hermana Lety», como lo escribiría la persona en su lista. */
+function nombrePropio(dicho: string): string {
+  return dicho
+    .trim()
+    .replace(/^(?:mi|a mi|el|la) (?=\S)/iu, '')
+    .replace(/(^|\s)(\p{Ll})/gu, (todo, antes: string, letra: string, i: number) =>
+      i > 0 && /^\s(?:de|del|la|las|los|y)(?:\s|$)/u.test(dicho.trim().slice(i))
+        ? todo
+        : `${antes}${letra.toLocaleUpperCase('es-MX')}`,
+    )
+    .slice(0, 80);
+}
+
 /** Convierte un movimiento interpretado en una entrada del formulario, o `null` si su tipo aún no se registra. */
 function aPropuesta(
   ctx: Contexto,
@@ -521,13 +552,54 @@ function aPropuesta(
     }
   };
   if ((m.espacio ?? 'personal') !== 'personal') return null; // negocio: M11
+  const quien = m.contraparte === undefined ? null : nombrePropio(m.contraparte);
+  // Préstamos entre personas (`04 §4`, casos 7a–7d).
+  const conPersona = (): { nombre: string; campos: Record<string, string> } | null => {
+    if (quien === null || m.contraparte === undefined) return null;
+    const personas = buscarPersonas(ctx, m.contraparte);
+    const [unica, otra] = personas;
+    if (unica && otra) {
+      faltan.push({
+        campo: 'personaId',
+        motivo: 'ambigua',
+        alias: quien,
+        candidatas: personas.map((p) => ({ id: p.cuentaId, nombre: p.nombre })),
+      });
+      return { nombre: quien, campos: {} };
+    }
+    return { nombre: unica?.nombre ?? quien, campos: unica ? { personaId: unica.cuentaId } : {} };
+  };
+  const nota = m.descripcion ? ` · ${m.descripcion}` : '';
   switch (m.tipo) {
+    case 'prestamo_otorgado':
+    case 'pago_prestamo':
+    case 'prestamo_recibido':
+    case 'cobro_prestamo': {
+      const p = conPersona();
+      if (!p) return null;
+      const sale = m.tipo === 'prestamo_otorgado' || m.tipo === 'pago_prestamo';
+      const nueva = !('personaId' in p.campos) && faltan.length === 0;
+      return {
+        entrada: {
+          tipo: m.tipo,
+          ...base,
+          descripcion: `${DESCRIPCION_PRESTAMO[m.tipo](p.nombre)}${nota}`.slice(0, 200),
+          ...p.campos,
+          ...(sale
+            ? cuenta('origenId', resolver(m.origen, 'sale', cuentas, true))
+            : cuenta('destinoId', resolver(m.destino, 'entra', cuentas, true))),
+        },
+        faltan,
+        persona: { nombre: p.nombre, nueva },
+      };
+    }
     case 'gasto':
-      if (m.contraparte !== undefined || m.msi !== undefined || m.division !== undefined) return null;
+      if (m.msi !== undefined || m.division !== undefined) return null;
       return {
         entrada: {
           tipo: 'gasto',
           ...base,
+          ...(quien !== null ? { descripcion: `Para ${quien}${nota}`.slice(0, 200) } : {}),
           categoria: categoria(m.categoria, 'gasto', 'otros_gastos'),
           ...cuenta('origenId', resolver(m.origen, 'sale', cuentas, true)),
         },
@@ -538,6 +610,7 @@ function aPropuesta(
         entrada: {
           tipo: 'ingreso',
           ...base,
+          ...(quien !== null && !m.descripcion ? { descripcion: `De ${quien}` } : {}),
           categoria: categoria(m.categoria, 'ingreso', 'otros_ingresos'),
           ...cuenta('destinoId', resolver(m.destino, 'entra', cuentas, true)),
         },
@@ -615,8 +688,36 @@ interface Frase {
   readonly fecha: PlainDate;
   /** Id en "por interpretar": hace idempotente el registro al procesar la cola. */
   readonly fraseId?: string;
+  /** La leyó la lectura tolerante (`06 §9.16`): siempre se confirma antes de guardar. */
+  readonly platicada?: boolean;
   /** El turno anterior de la conversación (`06 §15`): solo desde el asistente, nunca en la cola. */
   readonly anterior?: TurnoAnterior;
+}
+
+/** Lo que no estaba anotado de la deuda que salda este movimiento (0 si no salda ninguna o si alcanza). */
+export function faltaAnotar(
+  ctx: Contexto,
+  e: { readonly tipo: string; readonly monto: Centavos; readonly personaId?: string },
+): Centavos {
+  const saldo = e.personaId === undefined ? 0 : ctx.libro.saldo(e.personaId);
+  return deudaSinAnotar(e.tipo, saldo, e.monto);
+}
+
+/**
+ * La nube no contestó: lo que el teléfono entienda de la frase completa (`06 §9.16`), siempre en una tarjeta para
+ * confirmar. `null` si no hay una lectura clara (la frase se guarda, como siempre).
+ */
+function leerPlaticada(
+  ctx: Contexto,
+  cuentas: readonly CuentaResolutor[],
+  frase: Frase,
+): { resultado: ResultadoTexto; interpretacion: Interpretacion } | null {
+  const i = lecturaTolerante(frase.texto, contextoInterprete(ctx, cuentas, frase.fecha));
+  if (i?.intencion !== 'registrar') return null;
+  // `aproximado` obliga a confirmar también en las tandas y las compras a meses.
+  const movimientos = i.movimientos.map((m) => ({ ...m, aproximado: true as const }));
+  const r = registrarInterpretado(ctx, movimientos, cuentas, { ...frase, platicada: true });
+  return r && !AUTOMATICOS.has(r.resultado) ? { resultado: r, interpretacion: i } : null;
 }
 
 function registrarInterpretado(
@@ -654,8 +755,12 @@ function registrarInterpretado(
     const soloAproximado = propuestas.every((p) => p.faltan.every((f) => f.motivo === 'aproximado'));
     return { resultado: 'confirmar', motivo: soloAproximado ? 'aproximado' : 'cuenta', propuestas };
   }
+  if (frase.platicada) return { resultado: 'confirmar', motivo: 'platicado', propuestas };
   if (movimientos.some((m) => m.aproximado))
     return { resultado: 'confirmar', motivo: 'aproximado', propuestas };
+  // Una persona nueva, o una deuda que no estaba anotada: se dice antes de escribirlo.
+  if (propuestas.some((p) => p.persona?.nueva || faltaAnotar(ctx, p.entrada) > 0))
+    return { resultado: 'confirmar', motivo: 'persona', propuestas };
   if (movimientos.some((m) => m.tipo === 'gasto' && m.categoria === 'impuestos')) {
     return { resultado: 'confirmar', motivo: 'impuestos', propuestas };
   }
@@ -1399,6 +1504,11 @@ export async function registrarTexto(
   const r = await interpretarEnNube(ctx, frase, opciones.nube ?? null);
   if (r.tipo === 'ok') opciones.alInterpretar?.(r.interpretacion);
   if (r.tipo !== 'ok') {
+    const platicada = leerPlaticada(ctx, cuentasResolutor(ctx), frase);
+    if (platicada) {
+      opciones.alInterpretar?.(platicada.interpretacion);
+      return platicada.resultado;
+    }
     if (r.tipo === 'invalida') return noEntendi(r);
     return {
       resultado: 'por_interpretar',
@@ -1472,28 +1582,61 @@ export function confirmarRegistro(
     aprender?: readonly { alias: string; cuentaId: string }[];
     /** Hace idempotente el registro: la clave de cada movimiento es `<claveBase>:<i>`. */
     claveBase?: string;
+    /** Con quién fue cada movimiento, en el orden de `entradas`: la persona nueva se agrega aquí mismo. */
+    personas?: readonly (PersonaDicha | undefined)[];
   } = {},
 ): Extract<ResultadoTexto, { resultado: 'registrado' }> {
   exigirConsentimiento(ctx);
   if (entradas.length === 0) throw new ErrorDominio('movimiento_invalido', 'no hay nada que registrar');
   return enTransaccion(ctx, () => {
-    const movimientos = entradas.map((e, i) =>
-      resumir(
+    const anteriores: string[] = [];
+    const movimientos = entradas.map((dicha, i) => {
+      const e = conPersonaGuardada(ctx, dicha, opciones.personas?.[i]);
+      const falta = 'personaId' in e ? faltaAnotar(ctx, e) : 0;
+      if (falta > 0 && (e.tipo === 'cobro_prestamo' || e.tipo === 'pago_prestamo'))
+        anteriores.push(
+          registrarDeudaAnterior(
+            ctx,
+            {
+              tipo: e.tipo,
+              personaId: e.personaId,
+              monto: falta,
+              fecha: e.fecha ?? ctx.reloj.hoy(),
+              clave: `anterior:${opciones.claveBase ?? ctx.generarId()}:${i}`,
+            },
+            origen,
+          ),
+        );
+      return resumir(
         ctx,
         registrarMovimiento(ctx, e, {
           origen,
           ...(opciones.claveBase ? { claveIdempotencia: `${opciones.claveBase}:${i}` } : {}),
         }),
         e,
-      ),
-    );
+      );
+    });
     for (const a of opciones.aprender ?? []) aprenderAlias(ctx, a.alias, a.cuentaId);
     return {
       resultado: 'registrado',
-      deshacer: movimientos.map((m) => m.transaccionId).join(','),
+      // Deshacer también quita la deuda anterior que se anotó para saldarla.
+      deshacer: [...movimientos.map((m) => m.transaccionId), ...anteriores].join(','),
       movimientos,
     };
   });
+}
+
+/** La entrada con su persona: la que se dijo si ya existe, o recién agregada. */
+function conPersonaGuardada(
+  ctx: Contexto,
+  e: EntradaMovimiento,
+  persona: PersonaDicha | undefined,
+): EntradaMovimiento {
+  if (!persona?.nueva || (e as { personaId?: string }).personaId !== undefined) return e;
+  // Dos movimientos de la misma frase, o un doble toque: la persona no se repite.
+  const [existente] = buscarPersonas(ctx, persona.nombre);
+  const personaId = existente?.cuentaId ?? crearPersona(ctx, { nombre: persona.nombre });
+  return { ...e, personaId } as EntradaMovimiento;
 }
 
 // ——— Por interpretar ———

@@ -184,15 +184,33 @@ export const TITULO_CONFIRMAR_REGISTRO: Record<
   cuenta: 'Confirma la cuenta.',
   aproximado: 'Confírmame la cuenta.',
   impuestos: 'Es un gasto de impuestos. Revísalo antes de guardar.',
+  persona: 'Revisa con quién fue antes de guardar.',
+  platicado: 'Revisa que te haya entendido bien.',
 };
 
 /** Leyenda de chips cuando falta elegir cuenta en la confirmación de registro. */
 export function preguntaCuentaConfirmacionRegistro(f: CuentaPorElegir): string {
+  if (f.campo === 'personaId') return f.alias ? `¿Cuál ${f.alias}?` : '¿Con quién fue?';
   if (f.motivo === 'no_encontrada' && f.alias) {
     return `No tengo una cuenta «${f.alias}». ¿Cuál fue?`;
   }
   if (f.motivo === 'aproximado' && f.alias) return `¿Con «${f.alias}» te refieres a esta?`;
   return f.campo === 'origenId' ? PREGUNTA_CUENTA_TANDA.aportacion : PREGUNTA_CUENTA_TANDA.cobro;
+}
+
+/** Qué cambia con una persona nueva o una deuda que no estaba anotada (`02 §5.3`). */
+export function efectoPersona(
+  p: { readonly nombre: string; readonly nueva: boolean },
+  tipo: TipoMovimiento,
+  sinAnotar: number,
+): string | null {
+  const partes: string[] = [];
+  if (p.nueva) partes.push(`Agrego a ${p.nombre} a tus personas.`);
+  if (sinAnotar > 0) {
+    const deuda = tipo === 'cobro_prestamo' ? 'que te debía' : 'que le debías';
+    partes.push(`No tenía anotado ${deuda} ${formatearCentavos(sinAnotar)}; queda saldado.`);
+  }
+  return partes.length > 0 ? partes.join(' ') : null;
 }
 
 export const ETIQUETA_GUARDAR = 'Guardar';
@@ -226,11 +244,9 @@ export const MOVIMIENTO_SIN_NOMBRE = 'Movimiento';
 export const MENSAJE_NO_ENCONTRE = 'No encontré ese movimiento.';
 export const MENSAJE_SIN_DUPLICADOS = 'No vi movimientos repetidos.';
 
-/** "1 frase espera internet." — el indicador discreto del panel. */
+/** El indicador discreto del panel. No culpa al internet: también espera si el intérprete no contestó. */
 export function mensajeEsperandoConexion(n: number): string {
-  return n === 1
-    ? '1 frase espera internet para interpretarla.'
-    : `${n} frases esperan internet para interpretarlas.`;
+  return n === 1 ? 'Guardé 1 frase. La leo en cuanto pueda.' : `Guardé ${n} frases. Las leo en cuanto pueda.`;
 }
 
 /** "Corregí: Tacos $80 · Comida fuera · Cartera. Antes: Nu." */

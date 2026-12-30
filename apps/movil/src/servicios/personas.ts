@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
-import { ErrorDominio, type Centavos } from '@cartera/core';
-import { esquema } from '@cartera/datos';
+import { construirSaldoInicial, ErrorDominio, type Centavos } from '@cartera/core';
+import { CUENTAS_SISTEMA, esquema } from '@cartera/datos';
 import { exigirConsentimiento } from '../privacidad/consentimiento';
 import { cuentaPorId, insertarCuenta, normalizarAliases } from './catalogo';
 import { enTransaccion, type Contexto } from './contexto';
@@ -90,6 +90,64 @@ export function contactosInterprete(ctx: Contexto): string[][] {
     porContacto.set(a.contactoId, [...(porContacto.get(a.contactoId) ?? []), a.aliasNormalizado]);
   }
   return [...porContacto.values()];
+}
+
+/** Las personas que se llaman así (nombre o alias, ya normalizados): ninguna, una o varias («¿cuál Juan?»). */
+export function buscarPersonas(ctx: Contexto, dicho: string): Persona[] {
+  const [clave] = normalizarAliases([dicho]);
+  if (!clave) return [];
+  const contactos = new Set(
+    ctx.db
+      .select({ id: aliasContacto.contactoId })
+      .from(aliasContacto)
+      .where(eq(aliasContacto.aliasNormalizado, clave))
+      .all()
+      .map((a) => a.id),
+  );
+  return listarPersonas(ctx).filter(
+    (p) =>
+      (p.contactoId !== null && contactos.has(p.contactoId)) || normalizarAliases([p.nombre]).includes(clave),
+  );
+}
+
+/**
+ * Lo que faltaba anotar de una deuda que ya se está saldando: «mi hermana me pagó 500» cuando la app no sabía que te
+ * los debía. Sin esto, cobrar una deuda no anotada te dejaría a ti debiéndole. Cero si lo anotado alcanza.
+ */
+export function deudaSinAnotar(tipo: string, saldoPersona: Centavos, monto: Centavos): Centavos {
+  if (tipo === 'cobro_prestamo') return Math.max(0, monto - Math.max(0, saldoPersona));
+  if (tipo === 'pago_prestamo') return Math.max(0, monto - Math.max(0, -saldoPersona));
+  return 0;
+}
+
+/** Anota como saldo inicial (ni gasto ni ingreso) la deuda anterior que se está saldando; devuelve la transacción. */
+export function registrarDeudaAnterior(
+  ctx: Contexto,
+  e: {
+    tipo: 'cobro_prestamo' | 'pago_prestamo';
+    personaId: string;
+    monto: Centavos;
+    fecha: string;
+    clave: string;
+  },
+  origen: OrigenRegistro,
+): string {
+  exigirConsentimiento(ctx);
+  const propuesto = construirSaldoInicial({
+    cuenta: e.personaId,
+    capital: CUENTAS_SISTEMA.saldosIniciales,
+    saldo: e.tipo === 'cobro_prestamo' ? e.monto : -e.monto,
+  });
+  return ctx.libro.registrar({
+    tipo: propuesto.tipo,
+    fecha: e.fecha,
+    origen,
+    claveIdempotencia: e.clave,
+    asientos: propuesto.asientos,
+    descripcion: null,
+    comercio: null,
+    porRevisar: false,
+  }).transaccion.id;
 }
 
 type TipoPrestamo = 'prestamo_recibido' | 'prestamo_otorgado' | 'pago_prestamo' | 'cobro_prestamo';

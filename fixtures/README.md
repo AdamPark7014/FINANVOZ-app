@@ -11,6 +11,8 @@ Datos de prueba que funcionan como **contrato** de la implementación. Las prueb
 | `nlu/contexto.json` | Usuario ficticio con espacio personal y de negocio (cuentas, alias, contactos, catálogos, fechas) | `packages/nlu` (eval y resolutor) |
 | `nlu/esquema.json` | JSON Schema de `Interpretacion`; debe coincidir con el esquema Zod | `packages/nlu`, `services/proxy` |
 | `nlu/golden.jsonl` | 176 frases en español de México con la interpretación esperada; `reglas: true` marca las 174 que el nivel 0 debe resolver | `pnpm eval:nlu` |
+| `nlu/banco-frases.json` | Plantillas y piezas que arman 10,958 frases (`06 §9.15`) | `banco.test.ts` |
+| `nlu/golden-platicadas.jsonl` | 653 frases platicadas escritas por la IA (`06 §9.16`); `falla` marca errores conocidos | `tolerante.test.ts` |
 | `nlu/golden-natural.jsonl` | 138 frases como las dice la gente (`NT*`, `docs/06-NLU.md §9.12`); `grupo` separa ajuste y reserva, y `esperado.lector` marca las que solo lee el teléfono | `evaluar-natural.test.ts` y `pnpm eval:nlu --nivel nube --naturales` |
 | `nlu/trampas-telefono.jsonl` | 33 frases que el teléfono no debe leer por su cuenta | `evaluar-natural.test.ts` |
 | `nlu/golden-pasos.jsonl` | 104 frases dictadas en los pasos del onboarding con la lectura esperada (`docs/06-NLU.md §13`), incluidas las correcciones dichas en la tarjeta «Entendí» («son 12 mil»); `reglas: true` marca las 90 que el lector debe resolver y `esperado: null`, las que deben dar `null` | `pnpm eval:nlu --pasos` |

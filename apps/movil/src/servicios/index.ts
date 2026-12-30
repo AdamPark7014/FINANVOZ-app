@@ -303,7 +303,14 @@ export {
   type SuscripcionVista,
   type VistaSuscripciones,
 } from './suscripciones';
-export { crearPersona, fijarApartarDeuda, listarPersonas, registrarPrestamo, type Persona } from './personas';
+export {
+  crearPersona,
+  deudaSinAnotar,
+  fijarApartarDeuda,
+  listarPersonas,
+  registrarPrestamo,
+  type Persona,
+} from './personas';
 export {
   MAX_PARTES,
   registrarCuentaDividida,

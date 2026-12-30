@@ -90,6 +90,8 @@ export interface PrellenadoMovimiento {
   readonly destinoId?: string;
   /** Slug de la categoría. */
   readonly categoria?: string;
+  /** Con quién fue un préstamo o su pago. */
+  readonly personaId?: string;
   readonly fecha?: PlainDate;
 }
 
@@ -208,7 +210,9 @@ export function FormularioMovimiento({
   );
   const [origenId, setOrigenId] = useState<string | null>(inicial?.origenId ?? cuentasDichas.origenId);
   const [destinoId, setDestinoId] = useState<string | null>(cuentasDichas.destinoId);
-  const [personaId, setPersonaId] = useState<string | null>(null);
+  const [personaId, setPersonaId] = useState<string | null>(
+    corregir ? null : (prellenado?.personaId ?? null),
+  );
   const [nuevaPersona, setNuevaPersona] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [intentado, setIntentado] = useState(false);

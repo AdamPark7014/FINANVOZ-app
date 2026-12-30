@@ -840,10 +840,21 @@ describe('nivel 0 · préstamos, tandas, meses y cuentas divididas', () => {
     expect(movimientos('le di 500 a Juan de lo que le debía')).toMatchObject([
       { tipo: 'pago_prestamo', monto: 50000 },
     ]);
+    // A una tarjeta o a la tanda tampoco es un gasto con contraparte: son su propio movimiento (30-12, 06 §9.15).
+    expect(gasto('le di 500 a la Nu')).toEqual({
+      tipo: 'pago_tarjeta',
+      monto: 50000,
+      fecha: '2026-10-11',
+      origen: { tipo: 'desconocido' },
+      destino: { tipo: 'credito', alias: 'nu' },
+    });
+    expect(gasto('le di 500 a la tanda')).toEqual({
+      tipo: 'aportacion_tanda',
+      monto: 50000,
+      fecha: '2026-10-11',
+    });
     for (const texto of [
       'le di 500 a doña Mari',
-      'le di 500 a la Nu',
-      'le di 500 a la tanda',
       'le di 500 a Juan para la renta',
       'le deposité 500 a BBVA',
       'tomé prestados 500',

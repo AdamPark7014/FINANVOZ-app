@@ -51,3 +51,13 @@
 {"id":"REP51","texto":"cuéntame un chiste","esperado":[{"tipo":"gasto"},{"tipo":"ingreso"},{"tipo":"otra"}]}
 {"id":"REP52","texto":"   ","esperado":[],"nota":"Nada oído: ninguna opción"}
 {"id":"REP53","texto":"me gané 800 en una rifa","esperado":[{"tipo":"ingreso","frase":"me depositaron 800"},{"tipo":"gasto","frase":"gasté 800 en una rifa"},{"tipo":"otra"}],"nota":"Un ingreso que el nivel 0 no reconoce"}
+{"id":"REP54","texto":"lo de Juan, 300","esperado":[{"tipo":"prestamo","frase":"le presté 300 a Juan"},{"tipo":"me_pagaron","frase":"Juan me pagó 300 de lo que me debía"},{"tipo":"gasto","frase":"registra 300"},{"tipo":"otra"}]}
+{"id":"REP55","texto":"300 a Juan","esperado":[{"tipo":"prestamo","frase":"le presté 300 a Juan"},{"tipo":"me_pagaron","frase":"Juan me pagó 300 de lo que me debía"},{"tipo":"gasto","frase":"registra 300"},{"tipo":"otra"}]}
+{"id":"REP56","texto":"Juan 500","esperado":[{"tipo":"prestamo","frase":"le presté 500 a Juan"},{"tipo":"me_pagaron","frase":"Juan me pagó 500 de lo que me debía"},{"tipo":"gasto","frase":"registra 500"},{"tipo":"otra"}]}
+{"id":"REP57","texto":"me pagaron 500 de la bici","esperado":[{"tipo":"ingreso","frase":"me depositaron 500"},{"tipo":"gasto","frase":"gasté 500 en la bici"},{"tipo":"otra"}]}
+{"id":"REP58","texto":"Juan me pagó 300","esperado":[{"tipo":"me_pagaron","frase":"Juan me pagó 300 de lo que me debía"},{"tipo":"ingreso","frase":"me depositaron 300"},{"tipo":"otra"}]}
+{"id":"REP59","texto":"le pagué 200 a mi jefa","esperado":[{"tipo":"gasto","frase":"registra 200"},{"tipo":"prestamo","frase":"le presté 200 a mi jefa"},{"tipo":"otra"}]}
+{"id":"REP60","texto":"500 mi hermana","esperado":[{"tipo":"prestamo","frase":"le presté 500 a mi hermana"},{"tipo":"me_pagaron","frase":"mi hermana me pagó 500 de lo que me debía"},{"tipo":"gasto","frase":"registra 500"},{"tipo":"otra"}]}
+{"id":"REP61","texto":"unos 200 del Beto","esperado":[{"tipo":"prestamo","frase":"le presté como 200 a Beto"},{"tipo":"me_pagaron","frase":"el Beto me pagó como 200 de lo que me debía"},{"tipo":"gasto","frase":"registra como 200"},{"tipo":"otra"}]}
+{"id":"REP62","texto":"la Nu 800","esperado":[{"tipo":"pago_tarjeta","frase":"pagué 800 de la Nu"},{"tipo":"gasto","frase":"registra 800 con la Nu"},{"tipo":"otra"}]}
+{"id":"REP63","texto":"le di 500 a Juan para la renta","esperado":[{"tipo":"prestamo","frase":"le presté 500 a Juan"},{"tipo":"gasto","frase":"gasté 500 en la renta"},{"tipo":"otra"}]}

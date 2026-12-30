@@ -1,0 +1,653 @@
+{"id":"PT001","texto":"oye le mandé tres mil pesos a mi mamá por transferencia ayer","tipo":"gasto","monto":300000}
+{"id":"PT002","texto":"le presté quinientos a Chuy para la renta, dice que me los paga el quince","tipo":"prestamo_otorgado","monto":50000}
+{"id":"PT003","texto":"regalé mil doscientos pesos a mi sobrina para sus útiles, fue el lunes","tipo":"gasto","monto":120000}
+{"id":"PT004","texto":"saqué dos mil en efectivo y se los di a mi papá pa' la luz","tipo":"retiro_efectivo","monto":200000}
+{"id":"PT005","texto":"Le transferí 850 a Vale, mi hermana, para que pague el dentista","tipo":"gasto","monto":85000}
+{"id":"PT006","texto":"ya le presté veintitrés mil a mi compadre Tomás para el camión, en marzo","tipo":"prestamo_otorgado","monto":2300000}
+{"id":"PT007","texto":"mandé cuatro mil quinientos a mi tía Lupe el 3 de abril, con lo de la escuela","tipo":"gasto","monto":450000}
+{"id":"PT008","texto":"Oiga, le di unos 600 pesos a mi abuelita para su medicina","tipo":"gasto","monto":60000}
+{"id":"PT009","texto":"Le presté a mi cuñado Hugo ocho mil pesos, que los regrese en dos quincenas","tipo":"prestamo_otorgado","monto":800000}
+{"id":"PT010","texto":"pues nada más le regalé 300 a mi hijo pa' su cumpleaños","tipo":"gasto","monto":30000}
+{"id":"PT011","texto":"Transferí dieciocho mil a Daniela, mi hermana de Monterrey, para el enganche","tipo":"gasto","monto":1800000}
+{"id":"PT012","texto":"ayer le di efectivo a mi mamá, como cinco mil, para la quincena","tipo":"gasto","monto":500000}
+{"id":"PT013","texto":"Le mandé 1200 pesos a mi primo Chava en Oaxaca pa' que compre sus materiales, el martes","tipo":"gasto","monto":120000}
+{"id":"PT014","texto":"Le presté doscientos a mi vecina Doña Chayo y todavía no me ha pagado","tipo":"prestamo_otorgado","monto":20000}
+{"id":"PT015","texto":"regalé tres mil a mi ahijado para su primera comunión","tipo":"gasto","monto":300000}
+{"id":"PT016","texto":"Ya le deposité 2500 a mi hermano Beto para que pague la colegiatura","tipo":"gasto","monto":250000}
+{"id":"PT017","texto":"le presté 15 mil a mi amiga Itzel para la operación del perro, fue en febrero","tipo":"prestamo_otorgado","monto":1500000}
+{"id":"PT018","texto":"Saqué mil quinientos del cajero y se los di a mi mamá en la mano","tipo":"retiro_efectivo","monto":150000}
+{"id":"PT019","texto":"mandé veinte mil a mis papás pa' que se arreglen el techo","tipo":"gasto","monto":2000000}
+{"id":"PT020","texto":"Pagué la renta de mi hermana, 4800, le dije que era regalo","tipo":"gasto","monto":480000}
+{"id":"PT021","texto":"le presté a mi compa Memo como mil pesos pa' la gasolina, ya me debe","tipo":"prestamo_otorgado","monto":100000}
+{"id":"PT022","texto":"Le transferí cincuenta mil a mi mamá para la operación de la rodilla, fue el 12 de mayo","tipo":"gasto","monto":5000000}
+{"id":"PT023","texto":"le di cien pesos a mi sobrino pa' su lunch, nomás","tipo":"gasto","monto":10000}
+{"id":"PT024","texto":"ya le mandé siete mil seiscientos a mi hermana para su pago de la tarjeta","tipo":"gasto","monto":760000}
+{"id":"PT025","texto":"Le presté dos mil setecientos a Lalo, mi primo, el viernes pasado","tipo":"prestamo_otorgado","monto":270000}
+{"id":"PT026","texto":"Le di a mi suegra mil pesos en efectivo pa' el mandado","tipo":"gasto","monto":100000}
+{"id":"PT027","texto":"Regalé cuatrocientos cincuenta para el bautizo de mi sobrina Renata","tipo":"gasto","monto":45000}
+{"id":"PT028","texto":"Le mandé nueve mil a mi hijo que está estudiando en Guadalajara, ayer","tipo":"gasto","monto":900000}
+{"id":"PT029","texto":"oiga, le presté veinticinco mil a mi tío Rafa pa' su negocio de tortillas","tipo":"prestamo_otorgado","monto":2500000}
+{"id":"PT030","texto":"Ayer le hice un depósito de 1,800 a mi mamá en el Oxxo","tipo":"gasto","monto":180000}
+{"id":"PT031","texto":"oye, ayer me gasté como ciento ochenta pesos en la comida con Lupita, no manches qué caro","tipo":"gasto","monto":18000}
+{"id":"PT032","texto":"anota que hoy en el súper de la esquina gasté 562 pesos","tipo":"gasto","monto":56200}
+{"id":"PT033","texto":"pagué el taxi de la Central a Iztapalapa, fueron ciento veinte","tipo":"gasto","monto":12000}
+{"id":"PT034","texto":"compré las medicinas de mi mamá en la farmacia, 437.50, el martes","tipo":"gasto","monto":43750}
+{"id":"PT035","texto":"llegó el recibo de la luz y lo pagué ayer, mil cuatrocientos pesos exactos","tipo":"gasto","monto":140000}
+{"id":"PT036","texto":"le di a don Chucho cuarenta pesos por lavar el carro, ya ni modo","tipo":"gasto","monto":4000}
+{"id":"PT037","texto":"desayuné tamales oaxaqueños con atole hoy, treinta y cinco pesos nomás","tipo":"gasto","monto":3500}
+{"id":"PT038","texto":"en el Oxxo compré un refresco y papitas ayer, fueron veintiocho","tipo":"gasto","monto":2800}
+{"id":"PT039","texto":"el pago de la colegiatura de Sofía de este mes, 3,200 pesos, lo hice el lunes","tipo":"gasto","monto":320000}
+{"id":"PT040","texto":"pagué croquetas para Toby en el Kiwi, 389 pesos, eh","tipo":"gasto","monto":38900}
+{"id":"PT041","texto":"le pagué a doña Rosa 250 pesos por la despensa que me trajo a la casa","tipo":"gasto","monto":25000}
+{"id":"PT042","texto":"puse gasolina en la Pemex de Insurgentes, seiscientos pesos","tipo":"gasto","monto":60000}
+{"id":"PT043","texto":"me cobraron 85 en el Uber de regreso de la chamba","tipo":"gasto","monto":8500}
+{"id":"PT044","texto":"pedimos quesadillas con los cuates del trabajo, mi parte fue sesenta y cinco","tipo":"gasto","monto":6500}
+{"id":"PT045","texto":"fui al veterinario con el Firulais y pagué novecientos pesos por la vacuna","tipo":"gasto","monto":90000}
+{"id":"PT046","texto":"ayer compré la despensa en Chedraui, dos mil trescientos treinta y cuatro pesos con cuarenta centavos","tipo":"gasto","monto":233440}
+{"id":"PT047","texto":"pagué los útiles de la escuela de Diego, mil doscientos, el jueves pasado","tipo":"gasto","monto":120000}
+{"id":"PT048","texto":"se me hizo tarde y pedí un Didi, ciento cuarenta pesos","tipo":"gasto","monto":14000}
+{"id":"PT049","texto":"oiga, en la tienda de don Beto gasté unos cincuenta y ocho pesos, anótelo por favor","tipo":"gasto","monto":5800}
+{"id":"PT050","texto":"el tres de marzo pagué mil cincuenta de la luz en el banco","tipo":"gasto","monto":105000}
+{"id":"PT051","texto":"compré dos cervezas y una botana en la cantina, ciento diez pesos","tipo":"gasto","monto":11000}
+{"id":"PT052","texto":"en la farmacia Guadalajara me costaron 312 los antibióticos del niño","tipo":"gasto","monto":31200}
+{"id":"PT053","texto":"ayer le compré un juguete a mi sobrina, doscientos noventa y nueve pesos, bien caro","tipo":"gasto","monto":29900}
+{"id":"PT054","texto":"hoy hice dos viajes en el camión de la ruta 4, veinte pesos en total","tipo":"gasto","monto":2000}
+{"id":"PT055","texto":"Jorge pagó el agua de la casa, unos 430, y yo le di mi parte después","tipo":"gasto","monto":43000}
+{"id":"PT056","texto":"me tocó pagar el café con Mariana, ciento noventa pesos, qué ruina","tipo":"gasto","monto":19000}
+{"id":"PT057","texto":"las tortillas y el queso del mercado de Tepito me salieron en 95 pesos","tipo":"gasto","monto":9500}
+{"id":"PT058","texto":"anota que el peaje de la autopista a Puebla fueron 195 pesos, ayer en la mañana","tipo":"gasto","monto":19500}
+{"id":"PT059","texto":"pagué el gas con don Ramiro, el del tanque, cuatrocientos ochenta pesos","tipo":"gasto","monto":48000}
+{"id":"PT060","texto":"compré un corte de pollo y unos chiles, ciento cuarenta y tres pesos con cincuenta","tipo":"gasto","monto":14350}
+{"id":"PT061","texto":"oye, me cayó la quincena hoy, veintitrés mil quinientos pesos","tipo":"ingreso","monto":2350000}
+{"id":"PT062","texto":"ya me depositaron el pago de la obra del martes, nueve mil, ¿qué onda?","tipo":"ingreso","monto":900000}
+{"id":"PT063","texto":"Rosita me transfirió 1200 por los tamales del domingo","tipo":"ingreso","monto":120000}
+{"id":"PT064","texto":"anoche las propinas del restaurante fueron como 850 pesos, anótalo ahí","tipo":"ingreso","monto":85000}
+{"id":"PT065","texto":"me pagó don Chucho lo de la reparación de la bici, trescientos cincuenta, ya quedamos","tipo":"ingreso","monto":35000}
+{"id":"PT066","texto":"el abuelo me dio quinientos de regalo de cumple el 12 de marzo","tipo":"ingreso","monto":50000}
+{"id":"PT067","texto":"vendí en el tianguis 2 mil 300 en ropa, ya lo tengo en efectivo","tipo":"ingreso","monto":230000}
+{"id":"PT068","texto":"Lupita ya me regresó los 800 que le presté, ahí apúntalo como cobro","tipo":"cobro_prestamo","monto":80000}
+{"id":"PT069","texto":"cobré la tanda, me llegaron 5 mil de doña Ofelia, ya era mi turno","tipo":"cobro_tanda","monto":500000}
+{"id":"PT070","texto":"mi jefe me depositó el bono de puntualidad, mil doscientos cincuenta","tipo":"ingreso","monto":125000}
+{"id":"PT071","texto":"ayer vendí como cuarenta y tantos pasteles, saqué cuatro mil ochocientos","tipo":"ingreso","monto":480000}
+{"id":"PT072","texto":"me llegó el depósito de la quincena, 14 mil 200 neto","tipo":"ingreso","monto":1420000}
+{"id":"PT073","texto":"me pagaron por el diseño del logo, 3500 pesos, el cliente fue Jorge","tipo":"ingreso","monto":350000}
+{"id":"PT074","texto":"Memo me pagó lo que me debía de la pizza, seiscientos, ya era hora","tipo":"cobro_prestamo","monto":60000}
+{"id":"PT075","texto":"el sábado cobré en la chamba de limpieza doscientos cuarenta pesos de extra","tipo":"ingreso","monto":24000}
+{"id":"PT076","texto":"mi tía me regaló dos mil pesos para el enganche, los recibí el lunes","tipo":"ingreso","monto":200000}
+{"id":"PT077","texto":"ya salió el aguinaldo, me depositaron cuatro mil quinientos, a ver qué alcanza","tipo":"ingreso","monto":450000}
+{"id":"PT078","texto":"vendí la tele vieja en novecientos, me la pagó un vecino en efectivo","tipo":"ingreso","monto":90000}
+{"id":"PT079","texto":"anoche ganamos el torneo de fut y el premio fueron 1,500 pesos, órale","tipo":"ingreso","monto":150000}
+{"id":"PT080","texto":"me llegó la transferencia de la empresa por las horas extra, cuatro mil doscientos treinta y cinco","tipo":"ingreso","monto":423500}
+{"id":"PT081","texto":"cobré 18 mil de comisiones de ventas, depositó Ricardo desde Monterrey","tipo":"ingreso","monto":1800000}
+{"id":"PT082","texto":"mi mamá me dio cien pesos de feria el 3 de abril, no le digas a mi hermana","tipo":"ingreso","monto":10000}
+{"id":"PT083","texto":"pa' que lo anotes: cobré 2 mil 800 de la costura de vestidos a la señora Chayo","tipo":"ingreso","monto":280000}
+{"id":"PT084","texto":"hoy me pagaron las propinas de la semana, ciento ochenta y cinco","tipo":"ingreso","monto":18500}
+{"id":"PT085","texto":"me cayó la quincena de la primera, once mil ochocientos cincuenta neto","tipo":"ingreso","monto":1185000}
+{"id":"PT086","texto":"Pancho me regresó los 2,000 que le presté para la herramienta, ya quedó saldado","tipo":"cobro_prestamo","monto":200000}
+{"id":"PT087","texto":"gané 350 vendiendo raspados en la playa, pura lana en efectivo nomás","tipo":"ingreso","monto":35000}
+{"id":"PT088","texto":"cobré la tanda del mes, veinte mil, la licenciada Marisol me la mandó temprano","tipo":"cobro_tanda","monto":2000000}
+{"id":"PT089","texto":"me depositaron 3 mil 500 del trabajo de pintura en la casa de Polanco","tipo":"ingreso","monto":350000}
+{"id":"PT090","texto":"ayer me llegaron setecientos cincuenta de un reembolso del seguro, sin querer me acordé","tipo":"ingreso","monto":75000}
+{"id":"PT091","texto":"ya le pagué a la Nu, quedaron como 2350 pesos, lo hice ayer en la noche","tipo":"pago_tarjeta","monto":235000}
+{"id":"PT092","texto":"oye, compré una licuadora en Liverpool a 6 meses por 1890 con la Nu","tipo":"compra_msi","monto":189000}
+{"id":"PT093","texto":"pagué quinientos pesos del super con la tarjeta, nada más","tipo":"gasto","monto":50000}
+{"id":"PT094","texto":"mandé mil doscientos a mi mamá por transferencia el martes","tipo":"gasto","monto":120000}
+{"id":"PT095","texto":"saqué tres mil del cajero, la Nu me cobró la comisión y todo","tipo":"retiro_efectivo","monto":300000}
+{"id":"PT096","texto":"Chuy me debía 800 y ya me los depositó, lo de la comida de octubre","tipo":"cobro_prestamo","monto":80000}
+{"id":"PT097","texto":"le presté a Lupita dos mil pesos pa su renta, me dijo que el 15","tipo":"prestamo_otorgado","monto":200000}
+{"id":"PT098","texto":"me prestó don Nacho cinco mil cuando se me descompuso la camioneta","tipo":"prestamo_recibido","monto":500000}
+{"id":"PT099","texto":"ya le abone 500 a don Nacho, ahorita me quedan 4500","tipo":"pago_prestamo","monto":50000}
+{"id":"PT100","texto":"Me depositaron la quincena, 9,850 pesos, el viernes en la mañana","tipo":"ingreso","monto":985000}
+{"id":"PT101","texto":"entré a la tanda de la comadre Rosa, puse mil pesos esta semana","tipo":"aportacion_tanda","monto":100000}
+{"id":"PT102","texto":"cobré la tanda, me tocaron 12 mil, ya quedó, qué bonito","tipo":"cobro_tanda","monto":1200000}
+{"id":"PT103","texto":"pagué el mínimo de la Nu, fueron 640 pesos, el 3 de marzo","tipo":"pago_tarjeta","monto":64000}
+{"id":"PT104","texto":"compré unos tenis en Coppel a 12 MSI, el total fue 1499","tipo":"compra_msi","monto":149900}
+{"id":"PT105","texto":"la gasolina me costó 850 con la tarjeta el sábado, ya sabes cómo está todo","tipo":"gasto","monto":85000}
+{"id":"PT106","texto":"le mandé a mi hija 300 pesos pa sus útiles","tipo":"gasto","monto":30000}
+{"id":"PT107","texto":"retiré doscientos pesos en el Oxxo, nomás pa el camión","tipo":"retiro_efectivo","monto":20000}
+{"id":"PT108","texto":"la señora Martínez me pagó 4 mil pesos por el enjarre de la cocina","tipo":"ingreso","monto":400000}
+{"id":"PT109","texto":"liquidé la Nu completita, 14 mil 230 pesos, qué alivio la verdad","tipo":"pago_tarjeta","monto":1423000}
+{"id":"PT110","texto":"me compré un celular a 18 meses, son 999 al mes, o sea 17982 en total","tipo":"compra_msi","monto":1798200}
+{"id":"PT111","texto":"pagué la luz, 1120 pesos, con tarjeta porque no traía efectivo","tipo":"gasto","monto":112000}
+{"id":"PT112","texto":"le presté 1500 a mi cuñado Gerardo y me dijo que me los regresaba el jueves","tipo":"prestamo_otorgado","monto":150000}
+{"id":"PT113","texto":"Gerardo ya me regresó los 1500, al fin, qué bien","tipo":"cobro_prestamo","monto":150000}
+{"id":"PT114","texto":"abonamos 2 mil 100 de más a la Nu, pa bajarle al saldo","tipo":"pago_tarjeta","monto":210000}
+{"id":"PT115","texto":"transferí 450 a Fernanda pa la cena de su cumple, ya le mandé el comprobante","tipo":"gasto","monto":45000}
+{"id":"PT116","texto":"Diego me pagó 2600 por la bici que le vendí, ya quedó todo","tipo":"ingreso","monto":260000}
+{"id":"PT117","texto":"compré en Mercado Libre una bocina de 2 mil 300 a 6 meses con la Nu, ya quedó apartada","tipo":"compra_msi","monto":230000}
+{"id":"PT118","texto":"aporté 2 mil a la tanda de la tía Lety, fue el 15 de este mes","tipo":"aportacion_tanda","monto":200000}
+{"id":"PT119","texto":"saqué 500 en efectivo pa el taxi, ni modo, no había otra","tipo":"retiro_efectivo","monto":50000}
+{"id":"PT120","texto":"ayer hice un pago de 900 a la Nu desde la app, en cuanto cobré","tipo":"pago_tarjeta","monto":90000}
+{"id":"PT121","texto":"oye ya le di a la Chayo lo de la tanda, mil quinientos pesos, el martes","tipo":"aportacion_tanda","monto":150000}
+{"id":"PT122","texto":"ayer cobré la tanda, me tocó la de once mil pesos","tipo":"cobro_tanda","monto":1100000}
+{"id":"PT123","texto":"le pagué ochocientos al plomero don Efraín por arreglar la fuga","tipo":"gasto","monto":80000}
+{"id":"PT124","texto":"Registra: pagué 350 a la niñera Yesenia por la semana","tipo":"gasto","monto":35000}
+{"id":"PT125","texto":"me cobró el mecánico dos mil doscientos cincuenta por el cambio de balatas, el jueves","tipo":"gasto","monto":225000}
+{"id":"PT126","texto":"eh, aporté trescientos pesos a la tanda de las comadres, ya van para la cuarta semana","tipo":"aportacion_tanda","monto":30000}
+{"id":"PT127","texto":"transferí tres mil pesos a Jacobo, el de la albañilería, para el anticipo de la barda","tipo":"gasto","monto":300000}
+{"id":"PT128","texto":"le di quinientos a la nana Lupita por el mes de cuidar a mis chamacos","tipo":"gasto","monto":50000}
+{"id":"PT129","texto":"hoy me llegó la tanda, catorce mil, ya se los debía a mi mamá","tipo":"cobro_tanda","monto":1400000}
+{"id":"PT130","texto":"pagué 1,800 al electricista Ruiz por revisar el cableado","tipo":"gasto","monto":180000}
+{"id":"PT131","texto":"le mandé por SPEI 900 pesos a la señora Tere que me cuida al niño","tipo":"gasto","monto":90000}
+{"id":"PT132","texto":"el sábado entregué mi cuota de la tanda, 2 mil pesos, a Doña Mari","tipo":"aportacion_tanda","monto":200000}
+{"id":"PT133","texto":"Oye, le pagué al refri... o sea al técnico de refrigeración, cuatrocientos cincuenta","tipo":"gasto","monto":45000}
+{"id":"PT134","texto":"ya le metí los dos mil quinientos a la tanda del trabajo, la de Rebeca","tipo":"aportacion_tanda","monto":250000}
+{"id":"PT135","texto":"me tocó cobrar la tanda de 8 mil el 3 de marzo","tipo":"cobro_tanda","monto":800000}
+{"id":"PT136","texto":"pagué a la maestra de regularización del niño ochocientos pesos, ya ni me acuerdo si fue en enero","tipo":"gasto","monto":80000}
+{"id":"PT137","texto":"saqué quinientos del cajero y se los di al albañil Chucho para los materiales","tipo":"retiro_efectivo","monto":50000}
+{"id":"PT138","texto":"le transferí 1200 a Iván, el plomero, por el destape","tipo":"gasto","monto":120000}
+{"id":"PT139","texto":"mil doscientos pesos le di a la señora que nos ayuda con la limpieza, cada quincena","tipo":"gasto","monto":120000}
+{"id":"PT140","texto":"aporté cinco mil a la tanda de la colonia, el viernes pasado con doña Chela","tipo":"aportacion_tanda","monto":500000}
+{"id":"PT141","texto":"me depositaron la tanda, veintidós mil, ayer en la mañana","tipo":"cobro_tanda","monto":2200000}
+{"id":"PT142","texto":"pagué 4 mil 300 de la reparación de la lavadora, con Julio el técnico","tipo":"gasto","monto":430000}
+{"id":"PT143","texto":"ayer le di 600 pesos al mecánico para la afinación, nomás en efectivo","tipo":"gasto","monto":60000}
+{"id":"PT144","texto":"la tanda que pagué de 1000 con la Rosa, ya le toca a ella cobrar","tipo":"aportacion_tanda","monto":100000}
+{"id":"PT145","texto":"nomás llegó el cobro de la tanda del hermano: seis mil pesos, jajaja","tipo":"cobro_tanda","monto":600000}
+{"id":"PT146","texto":"no manches, le tuve que pagar 1,650 a la niñera de la semana pasada","tipo":"gasto","monto":165000}
+{"id":"PT147","texto":"el 12 de febrero le deposité 750 al plomero Armando por la instalación del calentador","tipo":"gasto","monto":75000}
+{"id":"PT148","texto":"dejé 2500 para la tanda de diciembre con la licenciada Paty","tipo":"aportacion_tanda","monto":250000}
+{"id":"PT149","texto":"me cayó la tanda de diez mil, por fin, el miércoles","tipo":"cobro_tanda","monto":1000000}
+{"id":"PT150","texto":"pagué ciento veinte pesos al señor de la pipa de agua, el lunes","tipo":"gasto","monto":12000}
+{"id":"PT151","texto":"ya le di los 3 mil de mi parte para la tanda a la Lety, la del pueblo, este mes","tipo":"aportacion_tanda","monto":300000}
+{"id":"PT152","texto":"el 5 de agosto le pagué a la señora Nico 1,100 por cuidar a mi bebé toda la semana","tipo":"gasto","monto":110000}
+{"id":"PT153","texto":"oye, ayer le presté a mi hermana Lupita mil quinientos pesos para la renta","tipo":"prestamo_otorgado","monto":150000}
+{"id":"PT154","texto":"Le di un préstamo a don Chuy, el vecino, de 3 mil pesos el martes pasado.","tipo":"prestamo_otorgado","monto":300000}
+{"id":"PT155","texto":"ya le presté cinco mil a mi cuñado Rigo, dice que me los regresa en la quincena","tipo":"prestamo_otorgado","monto":500000}
+{"id":"PT156","texto":"anota: 800 pesos prestados a Yesenia, compañera de la oficina, hoy","tipo":"prestamo_otorgado","monto":80000}
+{"id":"PT157","texto":"pues le fié bien feo a la señora Teresa, le presté doscientos cincuenta pesos para el gas","tipo":"prestamo_otorgado","monto":25000}
+{"id":"PT158","texto":"Presté dieciocho mil pesos a mi primo Edgar para su camioneta, el 3 de marzo","tipo":"prestamo_otorgado","monto":1800000}
+{"id":"PT159","texto":"le presté a mi amiga Dany dos mil pesos ayer en la noche, dijo que el viernes","tipo":"prestamo_otorgado","monto":200000}
+{"id":"PT160","texto":"le presté seiscientos pesos a Miguelito, mi sobrino, no me acuerdo si fue ayer o antier","tipo":"prestamo_otorgado","monto":60000}
+{"id":"PT161","texto":"oiga, le hice un préstamo a la comadre Nena de quince mil, se los di en efectivo","tipo":"prestamo_otorgado","monto":1500000}
+{"id":"PT162","texto":"Ayer le presté al güero Tadeo, de mi cuadrilla, mil doscientos pesos para su quincena","tipo":"prestamo_otorgado","monto":120000}
+{"id":"PT163","texto":"le prestamos a mi mamá cuatro mil pesos para el dentista, o sea, yo y mi esposo","tipo":"prestamo_otorgado","monto":400000}
+{"id":"PT164","texto":"Anota un préstamo de 500 pesos a Karen, mi vecina de arriba, del 12 de abril","tipo":"prestamo_otorgado","monto":50000}
+{"id":"PT165","texto":"le presté veinte mil a mi compa Julio pa' su negocio de tortas","tipo":"prestamo_otorgado","monto":2000000}
+{"id":"PT166","texto":"Hace una semana le di ochenta pesos a la niña Fabi, bueno, se los presté","tipo":"prestamo_otorgado","monto":8000}
+{"id":"PT167","texto":"Me pagó Rigo los cinco mil que le había prestado, ya está, ni me acordaba","tipo":"cobro_prestamo","monto":500000}
+{"id":"PT168","texto":"ya me regresó Yesenia los 800, ayer en la oficina, a la hora del café","tipo":"cobro_prestamo","monto":80000}
+{"id":"PT169","texto":"me devolvió don Chuy mil quinientos de los tres mil que le presté, falta lo demás","tipo":"cobro_prestamo","monto":150000}
+{"id":"PT170","texto":"Le presté a mi sobrina Ximena cuatrocientos pesos para su uniforme, mero lunes","tipo":"prestamo_otorgado","monto":40000}
+{"id":"PT171","texto":"presté tres mil cien pesos a Ramiro, el de la tienda de la esquina, para surtir","tipo":"prestamo_otorgado","monto":310000}
+{"id":"PT172","texto":"Me dieron de vuelta mil pesos de los dos mil que le presté a la Dany, bien bonito","tipo":"cobro_prestamo","monto":100000}
+{"id":"PT173","texto":"le presté al Cholo treinta mil pesos para pagar a sus trabajadores de la obra, el 2 de enero","tipo":"prestamo_otorgado","monto":3000000}
+{"id":"PT174","texto":"Dieciséis mil pesos le presté a tía Carmen en diciembre, para su operación","tipo":"prestamo_otorgado","monto":1600000}
+{"id":"PT175","texto":"le hice el préstamo a mi hijo Diego, mil novecientos, para la inscripción","tipo":"prestamo_otorgado","monto":190000}
+{"id":"PT176","texto":"Edgar ya me pagó nueve mil de los dieciocho que le presté, en dos pagos, el otro va en mayo","tipo":"cobro_prestamo","monto":900000}
+{"id":"PT177","texto":"Le presté a mi compañera Lorena siete mil quinientos pesos para la boda de su hermana","tipo":"prestamo_otorgado","monto":750000}
+{"id":"PT178","texto":"Oye, me prestó mi jefa dos mil pesos el martes pasado, ¿lo apunto?","tipo":"prestamo_recibido","monto":200000}
+{"id":"PT179","texto":"Mi mamá me prestó 1500 pesos en marzo, el día 15, para la renta.","tipo":"prestamo_recibido","monto":150000}
+{"id":"PT180","texto":"Ayer me prestó Chuy quinientos varos pa' la gasolina.","tipo":"prestamo_recibido","monto":50000}
+{"id":"PT181","texto":"Le pedí a mi compa Beto tres mil y me los prestó sin pedirme nada a cambio.","tipo":"prestamo_recibido","monto":300000}
+{"id":"PT182","texto":"Me prestaron cuatrocientos pesos mi tía Lupe la semana antes de la quincena.","tipo":"prestamo_recibido","monto":40000}
+{"id":"PT183","texto":"Un cliente del taller me prestó 8 mil para comprar herramienta, o sea, ocho mil.","tipo":"prestamo_recibido","monto":800000}
+{"id":"PT184","texto":"Mi suegra me dio un préstamo de doce mil pesos el año pasado.","tipo":"prestamo_recibido","monto":1200000}
+{"id":"PT185","texto":"Oiga, anoche me prestó mi vecina doña Cuca unos 300 pesos, nomás pa' el gas.","tipo":"prestamo_recibido","monto":30000}
+{"id":"PT186","texto":"Me prestó mi hermana veinte mil en enero, para el enganche del depa.","tipo":"prestamo_recibido","monto":2000000}
+{"id":"PT187","texto":"Sí, el domingo mi novio me prestó 850 pesos, ya luego le pago, ¿no?","tipo":"prestamo_recibido","monto":85000}
+{"id":"PT188","texto":"Mi carnal Julián me prestó dos mil quinientos cuando me quedé sin quincena.","tipo":"prestamo_recibido","monto":250000}
+{"id":"PT189","texto":"Se me acabó la lana y Fernando me prestó setecientos cincuenta el 3 de agosto.","tipo":"prestamo_recibido","monto":75000}
+{"id":"PT190","texto":"Me prestó la señora del puesto de tacos, como mil pesos, hace dos semanas.","tipo":"prestamo_recibido","monto":100000}
+{"id":"PT191","texto":"Hace un chingo de tiempo mi papá me prestó seis mil para la moto.","tipo":"prestamo_recibido","monto":600000}
+{"id":"PT192","texto":"Ahorita apunta: Gaby me prestó 450 pesos ayer en la noche.","tipo":"prestamo_recibido","monto":45000}
+{"id":"PT193","texto":"Me prestaron cinco mil del fondo de la empresa, ya ni me acuerdo cuándo fue.","tipo":"prestamo_recibido","monto":500000}
+{"id":"PT194","texto":"Mi compañera de la oficina, Renata, me prestó doscientos pesos pa' el almuerzo.","tipo":"prestamo_recibido","monto":20000}
+{"id":"PT195","texto":"Le debo a mi primo Memo cuatro mil pesos que me prestó en octubre.","tipo":"prestamo_recibido","monto":400000}
+{"id":"PT196","texto":"El 2 de febrero me prestó mi abuelo 1,200 pesos pa' las medicinas.","tipo":"prestamo_recibido","monto":120000}
+{"id":"PT197","texto":"Me prestó Yesenia mil doscientos, lo de la fiesta de su hijo, o sea, ya te digo.","tipo":"prestamo_recibido","monto":120000}
+{"id":"PT198","texto":"Pos me prestó mi comadre Rosa siete mil, los del uniforme de la niña.","tipo":"prestamo_recibido","monto":700000}
+{"id":"PT199","texto":"Ya tengo el dinero que me prestó don Ismael, dieciocho mil pesos, para el carro.","tipo":"prestamo_recibido","monto":1800000}
+{"id":"PT200","texto":"Me prestó Dany sesenta pesos pa' el camión, porque no traía cambio.","tipo":"prestamo_recibido","monto":6000}
+{"id":"PT201","texto":"Mi jefe Arturo me prestó 2 mil de su bolsa el 10 de mayo, ¿cómo le hago pa' regresarlo?","tipo":"prestamo_recibido","monto":200000}
+{"id":"PT202","texto":"Hace dos días me prestó mi cuñado Hugo cien pesos, nomás pa' unas cosas.","tipo":"prestamo_recibido","monto":10000}
+{"id":"PT203","texto":"oye, ya me regresó Luisito los 500 que le presté la semana pasada","tipo":"cobro_prestamo","monto":50000}
+{"id":"PT204","texto":"Doña Chayo me pagó ayer, ciento veinte pesos de la cooperacha del pastel","tipo":"ingreso","monto":12000}
+{"id":"PT205","texto":"registra que Javier me devolvió tres mil pesos, los del enganche del coche, el martes","tipo":"cobro_prestamo","monto":300000}
+{"id":"PT206","texto":"me cayó el depósito de Karen, me debía 350 de la cena del viernes","tipo":"cobro_prestamo","monto":35000}
+{"id":"PT207","texto":"ya quedó saldado con Tono, me regresó mil quinientos el 3 de marzo","tipo":"cobro_prestamo","monto":150000}
+{"id":"PT208","texto":"sí, Mariana me transfirió lo de la renta, 2,800","tipo":"ingreso","monto":280000}
+{"id":"PT209","texto":"anota: el primo Beto me pagó setecientos pesos que le había prestado en diciembre","tipo":"cobro_prestamo","monto":70000}
+{"id":"PT210","texto":"me liquidó la deuda la señora Esperanza, cuatrocientos cincuenta","tipo":"cobro_prestamo","monto":45000}
+{"id":"PT211","texto":"me depositaron lo que me debía el ingeniero Ruiz, doce mil","tipo":"cobro_prestamo","monto":1200000}
+{"id":"PT212","texto":"ayer me llegó el dinero de Paco, 80 pesos de los refrescos","tipo":"ingreso","monto":8000}
+{"id":"PT213","texto":"neta ya me pagó Sergio, dos mil pesos que me había pedido pa' la quincena","tipo":"cobro_prestamo","monto":200000}
+{"id":"PT214","texto":"me regresó Lupita lo del taxi, ciento ochenta","tipo":"cobro_prestamo","monto":18000}
+{"id":"PT215","texto":"ora sí, el Chuy me devolvió los cinco mil que le fié en enero","tipo":"cobro_prestamo","monto":500000}
+{"id":"PT216","texto":"me pagó mi compa Iván lo de los boletos del concierto, novecientos","tipo":"ingreso","monto":90000}
+{"id":"PT217","texto":"me abonó Rosa Elena mil pesos a lo que me debía del préstamo","tipo":"cobro_prestamo","monto":100000}
+{"id":"PT218","texto":"cobré lo de la mudanza que me debía Ernesto, cuatro mil doscientos, el 12 de abril","tipo":"cobro_prestamo","monto":420000}
+{"id":"PT219","texto":"ya me devolvió Gaby los 60 pesos de la comida, jaja","tipo":"cobro_prestamo","monto":6000}
+{"id":"PT220","texto":"me regresaron los 1,200 que le presté a mi suegro","tipo":"cobro_prestamo","monto":120000}
+{"id":"PT221","texto":"oye, me pagó el licenciado Méndez veinticinco mil, era de honorarios que me debía","tipo":"cobro_prestamo","monto":2500000}
+{"id":"PT222","texto":"Ximena me mandó de vuelta seiscientos, los que le había adelantado","tipo":"cobro_prestamo","monto":60000}
+{"id":"PT223","texto":"el compa Memo me pagó hoy lo de la carne asada, trescientos cuarenta","tipo":"ingreso","monto":34000}
+{"id":"PT224","texto":"me depositó mi hermana los ocho mil que le presté pa' la operación de mi mamá","tipo":"cobro_prestamo","monto":800000}
+{"id":"PT225","texto":"anota que Julián ya me pagó, dos mil quinientos, el sábado en la tarde","tipo":"cobro_prestamo","monto":250000}
+{"id":"PT226","texto":"registra: Don Rafa me reintegró 950 de la compra del gallo","tipo":"ingreso","monto":95000}
+{"id":"PT227","texto":"ya me llegó la lana de Abril, 1,750, que me debía de la fiesta","tipo":"cobro_prestamo","monto":175000}
+{"id":"PT228","texto":"oye, ya le regresé a mi tía Lupita los 2 mil que me prestó en marzo","tipo":"pago_prestamo","monto":200000}
+{"id":"PT229","texto":"le pagué a Chuy mil quinientos pesos, ya quedé a mano con él","tipo":"pago_prestamo","monto":150000}
+{"id":"PT230","texto":"transferí ochocientos pesos a la Mary por lo del fiado de la tienda","tipo":"gasto","monto":80000}
+{"id":"PT231","texto":"registra que le di al Güero cuatrocientos cincuenta, lo que me había adelantado para la comida","tipo":"pago_prestamo","monto":45000}
+{"id":"PT232","texto":"ayer le devolví sus tres mil a don Rogelio, ya no le debo nada","tipo":"pago_prestamo","monto":300000}
+{"id":"PT233","texto":"mandé 1200 a Karen por la boleta del concierto que me había comprado","tipo":"gasto","monto":120000}
+{"id":"PT234","texto":"le liquidé a mi cuñado los seis mil que me prestó para el enganche, ya quedó","tipo":"pago_prestamo","monto":600000}
+{"id":"PT235","texto":"pagué 350 pesos a la señora de la tiendita, lo de la semana pasada","tipo":"gasto","monto":35000}
+{"id":"PT236","texto":"oye, le regresé a Ximena quinientos pesos que me prestó el viernes","tipo":"pago_prestamo","monto":50000}
+{"id":"PT237","texto":"le aboné 2,500 a Memo por el préstamo, quedan mil pendientes","tipo":"pago_prestamo","monto":250000}
+{"id":"PT238","texto":"le devolví a Beto el dinero del flete, fueron novecientos pesos el 3 de abril","tipo":"pago_prestamo","monto":90000}
+{"id":"PT239","texto":"ya le pagué a la Chela los doscientos que le debía de la nieve","tipo":"pago_prestamo","monto":20000}
+{"id":"PT240","texto":"le di veinte mil a mi jefe, lo que me había prestado para la operación de mi mamá","tipo":"pago_prestamo","monto":2000000}
+{"id":"PT241","texto":"transferí a Jaime 1800 pesos, ya le regresé lo de la cuota","tipo":"pago_prestamo","monto":180000}
+{"id":"PT242","texto":"hoy le mandé a mi sobrino 600 varos, ya le pagué lo que me prestó","tipo":"pago_prestamo","monto":60000}
+{"id":"PT243","texto":"le regresé la lana a Gerardo, cuatro mil doscientos, el día 15","tipo":"pago_prestamo","monto":420000}
+{"id":"PT244","texto":"le di mil cien pesos a Brenda por lo que me adelantó en la quincena","tipo":"pago_prestamo","monto":110000}
+{"id":"PT245","texto":"pagué ciento ochenta al del OXXO, lo que tenía apuntado en la libreta","tipo":"gasto","monto":18000}
+{"id":"PT246","texto":"le devolví a Tavo setecientos cincuenta que me había dejado para la gasolina","tipo":"pago_prestamo","monto":75000}
+{"id":"PT247","texto":"le pagué a mi compadre Filemón los tres mil seiscientos que le debía desde enero","tipo":"pago_prestamo","monto":360000}
+{"id":"PT248","texto":"sí, ya le di a la Lety los cien pesos que me prestó para el pasaje","tipo":"pago_prestamo","monto":10000}
+{"id":"PT249","texto":"le solté a Chava dos mil pesos, o sea ya quedé a mano con él","tipo":"pago_prestamo","monto":200000}
+{"id":"PT250","texto":"ayer, 12 de mayo, le mandé 950 a Paulina por lo del Uber que compartimos","tipo":"gasto","monto":95000}
+{"id":"PT251","texto":"le regresé a mi amiga Dany cinco mil pesos, ya la pagué toda","tipo":"pago_prestamo","monto":500000}
+{"id":"PT252","texto":"fíjate que le hice el pago a don Chema de los 1,300 pesos de la herrería","tipo":"gasto","monto":130000}
+{"id":"PT253","texto":"oye, ayer le mandé quinientos pesos a mi mamá para pagar la luz","tipo":"gasto","monto":50000}
+{"id":"PT254","texto":"le di 1200 a mi hermano Chuy pa' la renta, ya se me olvidó la fecha","tipo":"gasto","monto":120000}
+{"id":"PT255","texto":"Le regalé cien varos a mi sobrina Valeria para su cumpleaños","tipo":"gasto","monto":10000}
+{"id":"PT256","texto":"Mandé tres mil pesos a Doña Lupita, la de la tienda de abajo, el 3 de marzo","tipo":"gasto","monto":300000}
+{"id":"PT257","texto":"pues ahí le pasé mil quinientos a mi tía Chela para el doctor","tipo":"gasto","monto":150000}
+{"id":"PT258","texto":"Transferí dos mil cien a mi novio Rodrigo porque le quedó mal la quincena","tipo":"gasto","monto":210000}
+{"id":"PT259","texto":"le di cincuenta pesos a mi abuelito pa' su refresco, bueno, le dejé 50","tipo":"gasto","monto":5000}
+{"id":"PT260","texto":"Le mandé veinticinco mil a mi hijo Emilio para la inscripción de la prepa","tipo":"gasto","monto":2500000}
+{"id":"PT261","texto":"ayer le regalé ochocientos a mi comadre Nena, no le dije nada a mi esposo","tipo":"gasto","monto":80000}
+{"id":"PT262","texto":"Oye, le envié 4 mil 500 a mi hermana Dulce para que pague la escuela de su niño","tipo":"gasto","monto":450000}
+{"id":"PT263","texto":"Le di mil pesos en efectivo a mi compa Beto el viernes, para la fiesta de su mamá","tipo":"gasto","monto":100000}
+{"id":"PT264","texto":"mandé 350 a mi prima Fanny por Oxxo, para su recarga y sus pasajes","tipo":"gasto","monto":35000}
+{"id":"PT265","texto":"Le deposité nueve mil a mi papá en su cuenta, el quince de febrero","tipo":"gasto","monto":900000}
+{"id":"PT266","texto":"le pagué la colegiatura a mi sobrino Axel, fueron seis mil ochenta","tipo":"gasto","monto":608000}
+{"id":"PT267","texto":"Le mandé doscientos cincuenta pesos a mi cuñado Hugo pa' la gasolina","tipo":"gasto","monto":25000}
+{"id":"PT268","texto":"Regalé quince mil a mi mamá para que se operara de los ojos, ya ni duerme","tipo":"gasto","monto":1500000}
+{"id":"PT269","texto":"le mandé dos mil a Karen, mi amiga de la uni, que se le complicó el mes","tipo":"gasto","monto":200000}
+{"id":"PT270","texto":"Ya le di lo de la renta a mi tío Nacho, son cuatro mil setecientos","tipo":"gasto","monto":470000}
+{"id":"PT271","texto":"le envié 1,800 a mi hermana Mari para la despensa, el domingo","tipo":"gasto","monto":180000}
+{"id":"PT272","texto":"Ayer le dejé trescientos a mi vecino Don Ramiro para el pasaje a Puebla","tipo":"gasto","monto":30000}
+{"id":"PT273","texto":"Le di setecientos cincuenta a mi suegra para la fiesta de la Virgen, ¿verdad que sí estuvo bien?","tipo":"gasto","monto":75000}
+{"id":"PT274","texto":"Le mandé 12 mil pesos a mi hermano Iván para el enganche de su carro","tipo":"gasto","monto":1200000}
+{"id":"PT275","texto":"pues nomás le regalé cien pesos a mi ahijado para sus útiles, el lunes pasado","tipo":"gasto","monto":10000}
+{"id":"PT276","texto":"le di cinco mil a mi mamá el 2 de enero para lo del aguinaldo de mi tía","tipo":"gasto","monto":500000}
+{"id":"PT277","texto":"A Gerardo, mi cuate del trabajo, le pasé 600 pesos para su parte de la cuenta del restaurante","tipo":"gasto","monto":60000}
+{"id":"PT278","texto":"ayer en la tiendita de doña Chayo gasté ochenta y cinco pesos en un refresco y unas papitas, ¿eso qué?","tipo":"gasto","monto":8500}
+{"id":"PT279","texto":"pagué 1,250 de la luz, el recibo venció el lunes y ya no quería más recargos","tipo":"gasto","monto":125000}
+{"id":"PT280","texto":"oye, le mandé trescientos a mi hermana Lupita pa' la colegiatura","tipo":"gasto","monto":30000}
+{"id":"PT281","texto":"fui al súper con mi mamá el sábado, se nos fueron 642.50 en Walmart","tipo":"gasto","monto":64250}
+{"id":"PT282","texto":"me subí al Uber de Polanco a la oficina, ciento cuarenta y dos, bien caro la verdad","tipo":"gasto","monto":14200}
+{"id":"PT283","texto":"saqué quinientos del cajero del Oxxo antes de irme a la chamba","tipo":"retiro_efectivo","monto":50000}
+{"id":"PT284","texto":"anoche compré las medicinas del abuelo en la Benavides, como 368 pesos, no me acuerdo bien","tipo":"gasto","monto":36800}
+{"id":"PT285","texto":"pagué la colegiatura de Sofi, cuatro mil quinientos, el 3 de marzo, ya quedó","tipo":"gasto","monto":450000}
+{"id":"PT286","texto":"le di a don Chuy ochocientos por la cuota del camión de materiales, va a traer el fierro mañana","tipo":"gasto","monto":80000}
+{"id":"PT287","texto":"compré croquetas pa' Firulais en el Tractosuper, doscientos noventa y nueve","tipo":"gasto","monto":29900}
+{"id":"PT288","texto":"tacos de canasta con mi compa Beto, nos salieron en noventa y dos, órale","tipo":"gasto","monto":9200}
+{"id":"PT289","texto":"el garrafón de agua, cuarenta pesos, hoy por la mañana","tipo":"gasto","monto":4000}
+{"id":"PT290","texto":"ayer pagué el gas, 385 pesos, al de la pipa que pasa los martes","tipo":"gasto","monto":38500}
+{"id":"PT291","texto":"transferí 2000 de mi cuenta de nómina a mi cuenta de ahorro, pa' que no me la gaste","tipo":"transferencia","monto":200000}
+{"id":"PT292","texto":"me cobraron el estacionamiento del hospital, ciento veinte varos, qué gacho","tipo":"gasto","monto":12000}
+{"id":"PT293","texto":"compramos cuadernos y una mochila pa' la escuela de los niños, en total mil trescientos","tipo":"gasto","monto":130000}
+{"id":"PT294","texto":"el veterinario de la colonia nos cobró seiscientos cincuenta por la vacuna de Mishi, o sea, la del martes","tipo":"gasto","monto":65000}
+{"id":"PT295","texto":"hoy en la mañana gasté como cincuenta y ocho en el pan y la leche, nada más","tipo":"gasto","monto":5800}
+{"id":"PT296","texto":"me tocó pagar el Didi, ciento diez, más veinte de propina, ciento treinta en total","tipo":"gasto","monto":13000}
+{"id":"PT297","texto":"pagué la tarjeta de la Liverpool, mil ochocientos, hoy doce de abril, ya me quedé tranquilo","tipo":"pago_tarjeta","monto":180000}
+{"id":"PT298","texto":"compré el microondas en Coppel a meses, tres pagos de novecientos, ya lo registré","tipo":"compra_msi","monto":270000}
+{"id":"PT299","texto":"le pagué a la señora Lety la quincena de la limpieza, mil doscientos, como siempre los viernes","tipo":"gasto","monto":120000}
+{"id":"PT300","texto":"bajé a la farmacia del Ahorro, paracetamol y suero oral, ciento ochenta y seis cincuenta","tipo":"gasto","monto":18650}
+{"id":"PT301","texto":"el camión a Monterrey me costó doscientos setenta y cinco, ayer en la noche, ¿eso cuenta como gasto?","tipo":"gasto","monto":27500}
+{"id":"PT302","texto":"ya pagué el internet de Telmex, quinientos noventa y nueve, lo hice desde el celular ayer","tipo":"gasto","monto":59900}
+{"id":"PT303","texto":"oye, ayer me cayó la quincena, nueve mil quinientos pesos","tipo":"ingreso","monto":950000}
+{"id":"PT304","texto":"me depositaron ya el pago del jueves, 14000","tipo":"ingreso","monto":1400000}
+{"id":"PT305","texto":"Doña Lupe me pagó los tamales del domingo, 850 pesos","tipo":"ingreso","monto":85000}
+{"id":"PT306","texto":"ayer en la obra me dieron 1,200 de raya, la neta","tipo":"ingreso","monto":120000}
+{"id":"PT307","texto":"cobré lo del diseño que le hice a la señora Vargas, veinticinco mil","tipo":"ingreso","monto":2500000}
+{"id":"PT308","texto":"anoche las propinas del restaurante salieron como 640","tipo":"ingreso","monto":64000}
+{"id":"PT309","texto":"mi mamá me mandó 2 mil para el mandado, güey, el lunes","tipo":"ingreso","monto":200000}
+{"id":"PT310","texto":"me regalaron quinientos pesos mis tíos en mi cumple el sábado pasado","tipo":"ingreso","monto":50000}
+{"id":"PT311","texto":"hoy entró el depósito de Ramón por el cambio de la llanta, 1800","tipo":"ingreso","monto":180000}
+{"id":"PT312","texto":"vendí la bici en Marketplace en 3 mil, ya quedó","tipo":"ingreso","monto":300000}
+{"id":"PT313","texto":"el 15 me entró la quincena de 8,750","tipo":"ingreso","monto":875000}
+{"id":"PT314","texto":"Jessica me regresó los 400 que le presté en marzo","tipo":"cobro_prestamo","monto":40000}
+{"id":"PT315","texto":"de la tanda de la comadre me tocó cobrar 5 mil el día 3","tipo":"cobro_tanda","monto":500000}
+{"id":"PT316","texto":"ayer vendí como cuatro mil trescientos en el puesto del tianguis, todo en efectivo","tipo":"ingreso","monto":430000}
+{"id":"PT317","texto":"el bono de productividad llegó el martes, dos mil quinientos","tipo":"ingreso","monto":250000}
+{"id":"PT318","texto":"me pagaron las clases de regularización de Fernanda, mil doscientos en total","tipo":"ingreso","monto":120000}
+{"id":"PT319","texto":"don Chucho me liquidó por la pintura de la fachada, 6 mil pesos, sí","tipo":"cobro_prestamo","monto":600000}
+{"id":"PT320","texto":"recibí 350 de propina de los clientes del bar el viernes","tipo":"ingreso","monto":35000}
+{"id":"PT321","texto":"el abuelo me dio mil pesos en mi cumpleaños, ahí quedó","tipo":"ingreso","monto":100000}
+{"id":"PT322","texto":"nos cayó el aguinaldo, doce mil trescientos, el 19 de diciembre","tipo":"ingreso","monto":1230000}
+{"id":"PT323","texto":"Edgar me depositó 800 que me debía desde enero, ya lo pagó todo","tipo":"cobro_prestamo","monto":80000}
+{"id":"PT324","texto":"cobré la comisión de la venta de seguros, 3,200 pesos el 5 de este mes","tipo":"ingreso","monto":320000}
+{"id":"PT325","texto":"entraron como 2 mil de la renta del cuarto de arriba, de Brenda","tipo":"ingreso","monto":200000}
+{"id":"PT326","texto":"pues ya me pagó el cliente, dieciocho mil quinientos, ayer en la tarde","tipo":"ingreso","monto":1850000}
+{"id":"PT327","texto":"me llegó la tanda de 10 mil, la de la señora Rosa, hoy en la mañana","tipo":"cobro_tanda","monto":1000000}
+{"id":"PT328","texto":"oye ya saqué dos mil pesos del cajero del Oxxo ayer","tipo":"retiro_efectivo","monto":200000}
+{"id":"PT329","texto":"Mandé mil quinientos a mi mamá por Mercado Pago pa' la renta","tipo":"gasto","monto":150000}
+{"id":"PT330","texto":"pasé cinco mil de BBVA a Mercado Pago pa' lo del Liverpool","tipo":"transferencia","monto":500000}
+{"id":"PT331","texto":"Deposité 3,200 en efectivo en mi cuenta de BBVA el lunes, ya quedó","tipo":"transferencia","monto":320000}
+{"id":"PT332","texto":"Ándale, retiré seiscientos pesos en la sucursal, ya ni me acordaba","tipo":"retiro_efectivo","monto":60000}
+{"id":"PT333","texto":"El jueves le presté a Brenda ochocientos pesos pa' su quincena","tipo":"prestamo_otorgado","monto":80000}
+{"id":"PT334","texto":"Me pagó Rigo los 450 que me debía, por fin, eh","tipo":"cobro_prestamo","monto":45000}
+{"id":"PT335","texto":"Pagué la tarjeta de Banorte, doce mil trescientos, ya quedé en cero","tipo":"pago_tarjeta","monto":1230000}
+{"id":"PT336","texto":"Compré la tele a 18 meses sin intereses, mil 499 al mes","tipo":"compra_msi","monto":149900}
+{"id":"PT337","texto":"Le mandé 300 pesos a Chuy pa' la cerveza del domingo","tipo":"gasto","monto":30000}
+{"id":"PT338","texto":"Me prestó el Güero cuatro mil para el enganche de la moto","tipo":"prestamo_recibido","monto":400000}
+{"id":"PT339","texto":"Le aboné dos mil setecientos cincuenta al préstamo del coche el martes, güey","tipo":"pago_prestamo","monto":275000}
+{"id":"PT340","texto":"Aporté mil pesos a la tanda con las comadres, la de la semana 4","tipo":"aportacion_tanda","monto":100000}
+{"id":"PT341","texto":"Me cayó la tanda, cobré 10 mil en la reunión de Doña Lety","tipo":"cobro_tanda","monto":1000000}
+{"id":"PT342","texto":"Saqué 1,200 del cajero de la Coppel, la pantalla se trabó dos veces, neta","tipo":"retiro_efectivo","monto":120000}
+{"id":"PT343","texto":"Transferí 900 de Mercado Pago a BBVA porque ya no me alcanzaba","tipo":"transferencia","monto":90000}
+{"id":"PT344","texto":"Deposité 2500 en efectivo en el Oxxo, para la cuenta de la renta","tipo":"ingreso","monto":250000,"falla":true}
+{"id":"PT345","texto":"Pues le transferí a Yesenia tres mil para la boda de su prima, ya lo sabe","tipo":"gasto","monto":300000}
+{"id":"PT346","texto":"Hace como una semana, el 3 de marzo, saqué cuatrocientos del cajero","tipo":"retiro_efectivo","monto":40000}
+{"id":"PT347","texto":"Me depositó mi jefe el sueldo en efectivo, 8,650 pesos, en mano","tipo":"ingreso","monto":865000}
+{"id":"PT348","texto":"Ya le pagué a Tío Beto los 1500 que me prestó en diciembre","tipo":"pago_prestamo","monto":150000}
+{"id":"PT349","texto":"Cobré 600 que me debía el Chava del tianguis, al fin me los dio","tipo":"cobro_prestamo","monto":60000}
+{"id":"PT350","texto":"Pasé 2 mil de BBVA a Mercado Pago, nomás pa' no quedarme corto","tipo":"transferencia","monto":200000}
+{"id":"PT351","texto":"Le di a mi sobrino ciento cincuenta pesos pa' sus dulces, ahí va","tipo":"gasto","monto":15000}
+{"id":"PT352","texto":"Entré a la sucursal y saqué veinte mil, veinte mil pesos exactos","tipo":"retiro_efectivo","monto":2000000}
+{"id":"PT353","texto":"oye ya pagué lo de la Nu, fueron mil doscientos cincuenta pesos","tipo":"pago_tarjeta","monto":125000}
+{"id":"PT354","texto":"Compré una lavadora a 12 meses sin intereses en Liverpool, 8,400 pesos","tipo":"compra_msi","monto":840000}
+{"id":"PT355","texto":"Le pagué a la Nu el martes, cuatro mil pesos exactos, güey","tipo":"pago_tarjeta","monto":400000}
+{"id":"PT356","texto":"Me metí a Mercado Libre y me compré un celular a 6 meses, son 10 mil 800 en total","tipo":"compra_msi","monto":1080000}
+{"id":"PT357","texto":"ayer le abone 500 pesos a mi tarjeta nu","tipo":"pago_tarjeta","monto":50000}
+{"id":"PT358","texto":"Jefa, hoy que cobré pagué el mínimo de la Nu, como 1,870","tipo":"pago_tarjeta","monto":187000}
+{"id":"PT359","texto":"Pagué la tarjeta de Nu con lo de la quincena, veinte mil quinientos","tipo":"pago_tarjeta","monto":2050000}
+{"id":"PT360","texto":"El 3 de marzo compré unos tenis en Coppel a tres meses sin intereses, 2,345 pesos","tipo":"compra_msi","monto":234500}
+{"id":"PT361","texto":"Le mandé a mi hermana Lupita 800 pesos para la colegiatura","tipo":"gasto","monto":80000}
+{"id":"PT362","texto":"Saqué mil pesos del cajero de Oxxo, en efectivo, pa' la semana","tipo":"retiro_efectivo","monto":100000}
+{"id":"PT363","texto":"Pasé 3 mil de mi Nu a mi cuenta de débito del banco, pues","tipo":"transferencia","monto":300000}
+{"id":"PT364","texto":"Compré en Amazon una bocina a 6 meses, 3,600 pesos, la Nu me la aprobó sin broncas","tipo":"compra_msi","monto":360000}
+{"id":"PT365","texto":"Fui a la tienda y compré el refri a 18 MSI, son 15 mil pesos, don Ernesto me ayudó con el trámite","tipo":"compra_msi","monto":1500000}
+{"id":"PT366","texto":"Pagué como 900 pesos de la tarjeta, no más alcanzó, ni modo","tipo":"pago_tarjeta","monto":90000}
+{"id":"PT367","texto":"Nomás pagué 7 mil de la Nu el viernes antes de que cayera el interés","tipo":"pago_tarjeta","monto":700000}
+{"id":"PT368","texto":"Oye, ya quedó liquidada mi Nu, pagué 12,430 con el aguinaldo","tipo":"pago_tarjeta","monto":1243000}
+{"id":"PT369","texto":"Me compré unos audífonos en Best Buy a 3 meses sin intereses, tres pagos de 299 pesos","tipo":"compra_msi","monto":89700}
+{"id":"PT370","texto":"Le pagué a Brenda 1,500 por las cortinas, ella me las vendió y ya quedamos","tipo":"gasto","monto":150000}
+{"id":"PT371","texto":"En diciembre me metí a Sanborns y compré una cafetera a 6 MSI, son 2,100 pesos","tipo":"compra_msi","monto":210000}
+{"id":"PT372","texto":"Con la tarjeta Nu pagué el dentista, cuatro mil quinientos, a seis meses","tipo":"compra_msi","monto":450000}
+{"id":"PT373","texto":"Pagué 350 pesos de la Nu con Mercado Pago, ya quedó, órale","tipo":"pago_tarjeta","monto":35000}
+{"id":"PT374","texto":"Ayer amaneció mi tarjeta con 2,600 de deuda y ya la pagué toda","tipo":"pago_tarjeta","monto":260000,"falla":true}
+{"id":"PT375","texto":"Oiga, compré una estufa a 12 meses sin intereses el 5 de agosto, son 9,840 pesos","tipo":"compra_msi","monto":984000}
+{"id":"PT376","texto":"Abonamos 2 mil a la tarjeta Nu entre mi esposo y yo, dos mil pesos justos","tipo":"pago_tarjeta","monto":200000}
+{"id":"PT377","texto":"Me pagó Tadeo los 600 que me debía, o sea que ya le cayó a mi Nu","tipo":"cobro_prestamo","monto":60000}
+{"id":"PT378","texto":"oye, ayer le pagué mil quinientos pesos al plomero don Chucho por arreglar la fuga del baño","tipo":"gasto","monto":150000}
+{"id":"PT379","texto":"ya le di doscientos al Güero, el mecánico, por el cambio de balatas el martes","tipo":"gasto","monto":20000}
+{"id":"PT380","texto":"aporté mil pesos a la tanda de la señora Lupita, ya van tres semanas","tipo":"aportacion_tanda","monto":100000}
+{"id":"PT381","texto":"me cayó la tanda hoy, cobré cinco mil de la de las comadres","tipo":"cobro_tanda","monto":500000}
+{"id":"PT382","texto":"le mandé trescientos cincuenta a la niñera Yesenia pa' la quincena","tipo":"gasto","monto":35000}
+{"id":"PT383","texto":"pagué 800 al electricista Rubén el jueves, ya quedó la luz de la cocina","tipo":"gasto","monto":80000}
+{"id":"PT384","texto":"eh, le di a Doña Mary su aportación de 500 para la tanda del barrio","tipo":"aportacion_tanda","monto":50000}
+{"id":"PT385","texto":"cobré la tanda de Vicky, fueron dos mil ochocientos pesos","tipo":"cobro_tanda","monto":280000}
+{"id":"PT386","texto":"ayer le pagué a la nana Cruz setecientos cincuenta por cuidar a los niños el fin de semana","tipo":"gasto","monto":75000}
+{"id":"PT387","texto":"el mecánico me cobró mil doscientos por la transmisión y se los transferí a Julián","tipo":"gasto","monto":120000}
+{"id":"PT388","texto":"oiga, aporté 2 mil pesos a la tanda del trabajo el quince de marzo","tipo":"aportacion_tanda","monto":200000}
+{"id":"PT389","texto":"me llegaron seis mil de la tanda de Nora, ya me toca la del otro mes","tipo":"cobro_tanda","monto":600000}
+{"id":"PT390","texto":"pagué a un plomero, Efraín, cuatrocientos por destapar el drenaje","tipo":"gasto","monto":40000}
+{"id":"PT391","texto":"le deposité a la niñera Fer 1,200 el viernes 3 de mayo","tipo":"gasto","monto":120000}
+{"id":"PT392","texto":"di 300 pesos de mi tanda con Chayo, primera aportación","tipo":"aportacion_tanda","monto":30000}
+{"id":"PT393","texto":"cobré la tanda de diez mil que me tocó en diciembre, ¡qué bien!","tipo":"cobro_tanda","monto":1000000}
+{"id":"PT394","texto":"le di al mecánico del taller de la esquina doscientos cincuenta por el aceite","tipo":"gasto","monto":25000}
+{"id":"PT395","texto":"ya le pagué al plomero, mil ochenta, por la fuga de la regadera","tipo":"gasto","monto":108000}
+{"id":"PT396","texto":"eché la aportación de mil quinientos a la tanda de los de la obra, Chema es el que la lleva","tipo":"aportacion_tanda","monto":150000}
+{"id":"PT397","texto":"pagué 600 a la señora que nos cuida a la bebé, Maricela","tipo":"gasto","monto":60000}
+{"id":"PT398","texto":"oye, me depositaron la tanda, 4500, ayer en la noche","tipo":"cobro_tanda","monto":450000}
+{"id":"PT399","texto":"le transferí a Ramiro, el mecánico, novecientos por la verificación","tipo":"gasto","monto":90000}
+{"id":"PT400","texto":"le mandé veinte mil a mi mamá pa' que pagara la tanda de la colonia","tipo":"gasto","monto":2000000}
+{"id":"PT401","texto":"pagué al electricista ciento ochenta pesos el lunes","tipo":"gasto","monto":18000}
+{"id":"PT402","texto":"aporté 1,000 pesos a la tanda de mis primas el 10 de enero, ya quedé al corriente","tipo":"aportacion_tanda","monto":100000}
+{"id":"PT403","texto":"oye, ayer le presté tres mil pesos a mi cuñado Rigoberto, anótalo por favor","tipo":"prestamo_otorgado","monto":300000}
+{"id":"PT404","texto":"le di quinientos pesos prestados a doña Chayo para la renta, apúntalo","tipo":"prestamo_otorgado","monto":50000}
+{"id":"PT405","texto":"prestamo a mi hermana Lupita, dos mil quinientos, el 12 de marzo","tipo":"prestamo_otorgado","monto":250000}
+{"id":"PT406","texto":"ya le presté al Güero Ramírez mil pesos para su quincena","tipo":"prestamo_otorgado","monto":100000}
+{"id":"PT407","texto":"quince mil pesos le presté a mi compa Hugo pa' el enganche de la moto","tipo":"prestamo_otorgado","monto":1500000}
+{"id":"PT408","texto":"le presté 800 a la vecina Marisela, me los regresa el viernes, ponlo ahí","tipo":"prestamo_otorgado","monto":80000}
+{"id":"PT409","texto":"el sábado le presté cuatro mil a mi jefa Esther, no se me vaya a olvidar","tipo":"prestamo_otorgado","monto":400000}
+{"id":"PT410","texto":"pues ya le eché la mano a mi sobrino Kevin con dos mil pesos","tipo":"prestamo_otorgado","monto":200000,"falla":true}
+{"id":"PT411","texto":"le presté novecientos cincuenta a mi amiga Itzel el martes, oye","tipo":"prestamo_otorgado","monto":95000}
+{"id":"PT412","texto":"le presté trescientos pesos al señor Tito, el de la tienda, mm sí","tipo":"prestamo_otorgado","monto":30000}
+{"id":"PT413","texto":"le presté veinte mil a mi mamá para pagar el dentista","tipo":"prestamo_otorgado","monto":2000000}
+{"id":"PT414","texto":"préstamo de 1,200 a Brandon, compañero de la obra, fecha 3 de abril","tipo":"prestamo_otorgado","monto":120000}
+{"id":"PT415","texto":"le di cinco mil pesos prestados a mi hermano Chuy hace como dos semanas","tipo":"prestamo_otorgado","monto":500000}
+{"id":"PT416","texto":"le presté diez lucas a mi carnal Rubén pa' la fiesta de su hija","tipo":"prestamo_otorgado","monto":1000000}
+{"id":"PT417","texto":"ayer le mandé mil quinientos a mi tía Conchita, dijo que luego se los pago, ponlo como préstamo","tipo":"prestamo_otorgado","monto":150000,"falla":true}
+{"id":"PT418","texto":"le presté 4500 pesos a Sofía, mi compañera de la oficina, para el depósito del depa","tipo":"prestamo_otorgado","monto":450000}
+{"id":"PT419","texto":"hace un mes le presté mil doscientos a mi vecino don Efraín pa' sus medicinas","tipo":"prestamo_otorgado","monto":120000}
+{"id":"PT420","texto":"presté seiscientos pesos a Ximena, la de la tienda de enfrente","tipo":"prestamo_otorgado","monto":60000}
+{"id":"PT421","texto":"anota por favor, préstamo a mi primo Erick por tres mil ochocientos, el veinte de enero","tipo":"prestamo_otorgado","monto":380000}
+{"id":"PT422","texto":"ya le presté lo que me pidió mi suegra, siete mil pesos, no sé si los vea de vuelta","tipo":"prestamo_otorgado","monto":700000}
+{"id":"PT423","texto":"le presté dos mil pesos a Mariana, mi amiga de la prepa, el jueves pasado, ahí quedó","tipo":"prestamo_otorgado","monto":200000}
+{"id":"PT424","texto":"le hice el préstamo a mi compa Lalo, cincuenta mil pesos, para su negocio de tortas","tipo":"prestamo_otorgado","monto":5000000}
+{"id":"PT425","texto":"anoche le presté doscientos a mi chavo, nomás pa' la gasolina","tipo":"prestamo_otorgado","monto":20000}
+{"id":"PT426","texto":"le eché 8 mil pesos a mi hermana Gabi para que pague la deuda del coche","tipo":"prestamo_otorgado","monto":800000}
+{"id":"PT427","texto":"le presté a mi comadre Nena mil trescientos cincuenta pesos el lunes","tipo":"prestamo_otorgado","monto":135000}
+{"id":"PT428","texto":"Oye, ayer me prestó mi tía Chela tres mil pesos, ¿lo anoto?","tipo":"prestamo_recibido","monto":300000}
+{"id":"PT429","texto":"Mi jefe, el ingeniero Ramírez, me prestó quince mil el martes pasado pa' la renta.","tipo":"prestamo_recibido","monto":1500000}
+{"id":"PT430","texto":"Me prestó mi cuate Beto dos mil quinientos hace como una semana.","tipo":"prestamo_recibido","monto":250000}
+{"id":"PT431","texto":"Ya me prestaron 800 pesos mi mamá pa' completar lo de la luz.","tipo":"prestamo_recibido","monto":80000}
+{"id":"PT432","texto":"Mi hermana Lupita me prestó cuatro mil doscientos el quince de marzo, todavía se los debo.","tipo":"prestamo_recibido","monto":420000}
+{"id":"PT433","texto":"Anoche Juanito me pasó mil pesos, dice que me los presta hasta quincena.","tipo":"prestamo_recibido","monto":100000,"falla":true}
+{"id":"PT434","texto":"Pos mi compadre Chuy me prestó veinte mil para el enganche de la camioneta, eso fue en enero.","tipo":"prestamo_recibido","monto":2000000}
+{"id":"PT435","texto":"Me prestaron seis mil pesos ayer, la señora Mary de la tienda de la esquina.","tipo":"prestamo_recibido","monto":600000}
+{"id":"PT436","texto":"Oiga, hace dos semanas mi patrón me prestó siete mil quinientos, ¿cómo le hago pa' regresarlos?","tipo":"prestamo_recibido","monto":750000}
+{"id":"PT437","texto":"Mi novia me prestó doscientos pesos pal' camión, no me acuerdo ni de qué día.","tipo":"prestamo_recibido","monto":20000}
+{"id":"PT438","texto":"Me prestó Don Efraín cinco mil, dijo que sin intereses, el 3 de agosto.","tipo":"prestamo_recibido","monto":500000}
+{"id":"PT439","texto":"Treinta mil pesos me prestó mi hermano Gerardo pa' la operación de mi papá.","tipo":"prestamo_recibido","monto":3000000}
+{"id":"PT440","texto":"Ayer me prestaron un varo, o sea mil, mi carnal Kevin.","tipo":"prestamo_recibido","monto":100000}
+{"id":"PT441","texto":"Mi suegra me dio cuatrocientos pesos prestados pal' mandado, eh, ya los apunté.","tipo":"prestamo_recibido","monto":40000}
+{"id":"PT442","texto":"Recibí un préstamo de cien mil de mi tío Rubén el veinte de noviembre del año pasado.","tipo":"prestamo_recibido","monto":10000000}
+{"id":"PT443","texto":"Oye, me prestó Karen, mi compañera de la oficina, mil ochocientos, y ya le pagué la mitad.","tipo":"prestamo_recibido","monto":180000}
+{"id":"PT444","texto":"Pues mi abuelo me prestó dos mil pesos pa' los útiles de mis hijos, ya ni me acuerdo cuándo.","tipo":"prestamo_recibido","monto":200000}
+{"id":"PT445","texto":"Me prestaron dieciocho mil quinientos el mes pasado en la chamba, ¿eso cuenta como préstamo?","tipo":"prestamo_recibido","monto":1850000}
+{"id":"PT446","texto":"Un cuate de Monterrey, Harold, me transfirió nueve mil pesos prestados el lunes, nomás pa' ver.","tipo":"prestamo_recibido","monto":900000}
+{"id":"PT447","texto":"Mi primo Yahir me prestó 450 pesos ayer en la noche, güey, no se te olvide.","tipo":"prestamo_recibido","monto":45000}
+{"id":"PT448","texto":"Mi jefa, la licenciada Ortega, me prestó sesenta mil pa' pagar el coche; fue en febrero.","tipo":"prestamo_recibido","monto":6000000}
+{"id":"PT449","texto":"Pues sí, me prestó mi vecina doña Lety tres mil, digo, tres mil pesos, el 2 de mayo.","tipo":"prestamo_recibido","monto":300000}
+{"id":"PT450","texto":"El domingo mi cuñado Óscar me prestó cincuenta mil pesos en efectivo para el negocio.","tipo":"prestamo_recibido","monto":5000000}
+{"id":"PT451","texto":"Fíjate que me prestaron veinticinco mil pesos mi mamá y mi hermana, entre las dos.","tipo":"prestamo_recibido","monto":2500000}
+{"id":"PT452","texto":"Hace como tres días mi amigo Hugo me prestó novecientos pesos, luego le pago, ¿sí?","tipo":"prestamo_recibido","monto":90000}
+{"id":"PT453","texto":"oye, ya me regresó Luis los 500 que le presté la semana pasada","tipo":"cobro_prestamo","monto":50000}
+{"id":"PT454","texto":"anota que doña Chayo me pagó mil pesos del fiado de la tienda","tipo":"ingreso","monto":100000}
+{"id":"PT455","texto":"me depositó la Vale los tres mil que me debía, ya quedó, gracias a Dios","tipo":"cobro_prestamo","monto":300000}
+{"id":"PT456","texto":"ya me devolvieron la lana, Ernesto me transfirió 850 hoy en la mañana","tipo":"cobro_prestamo","monto":85000}
+{"id":"PT457","texto":"registra: el Chuy me pagó 200 que me debía desde el viernes, ni me lo recordaba","tipo":"cobro_prestamo","monto":20000}
+{"id":"PT458","texto":"me liquidó su mamá, dos mil quinientos, el martes","tipo":"cobro_prestamo","monto":250000}
+{"id":"PT459","texto":"Pedro ya me pagó lo de la comida, fueron trescientos veinte, ayer","tipo":"ingreso","monto":32000}
+{"id":"PT460","texto":"me regresaron ocho mil pesos que le había prestado al compa Rigo, ya los tengo en la cuenta","tipo":"cobro_prestamo","monto":800000}
+{"id":"PT461","texto":"oiga, la señora Fabiola me abonó 1,200 de lo que me debe","tipo":"cobro_prestamo","monto":120000}
+{"id":"PT462","texto":"ya me cayó el pago de Julián, 450 pesos, del préstamo de enero","tipo":"cobro_prestamo","monto":45000}
+{"id":"PT463","texto":"me pagaron setenta y cinco pesos por el mandado que les hice a los vecinos","tipo":"ingreso","monto":7500}
+{"id":"PT464","texto":"Karla me regresó los cien pesos que le presté para el Uber, ya la quite de mi lista","tipo":"cobro_prestamo","monto":10000}
+{"id":"PT465","texto":"hoy me transfirieron de parte de Mariana quince mil, la deuda ya quedó saldada","tipo":"cobro_prestamo","monto":1500000}
+{"id":"PT466","texto":"Jonathan me depositó el adeudo de la renta del cuarto, cuatro mil, ya fue","tipo":"ingreso","monto":400000}
+{"id":"PT467","texto":"me pagó el Beto lo que me debía de la cerveza del sábado, 180 pesos","tipo":"cobro_prestamo","monto":18000}
+{"id":"PT468","texto":"me devolvió mi tía Lupita los 2 mil que le di en diciembre, bien puntual ella","tipo":"cobro_prestamo","monto":200000}
+{"id":"PT469","texto":"Oye, Gabriel ya me pagó, eran 600 pesos, lo tengo apuntado","tipo":"cobro_prestamo","monto":60000}
+{"id":"PT470","texto":"el ingeniero me pagó mil quinientos de lo que me debía de la semana, o sea que ya voy al corriente","tipo":"cobro_prestamo","monto":150000}
+{"id":"PT471","texto":"ayer llegó el depósito de Román, son 3 mil 200 que me debía de hace meses","tipo":"cobro_prestamo","monto":320000}
+{"id":"PT472","texto":"me liquidó Sofía el préstamo, veinticinco mil, el pasado lunes tres de marzo","tipo":"cobro_prestamo","monto":2500000}
+{"id":"PT473","texto":"Miguelito me pagó 95 pesos que se había quedado a deber en la tienda, ya era hora eh","tipo":"ingreso","monto":9500}
+{"id":"PT474","texto":"ya me regresó la plata el Chava, setecientos cincuenta, ahorita mismo","tipo":"cobro_prestamo","monto":75000}
+{"id":"PT475","texto":"me pagaron la factura de la pintura, 4,800 pesos, la señora Ruth, ya está en la cuenta","tipo":"ingreso","monto":480000}
+{"id":"PT476","texto":"registra por favor, Fer me devolvió doscientos pesos que le presté el doce de este mes","tipo":"cobro_prestamo","monto":20000}
+{"id":"PT477","texto":"nomás pa' que sepas, la Nena me pagó 60 pesos de la cooperación que le había adelantado","tipo":"cobro_prestamo","monto":6000}
+{"id":"PT478","texto":"oye ya le pagué a mi cuate Rigo los quinientos que me prestó el quince de marzo","tipo":"pago_prestamo","monto":50000}
+{"id":"PT479","texto":"le mandé 350 pesos a mi jefa, la que me prestó para la quincena, ya quedamos","tipo":"pago_prestamo","monto":35000}
+{"id":"PT480","texto":"ya le regresé los mil doscientos a doña Chayo, ayer en la tienda de la esquina","tipo":"pago_prestamo","monto":120000}
+{"id":"PT481","texto":"pues nada, le deposité a mi hermana Lupita dos mil pesos que me había prestado pa la renta","tipo":"pago_prestamo","monto":200000}
+{"id":"PT482","texto":"liquidé a Toño, le di tres mil quinientos en efectivo y ya quedamos a mano, compa","tipo":"pago_prestamo","monto":350000}
+{"id":"PT483","texto":"mandé 80 pesos a Karla por lo de la pizza del viernes","tipo":"gasto","monto":8000}
+{"id":"PT484","texto":"le transferí a mi Memo los 450 que me había adelantado pa la cuenta del bar, ora sí","tipo":"pago_prestamo","monto":45000}
+{"id":"PT485","texto":"ya le pagué a la señora Refugio mil ochocientos que le debía desde el año pasado","tipo":"pago_prestamo","monto":180000}
+{"id":"PT486","texto":"oiga, le devolví a Susana seiscientos pesos, los que me prestó en enero","tipo":"pago_prestamo","monto":60000}
+{"id":"PT487","texto":"ayer le regresé a mi novio los 2 mil que me prestó para el boleto del camión","tipo":"pago_prestamo","monto":200000}
+{"id":"PT488","texto":"le mandé al Chino ciento veinte pesos de la cerveza que me debía, ya lo había olvidado","tipo":"gasto","monto":12000}
+{"id":"PT489","texto":"saldé la deuda con mi tío Beto, le di 5 mil pesos el sábado en la comida","tipo":"pago_prestamo","monto":500000}
+{"id":"PT490","texto":"me acordé que le debía a la Jessi y le pagué 300 por transferencia, órale","tipo":"pago_prestamo","monto":30000}
+{"id":"PT491","texto":"pues ya le solté a don Julio sus ochocientos, los que le pedí pa las cuotas de la moto","tipo":"pago_prestamo","monto":80000}
+{"id":"PT492","texto":"le abone a mi mamá mil pesos de lo que le debía desde diciembre","tipo":"pago_prestamo","monto":100000}
+{"id":"PT493","texto":"oye, ya le hice el pago a Fernando, cuatrocientos cincuenta pesos, lo del Uber compartido","tipo":"gasto","monto":45000}
+{"id":"PT494","texto":"liquidé a Ramiro hoy, ocho mil doscientos, con todo y el interés que me cobró","tipo":"pago_prestamo","monto":820000,"falla":true}
+{"id":"PT495","texto":"le pagué a la Güera Nancy los 90 pesos del refresco del partido, no batallé","tipo":"gasto","monto":9000}
+{"id":"PT496","texto":"mandé dos mil quinientos a Armando, el de la obra, que le debía de la quincena pasada","tipo":"pago_prestamo","monto":250000}
+{"id":"PT497","texto":"ya le regresé a mi cuñada los 1,500 que me adelantó el mes pasado, bien agradecida","tipo":"pago_prestamo","monto":150000}
+{"id":"PT498","texto":"pagué a Lalo lo que le debía, 660 pesos, el martes en la noche desde el celular","tipo":"pago_prestamo","monto":66000}
+{"id":"PT499","texto":"le devolví el préstamo a Gaby, fueron tres mil, el 3 de abril, pues ya era hora","tipo":"pago_prestamo","monto":300000}
+{"id":"PT500","texto":"pos le mandé a Chuy unos 200 pesos que me había prestado pa el taxi, ya estamos al tiro","tipo":"pago_prestamo","monto":20000}
+{"id":"PT501","texto":"ya le di a mi suegra los cuatro mil que me prestó, todo listo, mija","tipo":"pago_prestamo","monto":400000}
+{"id":"PT502","texto":"oye, le transferí a Paulina treinta y cinco pesos de la cena que me debía","tipo":"gasto","monto":3500}
+{"id":"PT503","texto":"oye ya le mandé a mi mamá tres mil pesos para la renta","tipo":"gasto","monto":300000}
+{"id":"PT504","texto":"le di quinientos pesos a mi hermano Chuy el martes, para que pagara la luz","tipo":"gasto","monto":50000}
+{"id":"PT505","texto":"ayer le deposité a Lupita dos mil quinientos, se los regalé pa' su cumpleaños","tipo":"gasto","monto":250000}
+{"id":"PT506","texto":"mandé mil doscientos a mi sobrino Edgar por transferencia, ya sabes que anda batallando","tipo":"gasto","monto":120000}
+{"id":"PT507","texto":"pues le regalé cinco mil a mi tía Conchita pa' la operación de la rodilla","tipo":"gasto","monto":500000}
+{"id":"PT508","texto":"le di 800 varos a mi compa Toño el viernes pasado para el taller","tipo":"gasto","monto":80000}
+{"id":"PT509","texto":"oiga, le mandé a mi mamá Rosa 1500 pesos por Oxxo la semana antepasada","tipo":"gasto","monto":150000}
+{"id":"PT510","texto":"le pasé veinte mil a mi papá pa' que arreglara el techo, el 3 de marzo","tipo":"gasto","monto":2000000}
+{"id":"PT511","texto":"le di setecientos cincuenta a la Vale pa' sus útiles","tipo":"gasto","monto":75000}
+{"id":"PT512","texto":"le transferí 300 pesos a mi ahijado Diego para su regalo de bautizo","tipo":"gasto","monto":30000}
+{"id":"PT513","texto":"mandé cuatro mil a mi hija Fernanda para que pagara la inscripción de la universidad","tipo":"gasto","monto":400000}
+{"id":"PT514","texto":"pues le deposité a mi suegra unos dos mil pesos ayer para el mandado","tipo":"gasto","monto":200000}
+{"id":"PT515","texto":"le pasé mil pesos a mi cuñado Rigo, era regalo, no me los devuelva eh","tipo":"gasto","monto":100000}
+{"id":"PT516","texto":"eché a mi hermana Gaby ochocientos pesos la quincena pasada","tipo":"gasto","monto":80000}
+{"id":"PT517","texto":"le mandé ocho mil quinientos a mis papás pa' el pago del predial","tipo":"gasto","monto":850000}
+{"id":"PT518","texto":"le regalé 1,200 a mi novia por el aniversario, el 14 de febrero","tipo":"gasto","monto":120000}
+{"id":"PT519","texto":"transferí doce mil pesos a mi hermano Memo para que se fuera a Monterrey a buscar chamba","tipo":"gasto","monto":1200000}
+{"id":"PT520","texto":"ya le mandé lana a mi abuelita, como 600, pa' sus medicinas","tipo":"gasto","monto":60000}
+{"id":"PT521","texto":"le di el apoyo a mi primo Kevin, tres mil, el lunes","tipo":"gasto","monto":300000}
+{"id":"PT522","texto":"le pasé 450 a mi sobrina Dani de su mesada de este mes","tipo":"gasto","monto":45000}
+{"id":"PT523","texto":"giré cinco mil pesos a mi mamá en Oaxaca para la fiesta del pueblo","tipo":"gasto","monto":500000}
+{"id":"PT524","texto":"mandé dos mil a Ramiro, mi amigo de la prepa, porque tuvo un accidente con la moto","tipo":"gasto","monto":200000}
+{"id":"PT525","texto":"le depositamos a mi suegro siete mil quinientos el primero de abril","tipo":"gasto","monto":750000}
+{"id":"PT526","texto":"nada más le di doscientos pesos a mi nieto pa' su lonche, bueno, se los mandé por la app","tipo":"gasto","monto":20000}
+{"id":"PT527","texto":"le mandé un varo a mi comadre Lety, unos 1000 pesos, para pagar a la señora del kínder","tipo":"gasto","monto":100000}
+{"id":"PT528","texto":"oye, ayer me gasté 85 pesos en tacos de canasta con mi cuate Beto","tipo":"gasto","monto":8500}
+{"id":"PT529","texto":"pagué ciento veinte en el súper, la despensa de la semana","tipo":"gasto","monto":12000}
+{"id":"PT530","texto":"el camión me costó once pesos con cincuenta, lo de siempre","tipo":"gasto","monto":1150}
+{"id":"PT531","texto":"le mandé trescientos a mi mamá, Chayo, para la luz","tipo":"gasto","monto":30000}
+{"id":"PT532","texto":"compré en la farmacia del Ahorro unas pastillas para la tos, 147 pesos el martes","tipo":"gasto","monto":14700}
+{"id":"PT533","texto":"la colegiatura de Sofía quedó en mil ochocientos, la pagué el 3 de marzo","tipo":"gasto","monto":180000}
+{"id":"PT534","texto":"croquetas y vacuna pa' Fito en el veterinario, 620 pesos","tipo":"gasto","monto":62000}
+{"id":"PT535","texto":"ayer comí una torta de milanesa con Jorge en el puesto de la esquina, cuarenta pesos","tipo":"gasto","monto":4000}
+{"id":"PT536","texto":"ya pagué el gas, 385 pesos, en la tienda de la colonia","tipo":"gasto","monto":38500}
+{"id":"PT537","texto":"uber a la chamba, 248 pesos porque llovió bien feo","tipo":"gasto","monto":24800}
+{"id":"PT538","texto":"le deposité a Rigo 500 pa' el uniforme de la niña","tipo":"gasto","monto":50000}
+{"id":"PT539","texto":"hoy en la mañana, cafecito y pan dulce, 38 pesos, no mames qué caro está todo","tipo":"gasto","monto":3800}
+{"id":"PT540","texto":"el recibo del agua llegó en 210 y ya lo pagué en el OXXO","tipo":"gasto","monto":21000}
+{"id":"PT541","texto":"fui al Soriana con mi esposa y gastamos 1,437.50","tipo":"gasto","monto":143750}
+{"id":"PT542","texto":"me cobraron sesenta y cinco por el estacionamiento del hospital, qué abuso","tipo":"gasto","monto":6500}
+{"id":"PT543","texto":"pagué la inscripción del taller de inglés de mi hija, cuatro mil quinientos","tipo":"gasto","monto":450000}
+{"id":"PT544","texto":"el jueves le compré un juguete al perro, como 180 pesos","tipo":"gasto","monto":18000}
+{"id":"PT545","texto":"me llené el tanque el sábado, 640 pesos, y ya no me alcanza ni pa' la semana","tipo":"gasto","monto":64000}
+{"id":"PT546","texto":"metro y combi, 36 pesos en total, nada más","tipo":"gasto","monto":3600}
+{"id":"PT547","texto":"compré el jarabe pal niño en la farmacia de la esquina, 95 varos","tipo":"gasto","monto":9500}
+{"id":"PT548","texto":"la comida del jueves de la oficina la pagué yo, mil doscientos entre todos","tipo":"gasto","monto":120000}
+{"id":"PT549","texto":"le pasé 150 a Yesenia para el pasaje de los niños a la escuela","tipo":"gasto","monto":15000}
+{"id":"PT550","texto":"el internet de este mes, quinientos noventa y nueve, lo pagué el día 5","tipo":"gasto","monto":59900}
+{"id":"PT551","texto":"compré café y galletas en la tiendita de doña Martha, veintidós pesos","tipo":"gasto","monto":2200}
+{"id":"PT552","texto":"ayer me salió el taxi del aeropuerto en 450, con la maleta encima","tipo":"gasto","monto":45000}
+{"id":"PT553","texto":"ayer me cayó la quincena, catorce mil quinientos pesos","tipo":"ingreso","monto":1450000}
+{"id":"PT554","texto":"oye, me pagó la señora Lupita por los tamales de ayer, 350","tipo":"ingreso","monto":35000}
+{"id":"PT555","texto":"me depositaron dos mil ochocientos del trabajo de la obra el jueves","tipo":"ingreso","monto":280000}
+{"id":"PT556","texto":"mi mamá me mandó tres mil para la renta, ya llegó","tipo":"ingreso","monto":300000}
+{"id":"PT557","texto":"le cobré a don Ernesto la tanda, cuatro mil de la de diciembre","tipo":"cobro_tanda","monto":400000}
+{"id":"PT558","texto":"me llegó el pago de Rodrigo, el que me debía desde marzo: novecientos","tipo":"cobro_prestamo","monto":90000}
+{"id":"PT559","texto":"anoche vendí la bici en mil doscientos a un chavo de la colonia","tipo":"ingreso","monto":120000}
+{"id":"PT560","texto":"me dieron propina de ciento cincuenta en la mesa cuatro, el sábado","tipo":"ingreso","monto":15000}
+{"id":"PT561","texto":"en el cumple de mi tía me regalaron quinientos pesos en efectivo","tipo":"ingreso","monto":50000}
+{"id":"PT562","texto":"hoy entró el depósito de la quincena, 12,300 pesos","tipo":"ingreso","monto":1230000}
+{"id":"PT563","texto":"Yaretzi me prestó dos mil pesos la semana pasada, no lo olvides","tipo":"prestamo_recibido","monto":200000}
+{"id":"PT564","texto":"cobré a Chuy los seiscientos que me debía, por fin","tipo":"cobro_prestamo","monto":60000}
+{"id":"PT565","texto":"vendí en el tianguis como mil ochocientos cincuenta en ropa","tipo":"ingreso","monto":185000}
+{"id":"PT566","texto":"ayer cayó la comisión de la venta del depa en la Roma, cuarenta y dos mil","tipo":"ingreso","monto":4200000}
+{"id":"PT567","texto":"me pagaron por el diseño del logo, ocho mil quinientos, el martes","tipo":"ingreso","monto":850000}
+{"id":"PT568","texto":"cobré la tanda de la señora Gloria, 5 mil, ya era hora, ¿eh?","tipo":"cobro_tanda","monto":500000}
+{"id":"PT569","texto":"jefe, me depositó mi patrón el pago de horas extra, mil trescientos","tipo":"ingreso","monto":130000}
+{"id":"PT570","texto":"me entró un varo de la venta de elotes, unos doscientos, ayer en la tarde","tipo":"ingreso","monto":20000}
+{"id":"PT571","texto":"ya me pagaron la quincena de la fábrica, dieciocho mil cuatrocientos","tipo":"ingreso","monto":1840000}
+{"id":"PT572","texto":"el día 3 me transfirieron de Mercado Libre 960 pesos por la venta del monitor","tipo":"ingreso","monto":96000}
+{"id":"PT573","texto":"mi hermano Beto me regresó hoy los cuatro mil que le presté","tipo":"cobro_prestamo","monto":400000}
+{"id":"PT574","texto":"el viernes cobré la tanda del trabajo, dos mil quinientos, ya me toca la siguiente","tipo":"cobro_tanda","monto":250000}
+{"id":"PT575","texto":"del trabajo de fin de semana en Monterrey me cayeron 3 mil seiscientos","tipo":"ingreso","monto":360000}
+{"id":"PT576","texto":"mi abuelita me dio cien pesos de regalo de cumple, la neta sí se acordó","tipo":"ingreso","monto":10000}
+{"id":"PT577","texto":"me pagó el vecino Paco doscientos por cuidarle el perro el fin pasado","tipo":"ingreso","monto":20000}
+{"id":"PT578","texto":"Ayer saqué tres mil pesos del cajero de BBVA en la sucursal de Insurgentes.","tipo":"retiro_efectivo","monto":300000}
+{"id":"PT579","texto":"oye, mete a Mercado Pago quinientos pesos de mi BBVA, que voy a pagar el Uber","tipo":"transferencia","monto":50000}
+{"id":"PT580","texto":"Le mandé 800 a mi mamá por Mercado Pago, lo de la renta de la casa de Saltillo","tipo":"gasto","monto":80000}
+{"id":"PT581","texto":"Ya me depositó el patrón, o sea me cayeron los 4,200 de la quincena.","tipo":"ingreso","monto":420000}
+{"id":"PT582","texto":"Llevé doce mil en efectivo al OXXO para depositarlos en mi cuenta de BBVA, el lunes.","tipo":"ingreso","monto":1200000}
+{"id":"PT583","texto":"Vendí la tele y me dieron dos mil quinientos en billetes; los metí al BBVA en la ventanilla.","tipo":"ingreso","monto":250000}
+{"id":"PT584","texto":"Retiré doscientos pesos nomás pa' la tortillería, en el cajero de la esquina de Tacuba.","tipo":"retiro_efectivo","monto":20000}
+{"id":"PT585","texto":"Don Chuy me prestó cinco mil pesos para la herramienta, el 3 de marzo.","tipo":"prestamo_recibido","monto":500000}
+{"id":"PT586","texto":"Le presté a Karen 1,500 para su examen y me los regresó por Mercado Pago.","tipo":"prestamo_otorgado","monto":150000}
+{"id":"PT587","texto":"Karen me devolvió los mil quinientos, ya cayeron en mi Mercado Pago.","tipo":"cobro_prestamo","monto":150000}
+{"id":"PT588","texto":"Le pagué a Don Chuy los cinco mil que le debía, transferencia desde mi BBVA.","tipo":"pago_prestamo","monto":500000}
+{"id":"PT589","texto":"Entré a la tanda de la comadre y di mi aportación de 1,000 pesos el viernes.","tipo":"aportacion_tanda","monto":100000}
+{"id":"PT590","texto":"Me tocó la tanda de 15 mil, ya me la dieron en efectivo en la tienda de doña Lupe.","tipo":"cobro_tanda","monto":1500000}
+{"id":"PT591","texto":"Pagué la tarjeta de crédito de BBVA con 2,300 que había sacado del cajero.","tipo":"pago_tarjeta","monto":230000}
+{"id":"PT592","texto":"Compré la lavadora de 12 mil en 6 MSI con la tarjeta de Mercado Pago, ¿eh?","tipo":"compra_msi","monto":1200000}
+{"id":"PT593","texto":"Diego me pasó 350 pa' la cuenta de los tacos, ya llegó a mi BBVA.","tipo":"ingreso","monto":35000}
+{"id":"PT594","texto":"Pagué 3 mil 750 de la luz desde la app de Mercado Pago.","tipo":"gasto","monto":375000}
+{"id":"PT595","texto":"Metí cuatro mil de mi Mercado Pago a la cuenta del BBVA porque ya no me alcanzaba.","tipo":"transferencia","monto":400000}
+{"id":"PT596","texto":"Ayer, 19 de abril, saqué dos mil en el cajero del Walmart de Culiacán.","tipo":"retiro_efectivo","monto":200000}
+{"id":"PT597","texto":"Le mandé mil doscientos a mi hermana en el OXXO, para que pagara el gas.","tipo":"gasto","monto":120000}
+{"id":"PT598","texto":"A las siete de la mañana retiré quinientos en el Banorte de Mérida, antes de que se llenara el cajero.","tipo":"retiro_efectivo","monto":50000}
+{"id":"PT599","texto":"Le di seis mil a Ramiro, mi jefe, por el préstamo que me hizo para el coche.","tipo":"pago_prestamo","monto":600000}
+{"id":"PT600","texto":"Chava me debía 800 y ya me los mandó por transferencia a mi BBVA, ni me lo recordó.","tipo":"cobro_prestamo","monto":80000}
+{"id":"PT601","texto":"Entré a una tanda de diez mil con mis primas y aporté el primer mes, o sea mil quinientos.","tipo":"aportacion_tanda","monto":150000}
+{"id":"PT602","texto":"Vendí unas plantas y me dieron 900 en efectivo, así que lo deposité en el cajero de BBVA.","tipo":"ingreso","monto":90000}
+{"id":"PT603","texto":"ya le pagué a la Nu, eran como tres mil doscientos pesos","tipo":"pago_tarjeta","monto":320000}
+{"id":"PT604","texto":"oye, ayer mandé 1500 a la tarjeta Nu, ¿cuánto me queda de saldo?","tipo":"pago_tarjeta","monto":150000}
+{"id":"PT605","texto":"compré la lavadora en Liverpool a doce meses sin intereses, ocho mil novecientos noventa y nueve pesos","tipo":"compra_msi","monto":899900}
+{"id":"PT606","texto":"mi hija Valeria me pidió que le mandara seiscientos pesos para sus cosas de la escuela","tipo":"gasto","monto":60000}
+{"id":"PT607","texto":"el martes pagué el mínimo de la Nu, fueron quinientos ochenta y cuatro pesos con cincuenta","tipo":"pago_tarjeta","monto":58450}
+{"id":"PT608","texto":"uy, me cobraron en el Palacio de Hierro cuatro mil pesos a seis MSI, ándale","tipo":"compra_msi","monto":400000}
+{"id":"PT609","texto":"saqué del cajero dos mil pesos pa' pagarle al Chuy por la obra","tipo":"retiro_efectivo","monto":200000}
+{"id":"PT610","texto":"le transferí a mi mamá 1,200 pesos pa'l súper","tipo":"gasto","monto":120000}
+{"id":"PT611","texto":"pagué la Nu desde la app, 4 mil 750 pesos, el 3 de marzo","tipo":"pago_tarjeta","monto":475000}
+{"id":"PT612","texto":"me cayó el depósito de la quincena, nueve mil trescientos","tipo":"ingreso","monto":930000}
+{"id":"PT613","texto":"pus moví cinco mil de la cuenta de nómina a la de ahorro","tipo":"transferencia","monto":500000}
+{"id":"PT614","texto":"compré en Coppel un celular a dieciocho meses, catorce mil quinientos pesos","tipo":"compra_msi","monto":1450000}
+{"id":"PT615","texto":"le pagué a Juan Carlos los dos mil que me prestó para la renta","tipo":"pago_prestamo","monto":200000}
+{"id":"PT616","texto":"le presté a doña Lupita 800 pesos y ya me los devolvió, bendita","tipo":"cobro_prestamo","monto":80000}
+{"id":"PT617","texto":"pagué trescientos pesos en la tiendita de la esquina con la Nu","tipo":"gasto","monto":30000}
+{"id":"PT618","texto":"ayer compré en Amazon unos audífonos en tres pagos sin intereses, dos mil cuatrocientos","tipo":"compra_msi","monto":240000}
+{"id":"PT619","texto":"ya di mis quinientos de la tanda con las comadres esta semana","tipo":"aportacion_tanda","monto":50000}
+{"id":"PT620","texto":"cobré la tanda de Rosa, me dieron diez mil pesos","tipo":"cobro_tanda","monto":1000000}
+{"id":"PT621","texto":"pagué la Nu con dos mil seiscientos cincuenta pesos con setenta y cinco centavos el quince de abril","tipo":"pago_tarjeta","monto":265075}
+{"id":"PT622","texto":"le presté a mi sobrino Kevin mil pesos pa' su pasaje, no me acuerdo si ya regresó","tipo":"prestamo_otorgado","monto":100000}
+{"id":"PT623","texto":"mi cuñado Hugo me prestó quince mil para el enganche y todavía no le pago","tipo":"prestamo_recibido","monto":1500000}
+{"id":"PT624","texto":"el Walmart me cobró mil ochocientos cuarenta y cinco pesos en cuatro meses sin intereses","tipo":"compra_msi","monto":184500}
+{"id":"PT625","texto":"ayer sí le abonamos dos mil a la Nu, a ver cuándo bajamos el saldo, güey","tipo":"pago_tarjeta","monto":200000}
+{"id":"PT626","texto":"compré un refri en Elektra a 24 MSI, son mil doscientos noventa y nueve al mes, pero el total ya lo pagué","tipo":"compra_msi","monto":129900,"falla":true}
+{"id":"PT627","texto":"saqué cuatrocientos pesos del cajero de la Oxxo del 15 de junio","tipo":"retiro_efectivo","monto":40000}
+{"id":"PT628","texto":"le mandé a mi tío Beto 3 mil pesos pa' la cuenta de su hospital, ya quedó","tipo":"gasto","monto":300000}
+{"id":"PT629","texto":"ayer le di mil pesos a la Chela para la tanda del mes","tipo":"aportacion_tanda","monto":100000}
+{"id":"PT630","texto":"Oye, ya cobré la tanda, me cayeron cinco mil quinientos","tipo":"cobro_tanda","monto":550000}
+{"id":"PT631","texto":"Le pagué al plomero, don Rubén, doscientos cincuenta pesos por destapar el lavabo","tipo":"gasto","monto":25000}
+{"id":"PT632","texto":"el martes mandé tres mil a la tanda de la oficina, con Lupita","tipo":"aportacion_tanda","monto":300000}
+{"id":"PT633","texto":"Pagué a la niñera, la Yesenia, mil ochocientos de la quincena","tipo":"gasto","monto":180000}
+{"id":"PT634","texto":"mi tía me cobró la tanda, ocho mil pesos, qué bien","tipo":"cobro_tanda","monto":800000}
+{"id":"PT635","texto":"Le di al mecánico, el Güero, cuatro mil doscientos por el cambio de balatas","tipo":"gasto","monto":420000}
+{"id":"PT636","texto":"Anoté que puse 500 pesos en la tanda de las comadres el 3 de marzo","tipo":"aportacion_tanda","monto":50000}
+{"id":"PT637","texto":"cayó mi tanda de veinte mil, la de diciembre","tipo":"cobro_tanda","monto":2000000}
+{"id":"PT638","texto":"Ayer le pagué a la niñera 1,200 pesos, la semana pasada","tipo":"gasto","monto":120000}
+{"id":"PT639","texto":"Oiga, le deposité a doña Meche su parte de la tanda, dos mil","tipo":"aportacion_tanda","monto":200000}
+{"id":"PT640","texto":"le mandé 350 al plomero por la fuga del baño, se llama Ernesto","tipo":"gasto","monto":35000}
+{"id":"PT641","texto":"El viernes pagué al mecánico tres mil quinientos y ya quedó la camioneta","tipo":"gasto","monto":350000}
+{"id":"PT642","texto":"me depositaron la tanda, ya son 12 mil","tipo":"cobro_tanda","monto":1200000}
+{"id":"PT643","texto":"eh, le di cien pesos a la Nena para la tanda de la colonia","tipo":"aportacion_tanda","monto":10000}
+{"id":"PT644","texto":"pagué ochocientos a la muchacha que cuida a mi bebé, Daniela","tipo":"gasto","monto":80000}
+{"id":"PT645","texto":"Hace como dos semanas le pagué al plomero novecientos, el de la colonia","tipo":"gasto","monto":90000}
+{"id":"PT646","texto":"Ya le entregué a Gabriel los 2,500 de la tanda","tipo":"aportacion_tanda","monto":250000}
+{"id":"PT647","texto":"Hoy me llegó la tanda del grupo de WhatsApp, siete mil doscientos","tipo":"cobro_tanda","monto":720000}
+{"id":"PT648","texto":"Oye, le di 1500 al mecánico, don Chuy, por la afinación","tipo":"gasto","monto":150000}
+{"id":"PT649","texto":"el 14 de febrero pagué 600 a la señora que me cuida los niños","tipo":"gasto","monto":60000}
+{"id":"PT650","texto":"le puse mil en la tanda de Doña Lety, ya quedé en la lista","tipo":"aportacion_tanda","monto":100000}
+{"id":"PT651","texto":"Me tocó la tanda de 15 mil el 10 de enero, ya la cobré","tipo":"cobro_tanda","monto":1500000}
+{"id":"PT652","texto":"Pues le di trescientos cincuenta al plomero por checar el boiler","tipo":"gasto","monto":35000}
+{"id":"PT653","texto":"Pagué 2 mil 800 al taller por el cambio de aceite y frenos","tipo":"gasto","monto":280000}

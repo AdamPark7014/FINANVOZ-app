@@ -21,16 +21,8 @@ import { aclaracionLocal, fueraDeAlcance, preguntaPorQue } from './sin-nube';
 import { parafrasear } from './parafrasis';
 import { planear } from './planear';
 import { simular } from './simular';
-import {
-  compraMsi,
-  cuentaDividida,
-  ingreso,
-  pagoTarjeta,
-  prestamos,
-  retiro,
-  tanda,
-  transferencia,
-} from './movimientos';
+import { compraMsi, cuentaDividida, ingreso, pagoTarjeta, retiro, tanda, transferencia } from './movimientos';
+import { personas } from './personas';
 import { otraIgualConFecha, respuestaAclaracion, seguimiento, type Reinterpretar } from './seguimiento';
 import { SEP, tokenizar, type Tokens } from './tokens';
 
@@ -60,7 +52,8 @@ const PRODUCCIONES: readonly Produccion[] = [
   transferencia,
   ingreso,
   pagoTarjeta,
-  prestamos,
+  // Prestar, cobrar, pagar lo que debes y darle dinero a alguien, en cualquier orden (§9.15).
+  personas,
   tanda,
   compraMsi,
   cuentaDividida,
@@ -113,9 +106,13 @@ function interpretarFrase(texto: string, contexto: ContextoInterprete): Interpre
   const fuera = fueraDeAlcance(tokens);
   if (fuera) return fuera;
   // Con una señal de gasto compartido la frase es eso o nada: nunca se registra como gasto personal.
-  const conPareja = compartido(tokens, env);
+  // «Conseguí 500 prestados con mi esposo» es un préstamo, no un gasto de los dos.
+  const conPareja = tokens.t.some((p) => /^prestad[oa]s?$/.test(p)) ? undefined : compartido(tokens, env);
   if (conPareja !== undefined) return conPareja;
+  // «¿Juan me pagó los 500 que me debía?» pregunta por algo; no lo registra.
+  const pregunta = /^\s*¿|\?\s*$/.test(texto);
   for (const produccion of PRODUCCIONES) {
+    if (pregunta && produccion === personas) continue;
     const salida = produccion(tokens, env, reinterpretar);
     if (salida) return salida;
   }

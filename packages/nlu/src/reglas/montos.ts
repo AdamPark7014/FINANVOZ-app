@@ -138,7 +138,9 @@ function grupoEnPalabras(l: Lector): number | null {
     }
   } else if (
     siguiente !== undefined &&
-    (siguiente in UNIDADES || siguiente === 'un' || siguiente === 'una')
+    (siguiente in UNIDADES ||
+      // «mil quinientos un café»: ahí «un» es del café, no de la cifra.
+      ((siguiente === 'un' || siguiente === 'una') && (!hayAlgo || antesDeMilOMoneda(l.ver(1)))))
   ) {
     valor += UNIDADES[siguiente] ?? 1;
     l.pos++;
@@ -160,7 +162,9 @@ function cardinalEnPalabras(l: Lector): number | null {
   if (l.ver() === 'mil') {
     l.pos++;
     pesos = (grupo ?? 1) * 1000;
-    const resto = grupoEnPalabras(l);
+    const articulo = (l.ver() === 'un' || l.ver() === 'una') && !antesDeMilOMoneda(l.ver(1));
+    const resto = articulo ? null : grupoEnPalabras(l);
+    if (articulo) return pesos;
     if (resto !== null) pesos += resto;
   } else if (grupo === null || primero === 'un' || primero === 'una') {
     // "un"/"una" solos son artículos, no un peso.
@@ -170,7 +174,7 @@ function cardinalEnPalabras(l: Lector): number | null {
     pesos = grupo;
   }
   // Otra cifra pegada ("dos cincuenta") es ambigua: no se adivina.
-  if (esPalabraNumero(l.ver())) {
+  if (esPalabraNumero(l.ver()) && l.ver() !== 'un' && l.ver() !== 'una') {
     l.volver(inicio);
     return null;
   }
@@ -222,7 +226,9 @@ function conDigitos(l: Lector): Centavos | null {
     }
     l.pos++;
     const sigue = l.ver();
-    if (!esCifraEnDigitos(sigue) && !esPalabraNumero(sigue)) return centavos * 1000;
+    // «2 mil un amigo»: «un» es del amigo.
+    const articulo = (sigue === 'un' || sigue === 'una') && !antesDeMilOMoneda(l.ver(1));
+    if (articulo || (!esCifraEnDigitos(sigue) && !esPalabraNumero(sigue))) return centavos * 1000;
     // A1: "8 mil 500", "8 mil quinientos" (N entero 1–999 y M 1–999). Cualquier otra cifra pegada → null.
     const resto = /^\d{1,3}$/.test(numero) ? restoDeMiles(l) : null;
     if (resto === null || esCifraEnDigitos(l.ver()) || esPalabraNumero(l.ver())) {

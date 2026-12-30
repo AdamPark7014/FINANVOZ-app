@@ -188,7 +188,7 @@ describe('Registrar con la nube', () => {
       /^Lo guardé; lo interpreto cuando tengas internet\./,
     );
     expect(screen.getByTestId('pregunta-chip-gasto')).toBeTruthy();
-    expect(textoDe('indicador-esperando-conexion')).toBe('1 frase espera internet para interpretarla.');
+    expect(textoDe('indicador-esperando-conexion')).toBe('Guardé 1 frase. La leo en cuanto pueda.');
     expect(listarMovimientos(p.ctx)).toEqual([]);
 
     await act(async () => {

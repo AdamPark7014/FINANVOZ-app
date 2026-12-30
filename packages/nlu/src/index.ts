@@ -10,6 +10,7 @@ export {
   type TipoCuenta,
 } from './resolutor';
 export { interpretarReglas } from './reglas';
+export { lecturaTolerante } from './reglas/tolerante';
 export { interpretarMonto, type MontoDictado } from './reglas/monto-dictado';
 export {
   interpretarPaso,

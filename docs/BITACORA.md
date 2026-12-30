@@ -544,3 +544,18 @@ Web: publicada · Android e iOS: en `main`, falta versión nueva · API: no apli
 - El disco del servidor está al 87 % (11 GB libres). No se tocó.
 
 API: desplegado · Web: aviso publicado (corrida 52667862983), capataz automático 10/10 · Android e iOS: encendido en la siguiente versión. Referencias: ninguna aplica.
+
+## 2026-12-30 05:50 UTC · «Le presté a mi hermana 500 pesos»: la voz entre personas, sin IA
+
+**Desde:** hilo del documento maestro, en la PC (claude-code).
+
+- Adam mandó la captura de TestFlight 20 (la frase quedó «por interpretar») y pidió «un vaciado de base de datos de todas las posibilidades posibles. Y ejecútalo». Se entendió como llenar el banco de frases, no borrar datos.
+- **Causa doble:** el teléfono pedía el monto antes de la persona, y la voz no sabía guardar ningún préstamo aunque lo entendiera. La IA no contestaba por el límite de gasto; Adam lo subió («Ya»).
+- **Cambió:** préstamos, cobros y pagos entre personas en cualquier orden (`06 §9.15`); lectura tolerante cuando la nube no contesta, siempre con tarjeta (`§9.16`); guardado con persona nueva y deuda no anotada (`§7`); el aviso ya no culpa al internet y las opciones salen de la frase.
+- **Medido:** banco propio 10,958 de 10,958; con 251 frases de la IA vistas por primera vez, 200 bien, 24 mal y 27 sin leer. Las mal leídas salen en tarjeta o las capta antes la nube cuando hay. Quedan 7 errores conocidos de 653, marcados.
+- **IA en el servidor, desplegada a las 04:12 UTC** con el sí de Adam («Sí, actualízala»): `_shared/esquema-proveedor.json` y `_shared/nlu/{cifras,esquema.generado,prompt,interpretar}.ts`. Golden 175 de 176 (falla G26), p95 1.15 s, US$0.061. `probar-backend.mjs` 35 de 35; usuarios de prueba borrados. Vuelta atrás: extraer `functions` de `/opt/finanvoz-backend/respaldos/2026-12-30-antes-ia/functions.tar.gz` a `volumes/` y reiniciar `finanvoz-functions`.
+- **Comprobado:** 3,931 pruebas de motores y servicios; las de pantallas, completas (3 fallas por frases que ahora sí se entienden, corregidas y repetidas: 129 de 129); tipos y estilo limpios. En las pruebas de la cola se cambiaron frases de ejemplo por otras que siguen sin leerse; no se relajó ninguna condición.
+- **Sin probar:** teléfono real, y los recorridos de Android y iPhone con este cambio.
+- **Pendiente:** «Juan me debe 500» (deuda que ya existía) y «¿cuánto le debo a mi hermana?» no se entienden en el teléfono.
+
+Web: no aplica · API: desplegado · Android e iOS: en `main` local, falta subir y sacar versión. Referencias: ninguna aplica (gramática propia).

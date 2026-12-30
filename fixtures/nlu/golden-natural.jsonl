@@ -227,3 +227,13 @@
 {"id": "NT227", "texto": "ponle nota de que fue con Juan", "esperado": {"lector": "anotar", "accion": "nota"}, "grupo": "ajuste"}
 {"id": "NT228", "texto": "compré comida", "esperado": {"intencion": "aclarar", "motivo": "monto_faltante", "pregunta": "?"}, "grupo": "ajuste"}
 {"id": "NT229", "texto": "pagué el gas", "esperado": {"intencion": "aclarar", "motivo": "monto_faltante", "pregunta": "?"}, "grupo": "ajuste"}
+{"id": "NT230", "texto": "Le presté a mi hermana 500 pesos", "esperado": {"intencion": "registrar", "movimientos": [{"fecha": "2026-10-11", "tipo": "prestamo_otorgado", "monto": 50000, "contraparte": "hermana"}]}, "grupo": "ajuste"}
+{"id": "NT231", "texto": "le puse 500 a la tanda", "esperado": {"intencion": "registrar", "movimientos": [{"fecha": "2026-10-11", "tipo": "aportacion_tanda", "monto": 50000}]}, "grupo": "ajuste"}
+{"id": "NT232", "texto": "di 500 para la tanda", "esperado": {"intencion": "registrar", "movimientos": [{"fecha": "2026-10-11", "tipo": "aportacion_tanda", "monto": 50000}]}, "grupo": "ajuste"}
+{"id": "NT233", "texto": "mi papá me dio 500 prestados", "esperado": {"intencion": "registrar", "movimientos": [{"fecha": "2026-10-11", "tipo": "prestamo_recibido", "monto": 50000, "contraparte": "papá"}]}, "grupo": "ajuste"}
+{"id": "NT234", "texto": "pedí 500 prestados", "esperado": {"intencion": "aclarar", "motivo": "referencia_ambigua", "pregunta": "?"}, "grupo": "ajuste"}
+{"id": "NT235", "texto": "le presté dinero a mi hermana", "esperado": {"intencion": "aclarar", "motivo": "monto_faltante", "pregunta": "?"}, "grupo": "ajuste"}
+{"id": "NT236", "texto": "Juan me regresó 300 de los 500 que le presté", "esperado": {"intencion": "registrar", "movimientos": [{"fecha": "2026-10-11", "tipo": "cobro_prestamo", "monto": 30000, "contraparte": "juan"}]}, "grupo": "ajuste"}
+{"id": "NT237", "texto": "mi hermana me pidió 500 prestados", "esperado": {"intencion": "aclarar", "motivo": "tipo_ambiguo", "pregunta": "?"}, "grupo": "ajuste"}
+{"id": "NT238", "texto": "me salió en mil quinientos un café", "esperado": {"intencion": "registrar", "movimientos": [{"fecha": "2026-10-11", "tipo": "gasto", "monto": 150000, "categoria": "antojos"}]}, "grupo": "ajuste"}
+{"id": "NT239", "texto": "conseguí 2 mil prestados con mi esposo", "esperado": {"intencion": "registrar", "movimientos": [{"fecha": "2026-10-11", "tipo": "prestamo_recibido", "monto": 200000, "contraparte": "esposo"}]}, "grupo": "ajuste"}

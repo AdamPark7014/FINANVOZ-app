@@ -1,4 +1,10 @@
-import { listarMovimientos, registrarTextoLocal, type Contexto, type ResultadoTexto } from '../servicios';
+import {
+  listarMovimientos,
+  listarPersonas,
+  registrarTextoLocal,
+  type Contexto,
+  type ResultadoTexto,
+} from '../servicios';
 import { obtenerColchon } from '../servicios/ajustes';
 import { PIE_EXPLICAR } from '../servicios/explicar';
 import { contextoInterprete } from '../servicios/registrar';
@@ -699,22 +705,36 @@ describe('asistente/registro · no entendí y reparación (criterio 3, 12)', () 
     expect(o.abrirR2).toHaveBeenCalledWith({ oido: 'los 300 del Beto', porInterpretarId: 'f1' });
   });
 
-  it('por interpretar con red caída: texto honesto y chips «Es un gasto», «Es un ingreso», «Escribirlo»', () => {
+  it('por interpretar con red caída: texto honesto, las respuestas más probables y «Escribirlo»', () => {
     const { o } = falsas();
-    const t = turnosDesdeResultado(
-      ctx,
-      { resultado: 'por_interpretar', id: 'f1', motivo: 'sin_red' },
-      o,
-    )[0] as Extract<Turno, { clase: 'pregunta' }>;
-    expect(t.chips.map((c) => c.etiqueta)).toEqual(['Es un gasto', 'Es un ingreso', 'Escribirlo']);
-    t.responder({ tipo: 'chip', valor: 'gasto' });
-    expect(o.abrirR2).toHaveBeenCalledWith({
-      tipo: 'gasto',
-      oido: 'los 300 del Beto',
-      porInterpretarId: 'f1',
+    const [t] = turnosDesdeResultado(ctx, { resultado: 'por_interpretar', id: 'f1', motivo: 'sin_red' }, o);
+    if (!t || t.de !== 'asistente' || t.clase !== 'pregunta') throw new Error('se esperaba una pregunta');
+    expect(t.texto).toBe(MENSAJE_GUARDADA.sin_red);
+    const etiquetas = t.chips.map((c) => c.etiqueta);
+    // «los 300 del Beto»: se lo prestaste o te lo pagó, no solo gasto o ingreso.
+    expect(etiquetas).toEqual(expect.arrayContaining(['Le presté $300 a Beto']));
+    expect(etiquetas.at(-1)).toBe('Escribirlo');
+    expect(etiquetas).not.toContain('Otra cosa');
+    t.responder({
+      tipo: 'chip',
+      valor: t.chips.find((c) => c.etiqueta.startsWith('Le presté'))?.valor ?? '',
     });
+    expect(o.enviar).toHaveBeenCalledWith('le presté 300 a Beto');
     t.responder({ tipo: 'chip', valor: 'escribir' });
     expect(o.corregirOido).toHaveBeenCalledWith('los 300 del Beto');
+  });
+
+  it('«Le presté a mi hermana 500 pesos»: la tarjeta dice con quién, que la agrega, y al guardar queda en tu lista', () => {
+    const { o } = falsas({ oido: 'Le presté a mi hermana 500 pesos' });
+    const r = registrarTextoLocal(ctx, 'Le presté a mi hermana 500 pesos', 'voz');
+    const [t] = turnosDesdeResultado(ctx, r, o);
+    if (!t || t.de !== 'asistente' || t.clase !== 'entendi') throw new Error('se esperaba «Entendí»');
+    const filas = Object.fromEntries(t.propuesta.filas.map((f) => [f.clave, f.valor]));
+    expect(filas).toMatchObject({ que: 'Préstamo a Hermana', persona: 'Hermana' });
+    expect(t.propuesta.efecto).toBe('Agrego a Hermana a tus personas.');
+    t.propuesta.confirmar.accion();
+    expect(listarPersonas(ctx).find((x) => x.nombre === 'Hermana')?.saldo).toBe(50_000);
+    expect(o.mostrar).toHaveBeenCalledWith(expect.objectContaining({ resultado: 'registrado' }), t.id);
   });
 
   it('aclarar: elegir una opción manda la frase con ella', () => {

@@ -259,7 +259,9 @@ Detalle (M10): las herramientas son `hoy`, `gasto`, `mayores_gastos`, `comparar_
 
 ## 7. Política de confirmación
 
-**Registro optimista con "Deshacer"** cuando se cumplen todas: `intencion = registrar`; cada cuenta resuelta (`cuenta` o `por_asignar`, sin `aproximado`); ningún movimiento `aproximado`; ningún `gasto` con categoría `impuestos` (su confirmación elige el periodo que se paga, `05 §E15`); suma de montos ≤ $5,000. Si no, tarjeta de confirmación.
+**Registro optimista con "Deshacer"** cuando se cumplen todas: `intencion = registrar`; cada cuenta resuelta (`cuenta` o `por_asignar`, sin `aproximado`); ningún movimiento `aproximado`; ningún `gasto` con categoría `impuestos` (su confirmación elige el periodo que se paga, `05 §E15`); ninguna persona nueva ni deuda sin anotar (abajo); suma de montos ≤ $5,000. Si no, tarjeta de confirmación.
+
+**Préstamos y pagos entre personas** (30-12-2026): `contraparte` se busca entre tus personas por nombre o alias. Una coincidencia → directo; varias → «¿Cuál Juan?»; ninguna → tarjeta con «Con quién» y «Agrego a Hermana a tus personas.», y se agrega al guardar, en la misma transacción. Si te pagan (o pagas) más de lo anotado, la tarjeta lo dice y al guardar anota la diferencia como `saldo_inicial` de esa persona: la deuda queda en cero, nunca al revés; «Deshacer» quita ambos. Sin cuenta dicha usa la puente «por asignar».
 
 **Configurar desde Hoy** (nivel 0 o nube, `servicios/registrar.ts`): el ciclo de una tarjeta que ya existe, los compromisos y el colchón (K02) se aplican al momento con "Deshacer" (el colchón con `fijarColchon` y el token `k:<anterior>`, que vuelve al colchón anterior); la tanda abre su formulario prellenado; ingreso recurrente y saldo de cuenta (K03–K04) devuelven `confirmar_ajuste` y solo "Guardar" (`confirmarAjuste`) los escribe: el ingreso con `configurarIngreso` (reemplaza al anterior y la tarjeta «¿Cambio tu ingreso?» muestra el de hoy, el nuevo y el próximo pago) y el saldo como una `conciliacion` por la diferencia (`04 §4` caso 22), solo en cuentas de débito o billetera, con la tarjeta «¿Ajusto el saldo?»; si la cuenta no se resolvió, la tarjeta pide elegirla. Una sola tarjeta (`TarjetaConfirmarAjuste`) sirve a ambos. En la cola de la nube, el colchón se aplica y el ingreso y el saldo quedan Por revisar.
 
@@ -432,7 +434,8 @@ PAGO_TDC  := (parte de la tarjeta: el mínimo de | el total de | la mitad de | t
            | [FECHA] (pagué|liquidé|aboné) [el mínimo de|el total de] [la|mi] [tarjeta] ALIAS_CRED [ORIGEN] [,] [fueron|fue] MONTO
                                                                                 "liquidé la Nu, fueron 2,150" "pagué el mínimo de la oro, 600"
 ORIGEN    := (desde|con|de) [PREFIJO] ALIAS_NO_CRED | con efectivo | en efectivo | por transferencia              "pagué la tarjeta oro desde BBVA, 4,200"
-PRESTAMOS := [FECHA] ( le (presté|fié) MONTO a PERSONA                                         → prestamo_otorgado
+PRESTAMOS := (forma base; desde el 30-12-2026 las piezas van en cualquier orden, §9.15)
+             [FECHA] ( le (presté|fié) MONTO a PERSONA                                         → prestamo_otorgado
                      | PERSONA [ya] me (regresó|devolvió) [los|las] MONTO [CLAUSULA_DEBIA]     → cobro_prestamo
                      | PERSONA [ya] me (pagó|depositó) [los|las] MONTO CLAUSULA_DEBIA          → cobro_prestamo (depositó → destino débito)
                      | PERSONA me prestó MONTO                                                 → prestamo_recibido
@@ -707,6 +710,31 @@ QUITA    := ya no tengo BIEN | (terminé de pagar|liquidé|ya no debo) CREDITO
 producción), un bien fuera de la lista y «ya pagué la hipoteca» (puede ser la mensualidad). Coche, carro y auto son el mismo: decirlo otra
 vez actualiza el valor, no lo duplica. No toca el libro ni el dinero libre; se deshace.
 
+### 9.15 Dinero entre personas y banco de frases (30-12-2026, `packages/nlu/src/reglas/personas.ts`)
+
+Adam dictó «Le presté a mi hermana 500 pesos» y la app no la entendió: la gramática pedía el monto antes de la persona.
+Ahora prestar, que te presten, cobrar, pagar lo que debes y dar dinero se leen juntando piezas (verbo, cifra, persona,
+cuenta, fecha, «que me debía», nota) en cualquier orden, y solo si se consume la frase completa. `nombres.ts` trae
+nombres y apellidos comunes para reconocer una persona dicha sin mayúscula.
+
+- Falta el monto o la persona → se pregunta. Pedir prestado («me pidió 500») → «¿Se los prestaste a…?».
+- `null`: «Juan me pagó 300» a secas (¿deuda o ingreso?), dar dinero con una nota que suena a préstamo, un saldo («Juan me debe 500»).
+- `fixtures/nlu/banco-frases.json`: 18 grupos de plantillas por piezas, 10,958 frases. `banco.test.ts` exige leerlas todas y
+  ninguna mal. Mide las formas que ya conocemos, **no** el habla real: para eso está §9.16.
+
+### 9.16 Lectura tolerante (30-12-2026, `packages/nlu/src/reglas/tolerante.ts`)
+
+Para frases largas con detalles («oiga, le presté veinticinco mil a mi tío Rafa para su negocio, a ver cuándo me paga»)
+**cuando la nube no contestó**: sin red, sin intérprete, con límite o con error. Busca una sola cifra, qué pasó, con quién,
+con qué y cuándo, y deja pasar lo demás. Como puede equivocarse, **siempre termina en una tarjeta para confirmar**; nunca
+registra directo ni corre en la cola. Calla con dos cifras posibles, preguntas, negaciones, planes, lo que se repite, las
+cuentas divididas y lo que hizo otra persona; entonces la frase se guarda como antes.
+
+`fixtures/nlu/golden-platicadas.jsonl`: 653 frases escritas por la IA, no por quien hizo las reglas, con nombres
+inventados. Al medir cada tanda **antes de ajustar**: gramática estricta sola 11 de 152; con esta lectura, 183 de 250 la
+segunda y **200 de 251** la tercera (24 mal, de ellas 6 por etiqueta de la IA; 27 sin leer). Después de ajustar, más de 9 de
+cada 10; ese número ya no es ciego. `falla: true` marca los 7 errores conocidos.
+
 ## 10. Prompt del nivel nube (plantilla)
 
 ```
@@ -930,7 +958,10 @@ monto; elegirla registra por la vía normal (`registrarTexto`), y sin frase abre
    `interpretarReglas` la entiende como ese tipo con ese monto. El nombre pierde el artículo («los 300 del Beto» →
    «le presté 300 a Beto») y «me pagó» agrega «de lo que me debía» para que se lea como cobro y no como ingreso.
 
-`fixtures/nlu/golden-reparacion.jsonl`: 53 casos (`REP*`) con las opciones en orden y su frase; `pnpm eval:nlu
+Las mismas opciones salen cuando la frase se guardó por falta de red, límite o error (30-12-2026), con «Escribirlo» en lugar
+de «otra». Elegir una frase reescrita quita antes la guardada, para no registrarla dos veces.
+
+`fixtures/nlu/golden-reparacion.jsonl`: 63 casos (`REP*`) con las opciones en orden y su frase; `pnpm eval:nlu
 --reparacion` exige 100 %, y cada frase esperada se vuelve a interpretar con el nivel 0; medido el 2026-10-23: 52/52 y 52/52.
 
 ## 15. Conversación: el turno anterior (28-10-2026)

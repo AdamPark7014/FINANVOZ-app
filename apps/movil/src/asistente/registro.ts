@@ -4,12 +4,14 @@ import {
   aplicarCorreccion,
   AVISO_DEDUCIBLE_EFECTIVO,
   confirmarAjuste,
+  descartarPorInterpretar,
   detalleRegistro,
   confirmarRegistro,
   etiquetaDiaMes,
   etiquetaFecha,
   listarCategorias,
   listarCuentas,
+  listarPersonas,
   type ConsultaMeAlcanza,
   type Contexto,
   type CuentaPorElegir,
@@ -26,7 +28,7 @@ import {
 } from '../servicios';
 import { PIE_EXPLICAR } from '../servicios/explicar';
 import { textoReglasAplicadas } from '../servicios/planear-voz';
-import { contextoInterprete } from '../servicios/registrar';
+import { contextoInterprete, faltaAnotar } from '../servicios/registrar';
 import { formatearCentavos } from '../ui/formato';
 import { MENSAJE_SIN_PAREJA } from '../pantallas/compartido/textos';
 import { describirRegla } from '../pantallas/onboarding/pagos-fijos';
@@ -42,6 +44,7 @@ import {
   MENSAJE_EXPLICAR_SIN_RED,
   MENSAJE_EXPLICAR_PLUS_POR_CONFIRMAR,
   MENSAJE_EXPLICAR_SOLO_PLUS,
+  efectoPersona,
   MENSAJE_GUARDADA,
   MENSAJE_NO_ENCONTRE,
   MENSAJE_NO_SOPORTADO,
@@ -70,11 +73,10 @@ import {
   BTN_CAMBIAR,
   BTN_SI_GUARDALO,
   BTN_SI_REGISTRALO,
-  CHIP_ES_GASTO,
-  CHIP_ES_INGRESO,
   CHIP_ESCRIBIRLO,
   FILA_CATEGORIA,
   FILA_CUANDO,
+  FILA_PERSONA,
   FILA_CUENTA,
   FILA_QUE,
   MOTIVO_ELIGE_CUENTA,
@@ -97,7 +99,7 @@ import type { CambioConfirmacion } from './confirmacion-voz';
 import { chipQueNombra, idTurnoRegistro, type TurnoConversacion } from './conversacion';
 import { FLUJOS, responderPaso, siguientePregunta, type FlujoConversacional } from './flujos';
 import { turnosPuedoGastar } from './puedo-gastar';
-import { sugerirReparacion } from './reparacion';
+import { sugerirReparacion, type OpcionReparacion } from './reparacion';
 import { leerCambioDia } from './flujos/textos';
 import type { CambioDia, CambioRegistro, ChipRespuesta, IdFlujo, Respuesta, Turno } from './tipos';
 
@@ -480,7 +482,7 @@ function entradasDe(est: EstadoConfirmar): EntradaMovimiento[] {
   return est.r.propuestas.map((p, i) => {
     // La cuenta elegida (la que faltaba o la que se cambió en la fila) gana sobre la interpretada.
     const extra: Record<string, string> = {};
-    for (const campo of ['origenId', 'destinoId'] as const) {
+    for (const campo of ['origenId', 'destinoId', 'personaId'] as const) {
       const id = est.elecciones[clave(i, campo)];
       if (id) extra[campo] = id;
     }
@@ -587,6 +589,12 @@ function turnoPersona(o: Pick<AccionesRegistro, 'nuevoId'>, texto: string, r: Re
   };
 }
 
+/** El nombre de la persona: el de tu lista si ya está (o la que elegiste), o el que dijiste. */
+function personaDe(ctx: Contexto, e: EntradaMovimiento, p: Pick<PropuestaMovimiento, 'persona'>): string {
+  const id = 'personaId' in e ? e.personaId : undefined;
+  return listarPersonas(ctx).find((x) => x.cuentaId === id)?.nombre ?? p.persona?.nombre ?? VALOR_SIN_ELEGIR;
+}
+
 function propuestaConfirmar(
   ctx: Contexto,
   est: EstadoConfirmar,
@@ -607,6 +615,7 @@ function propuestaConfirmar(
       etiqueta: FILA_QUE,
       valor: capitalizar(e.descripcion ?? NOMBRE_TIPO[e.tipo]),
     });
+    if (p.persona) filas.push({ clave: 'persona', etiqueta: FILA_PERSONA, valor: personaDe(ctx, e, p) });
     const campo = CAMPO_CUENTA[e.tipo];
     if (campo) {
       const actual = (e as Record<string, unknown>)[campo.campo] as string | undefined;
@@ -650,6 +659,19 @@ function propuestaConfirmar(
   }
   const primera = entradas[0];
   const motivo = est.r.motivo;
+  const persona = est.r.propuestas[0]?.persona;
+  const efecto =
+    motivo === 'monto_alto' || motivo === 'impuestos' || motivo === 'platicado'
+      ? TITULO_CONFIRMAR_REGISTRO[motivo]
+      : null;
+  const cambia =
+    entradas.length === 1 && primera && persona
+      ? efectoPersona(
+          { nombre: personaDe(ctx, primera, { persona }), nueva: persona.nueva },
+          primera.tipo,
+          faltaAnotar(ctx, primera),
+        )
+      : null;
   // Sin cuenta no hay asiento posible: «Sí» queda inactivo hasta que se elija en la fila (la pregunta de la cuenta
   // que falta llega antes, pero una propuesta puede venir sin cuenta y sin `faltan`).
   const sinCuenta = entradas.some((e) => {
@@ -666,14 +688,15 @@ function propuestaConfirmar(
     titulo: TITULO_ENTENDI_REGISTRO,
     ...(entradas.length === 1 && primera ? { monto: primera.monto } : {}),
     filas,
-    ...(motivo === 'monto_alto' || motivo === 'impuestos'
-      ? { efecto: TITULO_CONFIRMAR_REGISTRO[motivo] }
-      : {}),
+    ...(efecto || cambia ? { efecto: [efecto, cambia].filter(Boolean).join(' ') } : {}),
     confirmar: {
       etiqueta: BTN_SI_REGISTRALO,
       ...(sinCuenta ? { deshabilitado: true, motivoDeshabilitado: MOTIVO_ELIGE_CUENTA } : {}),
       accion: () => {
-        const r = confirmarRegistro(ctx, entradas, origenDe(o), { aprender });
+        const r = confirmarRegistro(ctx, entradas, origenDe(o), {
+          aprender,
+          personas: est.r.propuestas.map((p) => p.persona),
+        });
         o.mostrar(r, est.id);
       },
     },
@@ -702,7 +725,7 @@ function propuestaConfirmar(
 
 /** Lo que va a R2 desde una entrada ya interpretada. */
 export function prellenadoDe(e: EntradaMovimiento): PrellenadoMovimiento {
-  const campos = e as Partial<Record<'origenId' | 'destinoId' | 'categoria', string>>;
+  const campos = e as Partial<Record<'origenId' | 'destinoId' | 'categoria' | 'personaId', string>>;
   const cuentaId = CAMPO_CUENTA[e.tipo]?.campo === 'destinoId' ? campos.destinoId : campos.origenId;
   return {
     tipo: e.tipo,
@@ -711,6 +734,7 @@ export function prellenadoDe(e: EntradaMovimiento): PrellenadoMovimiento {
     ...(cuentaId ? { cuentaId } : {}),
     ...(campos.origenId && campos.destinoId ? { destinoId: campos.destinoId } : {}),
     ...(campos.categoria ? { categoria: campos.categoria } : {}),
+    ...(campos.personaId ? { personaId: campos.personaId } : {}),
     ...(e.fecha ? { fecha: e.fecha } : {}),
   };
 }
@@ -922,6 +946,32 @@ const TIPO_REPARACION: Readonly<Record<TipoReparacion, PrellenadoMovimiento['tip
   otra: null,
 };
 
+/** Lo que hace un chip de reparación: mandar la frase reescrita, o abrir R2 con el tipo y la cifra oída. */
+function elegirReparacion(
+  ctx: Contexto,
+  o: Pick<AccionesRegistro, 'abrirR2' | 'enviar'>,
+  oido: string,
+  opciones: readonly OpcionReparacion[],
+  valor: string,
+  porInterpretarId?: string,
+): void {
+  const opcion = opciones.find((x) => x.valor === valor);
+  if (!opcion || opcion.frase !== undefined) {
+    // Ya es frase: se manda como si la persona la dijera (el nivel 0 la entiende tal cual). La guardada se quita
+    // antes, o se registraría dos veces cuando la nube la lea.
+    if (porInterpretarId) descartarPorInterpretar(ctx, porInterpretarId);
+    o.enviar(opcion?.frase ?? valor);
+    return;
+  }
+  const tipo = TIPO_REPARACION[opcion.tipo];
+  o.abrirR2({
+    ...(tipo ? { tipo } : {}),
+    ...(opcion.monto !== undefined ? { monto: opcion.monto } : {}),
+    oido,
+    ...(porInterpretarId ? { porInterpretarId } : {}),
+  });
+}
+
 /**
  * Turno «No entendí» con las respuestas más probables y «Corregir lo que oí» (§2, criterio 3). Una opción con frase
  * reescrita («le presté 300 a Beto») se manda tal cual al intérprete; las demás abren R2 con su tipo y la cifra oída.
@@ -941,21 +991,7 @@ export function turnoNoEntendi(
     clase: 'no_entendi',
     oido: limpio,
     opciones,
-    elegir: (valor) => {
-      const opcion = opciones.find((x) => x.valor === valor);
-      if (!opcion || opcion.frase !== undefined) {
-        // Ya es frase: se manda como si la persona la dijera (el nivel 0 la entiende tal cual).
-        o.enviar(opcion?.frase ?? valor);
-        return;
-      }
-      const tipo = TIPO_REPARACION[opcion.tipo];
-      o.abrirR2({
-        ...(tipo ? { tipo } : {}),
-        ...(opcion.monto !== undefined ? { monto: opcion.monto } : {}),
-        oido: limpio,
-        ...(porInterpretarId ? { porInterpretarId } : {}),
-      });
-    },
+    elegir: (valor) => elegirReparacion(ctx, o, limpio, opciones, valor, porInterpretarId),
     corregir: () => o.corregirOido(limpio),
   };
 }
@@ -969,9 +1005,10 @@ function turnoPorInterpretar(
   // tengas internet» (criterio 12).
   if (r.motivo === 'sin_nube') return turnoNoEntendi(ctx, o, o.oido, r.id);
   const texto = (r.limite ? mensajeLimite(r.limite, o.plan) : null) ?? MENSAJE_GUARDADA[r.motivo];
+  // Las respuestas más probables para lo que se oyó («Le presté $500 a mi hermana»), no solo gasto o ingreso.
+  const opciones = sugerirReparacion(o.oido, contextoInterprete(ctx)).filter((x) => x.tipo !== 'otra');
   const chips: ChipRespuesta[] = [
-    { valor: 'gasto', etiqueta: CHIP_ES_GASTO },
-    { valor: 'ingreso', etiqueta: CHIP_ES_INGRESO },
+    ...opciones.map(({ valor, etiqueta }) => ({ valor, etiqueta })),
     { valor: 'escribir', etiqueta: CHIP_ESCRIBIRLO },
   ];
   return {
@@ -983,11 +1020,7 @@ function turnoPorInterpretar(
     responder: (resp) => {
       if (resp.tipo !== 'chip') return;
       if (resp.valor === 'escribir') return o.corregirOido(o.oido);
-      o.abrirR2({
-        tipo: resp.valor === 'ingreso' ? 'ingreso' : 'gasto',
-        oido: o.oido,
-        porInterpretarId: r.id,
-      });
+      elegirReparacion(ctx, o, o.oido, opciones, resp.valor, r.id);
     },
   };
 }

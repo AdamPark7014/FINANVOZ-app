@@ -7,6 +7,9 @@
  * que ya era buena.
  */
 import type { Interpretacion } from '../esquema';
+import { Lector } from './lector';
+import { leerMonto } from './montos';
+import { sinAcentosConEnie } from './tokens';
 
 export interface Parafrasis {
   readonly texto: string;
@@ -60,9 +63,109 @@ function recortar(texto: string): string {
   return s;
 }
 
+const NUMERO =
+  /^(?:un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci[a-z]+|veint[a-z]+|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|quinient[oa]s|[a-z]+cient[oa]s|setecient[oa]s|novecient[oa]s|mil)$/;
+
+/**
+ * «mil quinientos» → «1500», «ciento cincuenta pesos» → «150 pesos»: así las paráfrasis solo buscan cifras con números.
+ * Una cifra dudosa («dos cincuenta») no la lee `leerMonto` y se queda como estaba.
+ */
+export function cifrasEnDigitos(texto: string): string {
+  const crudas = texto.split(' ');
+  const t = crudas.map((p) => sinAcentosConEnie(p).replace(/[,.;:?!]+$/, ''));
+  const salida: string[] = [];
+  for (let i = 0; i < t.length;) {
+    let n = 0;
+    // «2 mil»: la cifra ya empezó con números.
+    if (/\d$/.test(t[i - 1] ?? '') && t[i] === 'mil') {
+      salida.push(crudas[i] ?? '');
+      i++;
+      continue;
+    }
+    while (NUMERO.test(t[i + n] ?? '') || (n > 0 && t[i + n] === 'y' && NUMERO.test(t[i + n + 1] ?? ''))) {
+      n++;
+      // Una coma cierra la cifra.
+      if (/[,.;:?!]$/.test(crudas[i + n - 1] ?? '')) break;
+    }
+    const tramo = t.slice(i, i + n);
+    const l = new Lector({ t: tramo, o: tramo, c: tramo });
+    const m = n > 0 && tramo.join(' ') !== 'un' ? leerMonto(l) : null;
+    if (m && l.fin && !m.aproximado && m.monto % 100 === 0) {
+      const signos = /[,.;:?!]*$/.exec(crudas[i + n - 1] ?? '')?.[0] ?? '';
+      salida.push(`${m.monto / 100}${signos}`);
+      i += n;
+    } else {
+      salida.push(...crudas.slice(i, i + Math.max(n, 1)));
+      i += Math.max(n, 1);
+    }
+  }
+  return salida.join(' ');
+}
+
+/** Lo que uno hizo, en infinitivo → como se cuenta («tuve que sacar» → «saqué»). */
+const PASADO: Readonly<Record<string, string>> = {
+  pagar: 'pagué',
+  gastar: 'gasté',
+  comprar: 'compré',
+  dar: 'di',
+  prestar: 'presté',
+  sacar: 'saqué',
+  retirar: 'retiré',
+  pasar: 'pasé',
+  transferir: 'transferí',
+  mandar: 'mandé',
+  enviar: 'envié',
+  depositar: 'deposité',
+  abonar: 'aboné',
+  liquidar: 'liquidé',
+  regresar: 'regresé',
+  devolver: 'devolví',
+  poner: 'puse',
+  meter: 'metí',
+  echar: 'eché',
+  cobrar: 'cobré',
+  vender: 'vendí',
+  recibir: 'recibí',
+  recargar: 'recargué',
+  regalar: 'regalé',
+  pedir: 'pedí',
+  invertir: 'invertí',
+  aportar: 'aporté',
+};
+/** «he pagado», «hemos gastado» */
+const PARTICIPIO: Readonly<Record<string, string>> = {
+  pagado: 'pagué',
+  gastado: 'gasté',
+  comprado: 'compré',
+  dado: 'di',
+  prestado: 'presté',
+  sacado: 'saqué',
+  retirado: 'retiré',
+  abonado: 'aboné',
+  mandado: 'mandé',
+  puesto: 'puse',
+};
+const YA_LO_HICE = new RegExp(
+  `^(.*?\\b)?(?:(me|le|les) )?(?:acabo de|acabamos de|tuve que|tuvimos que|me toco|nos toco|termine por|fui a|fuimos a|alcance a|volvi a) (${Object.keys(PASADO).join('|')})(me|le|les|nos)?(?= |$)`,
+);
+const YA_LO_HE = new RegExp(
+  `^(.*?\\b)?(?:(me|le|les) )?(?:he|hemos) (${Object.keys(PARTICIPIO).join('|')})(?= |$)`,
+);
+/** «acabo de prestarle 500 a Ana» → «le presté 500 a Ana». `null` si no hay nada que cambiar o si es una pregunta. */
+function enPasado(texto: string, vista: string): string | null {
+  if (/^¿|\b(?:cuanto|que tanto|no|nunca|casi)\b/.test(vista)) return null;
+  const m = YA_LO_HICE.exec(vista) ?? YA_LO_HE.exec(vista);
+  if (!m) return null;
+  const verbo = PASADO[m[3] ?? ''] ?? PARTICIPIO[m[3] ?? ''];
+  if (!verbo) return null;
+  const pronombre = m[2] ?? (m[4] === 'nos' ? 'me' : m[4]);
+  const antes = texto.slice(0, (m[1] ?? '').length);
+  return `${antes}${pronombre ? `${pronombre} ` : ''}${verbo}${texto.slice(m[0].length)}`;
+}
+
 /** Una cifra con números o de una palabra («mil», «quinientos»); la gramática la vuelve a leer completa. */
 const C =
-  '((?:como )?\\$?(?:\\d[\\d.,]*(?: mil(?: \\d{3})?)?|(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) mil|mil|cien|quinientos|setecientos|novecientos|[a-z]+cientos)(?: pesos| varos)?)';
+  '((?:como )?\\$?(?:\\d(?:[\\d.,]*\\d)?(?: mil(?: \\d{3})?)?|(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) mil|mil|cien|quinientos|setecientos|novecientos|[a-z]+cientos)(?: pesos| varos)?)';
 /** Fecha opcional al inicio. */
 const F =
   '((?:hoy|ayer|antier|anteayer|anoche|el (?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)(?: pasado)?|hace \\S+ dias),? )?';
@@ -75,6 +178,17 @@ const es =
   (...intenciones: readonly Interpretacion['intencion'][]) =>
   (i: Interpretacion) =>
     intenciones.includes(i.intencion);
+
+const tipo =
+  (...tipos: readonly string[]) =>
+  (i: Interpretacion) =>
+    i.intencion === 'registrar' && i.movimientos.every((m) => tipos.includes(m.tipo));
+/** Solo si se supo en qué se fue: «le metí 500 a la gasolina» sí, «le metí 500 a mi ahorro» no. */
+const gastoConocido = (i: Interpretacion) =>
+  i.intencion === 'registrar' &&
+  i.movimientos.every((m) => m.tipo === 'gasto' && m.categoria !== undefined && m.contraparte === undefined);
+const AL_CONTADO = '(con .+?|en efectivo|por transferencia)';
+const TANDA = '(?:la|mi) tanda';
 
 type Regla = readonly [patron: string, forma: string, solo?: (i: Interpretacion) => boolean];
 
@@ -110,6 +224,11 @@ const REGLAS: readonly Regla[] = [
     '$1gasté $3 en $2$4',
     es('registrar'),
   ],
+  // «gasté con la Nu 80 en tacos»: la forma de pago al final.
+  [`${F}(gaste|pague|compre) ${AL_CONTADO},? ${C} ((?:de|del|en|por) .+)`, '$1$2 $4 $5 $3', es('registrar')],
+  [`${F}me cobro ${C} el (.+)`, '$1le pagué $2 al $3', tipo('gasto')],
+  [`${F}me cobro ${C} la (.+)`, '$1le pagué $2 a la $3', tipo('gasto')],
+  [`${F}(el|la) (.+) me cobro ${C}`, '$1le pagué $4 a $2 $3', tipo('gasto')],
   [`${F}(?:deje|di) ${C} de propina`, '$1gasté $2 de propina'],
   [
     `${F}(?:recargue|le (?:recargue|puse|meti|eche)) ${C} (?:de saldo |de recarga )?(?:a|al|a mi) (?:cel|celular|telefono)`,
@@ -118,6 +237,11 @@ const REGLAS: readonly Regla[] = [
   [
     `${F}(?:di|puse|coopere con) ${C} (?:para|en) la (cooperacion|coperacha|kermes|rifa|vaca)`,
     '$1gasté $2 en la $3',
+  ],
+  [
+    `${F}(?:le (?:meti|puse|eche|inverti)|inverti|solte|meti|puse|di|desembolse) ${C} (?:a|al|en|para|por) (.+)`,
+    '$1gasté $2 en $3',
+    gastoConocido,
   ],
   [`${F}fueron ${C} ((?:de|en|por) .+)`, '$1gasté $2 $3', es('registrar')],
   [
@@ -149,6 +273,103 @@ const REGLAS: readonly Regla[] = [
   [`${F}(?:eche|cargue|puse) (gas|gasolina),? (?:fueron )?${C}( .+)?`, '$1$2, $3$4'],
   [`${F}(?:agarre|pedi) (.+?) (?:en|de|por) ${C}( (?:con|en) .+)?`, '$1compré $2 de $3$4'],
   [`${F}(?:tome|pedi|agarre) (?:un |una )?(uber|didi|taxi) (?:de|por) ${C}( .+)?`, '$1$2 $3$4'],
+
+  // Entre personas --------------------------------------------------------------------------------------------------
+  [
+    '(?:anota|apunta|registra|agrega|pon|mete|anotame|apuntame|registrame|agregame) (?:un |el )?(prestamo .+)',
+    '$1',
+  ],
+  [
+    `${F}(.+?) me debian? ${C} y (?:ya )?(?:me los|me lo) (?:pago|regreso|devolvio|dio|deposito|transfirio|liquido)( .+)?`,
+    '$1$2 me regresó $3$4',
+    tipo('cobro_prestamo'),
+  ],
+  [
+    `${F}le debia ${C} a (.+?) y (?:ya )?(?:se los|se lo) (?:pague|regrese|devolvi|di|deposite|transferi|liquide)( .+)?`,
+    '$1le regresé $2 a $3$4',
+    tipo('pago_prestamo'),
+  ],
+
+  // Cajero, cuentas, tandas y meses ----------------------------------------------------------------------------------
+  [
+    `${F}(?:saque|retire) (?:(?:dinero|efectivo|lana|feria) )?(?:del|en el|de un) (?:cajero|banco)(?: automatico)?,? (?:fueron )?${C}`,
+    '$1saqué $2 del cajero',
+  ],
+  [
+    `${F}(?:saque|retire) ${C}(?: en efectivo| de efectivo| de mi cuenta| de la cuenta| al cajero| al banco| en el banco| de un cajero| (?:de|con) (?:la|mi) (?:tarjeta )?(?:de )?debito)`,
+    '$1saqué $2 del cajero',
+  ],
+  [`${F}(?:saque|retire) (?:dinero|efectivo),? (?:fueron )?${C}`, '$1saqué $2 del cajero'],
+  [
+    `${F}(?:hice )?(?:un )?retiro (?:de|por) ${C}(?: (?:del|en el) (?:cajero|banco)| en efectivo)?`,
+    '$1saqué $2 del cajero',
+  ],
+  [`${F}(?:hice )?(?:un )?retiro (?:de|por) ${C} (de .+)`, '$1saqué $2 $3', tipo('retiro_efectivo')],
+  [
+    `${F}(?:me )?(?:pase|transferi|movi|mande|envie|traspase|cambie) (?:dinero )?de (.+?) a (.+?),? ${C}`,
+    '$1pasé $4 de $2 a $3',
+    tipo('transferencia'),
+  ],
+  [
+    `${F}(?:me )?(?:pase|transferi|movi|mande|envie|traspase|cambie|deposite) ${C} (?:de|desde) (.+?) (?:a|para|hacia) (.+)`,
+    '$1pasé $2 de $3 a $4',
+    tipo('transferencia'),
+  ],
+  [
+    `${F}(?:me |le )?(?:pase|transferi|movi|mande|envie|traspase|cambie|deposite|meti|puse) ${C} (?:a|en) (.+) desde (.+)`,
+    '$1pasé $2 de $4 a $3',
+    tipo('transferencia'),
+  ],
+  [
+    `${F}(?:me |le )?(?:pase|transferi|movi|mande|envie|traspase|cambie|deposite|meti|puse) ${C} (?:a|en) (.+?) de (.+)`,
+    '$1pasé $2 de $4 a $3',
+    tipo('transferencia'),
+  ],
+  [
+    `${F}(?:hice )?(?:una? )?(?:transferencia|traspaso)(?: (?:de|por) ${C})? de (.+?) a (.+?)(?:,? (?:de|por|fueron)? ?${C})?`,
+    '$1pasé $2$5 de $3 a $4',
+    tipo('transferencia'),
+  ],
+  [
+    `${F}(?:meti|puse|abone|guarde) (?:${C} )?en efectivo (?:a|en) (.+)`,
+    '$1deposité $2 en efectivo a $3',
+    tipo('transferencia'),
+  ],
+  [
+    `${F}(?:le )?(?:di|puse|meti|abone|aporte|entregue|deposite|coopere con|pague) ${C} (?:de|a|para|en) ${TANDA}`,
+    '$1di $2 de la tanda',
+    tipo('aportacion_tanda'),
+  ],
+  [
+    `${F}(?:ya )?(?:di|pague|puse) ${TANDA},? (?:fueron |son )?${C}`,
+    '$1di mi tanda, $2',
+    tipo('aportacion_tanda'),
+  ],
+  [
+    `${F}(?:ya )?(?:me dieron|me pagaron|recibi|me entregaron|me toco|cobre)(?: mi (?:numero|turno) (?:de|en))? ${TANDA}(?: y (?:me dieron|recibi|fueron)|,)? (?:fueron |son )?${C}`,
+    '$1me tocó la tanda, $2',
+    tipo('cobro_tanda'),
+  ],
+  [
+    `${F}(?:ya )?(?:me dieron|me pagaron|recibi|me entregaron|cobre) ${C} de ${TANDA}`,
+    '$1me tocó la tanda, $2',
+    tipo('cobro_tanda'),
+  ],
+  [
+    `${F}(?:me )?(?:compre|saque|pague) a ((?:\\d+|[a-z]+) meses(?: sin intereses)?) (.+?) (?:de|en|por) ${C}( con .+)?`,
+    '$1compré $3 de $4 a $2$5',
+    tipo('compra_msi'),
+  ],
+  [
+    `${F}(?:me )?(?:compre|saque|pague) (con .+?) (una? .+?) (?:de|en|por) ${C} a ((?:\\d+|[a-z]+) meses(?: sin intereses)?)`,
+    '$1compré $3 de $4 a $5 $2',
+    tipo('compra_msi'),
+  ],
+  [
+    `${F}(?:me )?(?:compre|saque|pague) a (?:meses|msi) (.+?) (?:de|en|por) ${C},? a (.+)`,
+    '$1compré $2 de $3 a $4',
+    tipo('compra_msi'),
+  ],
 
   // Ingresos, retiros y tarjetas ------------------------------------------------------------------------------------
   [
@@ -193,6 +414,21 @@ const REGLAS: readonly Regla[] = [
   [`${F}(?:pague|liquide) (?:la|mi) (?:tarjeta )?(.+?) con ${C}`, '$1pagué $3 de la $2', esTarjeta],
   [
     `${F}(?:le )?(?:abone|pague|deposite) ${C} (?:a|de) (?:la|mi) (?:tarjeta )?(.+)`,
+    '$1pagué $2 de la $3',
+    esTarjeta,
+  ],
+  [
+    `${F}(?:le )?(?:di|meti|puse|deposite|transferi|mande) ${C} (?:a|de) (?:la|mi) (?:tarjeta )?(.+)`,
+    '$1pagué $2 de la $3',
+    esTarjeta,
+  ],
+  [
+    `${F}(?:hice )?(?:un )?(?:pago|abono)(?: de| a| en)?(?: la| mi)?(?: tarjeta)?(?: de)?(?: la)? (.+?)(?: de| por|,)? ${C}`,
+    '$1pagué $3 de la $2',
+    esTarjeta,
+  ],
+  [
+    `${F}(?:hice )?(?:un )?(?:pago|abono) (?:de|por) ${C} (?:a|de|en) (?:la |mi )?(?:tarjeta )?(.+)`,
     '$1pagué $2 de la $3',
     esTarjeta,
   ],
@@ -546,12 +782,16 @@ export function parafrasear(texto: string): Parafrasis[] {
     salida.push(p);
   };
   agregar({ texto: limpio });
-  let ronda: Parafrasis[] = [{ texto: limpio }];
+  const enDigitos = cifrasEnDigitos(limpio);
+  agregar({ texto: enDigitos });
+  let ronda: Parafrasis[] = [{ texto: enDigitos }];
   // Dos vueltas: «anota que se me fueron 200 en el uber» necesita quitar «anota que» y luego cambiar el verbo.
   for (let vuelta = 0; vuelta < 2; vuelta++) {
     const siguiente: Parafrasis[] = [];
     for (const base of ronda) {
       const vista = plano(base.texto);
+      const pasado = enPasado(base.texto, vista);
+      if (pasado) siguiente.push({ ...base, texto: pasado });
       for (const [patron, forma, solo] of COMPILADAS) {
         const m = patron.exec(vista);
         if (!m) continue;

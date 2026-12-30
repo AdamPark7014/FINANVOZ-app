@@ -29,7 +29,7 @@ describe('exportar y borrar todo', () => {
     const p = abrirPrueba();
     const e = cargarEscenario(p.ctx, escenario('e4-01'));
     const r = await registrarTexto(p.ctx, 'coca 25 en efectivo');
-    const r2 = await registrarTexto(p.ctx, 'tacos, "al pastor" 80 con la nu');
+    const r2 = await registrarTexto(p.ctx, 'tacos, "al pastor" 80 y otros de 60 con la nu');
     expect(r2.resultado).toBe('por_interpretar');
     if (r.resultado !== 'registrado') throw new Error(r.resultado);
     const anulado = await registrarTexto(p.ctx, 'café 40 en efectivo');

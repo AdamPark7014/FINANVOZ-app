@@ -680,13 +680,13 @@ describe('Movimientos', () => {
 
   it('cola por revisar: encabezado y pista TalkBack en Descartar', async () => {
     const p = conEscenario('e4-01');
-    await registrarTexto(p.ctx, 'ayer le pasé 200 a mi jefa', 'voz');
+    await registrarTexto(p.ctx, 'unas micheladas de 80 y otra de 25', 'voz');
     renderConSesion(p.ctx, <PantallaMovimientos alRegistrar={jest.fn()} />);
     const [frase] = listarPorInterpretar(p.ctx);
     expect(frase).toBeTruthy();
     // B4: un renglón «1 frase por revisar» con la frase; abrirlo muestra sus botones.
     expect(screen.getByTestId('por-revisar-resumen')).toHaveTextContent(
-      /^1 frase por revisar«ayer le pasé 200/,
+      /^1 frase por revisar«unas micheladas de 80/,
     );
     expect(screen.queryByTestId(`descartar-${frase?.id}`)).toBeNull();
     fireEvent.press(screen.getByTestId('por-revisar-resumen'));

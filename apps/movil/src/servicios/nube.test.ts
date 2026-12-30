@@ -375,7 +375,11 @@ describe('nivel 2 · nube', () => {
           intencion: 'registrar',
           movimientos: [{ tipo: 'prestamo_otorgado', monto: 20_000, fecha: HOY, contraparte: 'juan' }],
         },
-        { resultado: 'no_soportado', motivo: 'tipo_movimiento' },
+        {
+          resultado: 'confirmar',
+          motivo: 'persona',
+          propuestas: [{ persona: { nombre: 'Juan', nueva: true } }],
+        },
       ],
     ];
     for (const [texto, interpretacion, esperado] of casos) {

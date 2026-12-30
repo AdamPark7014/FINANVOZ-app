@@ -7,7 +7,6 @@
 {"id": "NX07", "texto": "mi hermano gastó 500 en el cine"}
 {"id": "NX08", "texto": "quería gastar 300 en el cine"}
 {"id": "NX09", "texto": "dejé 500 en BBVA"}
-{"id": "NX10", "texto": "le puse 500 a la tanda"}
 {"id": "NX11", "texto": "le metí 500 a mi ahorro"}
 {"id": "NX12", "texto": "le aboné 500 a la tele"}
 {"id": "NX13", "texto": "desayuné 2 tortas"}
@@ -29,17 +28,29 @@
 {"id": "NX29", "texto": "gasté menos de 200 en comida"}
 {"id": "NX30", "texto": "gasté más de 200 en comida"}
 {"id": "NX31", "texto": "gastamos 900 entre todos"}
-{"id": "NX32", "texto": "pedí 500 prestados"}
 {"id": "NX33", "texto": "si gasto 500 en ropa llego a la quincena"}
 {"id": "NX34", "texto": "pagué un poco de la Nu, 500"}
 {"id": "NX35", "texto": "eso me costó 160"}
 {"id": "NX36", "texto": "no me costó 160"}
 {"id": "NX37", "texto": "la moto me costó 40 mil a 12 meses"}
-{"id": "NX38", "texto": "mi papá me dio 500 prestados"}
 {"id": "NX39", "texto": "mi jefa me dio 500"}
-{"id": "NX40", "texto": "di 500 para la tanda"}
 {"id": "NX41", "texto": "dejé 500 en la cuenta"}
 {"id": "NX42", "texto": "me cayó mi quincena"}
 {"id": "NX43", "texto": "no puedo gastar hoy"}
 {"id": "NX44", "texto": "¿cuánto me queda para pagar?"}
 {"id": "NX45", "texto": "fueron 250"}
+{"id": "NX46", "texto": "le presté mi coche a Juan"}
+{"id": "NX47", "texto": "Juan le prestó 500 a Pedro"}
+{"id": "NX48", "texto": "le voy a prestar 500 a mi hermana"}
+{"id": "NX49", "texto": "casi le presto 500 a mi primo"}
+{"id": "NX50", "texto": "no le presté 500 a Juan"}
+{"id": "NX51", "texto": "me va a pagar Juan los 500 que me debe"}
+{"id": "NX52", "texto": "le presté 500 a Juan y ya me los pagó"}
+{"id": "NX53", "texto": "me pagaron mi mamá y mi papá"}
+{"id": "NX54", "texto": "le di 500 vueltas al parque"}
+{"id": "NX55", "texto": "me prestaron un libro"}
+{"id": "NX56", "texto": "le regresé su libro a Ana"}
+{"id": "NX57", "texto": "Juan me regresó mi taladro"}
+{"id": "NX58", "texto": "tengo que pagarle 500 a mi hermana"}
+{"id": "NX59", "texto": "le presté 500 a la tanda"}
+{"id": "NX60", "texto": "gané 500 seguidores"}

@@ -89,7 +89,9 @@ export function ConfirmacionRegistro({
       }),
     );
     try {
-      alGuardar(confirmarRegistro(ctx, entradas, origen, { aprender }));
+      alGuardar(
+        confirmarRegistro(ctx, entradas, origen, { aprender, personas: propuestas.map((p) => p.persona) }),
+      );
     } catch (e) {
       setError(mensajeError(e));
     }

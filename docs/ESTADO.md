@@ -420,6 +420,9 @@ Detalle en [`docs/PROGRESO-70.md`](PROGRESO-70.md). HEAD: `b852b4a`.
 | 2026-12-29 | Plan maestro · 32 | Gastos compartidos: 10 grupos nuevos por persona y 1,000 eventos por grupo cada 24 horas (429 `limite`) | Muy por encima del uso de una pareja; sin tope, una cuenta anónima podía llenar el disco del servidor | `services/proxy/README.md` |
 | 2026-12-29 | Plan maestro · 32 | Un grupo compartido se borra con sus eventos cuando sus dos miembros borraron la cuenta | Nadie podría volver a leerlos: guardarlos no sirve a nadie | `13 §5` |
 | 2026-12-29 | Plan maestro · 5 | Al contestar la tarjeta «Entendí», «cancela» y «no lo guardes» la retiran sin guardar; «no» a secas sigue abriendo «Cambiar» | Quien dice «cancela» no quiere corregir: abrirle un formulario era lo contrario de lo que pidió | `02 §7`, `06 §14.1` |
+| 2026-12-30 | Plan maestro · 5 | Los préstamos y pagos entre personas se guardan por voz; una persona nueva se confirma y se agrega al guardar (`06 §7`) | La voz los entendía pero no los sabía guardar. Una persona mal oída no debe entrar sola a la lista |
+| 2026-12-30 | Plan maestro · 5, 9 | Cobrar o pagar más de lo anotado anota antes la diferencia como saldo inicial, con aviso | Sin eso, que te paguen una deuda no anotada te dejaba debiéndole a esa persona |
+| 2026-12-30 | Plan maestro · 5 | Sin respuesta de la nube, el teléfono intenta una lectura tolerante que siempre se confirma (`06 §9.16`) | Pedido de Adam: que entienda todas las formas de decirlo. La nube acierta más, así que va primero |
 
 ## Pendientes
 
@@ -947,3 +950,5 @@ Corridas al cerrar: `pnpm lint`, `pnpm typecheck`, `pnpm test` (122 archivos, 19
 | 2026-12-28 | 0 · reglas, frases naturales | — | 127/133 (antes 48/133), ninguna mal leída; golden principal 174/174 | — | — | — | — | < 1 ms | 0 |
 | 2026-12-29 | 0 · reglas, frases naturales | — | 224/229, ninguna mal leída; medida ciega con frases nuevas: 22/52 (`06 §9.12`); golden principal 174/174 | — | — | — | — | < 1 ms | 0 |
 | 2026-12-28 | 2 · nube, prompt afinado | anthropic / claude-haiku-5-5 | Dos corridas del golden: 175/176 y 173/176 (antes 169/176); naturales 111/111 (antes 102/111); conversaciones 165/165. Falta medir el último ajuste (C01, Z03): la cuenta de Claude llegó a su límite de gasto | 130/130 | 116/116 | 51/51 | 76/76 | 1.2 s | US$0.000325 |
+| 2026-12-30 | 2 · nube, prompt final | anthropic / claude-haiku-5-5 | **175/176** (falla G26); intención 99.4 %; grabación completa en `fixtures/nlu/grabaciones` | 99.2 % | 99.1 % | 100 % | 100 % | 1.15 s | US$0.061 en total |
+| 2026-12-30 | 0 · reglas, entre personas y platicadas | — | Banco propio 10,958/10,958; medida ciega con frases de la IA: 200/251 (`06 §9.16`), siempre con confirmación | — | — | — | — | — | 0 |

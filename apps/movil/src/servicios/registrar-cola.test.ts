@@ -15,7 +15,8 @@ import { nubeFalsa } from './__pruebas__/nube';
 const HOY = '2026-10-11';
 const RECHAZADA = 'una frase que el proxy rechaza';
 // Con cifra: sin ella el nivel 0 ya pregunta el monto sin la nube (reglas/sin-nube.ts).
-const PAN = 'compré el pan de siempre en efectivo por 35';
+// Con dos: el teléfono no adivina cuál es la del movimiento, ni para confirmar (06 §9.16).
+const PAN = 'el pan de 20 y otro de 15, eso en efectivo';
 // Una anulación que solo entiende la nube: «borra lo del cine» ya la aplica el nivel 0 en el teléfono (06 §15).
 const BORRA_CINE = 'borra lo que puse del cine';
 

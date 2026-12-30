@@ -36,7 +36,7 @@ describe('centro de privacidad (RF-PRI-03)', () => {
     expect(antes.guardado.tarjetas).toBeGreaterThan(0);
 
     await registrarTexto(p.ctx, 'coca 25 en efectivo');
-    await registrarTexto(p.ctx, 'tacos, "al pastor" 80 con la nu');
+    await registrarTexto(p.ctx, 'tacos, "al pastor" 80 y otros de 60 con la nu');
     crearPersona(p.ctx, { nombre: 'Juan' });
     const despues = obtenerCentroPrivacidad(p.ctx);
     expect(despues.guardado.movimientos).toBe(antes.guardado.movimientos + 1);

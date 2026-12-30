@@ -31,6 +31,7 @@ export const FILA_QUE = 'Qué';
 export const FILA_CUENTA = 'Cuenta';
 export const FILA_CATEGORIA = 'Categoría';
 export const FILA_CUANDO = 'Cuándo';
+export const FILA_PERSONA = 'Con quién';
 export const VALOR_SIN_ELEGIR = 'Elige una';
 /** Bajo «Sí, regístralo» mientras falta la cuenta: el botón está inactivo y la fila «Cuenta» abre los chips. */
 export const MOTIVO_ELIGE_CUENTA = 'Elige la cuenta para poder registrarlo.';
@@ -75,8 +76,6 @@ export const TEXTO_NO_ENTENDI_VACIO = 'No te entendí. Dímelo otra vez o escrí
 export const TEXTO_FRASE_LARGA = 'Eso fue muy largo. Dímelo en una frase más corta.';
 
 /** Chips cuando la frase quedó por interpretar (sin red, sin cupo o error). */
-export const CHIP_ES_GASTO = 'Es un gasto';
-export const CHIP_ES_INGRESO = 'Es un ingreso';
 export const CHIP_ESCRIBIRLO = 'Escribirlo';
 
 // ——— Barra de voz ———

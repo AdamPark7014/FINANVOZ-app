@@ -21,24 +21,6 @@ const FUERON: readonly (readonly string[])[] = [
   ['me', 'dieron'],
   ['de'],
 ];
-const CLAUSULA_ME_DEBIA: readonly (readonly string[])[] = [
-  ['de', 'lo', 'que', 'le', 'preste'],
-  ['que', 'le', 'preste'],
-  ['que', 'le', 'habia', 'prestado'],
-  ['de', 'lo', 'que', 'me', 'debia'],
-  ['que', 'me', 'debia'],
-  ['de', 'lo', 'que', 'me', 'debe'],
-  ['que', 'me', 'debe'],
-];
-const CLAUSULA_ME_PRESTO: readonly (readonly string[])[] = [
-  ['de', 'lo', 'que', 'me', 'presto'],
-  ['que', 'me', 'presto'],
-  ['que', 'me', 'habia', 'prestado'],
-  ['de', 'lo', 'que', 'le', 'debia'],
-  ['que', 'le', 'debia'],
-  ['de', 'lo', 'que', 'le', 'debo'],
-  ['que', 'le', 'debo'],
-];
 const EN_LA_TIENDA: readonly (readonly string[])[] = [
   ['en', 'la', 'tienda'],
   ['en', 'el', 'negocio'],
@@ -219,6 +201,9 @@ export function ingreso(tokens: Tokens, env: Entorno): Resultado {
     }
   }
   l.volver(inicio);
+  const suelto = ingresoSuelto(l, env);
+  if (suelto) return base(suelto.monto, suelto.extra);
+  l.volver(inicio);
   if (l.palabra('vendi')) {
     const despuesDeVendi = l.marca();
     const m = monto(l);
@@ -243,6 +228,123 @@ export function ingreso(tokens: Tokens, env: Entorno): Resultado {
     return l.fin ? base(precio, { categoria: 'ventas', ...(destino ? { destino } : {}) }) : null;
   }
   return null;
+}
+
+/** De dónde llegó, cuando se dice: «me dieron 500 de propinas», «me cayó mi beca, 1,200». */
+const FUENTES: Readonly<Record<string, Movimiento['categoria']>> = {
+  quincena: 'sueldo',
+  nomina: 'sueldo',
+  sueldo: 'sueldo',
+  salario: 'sueldo',
+  semana: 'sueldo',
+  raya: 'sueldo',
+  aguinaldo: 'sueldo',
+  bono: 'sueldo',
+  vacaciones: 'sueldo',
+  prima: 'sueldo',
+  utilidades: 'sueldo',
+  finiquito: 'sueldo',
+  comision: 'honorarios',
+  comisiones: 'honorarios',
+  honorarios: 'honorarios',
+  propina: 'honorarios',
+  propinas: 'honorarios',
+  chamba: 'honorarios',
+  trabajo: 'honorarios',
+  jale: 'honorarios',
+  beca: 'otros_ingresos',
+  pension: 'otros_ingresos',
+  apoyo: 'otros_ingresos',
+  premio: 'otros_ingresos',
+  rifa: 'otros_ingresos',
+  sorteo: 'otros_ingresos',
+  apuesta: 'otros_ingresos',
+  loteria: 'otros_ingresos',
+};
+/** Llegó dinero, sin duda. «Me pagaron» y «me dieron» a secas no están: pueden ser algo que habías prestado. */
+const LLEGO: readonly (readonly string[])[] = [
+  ['me', 'cayeron'],
+  ['me', 'llegaron'],
+  ['me', 'entraron'],
+  ['me', 'transfirieron'],
+  ['me', 'cayo', 'un', 'deposito', 'de'],
+  ['me', 'llego', 'un', 'deposito', 'de'],
+  ['me', 'cayo', 'una', 'transferencia', 'de'],
+  ['me', 'llego', 'una', 'transferencia', 'de'],
+  ['me', 'gane'],
+  ['gane'],
+  ['recibi'],
+  ['ingreso', 'de'],
+  ['un', 'ingreso', 'de'],
+  ['tuve', 'un', 'ingreso', 'de'],
+];
+/** Solo cuentan como ingreso si se dice de qué. */
+const LLEGO_DE_ALGO: readonly (readonly string[])[] = [
+  ['me', 'pagaron'],
+  ['me', 'dieron'],
+  ['me', 'depositaron'],
+  ['me', 'cayo'],
+  ['me', 'llego'],
+  ['cobre'],
+  ['saque'],
+];
+const EN_BANCO = new Set(['depositaron', 'transfirieron', 'deposito', 'transferencia']);
+
+/**
+ * INGRESO_SUELTO := [ya] LLEGO MONTO [(de|en|por) [art|mi] FUENTE] [en ALIAS_DEB | METODO]
+ *                 | [ya] (LLEGO|LLEGO_DE_ALGO) MONTO (de|en|por) [art|mi] FUENTE [METODO]
+ *                 | [ya] LLEGO_DE_ALGO [mi|el|la|un] FUENTE (de|,|por) MONTO [METODO]
+ */
+function ingresoSuelto(
+  l: Lector,
+  env: Entorno,
+): { monto: LecturaPositiva; extra: Partial<Movimiento> } | null {
+  l.palabra('ya');
+  const inicio = l.marca();
+  const claro = l.alguna(...LLEGO);
+  if (!claro && !l.alguna(...LLEGO_DE_ALGO)) return null;
+  const enBanco = l.t.slice(inicio, l.pos).some((p) => EN_BANCO.has(p));
+  const leerFuente = (): string | null => {
+    const antes = l.marca();
+    l.palabra('mi', 'mis', 'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas');
+    const p = l.ver();
+    if (p !== undefined && Object.hasOwn(FUENTES, p)) {
+      l.pos++;
+      return p;
+    }
+    l.volver(antes);
+    return null;
+  };
+  let fuente = leerFuente();
+  if (fuente !== null) {
+    l.sep();
+    l.alguna(['de'], ['por'], ['fueron'], ['son']);
+  }
+  const m = monto(l);
+  if (!m) return null;
+  if (fuente === null && l.palabra('de', 'en', 'por')) {
+    fuente = leerFuente();
+    if (fuente === null) l.pos--;
+  }
+  if (!claro && fuente === null) return null;
+  l.sep();
+  let destino = env.metodo(l) ?? undefined;
+  if (!destino && l.palabra('a', 'en')) {
+    const ref = env.alias(l, ['debito', 'efectivo']);
+    if (!ref) return null;
+    destino = ref;
+  }
+  if (!l.fin || destino?.tipo === 'credito' || destino?.tipo === 'tarjeta') return null;
+  if (!destino && enBanco) destino = { tipo: 'debito' };
+  const categoria = fuente === null ? undefined : FUENTES[fuente];
+  return {
+    monto: m,
+    extra: {
+      ...(fuente === null ? {} : { descripcion: fuente }),
+      ...(categoria ? { categoria } : {}),
+      ...(destino ? { destino } : {}),
+    },
+  };
 }
 
 /** 1 a 6 palabras libres (sin fechas, pagos, deudas, negocio, alias ni dígitos) hasta el final o hasta `hastaAntesDe`. */
@@ -424,103 +526,6 @@ export function pagoTarjeta(tokens: Tokens, env: Entorno): Resultado {
   if (origen === null) return null;
   const m = montoFinal(l);
   return m ? pago(m, destino, origen) : null;
-}
-
-/**
- * PRESTAMO_OTORGADO := le (presté|fié) MONTO a PERSONA
- * COBRO_PRESTAMO    := PERSONA [ya] me (regresó|devolvió) [los|las] MONTO [CLAUSULA]
- *                    | PERSONA [ya] me (pagó|depositó) [los|las] MONTO CLAUSULA   (depositó → destino débito)
- * PRESTAMO_RECIBIDO := PERSONA me prestó MONTO
- * PAGO_PRESTAMO     := le pagué [a PERSONA] MONTO [a PERSONA] CLAUSULA_PRESTO
- * Un cliente del fiado o "fié" (con negocio activo) ponen `espacio: 'negocio'`.
- */
-export function prestamos(tokens: Tokens, env: Entorno): Resultado {
-  const { l, fecha } = conFecha(tokens, env);
-  const movimiento = (
-    tipo: Movimiento['tipo'],
-    m: LecturaPositiva,
-    contraparte: string,
-    negocio: boolean,
-    extra: Partial<Movimiento> = {},
-  ): Interpretacion =>
-    registrar({
-      tipo,
-      monto: m.monto,
-      fecha,
-      contraparte,
-      ...(negocio ? { espacio: 'negocio' } : {}),
-      ...(m.aproximado ? { aproximado: true } : {}),
-      ...extra,
-    });
-  const inicio = l.marca();
-
-  if (l.palabra('le')) {
-    if (l.palabra('preste', 'fie')) {
-      const fie = l.t[l.pos - 1] === 'fie';
-      const m = monto(l);
-      if (!m || !l.palabra('a')) return null;
-      const persona = env.persona(l);
-      if (!persona || !l.fin) return null;
-      return movimiento('prestamo_otorgado', m, persona.contraparte, env.negocio && (fie || persona.cliente));
-    }
-    if (l.palabra('pague')) {
-      let persona = l.palabra('a') ? env.persona(l) : null;
-      const m = monto(l);
-      if (!m) return null;
-      if (!persona && l.palabra('a')) persona = env.persona(l);
-      if (!persona || !l.alguna(...CLAUSULA_ME_PRESTO) || !l.fin) return null;
-      return movimiento('pago_prestamo', m, persona.contraparte, env.negocio && persona.cliente);
-    }
-    // DAR := le (di|pasé|mandé|deposité|transferí) MONTO (a|al) PERSONA [METODO] → gasto con contraparte (06 §3.1:
-    // darle dinero a alguien sin decir préstamo). Un familiar → apoyo_familiar. A un cliente del fiado puede ser
-    // fiado: lo decide la nube.
-    if (l.palabra('di', 'pase', 'mande', 'deposite', 'transferi')) {
-      const m = monto(l);
-      if (!m || !l.palabra('a', 'al')) return null;
-      const persona = env.persona(l);
-      if (!persona || persona.cliente) return null;
-      const origen = env.metodo(l) ?? { tipo: 'desconocido' as const };
-      if (!l.fin) return null;
-      return registrar({
-        tipo: 'gasto',
-        monto: m.monto,
-        fecha,
-        ...(env.esFamiliar(persona.contraparte) ? { categoria: 'apoyo_familiar' as const } : {}),
-        contraparte: persona.contraparte,
-        origen,
-        ...(m.aproximado ? { aproximado: true } : {}),
-      });
-    }
-    return null;
-  }
-  l.volver(inicio);
-  const persona = env.persona(l);
-  if (!persona) return null;
-  l.palabra('ya');
-  if (!l.palabra('me')) return null;
-  if (l.palabra('presto')) {
-    const m = monto(l);
-    return m && l.fin
-      ? movimiento('prestamo_recibido', m, persona.contraparte, env.negocio && persona.cliente)
-      : null;
-  }
-  const verboCobro = l.ver();
-  if (verboCobro === undefined || !['regreso', 'devolvio', 'pago', 'deposito'].includes(verboCobro))
-    return null;
-  l.pos++;
-  l.palabra('los', 'las');
-  const m = monto(l);
-  if (!m) return null;
-  const clausula = l.alguna(...CLAUSULA_ME_DEBIA);
-  if (!l.fin) return null;
-  if ((verboCobro === 'pago' || verboCobro === 'deposito') && !clausula) return null;
-  return movimiento(
-    'cobro_prestamo',
-    m,
-    persona.contraparte,
-    env.negocio && persona.cliente,
-    verboCobro === 'deposito' ? { destino: { tipo: 'debito' } } : {},
-  );
 }
 
 /**
