@@ -87,5 +87,5 @@ scripts/                        oraculo.mjs (cualquier SO), firmar-plantillas.mj
 | Validación fiscal por un contador público | RESICO, UMA, deducciones y día de pago | M11–M12 (bloquea M13) |
 | Marca "Cartera" | Nombre genérico y provisional | Antes de M7 |
 | Llave privada de plantillas | Se genera una vez y se guarda fuera del repositorio | M10 |
-| Precio Plus ($69/mes, $599/año) y Negocio | Hipótesis | M0 (lista de espera) y beta |
+| Precio Plus ($99/mes, $799/año) y Negocio | Plus decidido el 29-12-2026; Negocio, hipótesis | M0 (lista de espera) y beta |
 | Cuentas de servicios | Supabase, Expo/EAS, Google Play Console, RevenueCat, Sentry, PostHog, proveedor(es) de LLM; Apple Developer en M14 | Según el hito que los pida |

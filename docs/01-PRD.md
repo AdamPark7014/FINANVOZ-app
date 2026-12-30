@@ -291,24 +291,24 @@ Prioridad: **P0** bloquea el cierre de su hito; **P1** deseable en ese hito. La 
 
 ## 11. Monetización y economía unitaria
 
-| Plan | Qué incluye | Precio (hipótesis) |
+| Plan | Qué incluye | Precio |
 |---|---|---|
 | **Gratis** | Todo lo que hace correcto el "hoy puedes": captura automática; registro por voz y texto (reglas ilimitadas + 30 interpretaciones en la nube al mes); cuentas y tarjetas ilimitadas con cortes, PNGI, MSI y avisos; compromisos; deudas con personas, tandas y cobros; arqueo; "hoy puedes"; suscripciones detectadas; widget; respaldo manual y automático; exportar y borrar | $0 |
-| **Plus** | Probabilidad de llegar · "¿Me alcanza?" · tarjeta del día · calendario de MSI a 12 meses · consultas y modo explicar · deducciones personales (M12) · interpretaciones en la nube con uso justo (300/mes) | $69/mes o $599/año |
+| **Plus** | Probabilidad de llegar · "¿Me alcanza?" · tarjeta del día · calendario de MSI a 12 meses · consultas y modo explicar · deducciones personales (M12) · interpretaciones en la nube con uso justo (300/mes) | $99/mes o $799/año (decidido el 29-12-2026) |
 | **Negocio** (M11) | Plus + en el espacio negocio: "Puedes retirar" (también en su widget), impuestos apartados, corte de caja, reportes del mes y paquete para el contador. Sin el plan, el espacio negocio se crea y se llena igual; solo se ocultan esas funciones | A validar con M0 y M7; hipótesis inicial $149/mes |
 
 Ningún dato se bloquea por plan: al terminar la prueba o cancelar, la cuenta vuelve a Gratis, todo sigue visible y editable, y solo se ocultan las funciones de la tabla.
 
 Cálculo para Plus (vector `PRD_economia_unitaria`): el precio incluye IVA (16 %) y la tienda retiene 15 % (suscripciones en Google Play; programa de pequeñas empresas en Apple).
 
-| | Mensual $69 | Anual $599 |
+| | Mensual $99 | Anual $799 |
 |---|---|---|
-| Sin IVA | $59.48 | $516.38 |
-| Neto después de tienda | $50.56 | $438.92 ($36.58/mes) |
+| Sin IVA | $85.34 | $688.79 |
+| Neto después de tienda | $72.54 | $585.47 ($48.79/mes) |
 | Costo variable objetivo | $8.00 | $8.00/mes |
-| Margen de contribución | **$42.56/mes (61.68 %)** | **$28.58/mes (57.25 %)** |
+| Margen de contribución | **$64.54/mes (65.20 %)** | **$40.79/mes (61.26 %)** |
 
-Punto de equilibrio: con costos fijos de $F al mes se necesitan `F / 42.56` suscriptores mensuales (ejemplo: $3,000 → 71).
+Punto de equilibrio: con costos fijos de $F al mes se necesitan `F / 64.54` suscriptores mensuales (ejemplo: $3,000 → 47).
 
 ## 12. Riesgos
 
@@ -332,7 +332,7 @@ Punto de equilibrio: con costos fijos de $F al mes se necesitan `F / 42.56` susc
 |---|---|---|---|
 | S1 | La mayoría de usuarios objetivo recibe notificación push del banco por cada compra con tarjeta | Pregunta en la lista de espera de M0 + telemetría de beta | M0, M7 |
 | S2 | Los usuarios hacen ≥ 1 arqueo por semana | Beta | M7 |
-| S3 | Hay disposición a pagar $69/mes | Pregunta de precio en M0; prueba de precio en beta abierta | M0, después de M7 |
+| S3 | Hay disposición a pagar $99/mes | Pregunta de precio en M0; prueba de precio en beta abierta | M0, después de M7 |
 | S4 | La probabilidad está calibrada con 14–42 días de historial | Brier en beta | M7 |
 | S5 | El intérprete en la nube logra ≥ 90 % de registros completos correctos al costo objetivo | Benchmark del golden set | M3 |
 | S6 | ≥ 20 % de la lista de espera tiene un negocio o trabaja por su cuenta | Pregunta "¿Para qué lo usarías?" en M0 | M0, decisión al cerrar M7 |

@@ -11559,24 +11559,24 @@
  },
  "PRD_economia_unitaria": [
   {
-   "precio": 6900,
+   "precio": 9900,
    "periodo_meses": 1,
-   "sin_iva": 5948,
-   "neto_tienda": 5056,
-   "neto_mensual": 5056,
+   "sin_iva": 8534,
+   "neto_tienda": 7254,
+   "neto_mensual": 7254,
    "costo_variable_mensual": 800,
-   "margen_mensual": 4256,
-   "margen_sobre_precio_mensual_bp": 6168
+   "margen_mensual": 6454,
+   "margen_sobre_precio_mensual_bp": 6520
   },
   {
-   "precio": 59900,
+   "precio": 79900,
    "periodo_meses": 12,
-   "sin_iva": 51638,
-   "neto_tienda": 43892,
-   "neto_mensual": 3658,
+   "sin_iva": 68879,
+   "neto_tienda": 58547,
+   "neto_mensual": 4879,
    "costo_variable_mensual": 800,
-   "margen_mensual": 2858,
-   "margen_sobre_precio_mensual_bp": 5725
+   "margen_mensual": 4079,
+   "margen_sobre_precio_mensual_bp": 6126
   }
  ]
 }

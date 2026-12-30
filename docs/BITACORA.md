@@ -559,3 +559,14 @@ API: desplegado · Web: aviso publicado (corrida 52667862983), capataz automáti
 - **Pendiente:** «Juan me debe 500» (deuda que ya existía) y «¿cuánto le debo a mi hermana?» no se entienden en el teléfono.
 
 Web: no aplica · API: desplegado · Android e iOS: en `main` local, falta subir y sacar versión. Referencias: ninguna aplica (gramática propia).
+
+## 2026-12-30 06:00 UTC · Precio de Plus decidido: $99 al mes o $799 al año
+
+**Desde:** hilo de costo y suscripción, en la PC (claude-code).
+
+- Adam contestó «Si» a la propuesta de $99 al mes y $799 al año. Antes eran una hipótesis de $69 y $599.
+- **Cambió:** `01-PRD §11` con su cálculo, el vector `PRD_economia_unitaria` (oráculo regenerado, sin tocar otros), `02-UX`, `LANZAMIENTO`, `ESTADO` y `README`.
+- **La app no cambia:** muestra el precio que le da la tienda. Quien cree las suscripciones en Google Play, App Store y RevenueCat debe usar $99 y $799. Los $69 y $599 que quedan en `apps/movil` son datos de prueba.
+- **Pendiente:** el precio del plan Negocio sigue sin decidir.
+
+Web, API, Android e iOS: no aplica (solo documentos y vector). Referencias: ninguna aplica.

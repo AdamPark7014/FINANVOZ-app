@@ -2493,8 +2493,8 @@ def construir_vectores() -> dict:
         "E23": vectores_e23(),
         "NLU_resolver": vectores_resolver(),
         "PRD_economia_unitaria": [
-            economia(6900, 1, 800),
-            economia(59900, 12, 800),
+            economia(9900, 1, 800),
+            economia(79900, 12, 800),
         ],
     }
 
