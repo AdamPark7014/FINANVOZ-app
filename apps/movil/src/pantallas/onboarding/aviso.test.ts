@@ -52,6 +52,13 @@ describe('aviso de privacidad (pendiente 84 · modo explicar)', () => {
     }
   });
 
+  it('el aviso dice qué se guarda para avisar de un gasto compartido y quién lo entrega', () => {
+    const encargados = AVISO_COMPLETO.find((s) => s.titulo === 'Quién más los trata');
+    const parrafo = encargados?.parrafos.find((p) => p.startsWith('Google (Firebase) y Apple'));
+    expect(parrafo).toMatch(/identificador de avisos de tu teléfono y tu horario silencioso/);
+    expect(parrafo).toMatch(/no lleva montos, nombres/);
+  });
+
   it('los términos suben de versión con el aviso y mencinan el modo explicar', () => {
     expect(compararVersionAviso('2026-10-m7', VERSION_TERMINOS)).toBeLessThan(0);
     expect(VERSION_TERMINOS).toBe(VERSION_CONSENTIMIENTO);

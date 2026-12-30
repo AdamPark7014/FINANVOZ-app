@@ -57,6 +57,7 @@ export const AVISO_COMPLETO: readonly SeccionAviso[] = [
       'Sentry: reportes de errores ya limpios.',
       'PostHog: estadísticas anónimas de uso, solo si las aceptas.',
       'Google Play y RevenueCat: tu suscripción, si compras Plus.',
+      'Google (Firebase) y Apple: si compartes gastos y aceptas los avisos, entregan a tu teléfono el aviso de que hay algo nuevo. Para eso guardamos el identificador de avisos de tu teléfono y tu horario silencioso. El aviso no lleva montos, nombres ni datos del grupo. Se borran al apagarlo en Ajustes › Avisos, al salir del grupo o al borrar tus datos.',
       'Si en el futuro algún otro dato sale de tu teléfono, te lo diremos antes y actualizaremos este aviso.',
     ],
   },

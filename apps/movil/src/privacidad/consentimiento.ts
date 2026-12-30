@@ -7,7 +7,7 @@ import { borrarAjuste, escribirAjuste, leerAjuste } from '../servicios/preferenc
  * Versión del aviso de privacidad simplificado y del texto de consentimiento de O2 (`02 §3`, `08`). Cambia
  * cuando cambia el texto: la evidencia guarda la versión que la persona aceptó.
  */
-export const VERSION_CONSENTIMIENTO = '2026-12-m9';
+export const VERSION_CONSENTIMIENTO = '2026-12-m10';
 
 const CLAVE = 'consentimiento';
 const CLAVE_HISTORIAL = 'consentimiento_historial';

@@ -135,6 +135,45 @@ async function main() {
     anotar('RLS prohibido: B publica en el grupo de A', evento.estado === 401 || evento.estado === 403, `${evento.estado} ${evento.json?.code ?? ''}`);
     const ajenoFn = await http('GET', `/functions/v1/compartido/eventos?grupo_id=${grupoId}`, { token: b.token });
     anotar('compartido: B descarga eventos del grupo de A', ajenoFn.estado === 403 && codigo(ajenoFn) === 'no_miembro', `${ajenoFn.estado} ${codigo(ajenoFn)}`);
+    // Aviso al otro teléfono, con identificadores inventados: Google y Apple los rechazan (nadie recibe nada) y el
+    // servidor los borra. Si siguen ahí, falta una llave o el envío no salió.
+    const unido = await http('POST', '/functions/v1/compartido/unirse', {
+      token: b.token,
+      cuerpo: { grupo_id: grupoId, codigo_union: grupo.json.codigo_union },
+    });
+    const inventados = {
+      android: `${randomBytes(11).toString('base64url')}:APA91b${randomBytes(99).toString('base64url')}`,
+      ios: randomBytes(32).toString('hex'),
+    };
+    const altas = [];
+    for (const [plataforma, token] of Object.entries(inventados))
+      altas.push(
+        await http('POST', '/functions/v1/compartido/dispositivo', {
+          token: b.token,
+          cuerpo: { accion: 'alta', plataforma, token, silencio: { inicio: 1320, fin: 480 }, desfase_min: -360 },
+        }),
+      );
+    anotar('avisos: B da de alta un Android y un iPhone', unido.estado === 200 && altas.every((r) => r.estado === 200), `${unido.estado}/${altas.map((r) => r.estado).join('/')}`);
+    const leer = (opciones) => http('GET', `/rest/v1/dispositivos_push?usuario=eq.${b.id}&select=plataforma,avisado_en`, opciones);
+    const prohibido = await leer({ token: b.token });
+    anotar('RLS prohibido: B lee los teléfonos registrados', prohibido.estado === 401 || prohibido.estado === 403, `${prohibido.estado} ${prohibido.json?.code ?? ''}`);
+    const publicado = await http('POST', '/functions/v1/compartido/eventos', {
+      token: a.token,
+      cuerpo: { grupo_id: grupoId, eventos: [{ id: randomUUID(), blob: randomBytes(48).toString('base64') }] },
+    });
+    let quedan = null;
+    for (let i = 0; i < 10 && quedan?.length !== 0; i++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      quedan = (await leer({ llave: SERVICIO })).json;
+    }
+    for (const plataforma of ['android', 'ios']) {
+      const fila = Array.isArray(quedan) ? quedan.find((d) => d.plataforma === plataforma) : { avisado_en: null };
+      anotar(
+        `avisos: ${plataforma === 'ios' ? 'Apple' : 'Google'} contesta que ese teléfono no existe y se borra`,
+        publicado.estado === 200 && !fila,
+        `${publicado.estado} ${fila ? (fila.avisado_en ? 'se intentó y sigue registrado' : 'no se intentó') : 'borrado'}`,
+      );
+    }
     const salir = await http('POST', '/functions/v1/compartido/salir', { token: a.token, cuerpo: { grupo_id: grupoId } });
     anotar('compartido: A cierra el grupo', salir.estado === 200, `${salir.estado}`);
     // El grupo no se borra en cascada con los usuarios: se quita aquí (service role).

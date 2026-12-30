@@ -7,7 +7,7 @@ export const MARCA = 'Finanvoz';
  * Cambia cuando cambie el texto del aviso; se guarda con cada consentimiento.
  * Misma convención que `VERSION_CONSENTIMIENTO` en `apps/movil/src/privacidad/consentimiento.ts`.
  */
-export const VERSION_CONSENTIMIENTO = '2026-12-m9';
+export const VERSION_CONSENTIMIENTO = '2026-12-m10';
 
 /** Alias histórico de la web (lista de espera envía `version_aviso`). */
 export const VERSION_AVISO = VERSION_CONSENTIMIENTO;

@@ -9,7 +9,7 @@ export const TEXTO_NO_ASESORIA =
   'Finanvoz no es una institución financiera ni asesor de inversiones. Las cifras son estimaciones con la información que registras y no garantizan resultados.';
 
 /** Versión de los términos de uso; cambia cuando cambia el texto. Pendiente la revisión legal (ESTADO). */
-export const VERSION_TERMINOS = '2026-12-m9';
+export const VERSION_TERMINOS = '2026-12-m10';
 
 /** Términos de uso de la beta con el texto de `08 §1` (checklist §7.1). */
 export const TERMINOS: readonly SeccionAviso[] = [
