@@ -22,15 +22,14 @@ legal del aviso (pendientes 4, 26, 103). En el repositorio están además los te
 - **Sin cuenta obligatoria.** El libro vive en el teléfono, con la base cifrada (SQLCipher) y
   `allowBackup: false`.
 - **Modo nube encendido** desde el 23-10-2026 (`EXPO_PUBLIC_SUPABASE_*` en las variables del repositorio): las frases
-  que el nivel 0 no entiende van al servidor y al proveedor de IA; hay respaldo en la nube (correo y código) y gastos
-  compartidos. Sentry y PostHog siguen fuera.
+  que el nivel 0 no entiende van al servidor y al proveedor de IA; hay gastos compartidos. El respaldo en la nube está
+  oculto desde el 30-12-2026 (`EXPO_PUBLIC_RESPALDO_NUBE`) hasta que el servidor mande el código por correo. Sentry y PostHog siguen fuera.
 - **Sin compras.** RevenueCat llega después; sin llave, la app queda en Gratis y Ajustes → Plan dice «Las
   suscripciones todavía no están disponibles en esta versión».
 - **Captura automática** de avisos bancarios: existe, pero solo si la persona activa el acceso a notificaciones
   desde la pantalla de divulgación destacada de `08 §3.1` (paso 6 del recorrido inicial o Ajustes → Captura
   automática). Las apps que no marque se descartan en código nativo sin guardarse.
-- Widget «Hoy puedes», avisos locales de tarjetas, respaldo cifrado a archivo (el respaldo en la nube necesita
-  la nube), estados de cuenta en PDF sin analizadores de bancos reales todavía (pendiente 122: la pantalla lo
+- Widget «Hoy puedes», avisos locales de tarjetas, respaldo cifrado a archivo, estados de cuenta en PDF sin analizadores de bancos reales todavía (pendiente 122: la pantalla lo
   dice) y gastos compartidos (necesita la nube).
 - Permisos del manifiesto: `RECORD_AUDIO`, `USE_BIOMETRIC`, `CAMERA`, `POST_NOTIFICATIONS` (expo-notifications),
   acceso a notificaciones (`BIND_NOTIFICATION_LISTENER_SERVICE` del módulo de captura). Bloqueados en `app.json`:
@@ -163,7 +162,7 @@ ninguno.
 Pregunta por pregunta, tal cual las hace la consola: [`play/data-safety.md`](play/data-safety.md).
 
 Para la build actual, **con nube y sin Sentry, PostHog ni RevenueCat**: **Recopila: Sí · Comparte: No**. Se marcan otra
-información financiera, correo (opcional) e ID de usuario anónimo. Movimientos, avisos del banco, voz y fotos de
+información financiera, ID de usuario anónimo e ID de dispositivo (el de avisos, opcional). Movimientos, avisos del banco, voz y fotos de
 tickets se quedan en el teléfono. Eliminación: Ajustes › Privacidad («Borrar todos mis datos»).
 
 Cuando se active cada servicio, entran estas filas (el formulario final es el pendiente 111 de Adam):

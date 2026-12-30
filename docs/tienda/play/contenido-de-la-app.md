@@ -17,31 +17,34 @@ sigue siendo de Adam y el abogado (pendientes 4, 26 y 103); la URL no la bloquea
 
 ## Datos de inicio de sesión (antes «Acceso a la app»)
 
-**Sin contestar al 30-12-2026.** La consola pregunta si alguna parte está restringida y cuenta como tal una cuenta con
-correo, un código de un solo uso, un código QR o una acción en otro dispositivo. La respuesta honesta es **Sí**: el
-respaldo en la nube pide correo y código, y los gastos compartidos se unen con un QR entre dos teléfonos. Al elegir
-«Sí» hay que afirmar que los datos dados abren **todas** las funciones, y hoy el respaldo no abre para nadie: el
-servidor no tiene correo configurado y el código no llega. No marcar «No» ni esa afirmación mientras siga así.
+**Guardado el 30-12-2026: Sí**, porque la consola cuenta como parte restringida un código QR o una acción en otro
+dispositivo, y los gastos compartidos se unen así. Sin usuario ni contraseña; las instrucciones van en inglés, como las
+pide Google: la app se usa sin cuenta, Plus viene liberado (`EXPO_PUBLIC_PLUS_SIN_TIENDA=1`), el bloqueo con huella está
+apagado por omisión y el revisor crea un grupo en Plan › «Gastos con tu pareja» › «Crear con alguien», donde la app le
+da su propio QR y puede anotar gastos con un solo teléfono.
 
-Salidas: ocultar el respaldo en la versión de Play hasta que funcione, o configurar el correo y dar al revisor una
-cuenta que pueda usar sin recibir el código. Todo lo demás se usa sin cuenta.
-
-«Público objetivo» no abre hasta guardar esta declaración, y «Seguridad de los datos» no se cierra sin las dos.
+La afirmación de que esos datos abren **todas** las funciones es cierta con el respaldo en la nube oculto
+(`EXPO_PUBLIC_RESPALDO_NUBE`) y Plus liberado. Rehacerla antes de encender el respaldo o de cobrar Plus.
 
 ## Clasificación del contenido (IARC)
+
+Guardada el 30-12-2026, con los términos de la IARC aceptados con el sí de Adam. Preguntas como las hace hoy la consola:
 
 | Pregunta | Respuesta |
 | --- | --- |
 | Correo electrónico | `gerencia@nexara.com.mx` |
-| Categoría | **Utilidad, productividad, comunicación u otros** |
-| Violencia, sexo o desnudez, lenguaje, sustancias controladas (drogas, alcohol, tabaco), apuestas (simuladas o reales), humor crudo, horror, contenido descargado o generado por usuarios sujeto a clasificación | **No** a todo |
-| ¿La app comparte la ubicación del usuario con otros? | **No** |
-| ¿Los usuarios pueden interactuar o intercambiar contenido con otros? | **Sí**, solo gastos compartidos entre dos personas que se aceptan con un QR; sin perfiles, chat ni contenido público |
-| ¿Permite compras digitales (bienes o suscripciones)? | **No** en la 1.0.0 (sin productos configurados aunque el SDK de RevenueCat venga en el paquete). **Sí** cuando Plus esté activo: rehacer el cuestionario |
-| ¿Incluye navegador web sin restricciones? | **No** (los enlaces abren el navegador del sistema) |
-| ¿Recompensa o promueve apuestas? | **No** |
+| Categoría | **Todos los demás tipos de aplicaciones** |
+| Contenido descargado con la app (violencia, sexo, lenguaje, drogas…) | **No** |
+| ¿Los usuarios pueden interactuar o intercambiar contenido? | **Sí**, solo con personas invitadas (gastos compartidos con QR). No es el fin principal; sin desnudos ni violencia; sin bloquear, reportar ni moderar chat, porque no hay chat |
+| Contenido en línea que no viene en la descarga | **Sí**: la pregunta incluye lo que genera una IA |
+| Promoción o venta de productos con restricción de edad | **No** |
+| ¿Comparte la ubicación precisa con otros? | **No** |
+| ¿Permite comprar contenido digital? | **No** en la 1.0.0. **Sí** cuando Plus se cobre: rehacer el cuestionario |
+| Recompensas en metálico, criptomoneda o NFT | **No** |
+| ¿Es un navegador o un buscador? | **No** |
+| ¿Es principalmente informativa o educativa? | **No** |
 
-Resultado esperado: **Para todos** (ESRB Everyone / PEGI 3 / 3+).
+Resultado: **Para todos** (ESRB), **Todas las edades** (ClassInd), con el aviso «Interacción de usuarios».
 
 ## Público objetivo y contenido
 
@@ -60,8 +63,9 @@ Resultado esperado: **Para todos** (ESRB Everyone / PEGI 3 / 3+).
 
 ## Seguridad de los datos
 
-Pregunta por pregunta en [`data-safety.md`](data-safety.md). Resumen: **recopila** (frases para la IA, correo del
-respaldo opcional e identificador anónimo) y **no comparte**; eliminación desde la app; cuenta opcional.
+Pregunta por pregunta en [`data-safety.md`](data-safety.md). Resumen: **recopila** (frases para la IA,
+gastos compartidos cifrados, identificador anónimo e identificador de avisos opcional) y **no comparte**; eliminación
+desde la app; sin cuenta. Guardado el 30-12-2026.
 
 ## Apps gubernamentales
 

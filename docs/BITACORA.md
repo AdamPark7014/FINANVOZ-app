@@ -583,3 +583,17 @@ Web, API, Android e iOS: no aplica (solo documentos y vector). Referencias: ning
 - **Sin probar:** teléfono real y recorridos de Android y iPhone. El push espera a que termine el envío de iPhone 21 / Android 10.
 
 Web: no aplica · API: no aplica (no toca el servidor) · Android e iOS: en `main` local, falta subir, recorridos y versión. Referencias: ninguna aplica (gramática propia).
+
+## 2026-12-30 08:30 UTC · iPhone 21 y Android 10 a pruebas; declaraciones de Google Play completas
+
+**Desde:** hilo de envío a tiendas, en la PC (claude-code).
+
+- **Versión de prueba desde `dbc11f0`** (respaldo en la nube oculto y notificaciones de gastos compartidos), autorizada por Adam el 30-12 («Si todo eic»). No trae el registro por voz de todos los movimientos: eso va en iPhone 22 / Android 11.
+- **Recorridos de `dbc11f0`:** Android 52669568129 sin fallas ni cierres (claro, oscuro, letra grande); iPhone 52675766978, 9 de 9. Capturas clave de los dos vistas a ojo: el respaldo en la nube ya no aparece.
+- **Google Play:** código 10 en la prueba interna, confirmado por API (compilación 52686909448). El primer intento de subida se cortó por la red; no dejó nada a medias.
+- **TestFlight:** 1.0.0 (21) subida (52704024676), con `aps-environment = production`. Apple la estaba procesando al escribir esto.
+- **Play Console:** 11 de 11 declaraciones guardadas, nada enviado a revisión. Adam autorizó aceptar los términos de la IARC. Respuestas en `docs/tienda/play/contenido-de-la-app.md`.
+- **Sin probar:** que llegue una notificación a un teléfono real, y las pantallas de gastos compartidos con servidor: los recorridos se compilan sin él y muestran «Por ahora, sin compartir».
+- **Pendiente:** iPhone 22 / Android 11 cuando pasen los recorridos de `4123bf0`. Prueba cerrada y revisión pública, solo con el sí de Adam.
+
+Web: aviso y ayuda publicados · API: desplegado antes · Android: prueba interna · iOS: TestFlight. Referencias: ninguna aplica (envío).
