@@ -468,3 +468,4 @@ Referencias: ninguna aplica (pruebas propias). Android e iOS: hecho. API y web: 
 - Los archivos y la llave están en `C:\dev\secrets\finanvoz-backend\firebase\`, fuera del repo.
 - Nuevo `services/proxy/scripts/subir-llave-push.sh`: sube la llave al servidor. **No se ha corrido:** ningún servicio la usa todavía.
 - Falta: la llave APNs en Firebase (la sube Adam), la huella de la firma de Google Play y construir las notificaciones en la app y el servidor.
+- 00:37 UTC: Adam cargó la llave APNs en Firebase, para desarrollo y producción; visto en la consola. Falta un envío real a un teléfono.
