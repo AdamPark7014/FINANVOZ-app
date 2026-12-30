@@ -516,3 +516,16 @@ Android e iOS: construido, sin probar en teléfono. API: construida, sin despleg
 - Pendiente chico: la app no traduce el código `limite` de gastos compartidos (`nube/compartido-nube.ts`, `ERRORES`); lo trata como error del servidor.
 
 Web: no aplica · API: desplegado · Android e iOS: sin cambio visible. Referencias: ninguna aplica.
+
+## 2026-12-30 02:25 UTC · Aviso de privacidad publicado y declaraciones de Google Play
+
+**Desde:** hilo de envío a tiendas, en la PC (claude-code).
+
+- Adam: «Ya conecté la extensión de Claude. Haz todo.», en respuesta a llenar las declaraciones de Play y publicar los dos párrafos de privacidad (respaldo en la nube y gastos compartidos).
+- **Web publicada** en GitHub Pages desde `3ea0b70` (corrida 52662401095): versión `2026-12-m9`, los dos párrafos vistos en la página real, 200 en calculadora, aviso y soporte. Capataz automático 10/10 (tipo documento, todas las pantallas) y capturas miradas; 40 de 40 pruebas de la web. Salieron también el logo nuevo y las letras de la app.
+- En la app, el aviso nuevo (`23e10ee`) está en `main` pero no en TestFlight 20: vuelve a pedir el consentimiento, así que sale en la siguiente versión y pide repetir los recorridos.
+- **Play Console, guardado y sin enviar a revisión:** política de privacidad, anuncios, ID de publicidad, apps gubernamentales, funciones financieras («Otro»: presupuesto y registro de gastos, no mueve dinero), salud y estado de comerciante (se confirmó el que ya tenía la cuenta). Categoría Finanzas y etiqueta Finanzas personales. «Presupuesto» no se buscó como etiqueta.
+- **Faltan cuatro:** datos de inicio de sesión (el respaldo no abre para nadie: el servidor no tiene correo; ver `docs/tienda/play/contenido-de-la-app.md`), público objetivo (no abre sin la anterior), seguridad de los datos (contestada, en borrador; no cierra sin público objetivo) y clasificación del contenido (acepta los términos de la IARC).
+- **Espera a Adam:** ocultar el respaldo en la siguiente versión hasta que funcione (recomendado) y su sí a los términos de la IARC. Si se oculta, quitar correo y cuenta de «Seguridad de los datos».
+
+Web: publicada · Android e iOS: en `main`, falta versión nueva · API: no aplica. Capataz: 10/10 automático (informe `C:\dev\datos\capataz\finanvoz-aviso\2026-12-29_1931`). Referencias: ninguna aplica (texto legal y formularios).
