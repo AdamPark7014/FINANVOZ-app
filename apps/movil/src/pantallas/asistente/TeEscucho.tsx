@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { useContext } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import type { LoEntendido } from '../../servicios';
 import {
@@ -63,8 +63,11 @@ export function TeEscucho({
   const e = coloresEscucha[esquema];
   const { width, height, fontScale } = useWindowDimensions();
   // Sin `SafeAreaProvider` (una pantalla suelta en pruebas) cuenta como 0.
-  const arriba = useContext(SafeAreaInsetsContext)?.top ?? 0;
-  const { abajo } = useMedidasDock();
+  const margenes = useContext(SafeAreaInsetsContext);
+  const arriba = margenes?.top ?? 0;
+  const dock = useMedidasDock().abajo;
+  // En Android la barra de gestos ocupa más que el margen del dock y se encimaba al renglón de abajo.
+  const abajo = Platform.OS === 'android' ? Math.max(dock, (margenes?.bottom ?? 0) + espacio.xs) : dock;
   const frase = ultimoTramo(parcial);
   // Con la letra grande del teléfono lo entendido no cabe en el centro: va debajo de la Esfera (`02 §15`).
   const grande = fontScale > 1.3;

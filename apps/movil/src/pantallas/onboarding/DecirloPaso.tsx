@@ -98,8 +98,7 @@ function estiloTarjetaDimelo(fondo: string): ViewStyle {
     gap: espacio.m,
     backgroundColor: fondo,
     borderWidth: 0,
-    shadowOpacity: 0,
-    elevation: 0,
+    boxShadow: [],
   };
 }
 

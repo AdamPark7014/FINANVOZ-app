@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, SectionList, Text, View } from 'react-native';
+import { Pressable, ScrollView, SectionList, Text, View, type ViewStyle } from 'react-native';
 import {
   anularMovimiento,
   descartarPorInterpretar,
@@ -603,7 +603,7 @@ export function PantallaMovimientos({
 }
 
 /** Sin la sombra de `Tarjeta`: la fila vive dentro de la tarjeta del día. */
-const SIN_SOMBRA = { shadowOpacity: 0, elevation: 0 } as const;
+const SIN_SOMBRA: ViewStyle = { boxShadow: [] };
 
 /** Con mayúscula inicial, como en la tarjeta del asistente: «coca 25» se registra como «coca» y aquí dice «Coca». */
 function titulo(m: MovimientoVista): string {
