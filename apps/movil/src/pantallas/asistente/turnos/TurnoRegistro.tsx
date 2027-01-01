@@ -296,7 +296,7 @@ function TarjetaRegistro({
                     alignItems: 'center',
                     gap: espacio.xs,
                     borderWidth: 1,
-                    borderColor: abierto === x.clave ? c.acento : c.bordeControl,
+                    borderColor: abierto === x.clave ? c.acento : c.borde,
                     opacity: pressed ? 0.6 : 1,
                   })}
                 >
@@ -362,7 +362,7 @@ function TarjetaRegistro({
                         justifyContent: 'center',
                         backgroundColor: actual ? c.acento : c.superficie,
                         borderWidth: 1,
-                        borderColor: actual ? c.acento : c.bordeControl,
+                        borderColor: actual ? c.acento : c.borde,
                         opacity: pressed ? 0.8 : 1,
                       })}
                     >
@@ -611,6 +611,7 @@ function BotonDeshacer({
     <View style={{ flexDirection: 'row' }}>
       <BotonPildora
         etiqueta={BTN_DESHACER}
+        variante="suave"
         pista={PISTA_DESHACER}
         alto={48}
         ancho={ancho}

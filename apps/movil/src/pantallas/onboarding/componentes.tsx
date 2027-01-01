@@ -115,6 +115,7 @@ export function Chips<T extends string | number>({
             <Opcion
               key={String(o.valor)}
               forma={cara}
+              sinElegir={!opciones.some((x) => x.valor === valor)}
               testID={`${testID}-${o.valor}`}
               etiqueta={o.etiqueta}
               activo={activo}

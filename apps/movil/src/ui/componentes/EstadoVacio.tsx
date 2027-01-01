@@ -180,7 +180,7 @@ function Medalla({ icono }: { icono: NombreIcono }) {
       >
         <Image
           source={grabado}
-          style={{ position: 'absolute', width: 150, height: 150, left: -29.5, top: -29.5, opacity: 0.5 }}
+          style={{ position: 'absolute', width: 150, height: 150, left: -29.5, top: -29.5, opacity: 0.26 }}
         />
         <Icono nombre={icono} color={oro.claro} tamano={32} grosor={1.8} />
       </View>

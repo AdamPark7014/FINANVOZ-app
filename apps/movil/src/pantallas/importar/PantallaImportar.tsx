@@ -487,7 +487,7 @@ function ListaImportar({
                   height: 26,
                   borderRadius: radio.s,
                   borderWidth: 2,
-                  borderColor: va ? c.acento : c.bordeControl,
+                  borderColor: va ? c.acento : c.borde,
                   backgroundColor: va ? c.acento : 'transparent',
                   alignItems: 'center',
                   justifyContent: 'center',

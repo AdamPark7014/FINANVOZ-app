@@ -470,25 +470,17 @@ export const radio = {
 } as const;
 
 /**
- * Sombras suaves (iOS shadow* + Android elevation). Usar sobre `superficie` en modo claro;
+ * Sombras suaves (`boxShadow` en las tarjetas; iOS shadow* + Android elevation en los avisos). Usar sobre `superficie` en modo claro;
  * en oscuro, elevación ligera sin halo verde.
  */
 export const sombra = {
   tarjeta: {
     claro: {
-      // Neutra y difusa: la verde de antes, en Android, dejaba un filo de color bajo cada tarjeta.
-      shadowColor: '#0B1210',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.06,
-      shadowRadius: 18,
-      elevation: 1,
+      // `boxShadow` y no `elevation`: la de Android marcaba un filo gris bajo cada tarjeta.
+      boxShadow: '0px 1px 2px rgba(11, 18, 16, 0.04), 0px 8px 24px rgba(11, 18, 16, 0.05)',
     },
     oscuro: {
-      shadowColor: '#000000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.4,
-      shadowRadius: 8,
-      elevation: 4,
+      boxShadow: '0px 4px 16px rgba(0, 0, 0, 0.28)',
     },
   },
   aviso: {

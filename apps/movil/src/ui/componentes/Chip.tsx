@@ -51,6 +51,7 @@ export function Chip({
   icono,
   familia,
   slug,
+  sinElegir = false,
   testID,
 }: {
   etiqueta: string;
@@ -67,6 +68,7 @@ export function Chip({
   icono?: NombreIcono | undefined;
   familia?: FamiliaCategoria | undefined;
   slug?: string | undefined;
+  sinElegir?: boolean;
   testID?: string;
 }) {
   return (
@@ -94,6 +96,7 @@ export function Chip({
       icono={icono}
       familia={familia}
       slug={slug}
+      sinElegir={sinElegir}
       testID={testID}
     />
   );
@@ -141,6 +144,7 @@ export function GrupoChips<T extends string>({
           <Chip
             key={o.valor}
             forma={cara}
+            sinElegir={seleccionada === undefined}
             icono={o.icono}
             familia={o.familia}
             slug={o.slug}
@@ -159,6 +163,7 @@ export function GrupoChips<T extends string>({
           ancho="contenido"
           pista={`Muestra ${faltan} más`}
           alPresionar={verTodas}
+          style={{ marginLeft: -espacio.s }}
           {...(prefijoTestID ? { testID: `${prefijoTestID}-ver-todas` } : {})}
         />
       ) : null}

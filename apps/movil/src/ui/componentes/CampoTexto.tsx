@@ -115,7 +115,7 @@ export function CampoTexto({
       value={valor}
       onChangeText={alCambiar}
       placeholder={ejemplo}
-      placeholderTextColor={enPlaca ? h.linea : c.textoSecundario}
+      placeholderTextColor={enPlaca ? `${h.textoSecundario}80` : c.textoSecundario}
       {...(enPlaca ? { selectionColor: oro.medio, cursorColor: oro.medio } : {})}
       keyboardType={teclado}
       autoFocus={autoFocus}
@@ -170,7 +170,7 @@ export function CampoTexto({
           importantForAccessibility="no-hide-descendants"
           style={
             enPlaca
-              ? [ESTILO_CIFRA_PLACA, { color: valor === '' ? h.linea : h.textoSecundario }]
+              ? [ESTILO_CIFRA_PLACA, { color: valor === '' ? `${h.textoSecundario}80` : h.textoSecundario }]
               : [ESTILO_CIFRA, { color: c.textoSecundario, fontWeight: '400' }]
           }
         >

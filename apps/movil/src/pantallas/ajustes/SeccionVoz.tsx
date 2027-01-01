@@ -344,10 +344,10 @@ function FilaVoz({
           // El borde grueso se descuenta del relleno: elegir una voz no cambia el ancho del texto ni sus renglones.
           paddingHorizontal: espacio.m - (elegida ? 2 : 1),
           paddingVertical: espacio.s - (elegida ? 2 : 1),
-          borderRadius: radio.m,
+          borderRadius: radio.l,
           borderWidth: elegida ? 2 : 1,
-          borderColor: elegida ? c.acentoTexto : c.bordeControl,
-          backgroundColor: elegida || pressed ? c.superficieAlterna : c.superficie,
+          borderColor: elegida ? c.acentoTexto : c.borde,
+          backgroundColor: elegida ? c.iconoFondo : pressed ? c.superficieAlterna : c.superficie,
         })}
       >
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -388,7 +388,7 @@ function GuiaVozMejorada({ alCerrar }: { alCerrar: () => void }) {
         padding: espacio.m,
         borderRadius: radio.m,
         borderWidth: 1,
-        borderColor: c.bordeControl,
+        borderColor: c.borde,
         backgroundColor: c.superficieAlterna,
       }}
     >

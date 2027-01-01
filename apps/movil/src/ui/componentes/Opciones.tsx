@@ -79,6 +79,10 @@ export function CajaOpciones({ forma, children }: { forma: FormaOpciones; childr
       </View>
     );
   }
+  if (forma === 'mosaicos') {
+    // Cada mosaico trae su aire (medio hueco por lado): así las tres columnas llenan el ancho exacto.
+    return <View style={{ flexDirection: 'row', flexWrap: 'wrap', margin: -espacio.xs }}>{children}</View>;
+  }
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s, alignItems: 'stretch' }}>
       {children}
@@ -100,6 +104,8 @@ export interface PropsOpcion {
   familia?: FamiliaCategoria | undefined;
   /** Slug de la categoría: pone su ícono y su color. */
   slug?: string | undefined;
+  /** Nadie ha elegido en su grupo: los segmentos se ven como botones, no como una barra vacía. */
+  sinElegir?: boolean;
   estado: { selected?: boolean; checked?: boolean; disabled?: boolean };
   testID?: string | undefined;
 }
@@ -118,6 +124,7 @@ export function Opcion({
   familia,
   slug,
   estado,
+  sinElegir = false,
   testID,
 }: PropsOpcion) {
   const { c, esquema } = useTema();
@@ -139,58 +146,60 @@ export function Opcion({
 
   if (forma === 'mosaicos') {
     return (
-      <Pressable
-        {...comunes}
-        style={({ pressed }) => ({
-          width: fontScale > 1.3 ? '48%' : '31.4%',
-          minHeight: 96,
-          paddingHorizontal: espacio.xs,
-          paddingVertical: espacio.m,
-          gap: espacio.s,
-          alignItems: 'center',
-          borderRadius: radio.l,
-          borderWidth: 1.5,
-          borderColor: activo ? c.acento : 'transparent',
-          backgroundColor: activo ? c.iconoFondo : pressed ? c.superficieAlterna : c.superficie,
-          transform: [{ scale: pressed ? 0.97 : 1 }],
-        })}
-      >
-        <View {...mudo}>
-          <Mosaico
-            slug={slug ?? null}
-            {...(icono ? { icono } : {})}
-            {...(familia ? { familia } : {})}
-            tamano={44}
-          />
-          {activo ? (
-            <View
-              style={{
-                position: 'absolute',
-                top: -6,
-                right: -8,
-                width: 22,
-                height: 22,
-                borderRadius: 11,
-                borderWidth: 2,
-                borderColor: c.iconoFondo,
-                backgroundColor: c.acento,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icono nombre="palomita" color={c.sobreAcento} tamano={11} grosor={3.2} />
-            </View>
-          ) : null}
-        </View>
-        <Texto
-          variante="pequeno"
-          alinear="center"
-          style={{ lineHeight: 17, fontWeight: activo ? '600' : '500' }}
-          {...mudo}
+      <View style={{ width: fontScale > 1.3 ? '50%' : '33.33%', padding: espacio.xs }}>
+        <Pressable
+          {...comunes}
+          style={({ pressed }) => ({
+            flexGrow: 1,
+            minHeight: 96,
+            paddingHorizontal: espacio.xs,
+            paddingVertical: espacio.m,
+            gap: espacio.s,
+            alignItems: 'center',
+            borderRadius: radio.l,
+            borderWidth: 1.5,
+            borderColor: activo ? c.acento : 'transparent',
+            backgroundColor: activo ? c.iconoFondo : pressed ? c.superficieAlterna : c.superficie,
+            transform: [{ scale: pressed ? 0.97 : 1 }],
+          })}
         >
-          {etiqueta}
-        </Texto>
-      </Pressable>
+          <View {...mudo}>
+            <Mosaico
+              slug={slug ?? null}
+              {...(icono ? { icono } : {})}
+              {...(familia ? { familia } : {})}
+              tamano={44}
+            />
+            {activo ? (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: -6,
+                  right: -8,
+                  width: 22,
+                  height: 22,
+                  borderRadius: 11,
+                  borderWidth: 2,
+                  borderColor: c.iconoFondo,
+                  backgroundColor: c.acento,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Icono nombre="palomita" color={c.sobreAcento} tamano={11} grosor={3.2} />
+              </View>
+            ) : null}
+          </View>
+          <Texto
+            variante="pequeno"
+            alinear="center"
+            style={{ lineHeight: 17, fontWeight: activo ? '600' : '500' }}
+            {...mudo}
+          >
+            {etiqueta}
+          </Texto>
+        </Pressable>
+      </View>
     );
   }
 
@@ -211,7 +220,7 @@ export function Opcion({
       : 'transparent'
     : activo
       ? c.acento
-      : segmento
+      : segmento && !sinElegir
         ? 'transparent'
         : c.superficie;
   return (

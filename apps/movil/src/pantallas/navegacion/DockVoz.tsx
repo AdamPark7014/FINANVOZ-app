@@ -49,12 +49,21 @@ export function DockVoz({
 }) {
   const { c, esquema } = useTema();
   const cristal = Platform.OS === 'ios' && isLiquidGlassAvailable();
+  // Sin micrófono al centro no hay barra que llenar: dos píldoras, la de escribir a lo ancho como un campo.
+  if (!centro) {
+    return (
+      <View testID={testID} style={[{ flexDirection: 'row', gap: espacio.s }, style]}>
+        <BotonLateral boton={izquierda} suelto="ancho" />
+        <BotonLateral boton={derecha} suelto="contenido" />
+      </View>
+    );
+  }
   return (
     <View
       testID={testID}
       style={[
         {
-          minHeight: centro ? dockVoz.alto : dockVoz.altoBoton + espacio.s,
+          minHeight: dockVoz.alto,
           borderRadius: dockVoz.radio,
           flexDirection: 'row',
           alignItems: 'center',
@@ -81,7 +90,7 @@ export function DockVoz({
   );
 }
 
-function BotonLateral({ boton }: { boton: BotonDock }) {
+function BotonLateral({ boton, suelto }: { boton: BotonDock; suelto?: 'ancho' | 'contenido' }) {
   const { c } = useTema();
   const abierto = boton.abierto === true;
   return (
@@ -93,18 +102,22 @@ function BotonLateral({ boton }: { boton: BotonDock }) {
       {...(boton.pista ? { accessibilityHint: boton.pista } : {})}
       {...(boton.abierto !== undefined ? { accessibilityState: { expanded: abierto } } : {})}
       style={({ pressed }) => ({
-        width: dockVoz.anchoBoton,
-        flexShrink: 1,
+        ...(suelto === 'ancho'
+          ? { flex: 1 }
+          : suelto === 'contenido'
+            ? { flexShrink: 1 }
+            : { width: dockVoz.anchoBoton, flexShrink: 1 }),
         minHeight: dockVoz.altoBoton,
         borderRadius: dockVoz.altoBoton / 2,
         // Abierto: un filo (la forma cambia, no solo el color, `02 §15`).
-        borderWidth: abierto ? 1.5 : 0,
-        borderColor: c.acentoTexto,
+        borderWidth: abierto ? 1.5 : suelto ? 1 : 0,
+        borderColor: abierto ? c.acentoTexto : c.borde,
+        ...(suelto ? { backgroundColor: c.superficie } : {}),
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        gap: espacio.xs + 2,
-        paddingHorizontal: espacio.s,
+        justifyContent: suelto === 'ancho' ? 'flex-start' : 'center',
+        gap: suelto ? espacio.s : espacio.xs + 2,
+        paddingHorizontal: suelto ? espacio.l : espacio.s,
         opacity: pressed ? 0.6 : 1,
       })}
     >

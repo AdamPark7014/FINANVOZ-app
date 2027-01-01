@@ -381,7 +381,7 @@ export function FormularioTarjetaNueva({
 }) {
   const { campos, guardar } = useFormularioTarjeta({ prellenado: prellenado ?? null, alGuardar });
   return (
-    <View style={{ gap: espacio.m }} testID="formulario-tarjeta-nueva">
+    <View style={{ gap: espacio.xl }} testID="formulario-tarjeta-nueva">
       {campos}
       <Boton testID="tarjeta-guardar" etiqueta="Guardar tarjeta" alPresionar={guardar} />
       <Boton

@@ -101,7 +101,7 @@ export function MarcoPlaca({ testID, children }: { testID?: string | undefined; 
   );
 }
 
-/** El grabado de las tarjetas, apenas marcado a la derecha: se funde arriba y a la izquierda, donde va el texto. */
+/** Líneas de billete, apenas marcadas a la derecha: se funden arriba y a la izquierda, donde va el texto. */
 export function AdornoPlaca() {
   return (
     <View
@@ -113,7 +113,7 @@ export function AdornoPlaca() {
       <Image
         source={placa}
         resizeMode="cover"
-        style={{ position: 'absolute', right: -40, top: 0, width: 386, height: 180, opacity: 0.34 }}
+        style={{ position: 'absolute', right: 0, top: 0, width: 386, height: 200, opacity: 0.5 }}
       />
     </View>
   );

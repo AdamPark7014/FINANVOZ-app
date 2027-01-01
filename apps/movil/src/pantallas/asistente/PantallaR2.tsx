@@ -62,6 +62,7 @@ export function PantallaR2({
               etiquetaAccesible={ACCESIBILIDAD_CERRAR_R2}
               pista={PISTA_CERRAR_R2}
               testID="boton-cerrar-registrar"
+              style={{ marginLeft: -espacio.s }}
             />
           </EsquemaFijo.Provider>
           <Texto
