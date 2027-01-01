@@ -682,3 +682,13 @@ Web: no aplica · API: no aplica · Android e iOS: en `main`, falta recorrido y 
 - `a69c506`, que trae la continuidad y la pulida de diseño, pasó CI (53156501855), Android (53156506768) e iPhone (53162631648).
 - **Sin hacer:** este hilo no revisó a ojo las capturas; falta voz real en teléfono.
 - **Pendiente:** el sí de Adam para iPhone 23 (TestFlight) y Android 12 (prueba interna), con `a69c506`. Nada enviado.
+
+## 2027-01-01 · Pulida de diseño: recorridos de `a69c506` y un detalle de la bienvenida
+
+**Desde:** hilo de diseño, en la PC (claude-code).
+
+- **Android** 53156506768 en verde: la sombra de Análisis y el texto de «Te escucho» quedaron bien.
+- **iPhone** 53162631648 en verde, 9 de 9 flujos (ya pasa `03 Ajustes`); vistas sus 60 pantallas.
+- **Corregido al verlas:** en la bienvenida, «Listo, lo anoté.» tocaba el aro de la Esfera, más chica desde `031f485`. Con menos de 270 de diámetro ya no va el micrófono, y con letra mayor a 1.1 la muestra baja a su renglón. Jest 1,077 de 1,077, tipos y lint limpios.
+- **Pendiente:** ver esa pantalla en el recorrido de Android que sigue; teléfono físico; el sí de Adam para mandar versión a TestFlight y a la prueba de Android. Nada enviado.
+- Capataz: 9/10 a ojo (tercera vuelta; falta teléfono físico y esa última pantalla).
