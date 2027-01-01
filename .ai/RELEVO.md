@@ -27,6 +27,8 @@
 - La conversación no pierde el hilo (31-12, `06 §15`, `hilo.test.tsx`): arreglo del reporte de Adam con la versión 22. **`d66f5f7` pasó los recorridos** de Android (53077851912) y de iPhone (53082423811, 9 de 9). Falta el sí de Adam para iPhone 23 / Android 12.
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
+- **Pulida de diseño (01-01, hilo de diseño):** tres vueltas en `main` hasta `a69c506`; detalle al final de `docs/BITACORA.md`. Faltan sus recorridos de Android (53156506768) e iPhone. Cambia lo que ve la persona.
+
 - Logo e ícono nuevos (la F, aprobada por Adam el 28-12): archivos y reglas en `assets/marca/README.md`. Falta verlo en un teléfono y rehacer las capturas de tienda.
 
 - Prueba en Android (28-12, 23:55 UTC): `559ddaa` pasó el recorrido completo en el emulador de GitHub (claro, letra grande, oscuro) y el CI. Lo reemplaza `eb06ee4`; el envío lo lleva otro hilo. Repetir: `gh workflow run android-capturas.yml --ref main`.

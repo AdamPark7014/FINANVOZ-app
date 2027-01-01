@@ -659,3 +659,17 @@ Web: no aplica · API: no aplica · Android e iOS: en `main`, falta recorrido y 
 - **Paridad:** Android e iOS, mismo código. Web y API: no aplica. Servidor: sin cambios.
 - **Referencias:** ninguna aplica (lógica propia del intérprete).
 - **Pendiente:** recorridos de este commit; el sí de Adam para iPhone 23 y Android 12. Nada enviado.
+
+## 2027-01-01 · Pulida a fondo del diseño en tres vueltas
+
+**Desde:** hilo de diseño, en la PC (claude-code).
+
+- **Pedido de Adam:** «Dale una super pulida y haz que se vea todavía más profesional toda la aplicación, por favor.»
+- **Commits:** `5c515bf`, `d9d43cc`, `031f485` y `a69c506`, todos en `main`.
+- **Qué cambió:** formularios y Registrar sobre cabecera oscura con la cantidad en grande; categorías en mosaicos con ícono; Plan en losas; vacíos con medalla; interruptores propios en Android; grabado fino en las cabeceras (`assets/grabado/placa.webp`, dibujado con código); sombras con `boxShadow`; cabecera oscura también en Restaurar, Términos y Aviso; botones más ligeros en la plática. Sin cambios de lógica.
+- **Pruebas:** app 1,077 de 1,077, vitest 1,526 de 1,526, tipos y lint limpios en `a69c506`.
+- **Visto a ojo:** Android completo de `031f485` (53149315718: claro, oscuro y letra grande) e iPhone de `5294ad6` (53137218643).
+- **Falla de iPhone en `5294ad6`:** el guion 03 tocaba «Privacidad» debajo de la cabecera fija. Era el guion; ahora centra el renglón antes de tocarlo. Falta verlo pasar.
+- **Pendiente:** recorridos de `a69c506` en Android (53156506768) e iPhone; teléfono físico; el sí de Adam para una versión nueva. Nada enviado.
+- **Notado, no tocado:** «Finanvoz 0.1.0» en Tú, «versión beta» en Términos, renglones de tres líneas en Tú.
+- Web: no aplica · API: no aplica · Android e iOS: mismo código, en `main`. Referencias: ninguna aplica (piezas propias).
