@@ -378,10 +378,13 @@ def lee(q, tramos=4):
 
 
 def abre_inicio_arriba():
-    """Inicio conserva su desplazamiento: sube hasta que se vea cómo escribir."""
+    """Inicio conserva su desplazamiento: sube hasta que se vea completo cómo escribir.
+
+    Un borde asomado bajo la franja de la hora cuenta como visible, pero el toque no le llega."""
     abre('hoy')
     for _ in range(8):
-        if busca('campo-registrar|boton-escribir'):
+        n = busca('campo-registrar|boton-escribir')
+        if n and n['b'][1] >= 260:
             return
         desliza(arriba=True, tramo=1100)
     raise RuntimeError('Inicio no deja escribir')
