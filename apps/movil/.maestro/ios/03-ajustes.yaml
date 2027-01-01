@@ -195,6 +195,8 @@ tags:
     element:
       id: ajustes-privacidad
     direction: UP
+    # Centrado: la cabecera fija tapa el renglón recién aparecido arriba y el toque caía en ella (corrida 53137218643).
+    centerElement: true
     timeout: 60000
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: ajustes-titulo, ID: ajustes-privacidad } }
 - extendedWaitUntil:

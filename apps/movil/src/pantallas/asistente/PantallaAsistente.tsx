@@ -201,7 +201,10 @@ function Cuerpo({
           // En reposo y sin nada que decir, el pie no ocupa lugar.
           ...(enReposo && enPestanas
             ? {}
-            : { paddingTop: espacio.s, paddingBottom: enPanel ? 0 : enPestanas ? espacio.s : abajo }),
+            : {
+                paddingTop: a.escribiendo ? espacio.m : espacio.s,
+                paddingBottom: enPanel ? 0 : enPestanas ? espacio.s : abajo,
+              }),
         }}
       >
         {/* B+ (D2): fuera de un panel, «Te escucho» tapa toda la pantalla mientras escucha. */}

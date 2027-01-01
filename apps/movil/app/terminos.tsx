@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../src/pantallas/navegacion/PlacaDetalle';
 import {
   etiquetaAccesibilidadVersionTerminos,
   lineaVersionTerminos,
@@ -13,23 +14,19 @@ import { BarraNativa } from '../src/ui/navegacion';
 export default function Terminos() {
   return (
     <>
-      <BarraNativa salida="/hoy" />
+      <BarraNativa salida="/hoy" placa />
       <Pantalla
         testID="terminos"
         bordes={['top', 'left', 'right', 'bottom']}
-        contenidoStyle={{ gap: espacio.xl }}
+        contenidoStyle={CONTENIDO_CON_PLACA}
       >
-        <Texto testID="terminos-titulo" variante="titulo" accessibilityRole="header">
-          {TITULO_TERMINOS}
-        </Texto>
-        <Texto
-          testID="terminos-version"
-          variante="secundario"
-          tono="secundario"
-          accessibilityLabel={etiquetaAccesibilidadVersionTerminos(VERSION_TERMINOS)}
-        >
-          {lineaVersionTerminos(VERSION_TERMINOS)}
-        </Texto>
+        <PlacaDetalle
+          titulo={TITULO_TERMINOS}
+          testIDTitulo="terminos-titulo"
+          bajada={lineaVersionTerminos(VERSION_TERMINOS)}
+          bajadaHablada={etiquetaAccesibilidadVersionTerminos(VERSION_TERMINOS)}
+          testIDBajada="terminos-version"
+        />
         {TERMINOS_CORTO.map((s) => (
           <View key={s.titulo} testID={`terminos-seccion-${s.titulo}`} style={{ gap: espacio.s }}>
             <Texto variante="subtitulo" accessibilityRole="header">

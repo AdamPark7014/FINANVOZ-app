@@ -67,7 +67,7 @@ export default function Bienvenida() {
 function EsferaBienvenida() {
   const { width, height, fontScale } = useWindowDimensions();
   const grande = fontScale > 1.3;
-  const diametro = Math.min(width - margenPantalla * 2, 330, height * (grande ? 0.24 : 0.31));
+  const diametro = Math.min(width - margenPantalla * 2, 330, height * (grande ? 0.24 : 0.27));
   const alto = diametro + espacio.xl;
   return (
     <View style={{ marginHorizontal: -margenPantalla, gap: espacio.m, marginBottom: espacio.s }}>

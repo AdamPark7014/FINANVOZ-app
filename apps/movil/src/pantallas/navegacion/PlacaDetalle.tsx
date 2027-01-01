@@ -113,7 +113,7 @@ export function AdornoPlaca() {
       <Image
         source={placa}
         resizeMode="cover"
-        style={{ position: 'absolute', right: 0, top: 0, width: 386, height: 200, opacity: 0.5 }}
+        style={{ position: 'absolute', right: 0, top: 0, width: 386, height: 200, opacity: 0.38 }}
       />
     </View>
   );

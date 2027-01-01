@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../src/pantallas/navegacion/PlacaDetalle';
 import { AVISO_COMPLETO } from '../src/pantallas/onboarding/aviso';
 import {
   lineaVersionAviso,
@@ -13,18 +14,17 @@ import { BarraNativa } from '../src/ui/navegacion';
 export default function AvisoPrivacidad() {
   return (
     <>
-      <BarraNativa salida="/" />
+      <BarraNativa salida="/" placa />
       <Pantalla
         testID="aviso-privacidad"
         bordes={['top', 'left', 'right', 'bottom']}
-        contenidoStyle={{ gap: espacio.xl }}
+        contenidoStyle={CONTENIDO_CON_PLACA}
       >
-        <Texto testID="aviso-privacidad-titulo" variante="titulo" accessibilityRole="header">
-          {TITULO_AVISO_PRIVACIDAD}
-        </Texto>
-        <Texto variante="secundario" tono="secundario">
-          {lineaVersionAviso(VERSION_CONSENTIMIENTO)}
-        </Texto>
+        <PlacaDetalle
+          titulo={TITULO_AVISO_PRIVACIDAD}
+          testIDTitulo="aviso-privacidad-titulo"
+          bajada={lineaVersionAviso(VERSION_CONSENTIMIENTO)}
+        />
         <Texto testID="aviso-privacidad-tip" variante="secundario" tono="secundario">
           {TIP_AVISO_PRIVACIDAD}
         </Texto>

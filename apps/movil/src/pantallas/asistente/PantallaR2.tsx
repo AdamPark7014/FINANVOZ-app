@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { PrellenadoR2 } from '../../asistente/registro';
 import { descartarPorInterpretar } from '../../servicios';
@@ -42,7 +42,11 @@ export function PantallaR2({
   return (
     // Fuera de las pestañas: el aviso de errores del formulario vive aquí mismo.
     <ProveedorAvisos>
-      <SafeAreaView edges={['top', 'left', 'right']} style={{ backgroundColor: h.fondo }}>
+      {/* En iPhone es una hoja: ya empieza debajo de la hora, y el área segura de arriba dejaba un hueco. */}
+      <SafeAreaView
+        edges={Platform.OS === 'ios' ? ['left', 'right'] : ['top', 'left', 'right']}
+        style={{ backgroundColor: h.fondo, ...(Platform.OS === 'ios' ? { paddingTop: espacio.l } : {}) }}
+      >
         <View
           style={{
             flexDirection: 'row',
