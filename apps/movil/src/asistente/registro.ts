@@ -1,5 +1,5 @@
 import { sumarDias, type Centavos, type PlainDate } from '@cartera/core';
-import type { TipoReparacion } from '@cartera/nlu';
+import { leerConfirmacion, leerOtraPersona, unirRespuesta, type TipoReparacion } from '@cartera/nlu';
 import {
   aplicarCorreccion,
   AVISO_DEDUCIBLE_EFECTIVO,
@@ -32,7 +32,7 @@ import {
 } from '../servicios';
 import { PIE_EXPLICAR } from '../servicios/explicar';
 import { textoReglasAplicadas } from '../servicios/planear-voz';
-import { contextoInterprete, faltaAnotar } from '../servicios/registrar';
+import { conOtraPersona, contextoInterprete, faltaAnotar } from '../servicios/registrar';
 import { formatearCentavos } from '../ui/formato';
 import { MENSAJE_SIN_PAREJA } from '../pantallas/compartido/textos';
 import { describirRegla } from '../pantallas/onboarding/pagos-fijos';
@@ -441,6 +441,8 @@ interface EstadoConfirmar {
 interface InfoEntendi {
   readonly movimiento: 'gasto' | 'ingreso' | null;
   readonly corregir: (cambios: readonly CambioConfirmacion[]) => TurnoConversacion | null;
+  /** «No, fue a mi hermano»: la tarjeta con otra persona. */
+  readonly cambiarPersona: (dicho: string) => TurnoConversacion | null;
 }
 const infoEntendi = new WeakMap<PropuestaEntendi, InfoEntendi>();
 
@@ -455,6 +457,11 @@ export function corregirEntendi(
   cambios: readonly CambioConfirmacion[],
 ): TurnoConversacion | null {
   return infoEntendi.get(propuesta)?.corregir(cambios) ?? null;
+}
+
+/** La tarjeta de un préstamo con otra persona («no, fue a mi hermano»); `null` si la frase no dice con quién. */
+export function cambiarPersonaEntendi(propuesta: PropuestaEntendi, dicho: string): TurnoConversacion | null {
+  return infoEntendi.get(propuesta)?.cambiarPersona(dicho) ?? null;
 }
 
 /** La cuenta que nombra una referencia dicha (alias o tipo), entre las que admite la fila. */
@@ -476,6 +483,22 @@ function cuentaDeRef(
   };
   const posibles = cuentas.filter((c) => clases[ref.tipo]?.includes(c.clase));
   return posibles.length === 1 ? (posibles[0]?.id ?? null) : null;
+}
+
+/** «en efectivo», «con la de débito»: la opción que es de ese tipo, si solo hay una. */
+function cuentaDicha(
+  ctx: Contexto,
+  dicho: string,
+  opciones: readonly ChipRespuesta[],
+  cuentas: readonly CuentaNombre[],
+): string | null {
+  const lectura = leerConfirmacion(dicho, { ...contextoInterprete(ctx), filas: ['cuenta'] });
+  const cambio = lectura?.tipo === 'cambio' ? lectura.cambios[0] : undefined;
+  if (cambio?.fila !== 'cuenta') return null;
+  return cuentaDeRef(
+    cambio.cuenta,
+    cuentas.filter((c) => opciones.some((x) => x.valor === c.id)),
+  );
 }
 
 const clave = (i: number, campo: CuentaPorElegir['campo']) => `${i}:${campo}`;
@@ -562,6 +585,7 @@ function turnoConfirmar(ctx: Contexto, est: EstadoConfirmar, o: AccionesRegistro
         clase: 'pregunta',
         texto,
         chips: opciones,
+        chipDe: (dicho) => cuentaDicha(ctx, dicho, opciones, cuentas),
         responder: (resp) => {
           const elegida = elegirChip(opciones, resp);
           if (!elegida) return;
@@ -741,6 +765,16 @@ function propuestaConfirmar(
       const siguiente = conCambios(ctx, est, cambios, cuentas);
       return siguiente === est ? null : turnoConfirmar(ctx, siguiente, o);
     },
+    cambiarPersona: (dicho) => {
+      const [p, otra] = est.r.propuestas;
+      const quien = p?.persona && !otra ? leerOtraPersona(dicho, contextoInterprete(ctx)) : null;
+      const nueva = p && quien !== null ? conOtraPersona(ctx, p, quien) : null;
+      if (!nueva) return null;
+      const elecciones = Object.fromEntries(
+        Object.entries(est.elecciones).filter(([k]) => k !== clave(0, 'personaId')),
+      );
+      return turnoConfirmar(ctx, { ...est, r: { ...est.r, propuestas: [nueva] }, elecciones }, o);
+    },
   });
   return propuesta;
 }
@@ -785,6 +819,7 @@ function turnoAjuste(ctx: Contexto, est: EstadoAjuste, o: AccionesRegistro): Tur
       texto: TITULO_ELEGIR_CUENTA_SALDO,
       ayuda: AYUDA_SALDO_DICHO,
       chips,
+      chipDe: (dicho) => cuentaDicha(ctx, dicho, chips, cuentasDe(ctx)),
       responder: (r) => {
         const elegida = elegirChip(chips, r);
         if (!elegida) return;
@@ -1300,9 +1335,12 @@ export function turnosDesdeResultado(
           texto: r.pregunta,
           chips,
           campo: 'texto',
+          frase: r.texto,
           responder: (resp) => {
             const opcion = resp.tipo === 'chip' ? resp.valor : resp.tipo === 'texto' ? resp.texto : null;
-            if (opcion) o.enviar(`${r.texto}, ${opcion}`, opcion);
+            if (!opcion) return;
+            const dicho = resp.tipo === 'texto' ? (resp.dicho ?? opcion) : opcion;
+            o.enviar(unirRespuesta(r.texto, opcion, contextoInterprete(ctx)), dicho);
           },
         },
       ];

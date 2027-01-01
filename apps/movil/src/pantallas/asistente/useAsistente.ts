@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Centavos } from '@cartera/core';
-import { interpretarReglas, type Interpretacion, type TurnoAnterior } from '@cartera/nlu';
+import {
+  interpretarReglas,
+  leerCharla,
+  leerRespuesta,
+  preguntarPorFragmento,
+  Interpretacion,
+  type TurnoAnterior,
+} from '@cartera/nlu';
 import { abrirDestino, destinoVoz, RESPUESTA_ABRIR } from '../../asistente/abrir';
 import { compartirReporte } from '../../reportes/compartir';
 import { obtenerReporte, textoReporte } from '../../reportes/datos';
@@ -19,6 +26,7 @@ import {
 } from '../../asistente/conversacion';
 import type { FlujoConversacional } from '../../asistente/flujos';
 import {
+  cambiarPersonaEntendi,
   corregirEntendi,
   movimientoDeEntendi,
   textoDeAviso,
@@ -62,6 +70,7 @@ import {
   type OrigenDictado,
   type ResultadoTexto,
   type VistaHoy,
+  type ResumenMovimiento,
 } from '../../servicios';
 import { contextoInterprete } from '../../servicios/registrar';
 import { useAnalitica } from '../../sesion/ProveedorAnalitica';
@@ -172,6 +181,64 @@ const NO_SUPE_QUE_CAMBIAR = 'No supe qué cambiar. Toca «Cambiar» para corregi
 
 /** «Cancela», «no lo guardes»: la tarjeta se retira sin guardar. */
 const NO_LO_GUARDE = 'Va, no lo guardé.';
+
+/** «Cancela», «olvídalo» ante una pregunta: se deja de preguntar. */
+const LO_DEJAMOS = 'Va, lo dejamos.';
+const NADA_A_MEDIAS = 'No hay nada a medias. Para borrar lo último que guardé, di «bórralo».';
+const NADA_POR_CONFIRMAR = 'No hay nada por confirmar. Dime un gasto o pregúntame algo.';
+const CUAL_CONFIRMO = 'Hay una tarjeta sin confirmar más arriba. Toca «Sí» en la que quieras guardar.';
+const CUAL_QUITO = 'Hay una tarjeta sin confirmar más arriba. Toca «No guardar» en la que quieras quitar.';
+/** «No me acuerdo»: la pregunta sigue abierta. */
+const AYUDA_NO_SABE_CIFRA = 'Sin problema. Si te acuerdas más o menos, dime «como 50». Si no, di «olvídalo».';
+const AYUDA_NO_SABE = 'Sin problema. Si prefieres dejarlo, di «olvídalo».';
+const ayudaSinOpcion = (dicho: string) => `No encontré «${dicho}». Elige una o di «olvídalo».`;
+/** Tras hablar de otra cosa, la pregunta que quedó pendiente dice de qué era. */
+const volverA = (p: PreguntaTurno) => {
+  const pregunta = p.original ?? p.texto;
+  return p.frase === undefined || p.frase.length > 60
+    ? `Volviendo a lo de antes: ${pregunta}`
+    : `Volviendo a «${p.frase}»: ${pregunta}`;
+};
+type PreguntaTurno = Extract<Turno, { clase: 'pregunta' }>;
+/** Un «sí» que no es un «ok» de cortesía: solo este guarda una tarjeta que quedó más arriba. */
+const SI_CLARO = /^(?:s[ií]|gu[aá]rdal[oa]|reg[ií]stral[oa]|an[oó]tal[oa]|confirmo)(?=$|[\s,.!])/i;
+
+/** La única tarjeta «Entendí» sin contestar de la sesión; `null` si hay varias (no se sabe de cuál habla). */
+function unicaPorConfirmar(
+  turnos: readonly TurnoConversacion[],
+): Extract<Turno, { clase: 'entendi' }> | null {
+  const abiertas = turnos.filter(
+    (t): t is Extract<Turno, { clase: 'entendi' }> => t.de === 'asistente' && t.clase === 'entendi',
+  );
+  return abiertas.length === 1 ? (abiertas[0] ?? null) : null;
+}
+
+/** Lo que quedó guardado al confirmar una tarjeta, como turno anterior de lo que se diga después (`06 §15`). */
+function recienGuardado(
+  fecha: string,
+  frase: string,
+  movimientos: readonly ResumenMovimiento[],
+): TurnoAnterior | null {
+  const i = Interpretacion.safeParse({
+    intencion: 'registrar',
+    movimientos: movimientos.map((m) => ({
+      tipo: m.tipo,
+      monto: m.monto,
+      fecha,
+      ...(m.descripcion ? { descripcion: m.descripcion } : {}),
+      ...(m.categoria ? { categoria: m.categoria } : {}),
+    })),
+  });
+  return i.success ? { frase, interpretacion: i.data } : null;
+}
+
+/** ¿Lo que se agregó espera una respuesta? Entonces todavía no se retoma lo de antes. */
+const esperaRespuesta = (turnos: readonly TurnoConversacion[]) =>
+  turnos.some(
+    (t) =>
+      t.de === 'asistente' &&
+      (t.clase === 'pregunta' || t.clase === 'entendi' || t.clase === 'tarjeta' || t.clase === 'no_entendi'),
+  );
 
 /** Desde cuántas palabras lo oído mientras se espera el «sí» se toma como otra frase. */
 const PALABRAS_DE_UNA_FRASE = 3;
@@ -348,8 +415,11 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
    */
   const decirTurno = voz.decirTurno;
   const seguirRef = useRef<() => void>(() => {});
+  const contestarRef = useRef<(turno: TurnoConversacion) => Promise<FinHabla>>(() =>
+    Promise.resolve('omitida'),
+  );
   const contestarEnVoz = useCallback(
-    (turno: TurnoConversacion): Promise<FinHabla> => {
+    (turno: TurnoConversacion, sigue?: TurnoConversacion | null): Promise<FinHabla> => {
       if (turno.de !== 'asistente' || turno.clase === 'tarjeta') return Promise.resolve('omitida');
       let hoyPuedes: number | null = null;
       if (turno.clase === 'registro') {
@@ -360,6 +430,8 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         }
       }
       return decirTurno(turno, { hoyPuedes }).then((fin) => {
+        // Queda una pregunta por retomar: se dice también, y es ella la que abre el micrófono.
+        if (sigue) return fin === 'cortada' ? fin : contestarRef.current(sigue);
         // «Seguir la plática»: no tras «gracias», ni si no se entendió (podría ser ruido), ni antes del «sí» de una tarjeta.
         const cierra =
           turno.clase === 'entendi' ||
@@ -372,6 +444,9 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     },
     [ctx, decirTurno],
   );
+  useEffect(() => {
+    contestarRef.current = contestarEnVoz;
+  }, [contestarEnVoz]);
 
   // `enviar` y `mostrar` se llaman entre sí (aclarar, reparación, «Sí, regístralo»): van por referencia.
   const enviarRef = useRef<(frase: string, origen: OrigenDictado, nueva?: boolean, dicho?: string) => void>(
@@ -459,6 +534,39 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     ],
   );
 
+  /** La pregunta que se quedó esperando mientras se atendía otra frase, con lo que se había entendido de ella. */
+  const enPausa = useRef<{ pregunta: PreguntaTurno; anterior: TurnoAnterior | null } | null>(null);
+  /** La pregunta pasa al final de la plática; en su lugar queda como texto. */
+  const moverAlFinal = useCallback(
+    (
+      p: PreguntaTurno,
+      cambios: Partial<Pick<PreguntaTurno, 'texto' | 'ayuda' | 'original'>>,
+    ): PreguntaTurno => {
+      const movida = { ...p, ...cambios };
+      sustituir(p.id, {
+        id: nuevoId('texto'),
+        de: 'asistente',
+        clase: 'texto',
+        texto: p.texto,
+      });
+      agregar(movida);
+      return movida;
+    },
+    [agregar, nuevoId, sustituir],
+  );
+  /** Ya se contestó lo otro: vuelve a preguntar lo que faltaba. Una sola vez, para no insistir. */
+  const retomar = useCallback((): PreguntaTurno | null => {
+    const pausa = enPausa.current;
+    if (!pausa) return null;
+    enPausa.current = null;
+    anteriorRef.current = pausa.anterior;
+    const { pregunta } = pausa;
+    return moverAlFinal(pregunta, {
+      texto: volverA(pregunta),
+      original: pregunta.original ?? pregunta.texto,
+    });
+  }, [moverAlFinal]);
+
   const mostrar = useCallback(
     (r: ResultadoTexto, origen: OrigenDictado, oido: string, reemplaza?: string) => {
       const nuevos = turnosDesdeResultado(ctx, r, acciones(origen, oido));
@@ -467,10 +575,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         if (confirmacionRef.current?.id === reemplaza) cancelarConfirmacion.current();
       }
       // El resultado ocupa el lugar de su tarjeta; si pregunta algo más, va al final: es lo que sigue.
-      const pregunta = nuevos.some(
-        (t) =>
-          t.de === 'asistente' && (t.clase === 'pregunta' || t.clase === 'entendi' || t.clase === 'tarjeta'),
-      );
+      const pregunta = esperaRespuesta(nuevos);
       if (reemplaza && !pregunta) sustituir(reemplaza, ...nuevos);
       else {
         if (reemplaza) resolver(reemplaza);
@@ -501,6 +606,10 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           if (medicion.current) medicion.current.pregunto = true;
       }
       refrescar();
+      // Recién confirmado: «en efectivo» o «quítale 10» hablan de esto, con lo que quedó guardado.
+      if (reemplaza && r.resultado === 'registrado')
+        anteriorRef.current = recienGuardado(ctx.reloj.hoy(), oido, r.movimientos);
+      const sigue = pregunta ? null : retomar();
       const primero = nuevos[0];
       if (origen !== 'voz' || !primero || primero.de !== 'asistente') return;
       if (primero.clase === 'entendi' && confirmarPorVoz) {
@@ -510,7 +619,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         void contestarEnVoz(primero).then((fin) => {
           if (fin !== 'cortada') setConfirmacion({ id, clave: 0 });
         });
-      } else void contestarEnVoz(primero);
+      } else void contestarEnVoz(primero, sigue);
     },
     [
       acciones,
@@ -521,6 +630,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       ctx,
       refrescar,
       resolver,
+      retomar,
       sustituir,
       terminarRevision,
     ],
@@ -538,8 +648,9 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       terminarRevision();
       sustituir(id, { id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: NO_LO_GUARDE });
       refrescar();
+      retomar();
     },
-    [nuevoId, refrescar, sustituir, terminarRevision],
+    [nuevoId, refrescar, retomar, sustituir, terminarRevision],
   );
 
   /** Lo que se dictó mientras se interpretaba la frase anterior: espera su turno. */
@@ -557,16 +668,117 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       const abierta = nueva ? null : preguntaAbierta(turnosRef.current);
       if (abierta) {
         const r = respuestaDeTexto(abierta, limpio, porVoz);
-        if (r.tipo === 'chip' || abierta.campo) {
+        const contexto = contextoInterprete(ctx);
+        // Con la frase de antes, un chip a medias («esta semana en comida») se lee completo.
+        const suelto = abierta.frase !== undefined && r.tipo === 'chip' && limpio.split(/\s+/).length > 3;
+        if (r.tipo !== 'texto' && !suelto) {
           setTexto('');
           abierta.responder(r);
           return;
+        }
+        const deMonto =
+          abierta.campo === 'monto' || /^¿(?:y )?cu[aá]nt/i.test(abierta.original ?? abierta.texto);
+        const lectura = leerRespuesta(
+          limpio,
+          { ...(abierta.frase !== undefined ? { frase: abierta.frase } : {}), deMonto },
+          { ...contexto, ...(anteriorRef.current ? { anterior: anteriorRef.current } : {}) },
+        );
+        const dijo = (): TurnoConversacion => ({
+          id: nuevoId('persona'),
+          de: 'persona',
+          texto: limpio,
+          porVoz,
+        });
+        const volverAPreguntar = (ayuda: string | undefined) => {
+          setTexto('');
+          agregar(dijo());
+          const otraVez = moverAlFinal(abierta, {
+            texto: abierta.original ?? abierta.texto,
+            ...(ayuda ? { ayuda } : {}),
+          });
+          if (porVoz) void contestarEnVoz(otraVez);
+        };
+        switch (lectura.tipo) {
+          case 'abandona': {
+            setTexto('');
+            agregar(dijo());
+            sustituir(abierta.id, {
+              id: nuevoId('texto'),
+              de: 'asistente',
+              clase: 'texto',
+              texto: abierta.texto,
+            });
+            const fin: TurnoConversacion = {
+              id: nuevoId('texto'),
+              de: 'asistente',
+              clase: 'texto',
+              texto: LO_DEJAMOS,
+            };
+            agregar(fin);
+            anteriorRef.current = null;
+            terminarRevision();
+            const sigue = retomar();
+            if (porVoz) void contestarEnVoz(fin, sigue);
+            return;
+          }
+          case 'no_sabe':
+            volverAPreguntar(deMonto ? AYUDA_NO_SABE_CIFRA : AYUDA_NO_SABE);
+            return;
+          case 'respuesta': {
+            if (abierta.campo) {
+              setTexto('');
+              abierta.responder({ tipo: 'texto', texto: lectura.texto, porVoz, dicho: limpio });
+              return;
+            }
+            const valor = abierta.chipDe?.(limpio) ?? null;
+            if (valor !== null) {
+              setTexto('');
+              abierta.responder({ tipo: 'chip', valor });
+              return;
+            }
+            if (abierta.chipDe) {
+              volverAPreguntar(ayudaSinOpcion(limpio));
+              return;
+            }
+            break;
+          }
+          case 'completa':
+            sustituir(abierta.id, {
+              id: nuevoId('texto'),
+              de: 'asistente',
+              clase: 'texto',
+              texto: abierta.texto,
+            });
+            anteriorRef.current = null;
+            break;
+          case 'charla':
+          case 'otra':
+            // «¿Mande?»: se repite la pregunta, y ya.
+            if (lectura.tipo === 'charla' && leerCharla(limpio) === 'repetir') {
+              volverAPreguntar(abierta.ayuda);
+              return;
+            }
+            // Se atiende lo otro y la pregunta vuelve al terminar; si ya había vuelto una vez, se deja.
+            if (abierta.original === undefined)
+              enPausa.current = { pregunta: abierta, anterior: anteriorRef.current };
+            else
+              sustituir(abierta.id, {
+                id: nuevoId('texto'),
+                de: 'asistente',
+                clase: 'texto',
+                texto: abierta.texto,
+              });
+            anteriorRef.current = null;
+            break;
         }
       }
       // Una tarjeta «Entendí» sin contestar: lo que se diga o se escriba le contesta primero a ella. Sin esto, «eran
       // 5,800», «no, en efectivo» o «cancélalo» corregían o borraban el movimiento anterior, que ya estaba guardado.
       let anterior = anteriorRef.current;
-      const pendiente = nueva ? null : entendiPendiente(turnosRef.current);
+      const pendiente = nueva
+        ? null
+        : (entendiPendiente(turnosRef.current) ??
+          (!abierta && SI_CLARO.test(limpio) ? unicaPorConfirmar(turnosRef.current) : null));
       if (pendiente) {
         const propuesta = pendiente.propuesta;
         const contexto = contextoInterprete(ctx);
@@ -583,6 +795,13 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
               ],
               ...(mov ? { movimiento: mov } : {}),
             });
+        const conOtra = esNueva || lectura?.tipo === 'si' ? null : cambiarPersonaEntendi(propuesta, limpio);
+        if (conOtra) {
+          setTexto('');
+          if (confirmacionRef.current) cancelarConfirmacion.current();
+          reemplazar(conOtra);
+          return;
+        }
         if (lectura) {
           setTexto('');
           if (confirmacionRef.current) cancelarConfirmacion.current();
@@ -654,7 +873,8 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           texto: textoReporte(reporte),
         };
         agregar(turno);
-        if (porVoz) void contestarEnVoz(turno);
+        const sigue = retomar();
+        if (porVoz) void contestarEnVoz(turno, sigue);
         if (reporte.cuantos > 0) {
           compartirReporte(reporte, /\bexcel\b/i.test(limpio) ? 'xlsx' : 'pdf').catch((e: unknown) =>
             agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) }),
@@ -670,6 +890,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         });
         if (abierto) {
           agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: RESPUESTA_ABRIR });
+          retomar();
           return;
         }
       }
@@ -677,6 +898,27 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       const charla = local === null ? respuestaCharla(limpio, previa) : null;
       if (charla) {
         const turno: Turno = { id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: charla };
+        agregar(turno);
+        const sigue = retomar();
+        if (porVoz) void contestarEnVoz(turno, sigue);
+        return;
+      }
+      // «Sí» o «cancela» sin nada pendiente: se dice, en vez de darse por no entendido.
+      const hayTarjeta = turnosRef.current.some((t) => t.de === 'asistente' && t.clase === 'entendi');
+      const suelta =
+        local === null && dicho === undefined
+          ? leerConfirmacion(limpio)?.tipo === 'si'
+            ? hayTarjeta
+              ? CUAL_CONFIRMO
+              : NADA_POR_CONFIRMAR
+            : leerRespuesta(limpio, {}, contextoInterprete(ctx)).tipo === 'abandona'
+              ? hayTarjeta
+                ? CUAL_QUITO
+                : NADA_A_MEDIAS
+              : null
+          : null;
+      if (suelta !== null) {
+        const turno: Turno = { id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: suelta };
         agregar(turno);
         if (porVoz) void contestarEnVoz(turno);
         return;
@@ -700,12 +942,38 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         const turnos = turnosPuedoGastar(ctx, puedo, acciones(origen, limpio));
         agregar(...turnos);
         const primero = turnos[0];
-        if (porVoz && primero) void contestarEnVoz(primero);
+        const sigue = esperaRespuesta(turnos) ? null : retomar();
+        if (porVoz && primero) void contestarEnVoz(primero, sigue);
         return;
       }
       if (local) {
         olvidarSiEsperaConfirmacion(local);
         mostrar(local, origen, limpio);
+        return;
+      }
+      // «tacos» o «50» a secas: se pregunta lo que falta en vez de darse por no entendido.
+      const fragmento = preguntarPorFragmento(limpio, contextoInterprete(ctx));
+      // Con una respuesta ya pegada a la frase, solo si falta otra cosa: la misma pregunta no se repite.
+      const preguntada = [...turnosRef.current]
+        .reverse()
+        .find((t) => t.de === 'asistente' && t.clase === 'pregunta');
+      const repetida =
+        preguntada?.de === 'asistente' && preguntada.clase === 'pregunta'
+          ? (preguntada.original ?? preguntada.texto) === fragmento?.pregunta
+          : false;
+      if (fragmento && (dicho === undefined || !repetida)) {
+        conversacion.alInterpretar(fragmento);
+        mostrar(
+          {
+            resultado: 'aclarar',
+            motivo: fragmento.motivo,
+            pregunta: fragmento.pregunta,
+            opciones: fragmento.opciones ?? [],
+            texto: limpio,
+          },
+          origen,
+          limpio,
+        );
         return;
       }
       medicion.current.nivel = 'nube';
@@ -728,9 +996,13 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       descartarTarjeta,
       interpretando,
       mostrar,
+      moverAlFinal,
       nube,
       nuevoId,
       reemplazar,
+      retomar,
+      sustituir,
+      terminarRevision,
     ],
   );
   useEffect(() => {

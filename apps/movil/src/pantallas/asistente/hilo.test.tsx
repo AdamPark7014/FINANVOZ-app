@@ -140,4 +140,122 @@ describe('La plática no pierde el hilo', () => {
     expect(within(screen.getByTestId('aviso')).getByText('Tacos')).toBeTruthy();
     t.p.cerrar();
   });
+
+  const COMPRE = 'Compré unos tacos';
+  const pregunta = '¿Cuánto fue?';
+  const volviendo = `Volviendo a «${COMPRE}»: ${pregunta}`;
+
+  it.each([['creo que 50'], ['no sé, como 50']])('«%s» contesta la pregunta y se confirma', async (dicho) => {
+    const t = montar();
+    await t.escribir(COMPRE);
+    await t.escribir(dicho);
+    expect(screen.getByTestId('entendi')).toBeTruthy();
+    await t.escribir('sí');
+    expect(t.montos()).toContain(5_000);
+  });
+
+  it.each([['gasté 50'], ['me costaron 50 pesos nada más'], ['pues fueron 50']])(
+    '«%s» contesta la pregunta sin inventar otro gasto',
+    async (dicho) => {
+      const t = montar();
+      const antes = t.montos().length;
+      await t.escribir(COMPRE);
+      await t.escribir(dicho);
+      expect(t.montos()).toContain(5_000);
+      expect(t.montos()).toHaveLength(antes + 1);
+      expect(screen.getByText(dicho)).toBeTruthy();
+    },
+  );
+
+  it('otro gasto a media pregunta se guarda y la pregunta vuelve', async () => {
+    const t = montar();
+    await t.escribir(COMPRE);
+    await t.escribir('gasté 200 en gasolina');
+    expect(t.montos()).toContain(20_000);
+    expect(screen.getByText(volviendo)).toBeTruthy();
+    await t.escribir('50');
+    expect(t.montos()).toContain(5_000);
+  });
+
+  it('una consulta a media pregunta se contesta y la pregunta vuelve una sola vez', async () => {
+    const t = montar();
+    await t.escribir(COMPRE);
+    await t.escribir('cuánto puedo gastar hoy');
+    expect(screen.getAllByText(volviendo)).toHaveLength(1);
+    await t.escribir('cuánto puedo gastar hoy');
+    expect(screen.getAllByText(volviendo)).toHaveLength(1);
+  });
+
+  it('un préstamo a media pregunta: primero su «sí», luego vuelven los tacos', async () => {
+    const t = montar();
+    await t.escribir(COMPRE);
+    await t.escribir('le presté 500 a mi hermana');
+    expect(screen.queryByText(volviendo)).toBeNull();
+    await t.escribir('sí');
+    expect(t.montos()).toContain(50_000);
+    expect(screen.getByText(volviendo)).toBeTruthy();
+    await t.escribir('50');
+    expect(t.montos()).toContain(5_000);
+  });
+
+  it('«no me acuerdo» deja la pregunta abierta y «olvídalo» la cierra sin guardar', async () => {
+    const t = montar();
+    const antes = t.montos().length;
+    await t.escribir(COMPRE);
+    await t.escribir('no me acuerdo');
+    expect(screen.getByText(/dime «como 50»/)).toBeTruthy();
+    await t.escribir('olvídalo');
+    expect(screen.getByText('Va, lo dejamos.')).toBeTruthy();
+    expect(t.montos()).toHaveLength(antes);
+  });
+
+  it('«tacos» pregunta cuánto y «50» pregunta de qué', async () => {
+    const t = montar();
+    await t.escribir('tacos');
+    await t.escribir('50');
+    expect(t.montos()).toContain(5_000);
+    await t.escribir('85');
+    await t.escribir('en uber');
+    expect(t.montos()).toContain(8_500);
+  });
+
+  it('«a meses» sin decir cuántos se pregunta, en vez de inventarlos', async () => {
+    const t = montar();
+    await t.escribir('compré una tele a meses');
+    await t.escribir('6000');
+    expect(screen.getByText('¿A cuántos meses?')).toBeTruthy();
+    await t.escribir('12');
+    expect(screen.getByTestId('entendi')).toBeTruthy();
+    expect(screen.getByText('12 meses')).toBeTruthy();
+  });
+
+  it('la tarjeta cambia de persona hablando y lo recién guardado se corrige', async () => {
+    const t = montar();
+    await t.escribir('le presté 500 a mi hermana');
+    await t.escribir('no, fue a mi hermano');
+    expect(screen.getByText('Préstamo a Hermano')).toBeTruthy();
+    await t.escribir('sí');
+    await t.escribir('en efectivo');
+    expect(screen.getByText(/Corregí: Préstamo a Hermano \$500 · Cartera/)).toBeTruthy();
+  });
+
+  it('un «sí» guarda la única tarjeta que quedó arriba; un «ok» no', async () => {
+    const t = montar();
+    await t.escribir('le presté 500 a mi hermana');
+    await t.escribir('gasté 80 en tacos');
+    await t.escribir('ok');
+    expect(t.montos()).not.toContain(50_000);
+    await t.escribir('sí');
+    expect(t.montos()).toContain(50_000);
+  });
+
+  it('«cancela» y «sí» sin nada pendiente no cambian nada', async () => {
+    const t = montar();
+    const antes = t.montos();
+    await t.escribir('cancela');
+    expect(screen.getByText(/No hay nada a medias/)).toBeTruthy();
+    await t.escribir('sí');
+    expect(screen.getByText(/No hay nada por confirmar/)).toBeTruthy();
+    expect(t.montos()).toEqual(antes);
+  });
 });

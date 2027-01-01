@@ -57,6 +57,14 @@ export { leerAnotar, separarAnotaciones, type LecturaAnotar } from './anotar';
 export { leerDeclarar, type LecturaDeclarar } from './declarar';
 export { leerFijo, type LecturaFijo } from './fijos';
 export { sinTropiezos } from './tropiezos';
+export {
+  leerOtraPersona,
+  leerRespuesta,
+  preguntarPorFragmento,
+  unirRespuesta,
+  type LecturaRespuesta,
+  type PreguntaEnCurso,
+} from './continuar';
 export { leerRecordar, type LecturaRecordar } from './recordar';
 export {
   leerPatrimonio,

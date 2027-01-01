@@ -644,3 +644,18 @@ Web: no aplica · API: no aplica · Android e iOS: en `main`, falta recorrido y 
 - `d66f5f7` pasó el CI (53077852276), el recorrido de Android (53077851912) y el de iPhone, 9 de 9 (53082423811).
 - **Sin hacer:** revisar a ojo las capturas de esta corrida y probar con voz real.
 - **Pendiente:** el sí de Adam para iPhone 23 (TestFlight) y Android 12 (prueba interna). Nada enviado.
+
+## 2027-01-01 12:05 UTC · Continuidad en toda la conversación
+
+**Desde:** hilo del documento maestro, en la PC (claude-code).
+
+- **Pedido de Adam:** «no hay continuidad en las conversaciones… Ya tiene que contemplar todos esos parámetros, por favor.»
+- **Cómo se buscó:** 96 pláticas de varios turnos en la app simulada y 15 contra la IA real con el token de pruebas.
+- **Qué cambió:** módulo `packages/nlu/src/continuar.ts` (`06 §15.5`): respuestas naturales, «no me acuerdo», «olvídalo»,
+  cambio de tema y regreso a la pregunta, pedazos sueltos («tacos», «50»), «¿a cuántos meses?» sin inventar, corrección
+  tras el «sí» y cambio de persona en la tarjeta de un préstamo.
+- **Pruebas:** app 1,077 de 1,077; paquete del intérprete 1,459 de 1,459; la suite general pasó 4,148 de 4,148 antes del último ajuste (los meses).
+- **Por vigilar:** «tengo una tanda»: si no se dice el turno, la IA puso el 1 en la simulación; sale en la tarjeta antes de guardar.
+- **Paridad:** Android e iOS, mismo código. Web y API: no aplica. Servidor: sin cambios.
+- **Referencias:** ninguna aplica (lógica propia del intérprete).
+- **Pendiente:** recorridos de este commit; el sí de Adam para iPhone 23 y Android 12. Nada enviado.

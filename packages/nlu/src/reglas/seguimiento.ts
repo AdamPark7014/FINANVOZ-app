@@ -380,6 +380,16 @@ function seguirRegistro(
   }
   l.volver(0);
 
+  // «perdón, 60», «no, 60», «digo, 60», «mejor dicho 60»: se corrige la cifra que acaba de decir.
+  if (base !== null && l.alguna(['mejor', 'dicho'], ['perdon'], ['digo'], ['corrijo'], ['no'])) {
+    l.sep();
+    l.alguna(['mejor', 'dicho'], ['perdon'], ['digo'], ['mas', 'bien']);
+    l.sep();
+    const m = leerMonto(l);
+    if (m && m.monto > 0 && !m.aproximado && l.fin) return corregirUltimo({ monto: m.monto });
+  }
+  l.volver(0);
+
   // Otra igual / otro de 95 / otra igual pero con la Nu
   if (ms.length > 0) {
     const otra = otraIgual(l, env, ms);

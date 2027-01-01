@@ -16,7 +16,7 @@ export interface ChipRespuesta {
 export type Respuesta =
   | { readonly tipo: 'chip'; readonly valor: string }
   | { readonly tipo: 'monto'; readonly centavos: Centavos; readonly aproximado: boolean }
-  | { readonly tipo: 'texto'; readonly texto: string; readonly porVoz: boolean };
+  | { readonly tipo: 'texto'; readonly texto: string; readonly porVoz: boolean; readonly dicho?: string };
 
 export interface AccionTurno {
   readonly etiqueta: string;
@@ -73,6 +73,12 @@ export type Turno =
       /** Con campo, además de los chips se puede contestar escribiendo o dictando. */
       readonly campo?: 'monto' | 'texto' | 'fecha';
       readonly admiteCero?: boolean;
+      /** Pregunta por lo que faltó en una frase: cuál era (la respuesta se lee junto con ella, `06 §15.5`). */
+      readonly frase?: string;
+      /** Ya se retomó una vez tras hablar de otra cosa: así se preguntó la primera vez. */
+      readonly original?: string;
+      /** El chip que corresponde a lo dicho sin nombrarlo igual («en efectivo» → «Cartera»). */
+      readonly chipDe?: (texto: string) => string | null;
       readonly responder: (r: Respuesta) => void;
     }
   | {

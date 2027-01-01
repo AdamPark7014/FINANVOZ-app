@@ -1120,3 +1120,30 @@ intérprete).
 | Nube: USD por frase (caché caliente) | 0.000255 | 0.000279–0.000317 (sistema ~1,800 tokens más y el turno anterior) |
 | Golden principal, nivel 0 | 162/162 y 162/162 | 162/162 y 162/162 |
 | Golden principal, nube (164 frases) | 163/164 (26-10) | 160/164 en una corrida; los 4 que fallaron dieron 11/12 al repetirlos 3 veces (los resuelve el nivel 0 en producción) |
+
+### 15.5 Una respuesta no es una frase suelta (01-01-2027)
+
+Con una pregunta abierta, lo que la persona dice pasa por `leerRespuesta` (`packages/nlu/src/continuar.ts`) antes de
+interpretarse:
+
+| Lo dicho tras «¿Cuánto fue?» | Lectura | Qué hace la app |
+|---|---|---|
+| «50», «gasté 50», «pues fueron 50», «me costaron 50 con la Nu» | `respuesta` | La une a la frase original (`unirRespuesta`) |
+| «creo que 50», «no sé, como 50» | `respuesta` con «como 50» | Pide confirmar: la cifra es aproximada |
+| «no me acuerdo», «luego te digo» | `no_sabe` | Deja la pregunta abierta y dice cómo seguir |
+| «olvídalo», «cancela», «bórralo» | `abandona` | Cierra la pregunta; no guarda nada |
+| «compré unos tacos de 50» | `completa` | La frase completa reemplaza a la pregunta |
+| «gasté 200 en gasolina», «¿cuánto puedo gastar hoy?», «hola» | `otra`, `charla` | La atiende y luego retoma: «Volviendo a «Compré unos tacos»: ¿Cuánto fue?» |
+
+Además:
+
+- Un pedazo sin pregunta abierta pregunta lo que falta (`preguntarPorFragmento`): «tacos» → «¿Cuánto fue?»; «50» →
+  «¿De qué fue esa cantidad?»; con varias tarjetas, «gasté 300 con la tarjeta» → «¿Con cuál tarjeta?»; «a meses» sin
+  número → «¿A cuántos meses?» (la IA los inventaba).
+- Lo guardado con «sí» queda como turno anterior: «en efectivo», «no, 60» y «perdón, 60» lo corrigen.
+- «No, fue a mi hermano» cambia la persona de la tarjeta de un préstamo (`leerOtraPersona`). Ya guardado, la persona
+  se cambia en el detalle: `Cambios` no la lleva.
+- Un «sí» claro confirma la única tarjeta pendiente aunque haya otros turnos después; un «ok» no. Con dos tarjetas
+  pendientes, la app pide tocar la que se quiere guardar.
+
+Pruebas: `continuar.test.ts` y `pantallas/asistente/hilo.test.tsx`.

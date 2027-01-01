@@ -574,6 +574,34 @@ export function nombrePropio(dicho: string): string {
     .slice(0, 80);
 }
 
+/** La misma propuesta de préstamo con otra persona («no, fue a mi hermano»); `null` si hay dos con ese nombre. */
+export function conOtraPersona(
+  ctx: Contexto,
+  p: PropuestaMovimiento,
+  dicha: string,
+): PropuestaMovimiento | null {
+  const { tipo } = p.entrada;
+  if (!p.persona || !(tipo in DESCRIPCION_PRESTAMO)) return null;
+  const [unica, otra] = buscarPersonas(ctx, dicha);
+  if (otra) return null;
+  const nombre = unica?.nombre ?? nombrePropio(dicha);
+  const describir = DESCRIPCION_PRESTAMO[tipo as keyof typeof DESCRIPCION_PRESTAMO];
+  const { personaId: _personaId, ...entrada } = p.entrada as typeof p.entrada & { personaId?: string };
+  void _personaId;
+  return {
+    ...p,
+    entrada: {
+      ...entrada,
+      ...(unica ? { personaId: unica.cuentaId } : {}),
+      descripcion: (p.entrada.descripcion ?? '').replace(describir(p.persona.nombre), () =>
+        describir(nombre),
+      ),
+    } as PropuestaMovimiento['entrada'],
+    faltan: p.faltan.filter((f) => f.campo !== 'personaId'),
+    persona: { nombre, nueva: !unica },
+  };
+}
+
 /** Convierte un movimiento interpretado en una entrada del formulario, o `null` si su tipo aún no se registra. */
 function aPropuesta(
   ctx: Contexto,
