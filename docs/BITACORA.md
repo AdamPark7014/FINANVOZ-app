@@ -636,3 +636,11 @@ Web: no aplica · API: sin cambios · Android: prueba interna · iOS: TestFlight
 - **Pendiente:** recorridos de Android e iPhone; versión iPhone 23 / Android 12 solo con el sí de Adam.
 
 Web: no aplica · API: no aplica · Android e iOS: en `main`, falta recorrido y versión. Referencias: ninguna aplica (arreglo de la conversación propia).
+
+## 2026-12-31 · Recorridos del arreglo de la conversación
+
+**Desde:** hilo del documento maestro, en la PC (claude-code).
+
+- `d66f5f7` pasó el CI (53077852276), el recorrido de Android (53077851912) y el de iPhone, 9 de 9 (53082423811).
+- **Sin hacer:** revisar a ojo las capturas de esta corrida y probar con voz real.
+- **Pendiente:** el sí de Adam para iPhone 23 (TestFlight) y Android 12 (prueba interna). Nada enviado.
