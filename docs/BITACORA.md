@@ -673,3 +673,12 @@ Web: no aplica · API: no aplica · Android e iOS: en `main`, falta recorrido y 
 - **Pendiente:** recorridos de `a69c506` en Android (53156506768) e iPhone; teléfono físico; el sí de Adam para una versión nueva. Nada enviado.
 - **Notado, no tocado:** «Finanvoz 0.1.0» en Tú, «versión beta» en Términos, renglones de tres líneas en Tú.
 - Web: no aplica · API: no aplica · Android e iOS: mismo código, en `main`. Referencias: ninguna aplica (piezas propias).
+
+## 2027-01-01 17:15 UTC · Recorridos de la continuidad
+
+**Desde:** hilo del documento maestro, en la PC (claude-code).
+
+- `5294ad6` (continuidad) pasó CI y Android (53135749122). En iPhone (53137218643) falló el guion 03, «Privacidad»: era del guion, ya corregido por el hilo de diseño.
+- `a69c506`, que trae la continuidad y la pulida de diseño, pasó CI (53156501855), Android (53156506768) e iPhone (53162631648).
+- **Sin hacer:** este hilo no revisó a ojo las capturas; falta voz real en teléfono.
+- **Pendiente:** el sí de Adam para iPhone 23 (TestFlight) y Android 12 (prueba interna), con `a69c506`. Nada enviado.
