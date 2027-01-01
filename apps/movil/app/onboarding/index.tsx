@@ -66,7 +66,8 @@ export default function Bienvenida() {
 /** La Esfera de Inicio en su primera aparición; al centro, lo que dices y lo que contesta. */
 function EsferaBienvenida() {
   const { width, height, fontScale } = useWindowDimensions();
-  const grande = fontScale > 1.3;
+  // Con la letra más grande, la muestra ya no cabe dentro del aro: baja a su propio renglón.
+  const grande = fontScale > 1.1;
   const diametro = Math.min(width - margenPantalla * 2, 330, height * (grande ? 0.24 : 0.27));
   const alto = diametro + espacio.xl;
   return (
@@ -82,7 +83,9 @@ function EsferaBienvenida() {
         />
         <Fundido borde="arriba" ancho={width} />
         <Fundido borde="abajo" ancho={width} />
-        {grande ? null : <Muestra ancho={diametro * CENTRO_ESFERA * 0.86} conIcono={diametro > 230} />}
+        {grande ? null : (
+          <Muestra ancho={diametro * CENTRO_ESFERA * 0.86} conIcono={diametro >= CON_ICONO_DESDE} />
+        )}
       </View>
       {grande ? (
         <View style={{ alignItems: 'center' }}>
@@ -118,6 +121,8 @@ function Fundido({ borde, ancho }: { borde: 'arriba' | 'abajo'; ancho: number })
 }
 
 const ALTO_FUNDIDO = 36;
+/** Con menos diámetro, el micrófono empuja la respuesta contra el aro. */
+const CON_ICONO_DESDE = 270;
 
 function Muestra({ ancho, conIcono = true }: { ancho: number; conIcono?: boolean }) {
   const h = heroeDia.oscuro;
