@@ -204,7 +204,8 @@ describe('RLS admin ERP', () => {
     );
     await como(DUENO, `update admin_ventas set estado = 'pagada', pagada_en = now()`);
 
-    const mes = new Date().toISOString().slice(0, 10);
+    // El panel cierra el mes en hora de México: con la fecha UTC fallaba la última tarde de cada mes.
+    const mes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date());
     const rDueno = await como<{ r: Record<string, unknown> }>(DUENO, `select admin_resumen($1::date) as r`, [
       mes,
     ]);

@@ -153,7 +153,8 @@ export interface AccionesRegistro {
   /** Muestra otro resultado (p. ej. tras «Sí, regístralo»); `reemplaza` es el turno que se va. */
   readonly mostrar: (r: ResultadoTexto, reemplaza?: string) => void;
   /** Manda una frase como si la persona la dijera (aclarar, reparación con la frase reescrita). */
-  readonly enviar: (frase: string) => void;
+  /** `dicho`: lo que contestó la persona, si la frase se armó con lo de antes («…, 50»). */
+  readonly enviar: (frase: string, dicho?: string) => void;
   /** Abre el teclado con lo oído para corregirlo. */
   readonly corregirOido: (oido: string) => void;
   readonly abrirR2: (p: PrellenadoR2) => void;
@@ -1301,7 +1302,7 @@ export function turnosDesdeResultado(
           campo: 'texto',
           responder: (resp) => {
             const opcion = resp.tipo === 'chip' ? resp.valor : resp.tipo === 'texto' ? resp.texto : null;
-            if (opcion) o.enviar(`${r.texto}, ${opcion}`);
+            if (opcion) o.enviar(`${r.texto}, ${opcion}`, opcion);
           },
         },
       ];

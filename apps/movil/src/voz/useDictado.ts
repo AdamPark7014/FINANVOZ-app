@@ -139,7 +139,7 @@ export function useDictado({ motor = motorExpo, alTerminar }: OpcionesDictado = 
   }, [motor]);
 
   const cancelar = useCallback(() => {
-    if (!sesion.current.activa) return;
+    if (!sesion.current.activa) return despachar({ tipo: 'olvidar_sin_voz' });
     sesion.current.activa = false;
     despachar({ tipo: 'cancelar' });
     motor.abortar();

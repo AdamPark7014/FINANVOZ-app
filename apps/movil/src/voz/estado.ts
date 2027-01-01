@@ -20,6 +20,8 @@ export type AccionDictado =
   | { tipo: 'detener' }
   | { tipo: 'fin' }
   | { tipo: 'cancelar' }
+  /** La persona ya siguió por otro lado: «No te escuché» deja de estorbar (los demás errores se quedan). */
+  | { tipo: 'olvidar_sin_voz' }
   | { tipo: 'sin_permiso' }
   | { tipo: 'error'; error: ErrorDictado };
 
@@ -55,6 +57,8 @@ export function reducirDictado(s: EstadoDictado, a: AccionDictado): EstadoDictad
     }
     case 'cancelar':
       return activo(s.estado) ? { ...ESTADO_INICIAL } : s;
+    case 'olvidar_sin_voz':
+      return s.error === 'sin_voz' ? { ...ESTADO_INICIAL } : s;
     case 'sin_permiso':
       return { ...ESTADO_INICIAL, estado: 'sin_permiso' };
     case 'error':

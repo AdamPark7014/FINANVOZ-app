@@ -1,7 +1,7 @@
 # RELEVO
 
 - **Último turno:** claude-code (hilo del documento maestro, en la PC)
-- **Fecha:** 2026-12-30 11:15 UTC
+- **Fecha:** 2027-01-01 02:50 UTC
 - **Rama:** main
 - **Tarea:** Sistema operativo financiero con IA, por fases (`docs/11-PLAN-MAESTRO.md`).
 
@@ -23,6 +23,7 @@
 - Defectos de voz de esa revisión (29-12, hilo del documento maestro): «Cambiar» y guardar ya no deja viva la tarjeta (se duplicaba el gasto); lo dictado durante «Un segundo…» espera su turno; «cancela» no guarda; chips por palabra completa; el micrófono del widget espera al desbloqueo; la confirmación no corta a media frase; reintento de dictado en Android sin es-MX. **Cambia lo que ve la persona: repetir recorridos.** Todo con micrófono simulado, sin teléfono real.
 - Dinero entre personas por voz y lectura tolerante (30-12, `06 §9.15` y `§9.16`): «Le presté a mi hermana 500 pesos» se entiende y se guarda sin IA. IA del servidor actualizada a las 04:12 UTC (35 de 35); `llm/turno.ts` sigue sin desplegar. **Cambia lo que ve la persona: repetir recorridos antes de tiendas.** El push se coordina con el hilo de tiendas: uno nuevo saca de la fila su prueba de iPhone.
 - Todo se registra hablando (30-12, `06 §9.17` y `§9.18`, `servicios/declarar-voz.ts`): en `main` y subido. **`4123bf0` pasó los recorridos** de Android (52705005346) y de iPhone (52712638910, 9 de 9 en la segunda vuelta). **Enviado el 30-12 a las 12:20 UTC:** iPhone 22 en TestFlight y Android 11 en la prueba interna. Falta probarlo con voz real.
+- La conversación no pierde el hilo (31-12, `06 §15`, `hilo.test.tsx`): arreglo del reporte de Adam con la versión 22. Sigue: recorridos `android-capturas.yml` e `ios-maestro.yml`, y pedir su sí para iPhone 23 / Android 12.
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
 - Logo e ícono nuevos (la F, aprobada por Adam el 28-12): archivos y reglas en `assets/marca/README.md`. Falta verlo en un teléfono y rehacer las capturas de tienda.

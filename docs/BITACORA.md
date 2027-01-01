@@ -623,3 +623,16 @@ Web: no aplica · API: no aplica · Android e iOS: recorridos verdes, falta el e
 - **Pendiente:** que Adam repita «Le presté 500 pesos a mi hermana». Prueba cerrada y revisión pública, solo con su sí. Libres: iOS 23, Play 12.
 
 Web: no aplica · API: sin cambios · Android: prueba interna · iOS: TestFlight. Referencias: ninguna aplica (envío).
+
+## 2026-12-31 20:50 (hora de México) · La conversación ya no pierde el hilo
+
+**Desde:** hilo del documento maestro, en la PC (claude-code). Reporte de Adam con captura de TestFlight: «No lleva continuidad».
+
+- **Causa:** la IA sí entendió el préstamo y mostró su tarjeta. Al descartarla, la tarjeta se borraba y «Va, no lo guardé.» salía al final, después de «¿Cuánto costaron los tacos?»; el «50» ya no encontraba la pregunta. Repetido en prueba antes de corregir. Decir «Sí» a esa tarjeta tenía la misma falla.
+- **Cambio (`06 §15`):** el resultado queda en el lugar de la tarjeta; lo dicho mientras se espera el «sí» se atiende en vez de perderse; «No supe qué cambiar» no cierra la tarjeta; se ve solo lo que contestó la persona; «No te escuché» se quita al seguir por escrito; con VoiceOver ya no escuchan dos micrófonos a la vez.
+- **Aparte:** `rls.test.ts` fallaba la última tarde de cada mes por comparar el mes en UTC con el de México. Era la prueba; el panel está bien.
+- **Pruebas:** `hilo.test.tsx` (5 nuevas, en rojo antes). App 1,063 de 1,063; motores y servicios 4,110 de 4,110 contando la prueba corregida; tipos y lint limpios.
+- **Sin probar:** voz real en un teléfono.
+- **Pendiente:** recorridos de Android e iPhone; versión iPhone 23 / Android 12 solo con el sí de Adam.
+
+Web: no aplica · API: no aplica · Android e iOS: en `main`, falta recorrido y versión. Referencias: ninguna aplica (arreglo de la conversación propia).

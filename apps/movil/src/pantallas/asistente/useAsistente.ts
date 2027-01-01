@@ -173,11 +173,16 @@ const NO_SUPE_QUE_CAMBIAR = 'No supe qué cambiar. Toca «Cambiar» para corregi
 /** «Cancela», «no lo guardes»: la tarjeta se retira sin guardar. */
 const NO_LO_GUARDE = 'Va, no lo guardé.';
 
+/** Desde cuántas palabras lo oído mientras se espera el «sí» se toma como otra frase. */
+const PALABRAS_DE_UNA_FRASE = 3;
+
 /** La tarjeta «Entendí» que sigue esperando respuesta: es lo último que dijo el asistente. */
 function entendiPendiente(turnos: readonly TurnoConversacion[]): Extract<Turno, { clase: 'entendi' }> | null {
   for (let i = turnos.length - 1; i >= 0; i--) {
     const t = turnos[i];
     if (!t || t.de !== 'asistente') continue;
+    // «No supe qué cambiar» habla de la tarjeta: sigue esperando.
+    if (t.clase === 'texto' && t.texto === NO_SUPE_QUE_CAMBIAR) continue;
     return t.clase === 'entendi' ? t : null;
   }
   return null;
@@ -275,7 +280,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       irArqueo,
     ],
   );
-  const { turnos, sesion, agregar, reemplazar, resolver, nuevoId } = useConversacion(derivados);
+  const { turnos, sesion, agregar, reemplazar, resolver, sustituir, nuevoId } = useConversacion(derivados);
   const turnosRef = useRef(turnos);
   useEffect(() => {
     turnosRef.current = turnos;
@@ -369,7 +374,9 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
   );
 
   // `enviar` y `mostrar` se llaman entre sí (aclarar, reparación, «Sí, regístralo»): van por referencia.
-  const enviarRef = useRef<(frase: string, origen: OrigenDictado, nueva?: boolean) => void>(() => {});
+  const enviarRef = useRef<(frase: string, origen: OrigenDictado, nueva?: boolean, dicho?: string) => void>(
+    () => {},
+  );
   const mostrarRef = useRef<
     (r: ResultadoTexto, origen: OrigenDictado, oido: string, reemplaza?: string) => void
   >(() => {});
@@ -391,7 +398,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         reemplazar,
         refrescar,
         mostrar: (r, reemplaza) => mostrarRef.current(r, origen, oido, reemplaza),
-        enviar: (frase) => enviarRef.current(frase, origen, true),
+        enviar: (frase, dicho) => enviarRef.current(frase, origen, true, dicho),
         corregirOido: (frase) => {
           setTexto(frase);
           setEscribiendo(true);
@@ -456,11 +463,19 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     (r: ResultadoTexto, origen: OrigenDictado, oido: string, reemplaza?: string) => {
       const nuevos = turnosDesdeResultado(ctx, r, acciones(origen, oido));
       if (reemplaza) {
-        resolver(reemplaza);
         // La tarjeta ya se contestó: ya no se espera el «sí» hablado.
         if (confirmacionRef.current?.id === reemplaza) cancelarConfirmacion.current();
       }
-      agregar(...nuevos);
+      // El resultado ocupa el lugar de su tarjeta; si pregunta algo más, va al final: es lo que sigue.
+      const pregunta = nuevos.some(
+        (t) =>
+          t.de === 'asistente' && (t.clase === 'pregunta' || t.clase === 'entendi' || t.clase === 'tarjeta'),
+      );
+      if (reemplaza && !pregunta) sustituir(reemplaza, ...nuevos);
+      else {
+        if (reemplaza) resolver(reemplaza);
+        agregar(...nuevos);
+      }
       switch (r.resultado) {
         case 'registrado':
         case 'registrado_msi':
@@ -506,6 +521,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       ctx,
       refrescar,
       resolver,
+      sustituir,
       terminarRevision,
     ],
   );
@@ -517,19 +533,19 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
   const descartarTarjeta = useCallback(
     (id: string) => {
       if (confirmacionRef.current?.id === id) cancelarConfirmacion.current();
-      resolver(id);
-      anteriorRef.current = null;
+      // Si después se habló de otra cosa, ese hilo sigue.
+      if (entendiPendiente(turnosRef.current)?.id === id) anteriorRef.current = null;
       terminarRevision();
-      agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: NO_LO_GUARDE });
+      sustituir(id, { id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: NO_LO_GUARDE });
       refrescar();
     },
-    [agregar, nuevoId, refrescar, resolver, terminarRevision],
+    [nuevoId, refrescar, sustituir, terminarRevision],
   );
 
   /** Lo que se dictó mientras se interpretaba la frase anterior: espera su turno. */
   const enEspera = useRef<{ frase: string; origen: OrigenDictado }[]>([]);
   const enviar = useCallback(
-    (frase: string, origen: OrigenDictado, nueva = false) => {
+    (frase: string, origen: OrigenDictado, nueva = false, dicho?: string) => {
       const limpio = frase.trim();
       if (limpio === '') return;
       if (interpretando) {
@@ -596,7 +612,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       }
       setTexto('');
       const previa = ultimaRespuesta(turnosRef.current);
-      agregar({ id: nuevoId('persona'), de: 'persona', texto: limpio, porVoz });
+      agregar({ id: nuevoId('persona'), de: 'persona', texto: dicho ?? limpio, porVoz });
       medicion.current = { inicio: Date.now(), nivel: 'reglas', pregunto: false };
       // El turno anterior (lo dicho y lo entendido) da sentido a «¿y la semana pasada?» o «no, en efectivo» (06 §15);
       // lo que se entienda ahora será el anterior de la siguiente frase.
@@ -824,7 +840,11 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
       // La tarjeta cambió: se escucha otro turno para el «sí».
       setConfirmacion((c) => (c ? { id: c.id, clave: c.clave + 1 } : c));
     },
-    alOtro: () => setConfirmacion(null),
+    alOtro: (dicho) => {
+      setConfirmacion(null);
+      // Habló de otra cosa: se atiende y la tarjeta sigue ahí. Una o dos palabras sueltas pueden ser ruido.
+      if (dicho.trim().split(/\s+/).length >= PALABRAS_DE_UNA_FRASE) enviarRef.current(dicho, 'voz');
+    },
   });
   const cancelarPorVoz = porVoz.cancelar;
   useEffect(() => {
@@ -846,6 +866,12 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           if (confirmacionRef.current) cancelarConfirmacion.current();
           soltar();
           microfonoBase.boton.alPresionarDentro();
+        },
+        // Con el lector de pantalla pasa lo mismo: si no, los dos oyen la frase.
+        alAccionAccesible: (e) => {
+          if (confirmacionRef.current) cancelarConfirmacion.current();
+          soltar();
+          microfonoBase.boton.alAccionAccesible(e);
         },
       },
     }),
@@ -924,16 +950,17 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         }
         // Salió de «Cambiar»: ya quedó guardado aquí. Con la tarjeta viva, su «Sí» lo registraría otra vez.
         if (g.tarjeta !== undefined) {
-          resolver(g.tarjeta);
           if (confirmacionRef.current?.id === g.tarjeta) cancelarConfirmacion.current();
           terminarRevision();
         }
+        const poner = (t: TurnoConversacion) =>
+          g.tarjeta === undefined ? agregar(t) : sustituir(g.tarjeta, t);
         if (g.tipo === 'mensaje') {
-          agregar(turnoRegistro(a, { id: nuevoId('listo'), texto: g.mensaje }));
+          poner(turnoRegistro(a, { id: nuevoId('listo'), texto: g.mensaje }));
           continue;
         }
         const m = g.movimiento;
-        agregar(
+        poner(
           turnoRegistro(a, {
             id: idTurnoRegistro([m.transaccionId]),
             texto: textoDeAviso(m.mensaje),
@@ -946,7 +973,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     };
     recoger();
     return suscribirGuardadosR2(recoger);
-  }, [acciones, agregar, nuevoId, refrescar, resolver, terminarRevision]);
+  }, [acciones, agregar, nuevoId, refrescar, sustituir, terminarRevision]);
 
   const hayEfectivo = cuentas.tienes.some((c) => c.subtipo === 'efectivo');
   const hayTarjetas = cuentas.debes.some((d) => d.tipo === 'tarjeta');
@@ -995,12 +1022,11 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
   );
   const alListoTarjeta = useCallback(
     (id: string, mensaje: string) => {
-      resolver(id);
-      agregar(turnoRegistro(acciones('texto', ''), { id: nuevoId('listo'), texto: mensaje }));
+      sustituir(id, turnoRegistro(acciones('texto', ''), { id: nuevoId('listo'), texto: mensaje }));
       terminarRevision();
       refrescar();
     },
-    [acciones, agregar, nuevoId, refrescar, resolver, terminarRevision],
+    [acciones, nuevoId, refrescar, sustituir, terminarRevision],
   );
 
   const idsSesion = useMemo(() => new Set(sesion.map((t) => t.id)), [sesion]);
@@ -1025,6 +1051,8 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     chips,
     enviar: (frase, origen) => {
       if (confirmacionRef.current) cancelarConfirmacion.current();
+      // Ya contestó por escrito: «No te escuché» de antes no se queda en la pantalla.
+      cancelarMicrofono();
       enviar(frase, origen);
     },
     tocarChip,

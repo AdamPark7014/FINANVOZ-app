@@ -244,9 +244,13 @@ export type AccionSesion =
   | { readonly tipo: 'agregar'; readonly turnos: readonly TurnoConversacion[] }
   | { readonly tipo: 'reemplazar'; readonly turno: TurnoConversacion }
   | { readonly tipo: 'resolver'; readonly id: string }
+  | { readonly tipo: 'sustituir'; readonly id: string; readonly turnos: readonly TurnoConversacion[] }
   | { readonly tipo: 'limpiar' };
 
-/** Reductor de los turnos de la sesión: agregar (o reemplazar si el id ya está), reemplazar, resolver y limpiar. */
+/**
+ * Reductor de los turnos de la sesión: agregar (o reemplazar si el id ya está), reemplazar, resolver, sustituir (el
+ * resultado de una tarjeta ocupa su lugar: al final taparía la pregunta que se hizo después) y limpiar.
+ */
 export function reducirSesion(
   estado: readonly TurnoConversacion[],
   accion: AccionSesion,
@@ -267,6 +271,15 @@ export function reducirSesion(
         : estado;
     case 'resolver':
       return estado.filter((x) => x.id !== accion.id);
+    case 'sustituir': {
+      if (!estado.some((x) => x.id === accion.id))
+        return reducirSesion(estado, { tipo: 'agregar', turnos: accion.turnos });
+      const nuevos = new Map(accion.turnos.map((t) => [t.id, t]));
+      const yaEstaban = new Set(estado.filter((x) => x.id !== accion.id).map((x) => x.id));
+      return estado.flatMap((x) =>
+        x.id === accion.id ? accion.turnos.filter((t) => !yaEstaban.has(t.id)) : [nuevos.get(x.id) ?? x],
+      );
+    }
     case 'limpiar':
       return [];
   }
@@ -382,6 +395,8 @@ export interface Conversacion {
   readonly reemplazar: (turno: TurnoConversacion) => void;
   /** Quita una pregunta o un «Entendí» ya contestado. */
   readonly resolver: (id: string) => void;
+  /** El resultado de una tarjeta contestada, en su mismo lugar. */
+  readonly sustituir: (id: string, ...turnos: TurnoConversacion[]) => void;
   readonly limpiarSesion: () => void;
   /** Id nuevo para un turno de la sesión (contador, sin reloj ni azar). */
   readonly nuevoId: (prefijo: string) => string;
@@ -394,11 +409,15 @@ export function useConversacion(derivados: readonly TurnoConversacion[]): Conver
   const agregar = useCallback((...turnos: TurnoConversacion[]) => despachar({ tipo: 'agregar', turnos }), []);
   const reemplazar = useCallback((turno: TurnoConversacion) => despachar({ tipo: 'reemplazar', turno }), []);
   const resolver = useCallback((id: string) => despachar({ tipo: 'resolver', id }), []);
+  const sustituir = useCallback(
+    (id: string, ...turnos: TurnoConversacion[]) => despachar({ tipo: 'sustituir', id, turnos }),
+    [],
+  );
   const limpiarSesion = useCallback(() => despachar({ tipo: 'limpiar' }), []);
   const nuevoId = useCallback((prefijo: string) => {
     contador.current += 1;
     return `${prefijo}-${contador.current}`;
   }, []);
   const turnos = useMemo(() => combinarTurnos(derivados, sesion), [derivados, sesion]);
-  return { turnos, sesion, agregar, reemplazar, resolver, limpiarSesion, nuevoId };
+  return { turnos, sesion, agregar, reemplazar, resolver, sustituir, limpiarSesion, nuevoId };
 }

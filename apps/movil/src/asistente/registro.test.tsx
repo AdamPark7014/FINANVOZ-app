@@ -751,7 +751,7 @@ describe('asistente/registro · no entendí y reparación (criterio 3, 12)', () 
       o,
     )[0] as Extract<Turno, { clase: 'pregunta' }>;
     t.responder({ tipo: 'chip', valor: 'Lo pagué' });
-    expect(o.enviar).toHaveBeenCalledWith('los 300 del Beto, Lo pagué');
+    expect(o.enviar).toHaveBeenCalledWith('los 300 del Beto, Lo pagué', 'Lo pagué');
   });
 });
 

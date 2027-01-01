@@ -1013,6 +1013,19 @@ no lo cambia. «¿Puedo gastar 500 en unos tenis?» leído en la app (`leerPuedo
 anterior. El nivel 0 de la app recibe ahora también `ultimo_ingreso` y `proximo_ingreso` (`fechasDelIngreso`), así
 que «esta quincena» y «hasta la quincena» ya no van a la nube.
 
+**El hilo no se pierde (31-12-2026, reporte de Adam con la versión 22).** Con la tarjeta de un préstamo sin contestar, dijo
+otra cosa, la app preguntó «¿Cuánto costaron los tacos?», descartó la tarjeta y su «50» ya no contestó la pregunta. Reglas:
+
+- El resultado de una tarjeta («Listo, lo registré.», «Va, no lo guardé.») ocupa **el lugar de la tarjeta**, bajo la frase
+  que la abrió; no va al final, donde tapaba la pregunta abierta. Si el resultado pregunta algo más, sí va al final.
+- Lo que se dice mientras se espera el «sí» y no le contesta a la tarjeta se atiende como frase nueva desde tres palabras
+  (menos puede ser ruido); la tarjeta sigue ahí.
+- «No supe qué cambiar» no cierra la tarjeta: la siguiente respuesta todavía es para ella.
+- Al contestar una aclaración se ve solo lo que dijo la persona («50»); la frase armada es para el intérprete.
+- «No te escuché» se quita al seguir por escrito.
+
+Pruebas: `pantallas/asistente/hilo.test.tsx`.
+
 ### 15.1 Nivel 0 (`packages/nlu/src/reglas/seguimiento.ts`)
 
 Orden (§9.2): la **respuesta a una aclaración** del turno anterior va antes que todo («unos tenis de 1,200» tras
