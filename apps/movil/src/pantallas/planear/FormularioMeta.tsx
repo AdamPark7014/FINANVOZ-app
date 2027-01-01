@@ -36,10 +36,13 @@ export function useFormularioMeta({
   hoy,
   inicial,
   testID,
+  cantidadAparte = false,
 }: {
   hoy: PlainDate;
   inicial?: ApartadoVista;
   testID: string;
+  /** La cantidad va en grande sobre la placa (`cantidad`) y ya no entre los campos. */
+  cantidadAparte?: boolean;
 }) {
   const [nombre, setNombre] = useState(inicial?.nombre ?? '');
   const [meta, setMeta] = useState<Centavos | null>(inicial?.meta ?? null);
@@ -60,6 +63,16 @@ export function useFormularioMeta({
     return { nombre: limpio, meta: cantidad, fechaMeta: cuando };
   };
 
+  const cantidad = (
+    <CampoMonto
+      testID={`${testID}-cantidad`}
+      etiqueta={ETIQUETA_CANTIDAD_META}
+      ayuda={AYUDA_CANTIDAD_META}
+      valorInicial={inicial?.meta ?? null}
+      alCambiar={setMeta}
+      enPlaca={cantidadAparte}
+    />
+  );
   const campos = (
     <View style={{ gap: espacio.xl }}>
       <CampoTexto
@@ -70,13 +83,7 @@ export function useFormularioMeta({
         alCambiar={setNombre}
         nativo={{ maxLength: 40 }}
       />
-      <CampoMonto
-        testID={`${testID}-cantidad`}
-        etiqueta={ETIQUETA_CANTIDAD_META}
-        ayuda={AYUDA_CANTIDAD_META}
-        valorInicial={inicial?.meta ?? null}
-        alCambiar={setMeta}
-      />
+      {cantidadAparte ? null : cantidad}
       {meta !== null && meta > 0 ? (
         <>
           <Chips
@@ -101,7 +108,7 @@ export function useFormularioMeta({
       ) : null}
     </View>
   );
-  return { campos, leer };
+  return { campos, cantidad, leer };
 }
 
 /** Qué decir si `servicios/` no aceptó los datos. */

@@ -11,6 +11,7 @@ import {
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
 import { Boton, CampoMonto, espacio, EstadoVacio, etiquetaHablada, Pantalla, Texto } from '../../ui';
 import { conAnuncio, Encabezado, MensajeEnLinea } from '../cuentas/Encabezado';
+import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { LecturaPlaca, PlacaSeccion } from '../navegacion/PlacaSeccion';
 import { Chips } from '../onboarding/componentes';
 import { errorDePlan } from './FormularioMeta';
@@ -72,7 +73,7 @@ export function PantallaNuevoPresupuesto({ alGuardar }: { alGuardar: (confirmaci
     <Pantalla
       testID="presupuesto-nuevo"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
       pie={
         <>
           <MensajeEnLinea texto={error} error testID="presupuesto-nuevo-error" />
@@ -84,11 +85,21 @@ export function PantallaNuevoPresupuesto({ alGuardar }: { alGuardar: (confirmaci
         </>
       }
     >
-      <Encabezado titulo={TITULO_NUEVO_PRESUPUESTO} testID="presupuesto-nuevo" />
-      <Texto variante="secundario" tono="secundario">
-        {INTRO_NUEVO_PRESUPUESTO}
-      </Texto>
+      <Encabezado
+        placa={{ bajada: INTRO_NUEVO_PRESUPUESTO }}
+        titulo={TITULO_NUEVO_PRESUPUESTO}
+        testID="presupuesto-nuevo"
+      >
+        <CampoMonto
+          enPlaca
+          testID="presupuesto-nuevo-limite"
+          etiqueta={ETIQUETA_LIMITE}
+          ayuda={AYUDA_LIMITE}
+          alCambiar={setLimite}
+        />
+      </Encabezado>
       <Chips
+        forma="mosaicos"
         testID="presupuesto-nuevo-categoria"
         etiqueta={PREGUNTA_PARA_QUE}
         opciones={OPCIONES_PARA_QUE}
@@ -111,12 +122,6 @@ export function PantallaNuevoPresupuesto({ alGuardar }: { alGuardar: (confirmaci
         opciones={OPCIONES_PERIODO}
         valor={periodo}
         alCambiar={setPeriodo}
-      />
-      <CampoMonto
-        testID="presupuesto-nuevo-limite"
-        etiqueta={ETIQUETA_LIMITE}
-        ayuda={AYUDA_LIMITE}
-        alCambiar={setLimite}
       />
     </Pantalla>
   );

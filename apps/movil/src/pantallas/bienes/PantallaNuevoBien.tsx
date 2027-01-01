@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { agregarPartida, listarPartidas, type NuevaPartida } from '../../servicios';
 import { normalizarBusqueda } from '../../servicios/movimientos';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import { Boton, CampoMonto, CampoTexto, espacio, Pantalla, Texto } from '../../ui';
+import { Boton, CampoMonto, CampoTexto, Pantalla } from '../../ui';
 import { conAnuncio, Encabezado, MensajeEnLinea } from '../cuentas/Encabezado';
 import { Chips } from '../onboarding/componentes';
+import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { tasaEnBp } from '../simulador/textos';
 import {
   AYUDA_PAGO,
@@ -84,7 +85,7 @@ export function PantallaNuevoBien({
     <Pantalla
       testID="bien-nuevo"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
       pie={
         <>
           <MensajeEnLinea texto={error} error testID="bien-nuevo-error" />
@@ -92,10 +93,15 @@ export function PantallaNuevoBien({
         </>
       }
     >
-      <Encabezado titulo={TITULO_NUEVO} testID="bien-nuevo" />
-      <Texto variante="secundario" tono="secundario">
-        {INTRO_NUEVO}
-      </Texto>
+      <Encabezado placa={{ bajada: INTRO_NUEVO }} titulo={TITULO_NUEVO} testID="bien-nuevo">
+        <CampoMonto
+          enPlaca
+          testID="bien-nuevo-monto"
+          etiqueta={etiquetaMonto(clase)}
+          ayuda={ayudaMonto(clase)}
+          alCambiar={setMonto}
+        />
+      </Encabezado>
       <Chips
         testID="bien-nuevo-clase"
         etiqueta={PREGUNTA_CLASE}
@@ -107,6 +113,7 @@ export function PantallaNuevoBien({
         <Chips
           testID="bien-nuevo-tipo"
           etiqueta={PREGUNTA_TIPO}
+          forma="mosaicos"
           opciones={OPCIONES_BIEN}
           valor={bien}
           alCambiar={setBien}
@@ -115,17 +122,12 @@ export function PantallaNuevoBien({
         <Chips
           testID="bien-nuevo-tipo"
           etiqueta={PREGUNTA_TIPO}
+          forma="mosaicos"
           opciones={OPCIONES_DEUDA}
           valor={deuda}
           alCambiar={setDeuda}
         />
       )}
-      <CampoMonto
-        testID="bien-nuevo-monto"
-        etiqueta={etiquetaMonto(clase)}
-        ayuda={ayudaMonto(clase)}
-        alCambiar={setMonto}
-      />
       <CampoTexto
         testID="bien-nuevo-nombre"
         etiqueta={ETIQUETA_NOMBRE}

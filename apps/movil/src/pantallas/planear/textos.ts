@@ -6,12 +6,12 @@ import {
   type PresupuestoVista,
   type Pronostico,
 } from '../../servicios';
-import { cifraEnPalabras, formatearCentavos } from '../../ui';
+import { cifraEnPalabras, formatearCentavos, type FamiliaCategoria, type NombreIcono } from '../../ui';
 import { fechaLarga, type Lectura } from '../analisis/textos';
 import { tituloIngresoQueViene } from '../principal/textos';
 
 export const TITULO_TUS_PLANES = 'Más para adelantarte';
-export const APOYO_ME_ALCANZA = 'Prueba una compra antes de hacerla';
+export const APOYO_ME_ALCANZA = 'Antes de comprar';
 export const TITULO_METAS = 'Metas y apartados';
 export const TITULO_PRESUPUESTOS = 'Presupuestos';
 export const BTN_NUEVA_META = 'Nueva meta';
@@ -226,18 +226,25 @@ export function textoMovimientoMeta(m: MovimientoApartadoVista): string {
 export const TITULO_NUEVO_PRESUPUESTO = 'Nuevo presupuesto';
 export const INTRO_NUEVO_PRESUPUESTO = 'Es un tope para no pasarte. No mueve ni aparta tu dinero.';
 export const PREGUNTA_PARA_QUE = '¿Para qué?';
-export const OPCIONES_PARA_QUE: readonly { valor: string; etiqueta: string }[] = [
-  { valor: 'todo', etiqueta: 'Todo mi gasto' },
-  { valor: 'comida', etiqueta: 'Comida' },
-  { valor: 'super', etiqueta: 'Súper' },
-  { valor: 'comida_fuera', etiqueta: 'Comida fuera' },
-  { valor: 'antojos', etiqueta: 'Antojos' },
-  { valor: 'movilidad', etiqueta: 'Transporte y gasolina' },
-  { valor: 'gasolina', etiqueta: 'Gasolina' },
-  { valor: 'casa', etiqueta: 'Casa' },
-  { valor: 'entretenimiento', etiqueta: 'Entretenimiento' },
-  { valor: 'ropa', etiqueta: 'Ropa' },
-  { valor: 'salud', etiqueta: 'Salud' },
+interface OpcionParaQue {
+  readonly valor: string;
+  readonly etiqueta: string;
+  readonly icono?: NombreIcono;
+  readonly familia?: FamiliaCategoria;
+  readonly slug?: string;
+}
+export const OPCIONES_PARA_QUE: readonly OpcionParaQue[] = [
+  { valor: 'todo', etiqueta: 'Todo mi gasto', icono: 'grafica', familia: 'super' },
+  { valor: 'comida', etiqueta: 'Comida', icono: 'cubiertos', familia: 'comidaFuera' },
+  { valor: 'super', etiqueta: 'Súper', slug: 'super' },
+  { valor: 'comida_fuera', etiqueta: 'Comida fuera', slug: 'comida_fuera' },
+  { valor: 'antojos', etiqueta: 'Antojos', slug: 'antojos' },
+  { valor: 'movilidad', etiqueta: 'Transporte y gasolina', icono: 'coche', familia: 'transporte' },
+  { valor: 'gasolina', etiqueta: 'Gasolina', slug: 'gasolina' },
+  { valor: 'casa', etiqueta: 'Casa', icono: 'casa', familia: 'casa' },
+  { valor: 'entretenimiento', etiqueta: 'Entretenimiento', slug: 'entretenimiento' },
+  { valor: 'ropa', etiqueta: 'Ropa', slug: 'ropa' },
+  { valor: 'salud', etiqueta: 'Salud', slug: 'salud' },
 ];
 export const PREGUNTA_PERIODO = '¿Para cada cuánto?';
 export const OPCIONES_PERIODO: readonly { valor: PresupuestoVista['periodo']; etiqueta: string }[] = [

@@ -37,7 +37,14 @@ export function Boton({
 }: BotonProps) {
   const { c } = useTema();
   const inactivo = deshabilitado || cargando;
-  const fondo = variante === 'primario' ? (inactivo ? c.superficieAlterna : c.acento) : 'transparent';
+  const fondo =
+    variante === 'primario'
+      ? inactivo
+        ? c.superficieAlterna
+        : c.acento
+      : variante === 'secundario'
+        ? c.superficie
+        : 'transparent';
   const colorTexto = inactivo
     ? c.textoDeshabilitado
     : variante === 'primario'
@@ -63,11 +70,12 @@ export function Boton({
           minHeight: OBJETIVO_TACTIL_MIN,
           minWidth: OBJETIVO_TACTIL_MIN,
           paddingHorizontal: variante === 'texto' ? espacio.s : espacio.xl,
-          paddingVertical: espacio.m,
+          // «Guardar» y los demás de ancho completo pesan más que una acción suelta.
+          paddingVertical: ancho === 'completo' && variante !== 'texto' ? 15 : espacio.m,
           borderRadius: radio.l,
           backgroundColor: fondo,
           borderWidth: variante === 'secundario' ? 1.5 : 0,
-          borderColor: inactivo ? c.borde : c.acentoTexto,
+          borderColor: c.borde,
           alignItems: 'center',
           justifyContent: 'center',
           alignSelf: ancho === 'completo' ? 'stretch' : 'flex-start',
@@ -83,7 +91,19 @@ export function Boton({
         style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}
       >
         {cargando ? <ActivityIndicator color={colorTexto} /> : null}
-        <Text style={[tipo.etiqueta, { fontSize: 17, color: colorTexto, textAlign: 'center' }]}>
+        <Text
+          style={[
+            tipo.etiqueta,
+            {
+              fontSize: 17,
+              lineHeight: 24,
+              fontWeight: '600',
+              letterSpacing: -0.2,
+              color: colorTexto,
+              textAlign: 'center',
+            },
+          ]}
+        >
           {etiqueta}
         </Text>
       </View>

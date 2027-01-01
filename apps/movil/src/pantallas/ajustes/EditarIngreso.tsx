@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { obtenerAjustes } from '../../servicios';
 import { useSesion } from '../../sesion/ProveedorSesion';
-import { Boton, espacio, Pantalla, Texto } from '../../ui';
+import { Boton, Pantalla } from '../../ui';
 import { ERROR_GUARDAR, MensajeError } from '../onboarding/componentes';
-import { CamposIngreso, useFormularioIngreso } from './FormularioIngreso';
+import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
+import { CamposIngreso, MontoIngreso, useFormularioIngreso } from './FormularioIngreso';
 import {
   ETIQUETA_GUARDAR,
   ETIQUETA_VOLVER,
@@ -13,7 +14,6 @@ import {
   PISTA_VOLVER,
   TITULO_EDITAR,
 } from './ingreso-textos';
-import { ESTILO_TITULO_PANTALLA } from '../../ui/componentes/Lista';
 import { valoresDeIngreso } from './ingreso';
 
 /**
@@ -48,7 +48,7 @@ export function EditarIngreso({
     <Pantalla
       testID="editar-ingreso"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
       pie={
         <Boton
           testID="editar-ingreso-guardar"
@@ -69,18 +69,15 @@ export function EditarIngreso({
           alPresionar={alVolver}
         />
       ) : null}
-      <Texto
-        variante="titulo"
-        testID="editar-ingreso-titulo"
-        accessibilityRole="header"
-        style={ESTILO_TITULO_PANTALLA}
+      <PlacaDetalle
+        titulo={TITULO_EDITAR}
+        testIDTitulo="editar-ingreso-titulo"
+        bajada={INTRO_EDITAR}
+        testIDBajada="editar-ingreso-intro"
       >
-        {TITULO_EDITAR}
-      </Texto>
-      <Texto variante="cuerpo" tono="secundario" testID="editar-ingreso-intro">
-        {INTRO_EDITAR}
-      </Texto>
-      <CamposIngreso formulario={formulario} prefijo="editar-ingreso" />
+        <MontoIngreso formulario={formulario} prefijo="editar-ingreso" enPlaca />
+      </PlacaDetalle>
+      <CamposIngreso montoAparte formulario={formulario} prefijo="editar-ingreso" />
       <MensajeError texto={error} />
     </Pantalla>
   );

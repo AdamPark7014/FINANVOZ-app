@@ -37,7 +37,12 @@ const CARAS: Readonly<Record<TipoPartida, Cara>> = {
 export const caraDe = (tipo: string): Cara => CARAS[tipo as TipoPartida] ?? CARAS.otro_bien;
 
 const opciones = <T extends TipoPartida>(tipos: readonly T[]) =>
-  tipos.map((valor) => ({ valor, etiqueta: CARAS[valor].etiqueta }));
+  tipos.map((valor) => ({
+    valor,
+    etiqueta: CARAS[valor].etiqueta,
+    icono: CARAS[valor].icono,
+    familia: CARAS[valor].familia,
+  }));
 export const OPCIONES_BIEN = opciones(TIPOS_ACTIVO);
 export const OPCIONES_DEUDA = opciones(TIPOS_DEUDA);
 

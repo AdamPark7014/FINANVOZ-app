@@ -38,6 +38,8 @@ export interface CampoMontoProps {
    * el teléfono reconoce voz; la voz es alternativa, nunca la única vía (02-UX §15).
    */
   dictable?: boolean;
+  /** La cifra principal del formulario, en grande sobre la placa (`CampoTexto.enPlaca`). */
+  enPlaca?: boolean;
   /** $0 es una respuesta válida al dictar ("no debo nada"). */
   admiteCero?: boolean;
   testID?: string;
@@ -80,6 +82,7 @@ export function CampoMonto({
   deshabilitado,
   autoFocus,
   dictable = true,
+  enPlaca = false,
   admiteCero = false,
   testID,
 }: CampoMontoProps) {
@@ -138,7 +141,9 @@ export function CampoMonto({
         setVoz((v) => (v.tipo === 'mensaje' ? SIN_VOZ : v));
         alCambiar(leerPesos(formateado));
       }}
-      ejemplo="0.00"
+      ejemplo={enPlaca ? '0' : '0.00'}
+      prefijo="$"
+      enPlaca={enPlaca}
       teclado="decimal-pad"
       etiquetaAccesible={etiquetaCampoMonto(etiqueta, texto)}
       error={mensajeError}

@@ -7,7 +7,7 @@ import { tituloIngresoQueViene } from '../principal/textos';
 /** Redacción del calendario de Plan (`02 §14`): todo lo de mañana en adelante es estimado y así se dice. */
 export const DIAS = 90;
 export const TITULO = 'Calendario';
-export const APOYO_PLAN = 'Lo que entra, lo que sale y cuánto te quedaría cada día';
+export const APOYO_PLAN = 'Cuánto te queda cada día';
 export const NOTA =
   'De mañana en adelante es una estimación con tus pagos, tus ingresos y lo que sueles gastar.';
 export const NOTA_APROXIMADA = 'Es aproximado: todavía conozco pocas semanas de tus gastos.';

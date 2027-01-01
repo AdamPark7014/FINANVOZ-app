@@ -8,7 +8,7 @@ type Plan = VistaPlanDeudas['estrategias'][Forma];
 export const FORMAS: readonly Forma[] = ['avalancha', 'bola_de_nieve'];
 
 export const TITULO = 'Salir de deudas';
-export const APOYO_PLAN = 'Compara dos formas de pagarlas y cuándo terminas';
+export const APOYO_PLAN = 'Cuándo terminas de pagar';
 export const TEXTO_VACIO =
   'No tienes deudas anotadas. Tus tarjetas y lo que debes a personas aparecen aquí solos; un crédito lo agregas tú.';
 export const BTN_AGREGAR_CREDITO = 'Agregar un crédito';

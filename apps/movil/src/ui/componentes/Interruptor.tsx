@@ -1,7 +1,7 @@
-import { Pressable, Switch, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { etiquetaHablada } from '../formato';
-import { useTema } from '../tema';
 import { espacio, OBJETIVO_TACTIL_MIN } from '../tokens';
+import { Palanca } from './Palanca';
 import { Texto } from './Texto';
 
 export interface InterruptorProps {
@@ -26,7 +26,6 @@ export function Interruptor({
   deshabilitado = false,
   testID,
 }: InterruptorProps) {
-  const { c, esquema } = useTema();
   return (
     <Pressable
       testID={testID}
@@ -56,17 +55,7 @@ export function Interruptor({
           </Texto>
         ) : null}
       </View>
-      <Switch
-        value={valor}
-        onValueChange={alCambiar}
-        disabled={deshabilitado}
-        // La fila ya expone el control; el Switch no se anuncia por separado.
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        trackColor={{ true: c.acento, false: c.bordeControl }}
-        // En oscuro la bolita va clara: con el color de la tarjeta no se veía.
-        thumbColor={esquema === 'oscuro' ? c.texto : c.superficie}
-      />
+      <Palanca valor={valor} alCambiar={alCambiar} deshabilitado={deshabilitado} />
     </Pressable>
   );
 }

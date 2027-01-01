@@ -61,11 +61,15 @@ export interface OpcionesFormularioCuenta {
   prellenado?: CuentaPrellenada;
   /** Campo que recibe el foco al montar (el primer dato que falta, `primerHuecoCuenta`). */
   enfocar?: CampoCuenta;
+  /** El saldo va en grande sobre la placa (`saldo`) y ya no entre los campos. */
+  saldoAparte?: boolean;
 }
 
 export interface FormularioCuentaListo {
   /** Tipo, nombre, saldo de hoy (dictable, $0 vale) y últimos 4 (opcional). */
   campos: ReactNode;
+  /** El campo del saldo, para la placa (con `saldoAparte`). */
+  saldo: ReactNode;
   /** Valida, guarda con `agregarCuenta` y avisa con `alGuardar`; si falta algo, deja el error (anunciado). */
   guardar: () => void;
   error: string | null;
@@ -82,6 +86,7 @@ export function useFormularioCuenta({
   testID,
   prellenado,
   enfocar,
+  saldoAparte = false,
 }: OpcionesFormularioCuenta): FormularioCuentaListo {
   const { ctx, refrescar } = useSesion();
   const [tipo, setTipo] = useState<TipoCuenta>(prellenado?.tipo ?? 'debito');
@@ -114,6 +119,18 @@ export function useFormularioCuenta({
     alGuardar(id, limpio);
   };
 
+  const campoSaldo = (
+    <CampoMonto
+      testID={`${testID}-saldo`}
+      etiqueta={ETIQUETA_SALDO_CUENTA}
+      ayuda={AYUDA_SALDO_CUENTA}
+      valorInicial={prellenado?.saldo ?? null}
+      alCambiar={setSaldo}
+      autoFocus={enfocar === 'saldo'}
+      admiteCero
+      enPlaca={saldoAparte}
+    />
+  );
   const campos = (
     <>
       <Chips
@@ -132,15 +149,7 @@ export function useFormularioCuenta({
         autoFocus={enfocar === 'nombre'}
         nativo={{ maxLength: 60, autoCapitalize: 'words' }}
       />
-      <CampoMonto
-        testID={`${testID}-saldo`}
-        etiqueta={ETIQUETA_SALDO_CUENTA}
-        ayuda={AYUDA_SALDO_CUENTA}
-        valorInicial={prellenado?.saldo ?? null}
-        alCambiar={setSaldo}
-        autoFocus={enfocar === 'saldo'}
-        admiteCero
-      />
+      {saldoAparte ? null : campoSaldo}
       <CampoTexto
         testID={`${testID}-ultimos4`}
         etiqueta={ETIQUETA_ULTIMOS4}
@@ -154,7 +163,7 @@ export function useFormularioCuenta({
       />
     </>
   );
-  return { campos, guardar, error };
+  return { campos, saldo: campoSaldo, guardar, error };
 }
 
 /**

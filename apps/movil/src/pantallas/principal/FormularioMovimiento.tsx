@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { compararFechas, diferenciaDias, sumarDias, type Centavos, type PlainDate } from '@cartera/core';
 import {
@@ -18,6 +18,7 @@ import {
 import { useAnalitica } from '../../sesion/ProveedorAnalitica';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
 import { Boton, CampoMonto, CampoTexto, espacio, formatearCentavos, Texto } from '../../ui';
+import { MarcoPlaca } from '../navegacion/PlacaDetalle';
 import { FormularioCuentaDividida } from '../personas/FormularioCuentaDividida';
 import { mensajeCuentaDividida, PISTA_AGREGAR_PERSONA } from '../personas/textos';
 import { GrupoChips, OCULTAR_ETIQUETA_VISIBLE, type OpcionChip } from './Chip';
@@ -69,6 +70,19 @@ const TIPOS: readonly TipoFormulario[] = [
   'pago_prestamo',
   'cuenta_dividida',
 ];
+
+/** Las categorías de gasto que se ven de entrada; las demás, con «Ver todas». */
+const CATEGORIAS_FRECUENTES = [
+  'comida_fuera',
+  'super',
+  'transporte',
+  'antojos',
+  'servicios',
+  'gasolina',
+  'salud',
+  'hogar',
+  'entretenimiento',
+] as const;
 
 /** Días que se ofrecen como chips al elegir la fecha: hoy y los seis anteriores. */
 const DIAS_ELEGIBLES = 7;
@@ -142,6 +156,8 @@ export function FormularioMovimiento({
   alCancelar,
   prellenado,
   alRegistrado,
+  enPlaca = false,
+  cabecera,
 }: {
   alGuardar?: () => void;
   alVerMovimiento?: (transaccionId: string) => void;
@@ -158,6 +174,10 @@ export function FormularioMovimiento({
    * inferior de siempre.
    */
   alRegistrado?: (g: MovimientoGuardado) => void;
+  /** El tipo y el monto van en grande sobre la placa oscura (la hoja Registrar). */
+  enPlaca?: boolean;
+  /** Lo que va arriba, dentro de la placa. */
+  cabecera?: ReactNode;
 }) {
   const { ctx, refrescar } = useSesion();
   const registrarEvento = useAnalitica();
@@ -198,6 +218,8 @@ export function FormularioMovimiento({
   });
 
   const [tipoElegido, setTipo] = useState<TipoFormulario>(corregir?.tipo ?? prellenado?.tipo ?? 'gasto');
+  // El tipo con el que se abrió va primero: en el carril se ve sin deslizar.
+  const [tiposEnCarril] = useState(() => [tipoElegido, ...TIPOS.filter((t) => t !== tipoElegido)]);
   const tipo: TipoMovimiento = tipoElegido === 'cuenta_dividida' ? 'gasto' : tipoElegido;
   const [cuentasDichas] = useState(() => cuentasPrellenadas(tipo, corregir ? undefined : prellenado));
   const montoInicial = corregir?.monto ?? prellenado?.monto ?? null;
@@ -354,7 +376,20 @@ export function FormularioMovimiento({
 
   return (
     <View style={{ gap: espacio.xl }} testID={corregir ? 'formulario-corregir' : 'formulario-movimiento'}>
-      {corregir ? null : (
+      {enPlaca ? (
+        <MarcoPlaca>
+          {cabecera}
+          <GrupoChips
+            forma="carril"
+            opciones={tiposEnCarril.map((t) => ({ valor: t, etiqueta: NOMBRE_TIPO_FORMULARIO[t] }))}
+            valor={tipoElegido}
+            alCambiar={cambiarTipo}
+            prefijoTestID="tipo"
+            etiqueta={ETIQUETA_QUE_PASO}
+          />
+          {tipoElegido === 'cuenta_dividida' ? null : campoMonto()}
+        </MarcoPlaca>
+      ) : corregir ? null : (
         <View style={{ gap: espacio.s }}>
           <Texto variante="etiqueta" {...OCULTAR_ETIQUETA_VISIBLE}>
             {ETIQUETA_QUE_PASO}
@@ -389,6 +424,20 @@ export function FormularioMovimiento({
       )}
     </View>
   );
+
+  function campoMonto() {
+    return (
+      <CampoMonto
+        key={`monto-${clave}`}
+        etiqueta={ETIQUETA_MONTO}
+        valorInicial={clave === 0 ? montoInicial : null}
+        alCambiar={setMonto}
+        error={intentado && (monto === null || monto <= 0) ? ERROR_MONTO_CERO : null}
+        enPlaca={enPlaca}
+        testID="campo-monto"
+      />
+    );
+  }
 
   function campoFecha() {
     return (
@@ -437,14 +486,7 @@ export function FormularioMovimiento({
   function camposDelTipo() {
     return (
       <>
-        <CampoMonto
-          key={`monto-${clave}`}
-          etiqueta={ETIQUETA_MONTO}
-          valorInicial={clave === 0 ? montoInicial : null}
-          alCambiar={setMonto}
-          error={intentado && (monto === null || monto <= 0) ? ERROR_MONTO_CERO : null}
-          testID="campo-monto"
-        />
+        {enPlaca ? null : campoMonto()}
         <CampoTexto
           etiqueta={ETIQUETA_DESCRIPCION}
           valor={descripcion}
@@ -459,7 +501,9 @@ export function FormularioMovimiento({
               {ETIQUETA_CATEGORIA}
             </Texto>
             <GrupoChips
-              opciones={categorias.map((c) => ({ valor: c.slug, etiqueta: c.nombre }))}
+              forma="mosaicos"
+              {...(campos.categoria === 'gasto' ? { primeras: CATEGORIAS_FRECUENTES } : {})}
+              opciones={categorias.map((c) => ({ valor: c.slug, etiqueta: c.nombre, slug: c.slug }))}
               valor={categoria}
               alCambiar={setCategoria}
               prefijoTestID="categoria"

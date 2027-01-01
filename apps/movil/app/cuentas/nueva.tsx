@@ -9,7 +9,7 @@ export default function NuevaCuentaRuta() {
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/cuentas'));
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <PantallaNuevaCuenta
         alGuardar={(confirmacion) => {
           dejarConfirmacion(confirmacion);

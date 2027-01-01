@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { listarCuentas } from '../../servicios';
 import { useVista } from '../../sesion/ProveedorSesion';
 import { Boton, espacio, Pantalla } from '../../ui';
-import { Fila, Grupo } from '../../ui/componentes/Lista';
+import { Losa, Losas } from '../../ui/componentes/Losas';
 import { BTN_ME_ALCANZA } from '../asistente/textos';
 import { APOYO_PLAN as APOYO_CALENDARIO, TITULO as TITULO_CALENDARIO } from '../calendario/textos';
 import { BTN_COMPARTIDOS_CUENTAS } from '../compartido/textos';
@@ -93,8 +93,8 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
         />
       </SeccionAbierta>
       <SeccionAbierta titulo={TITULO_TUS_PLANES} testID="planear-mas">
-        <Grupo sangria>
-          <Fila
+        <Losas>
+          <Losa
             testID="boton-calendario"
             icono="calendario"
             familia="casa"
@@ -102,7 +102,7 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
             apoyo={APOYO_CALENDARIO}
             alPresionar={nav.alAbrirCalendario}
           />
-          <Fila
+          <Losa
             testID="boton-deudas"
             icono="flechaAbajo"
             familia="salidas"
@@ -110,7 +110,7 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
             apoyo={APOYO_DEUDAS}
             alPresionar={nav.alAbrirDeudas}
           />
-          <Fila
+          <Losa
             testID="boton-simulador"
             icono="tendencia"
             familia="transporte"
@@ -119,7 +119,7 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
             alPresionar={nav.alAbrirSimulador}
           />
           {nav.alMeAlcanza ? (
-            <Fila
+            <Losa
               testID="planear-me-alcanza"
               icono="destello"
               familia="super"
@@ -128,7 +128,7 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
               alPresionar={nav.alMeAlcanza}
             />
           ) : null}
-          <Fila
+          <Losa
             testID="boton-automatizaciones"
             icono="campana"
             familia="antojos"
@@ -136,8 +136,8 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
             apoyo={APOYO_AUTOMATIZACIONES}
             alPresionar={nav.alAbrirAutomatizaciones}
           />
-          <View testID="seccion-tandas">
-            <Fila
+          <View style={{ flexGrow: 1 }} testID="seccion-tandas">
+            <Losa
               testID="boton-tandas"
               testIDTitulo="seccion-tandas-titulo"
               tituloEncabezado
@@ -150,8 +150,8 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
             />
           </View>
           {nav.alAbrirCompartidos ? (
-            <View testID="seccion-compartidos">
-              <Fila
+            <View style={{ flexGrow: 1 }} testID="seccion-compartidos">
+              <Losa
                 testID="boton-compartidos"
                 testIDTitulo="seccion-compartidos-titulo"
                 tituloEncabezado
@@ -164,8 +164,8 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
               />
             </View>
           ) : null}
-          <View testID="seccion-suscripciones">
-            <Fila
+          <View style={{ flexGrow: 1 }} testID="seccion-suscripciones">
+            <Losa
               testID="boton-suscripciones"
               testIDTitulo="seccion-suscripciones-titulo"
               tituloEncabezado
@@ -178,8 +178,8 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
             />
           </View>
           {nav.alAbrirDeducciones ? (
-            <View testID="seccion-deducciones">
-              <Fila
+            <View style={{ flexGrow: 1 }} testID="seccion-deducciones">
+              <Losa
                 testID="boton-deducciones"
                 testIDTitulo="seccion-deducciones-titulo"
                 tituloEncabezado
@@ -192,7 +192,7 @@ export function PantallaPlanear(nav: NavegacionPlanear) {
               />
             </View>
           ) : null}
-        </Grupo>
+        </Losas>
       </SeccionAbierta>
     </Pantalla>
   );

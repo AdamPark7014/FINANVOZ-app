@@ -6,7 +6,7 @@ import { lecturaPronostico } from '../planear/textos';
 
 /** Redacción de «¿Qué pasa si…?» (`02 §14`): describe, no aconseja (`08 §1`). */
 export const TITULO = '¿Qué pasa si…?';
-export const APOYO_PLAN = 'Mueve un gasto, un pago o tu ingreso y mira a dónde llegas';
+export const APOYO_PLAN = 'Mueve algo y mira qué pasa';
 export const DIAS = 90;
 export const ETIQUETA_GRAFICA = 'Cuánto tendrías cada día con el cambio y sin él, estimado';
 export const PISTA_GRAFICA = 'Desliza hacia arriba o abajo para cambiar de día';

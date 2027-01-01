@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { agregarPagoFijo, listarCuentas, PAGOS_FIJOS_SUGERIDOS } from '../../servicios';
 import { contextoInterprete } from '../../servicios/registrar';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import { Boton, CampoMonto, CampoTexto, Tarjeta } from '../../ui';
+import { Boton, CampoMonto, CampoTexto, Tarjeta, type FamiliaCategoria, type NombreIcono } from '../../ui';
 import { conAnuncio } from '../cuentas/Encabezado';
 import {
   AYUDA_PAGO_RESTANTES,
@@ -57,9 +57,26 @@ type Clave = ClaveSugerida | 'otro';
 /** Lo que llena el formulario antes de revisarlo (lo dicho en «O dímelo» o en el asistente). */
 export type PagoFijoPrellenado = PagoPrellenado<ClaveSugerida>;
 
+/** El dibujo de cada pago sugerido en la rejilla. */
+const CARA_PAGO: Readonly<Record<string, { icono: NombreIcono; familia: FamiliaCategoria }>> = {
+  renta: { icono: 'casa', familia: 'casa' },
+  luz: { icono: 'rayo', familia: 'antojos' },
+  agua: { icono: 'gota', familia: 'transporte' },
+  gas: { icono: 'llama', familia: 'comidaFuera' },
+  internet: { icono: 'wifi', familia: 'super' },
+  celular: { icono: 'celular', familia: 'transporte' },
+  gimnasio: { icono: 'pesas', familia: 'salidas' },
+  streaming: { icono: 'tele', familia: 'salidas' },
+  tanda: { icono: 'personas', familia: 'antojos' },
+};
+
 const CHIPS: readonly OpcionChip<Clave>[] = [
-  ...PAGOS_FIJOS_SUGERIDOS.map((p) => ({ valor: p.clave as Clave, etiqueta: capitalizar(p.concepto) })),
-  { valor: 'otro', etiqueta: CHIP_PAGO_OTRO },
+  ...PAGOS_FIJOS_SUGERIDOS.map((p) => ({
+    valor: p.clave as Clave,
+    etiqueta: capitalizar(p.concepto),
+    ...(CARA_PAGO[p.clave] ?? { icono: 'calendario' as const, familia: 'casa' as const }),
+  })),
+  { valor: 'otro', etiqueta: CHIP_PAGO_OTRO, icono: 'mas', familia: 'otros' },
 ];
 
 const CUENTA_DESPUES = 'despues';
@@ -259,6 +276,7 @@ export function useFormularioPagoFijo({
       <Chips
         testID={testID}
         etiqueta={PREGUNTA_PAGO}
+        forma="mosaicos"
         opciones={CHIPS}
         valor={f.clave}
         alCambiar={(clave) => reiniciar(clave)}

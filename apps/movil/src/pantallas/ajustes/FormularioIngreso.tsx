@@ -71,8 +71,40 @@ export function useFormularioIngreso(
 
 export type FormularioIngreso = ReturnType<typeof useFormularioIngreso>;
 
+/** Cuánto te pagan cada vez; con ingreso variable no se pregunta. */
+export function MontoIngreso({
+  formulario: { valores, cambiar, variable },
+  prefijo,
+  enPlaca = false,
+}: {
+  formulario: FormularioIngreso;
+  prefijo: string;
+  enPlaca?: boolean;
+}) {
+  if (variable) return null;
+  return (
+    <CampoMonto
+      testID={`${prefijo}-monto`}
+      etiqueta={PREGUNTA_MONTO}
+      ayuda={AYUDA_MONTO}
+      valorInicial={valores.monto}
+      alCambiar={(v) => cambiar('monto', v)}
+      enPlaca={enPlaca}
+    />
+  );
+}
+
 /** Campos de O3. Cada `testID` lleva el `prefijo` (`<prefijo>-frecuencia-quincena`, `<prefijo>-monto`…). */
-export function CamposIngreso({ formulario, prefijo }: { formulario: FormularioIngreso; prefijo: string }) {
+export function CamposIngreso({
+  formulario,
+  prefijo,
+  montoAparte = false,
+}: {
+  formulario: FormularioIngreso;
+  prefijo: string;
+  /** El monto va sobre la placa (`MontoIngreso enPlaca`). */
+  montoAparte?: boolean;
+}) {
   const { hoy, valores, cambiar, variable, proximo } = formulario;
   const fechas = proximos14Dias(hoy).map((f) => ({ valor: f, etiqueta: etiquetaFecha(f) }));
   return (
@@ -122,13 +154,7 @@ export function CamposIngreso({ formulario, prefijo }: { formulario: FormularioI
               }
             />
           ) : null}
-          <CampoMonto
-            testID={`${prefijo}-monto`}
-            etiqueta={PREGUNTA_MONTO}
-            ayuda={AYUDA_MONTO}
-            valorInicial={valores.monto}
-            alCambiar={(v) => cambiar('monto', v)}
-          />
+          {montoAparte ? null : <MontoIngreso formulario={formulario} prefijo={prefijo} />}
           <Chips
             testID={`${prefijo}-fin-semana`}
             etiqueta={PREGUNTA_FIN_SEMANA}

@@ -8,7 +8,7 @@ export default function NuevoPresupuestoRuta() {
   const router = useRouter();
   return (
     <>
-      <BarraNativa salida="/planear" />
+      <BarraNativa salida="/planear" placa />
       <PantallaNuevoPresupuesto
         alGuardar={(confirmacion) => {
           dejarConfirmacion(confirmacion);

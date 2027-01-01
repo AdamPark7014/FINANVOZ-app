@@ -9,7 +9,7 @@ export default function NuevoPagoFijoRuta() {
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/cuentas'));
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       <PantallaNuevoPagoFijo
         alGuardar={(confirmacion) => {
           dejarConfirmacion(confirmacion);

@@ -8,12 +8,16 @@ import {
   type AccessibilityState,
   type KeyboardTypeOptions,
   type TextInputProps,
+  type TextStyle,
 } from 'react-native';
 import { etiquetaHablada } from '../formato';
-import { useTema } from '../tema';
-import { espacio, OBJETIVO_TACTIL_MIN, radio, tipo } from '../tokens';
+import { EsquemaFijo, useTema } from '../tema';
+import { espacio, FUENTE, heroeDia, oro, radio, tipo } from '../tokens';
 import { Boton } from './Boton';
 import { Texto } from './Texto';
+
+/** Alto del campo: más que el objetivo táctil, para que la cifra respire. */
+const ALTO_CAMPO = 56;
 
 export interface CampoTextoProps {
   etiqueta: string;
@@ -37,6 +41,10 @@ export interface CampoTextoProps {
   etiquetaAccesible?: string;
   /** Control a la derecha del campo (p. ej. el micrófono para dictar la cifra). */
   accesorio?: ReactNode;
+  /** Signo delante de lo escrito («$»). Decorativo: la etiqueta accesible ya dice pesos. */
+  prefijo?: string;
+  /** La cifra protagonista de un formulario: en grande, sin caja, sobre la placa oscura. */
+  enPlaca?: boolean;
   /** Acciones bajo la ayuda (p. ej. "Abrir Ajustes" cuando se negó el micrófono). */
   acciones?: ReactNode;
   /** Propiedades nativas adicionales (autocorrección, longitud máxima…). */
@@ -56,6 +64,24 @@ const TECLADOS_SIN_RETORNO: ReadonlySet<KeyboardTypeOptions> = new Set<KeyboardT
   'phone-pad',
 ]);
 
+const ESTILO_CIFRA: TextStyle = {
+  fontFamily: FUENTE,
+  fontSize: 20,
+  lineHeight: 26,
+  fontWeight: '500',
+  letterSpacing: -0.4,
+  fontVariant: ['tabular-nums'],
+};
+
+const ESTILO_CIFRA_PLACA: TextStyle = {
+  fontFamily: FUENTE,
+  fontSize: 46,
+  lineHeight: 56,
+  fontWeight: '400',
+  letterSpacing: -1.6,
+  fontVariant: ['tabular-nums'],
+};
+
 export function CampoTexto({
   etiqueta,
   valor,
@@ -70,11 +96,14 @@ export function CampoTexto({
   deshabilitado = false,
   etiquetaAccesible,
   accesorio,
+  prefijo,
+  enPlaca = false,
   acciones,
   nativo,
   testID,
 }: CampoTextoProps) {
-  const { c } = useTema();
+  const { c, esquema } = useTema();
+  const h = heroeDia[esquema];
   const [enfocado, setEnfocado] = useState(false);
   // Id estable por campo: une el campo con su barra "Listo" (cada campo numérico trae la suya).
   const idBarra = `teclado-${useId()}`;
@@ -86,7 +115,8 @@ export function CampoTexto({
       value={valor}
       onChangeText={alCambiar}
       placeholder={ejemplo}
-      placeholderTextColor={c.textoSecundario}
+      placeholderTextColor={enPlaca ? h.linea : c.textoSecundario}
+      {...(enPlaca ? { selectionColor: oro.medio, cursorColor: oro.medio } : {})}
       keyboardType={teclado}
       autoFocus={autoFocus}
       onSubmitEditing={alEnviar}
@@ -102,24 +132,61 @@ export function CampoTexto({
       style={[
         tipo.cuerpo,
         {
-          minHeight: OBJETIVO_TACTIL_MIN,
-          color: deshabilitado ? c.textoDeshabilitado : c.texto,
-          backgroundColor: c.superficie,
-          borderRadius: radio.l,
-          borderWidth: enfocado || conError ? 2 : 1,
-          borderColor: conError ? c.faltante : enfocado ? c.foco : c.bordeControl,
-          paddingHorizontal: espacio.l,
+          flex: 1,
+          minHeight: ALTO_CAMPO - 3,
+          color: deshabilitado ? c.textoDeshabilitado : enPlaca ? h.texto : c.texto,
+          paddingHorizontal: 0,
           paddingVertical: espacio.m,
         },
-        accesorio ? { flex: 1 } : null,
+        prefijo && !enPlaca ? ESTILO_CIFRA : null,
+        enPlaca ? ESTILO_CIFRA_PLACA : null,
       ]}
     />
+  );
+  // La caja es una sola: el signo, lo escrito y el micrófono van adentro (pulida del 01-01-2027).
+  const caja = (
+    <View
+      style={[
+        { flexDirection: 'row', alignItems: 'center', gap: espacio.xs },
+        enPlaca
+          ? {
+              borderBottomWidth: 1.5,
+              borderBottomColor: conError ? h.faltante : enfocado ? oro.medio : h.linea,
+            }
+          : {
+              minHeight: ALTO_CAMPO,
+              paddingLeft: espacio.l,
+              paddingRight: accesorio ? espacio.xs : espacio.l,
+              borderRadius: radio.l,
+              borderWidth: 1.5,
+              borderColor: conError ? c.faltante : enfocado ? c.foco : c.borde,
+              backgroundColor: deshabilitado ? c.superficieAlterna : c.superficie,
+            },
+      ]}
+    >
+      {prefijo ? (
+        <Texto
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={
+            enPlaca
+              ? [ESTILO_CIFRA_PLACA, { color: valor === '' ? h.linea : h.textoSecundario }]
+              : [ESTILO_CIFRA, { color: c.textoSecundario, fontWeight: '400' }]
+          }
+        >
+          {prefijo}
+        </Texto>
+      ) : null}
+      {campo}
+      {enPlaca ? <EsquemaFijo.Provider value="oscuro">{accesorio}</EsquemaFijo.Provider> : accesorio}
+    </View>
   );
   // La ayuda normal va solo en la pista del campo (sin duplicarla al lector); la viva se lee al aparecer.
   const ayudaVisible = ayuda ? (
     <Texto
       variante="secundario"
       tono="secundario"
+      {...(enPlaca ? { style: { color: h.textoSecundario } } : {})}
       {...(ayudaViva
         ? { accessibilityLiveRegion: 'polite' as const }
         : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const })}
@@ -130,21 +197,20 @@ export function CampoTexto({
   ) : null;
   return (
     <View style={{ gap: espacio.s }}>
-      <Texto variante="etiqueta" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Texto
+        variante="etiqueta"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        {...(enPlaca ? { style: { color: h.textoSecundario } } : {})}
+      >
         {etiqueta}
       </Texto>
-      {accesorio ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
-          {campo}
-          {accesorio}
-        </View>
-      ) : (
-        campo
-      )}
+      {caja}
       {conError ? (
         <Texto
           variante="secundario"
           tono="faltante"
+          {...(enPlaca ? { style: { color: h.faltante } } : {})}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
         >

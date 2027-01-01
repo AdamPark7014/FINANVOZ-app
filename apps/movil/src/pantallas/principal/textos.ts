@@ -713,7 +713,7 @@ export const TITULO_LO_QUE_VIENE = 'Lo que viene';
 
 /** Cuentas › «Más»: tandas, gastos con tu pareja, suscripciones y deducciones en una lista (pase de pulido, 22-11). */
 export const TITULO_MAS_CUENTAS = 'Más de tu dinero';
-export const APOYO_TANDAS_CUENTAS = 'Aparto cada aportación el día que toca.';
-export const APOYO_COMPARTIDOS_CUENTAS = 'Lo que comparten y quién le debe a quién.';
-export const APOYO_SUSCRIPCIONES_CUENTAS = 'Lo que se cobra solo cada mes, semana o año.';
-export const APOYO_DEDUCCIONES_CUENTAS = 'Tus facturas y lo que puedes deducir este año.';
+export const APOYO_TANDAS_CUENTAS = 'Tu turno y tus aportaciones';
+export const APOYO_COMPARTIDOS_CUENTAS = 'Quién le debe a quién';
+export const APOYO_SUSCRIPCIONES_CUENTAS = 'Lo que se cobra solo';
+export const APOYO_DEDUCCIONES_CUENTAS = 'Tus facturas del año';

@@ -1,9 +1,21 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import type { PrellenadoR2 } from '../../asistente/registro';
 import { descartarPorInterpretar } from '../../servicios';
 import { useSesion } from '../../sesion/ProveedorSesion';
-import { Boton, espacio, Pantalla, radio, Texto, useTema } from '../../ui';
+import {
+  Boton,
+  EsquemaFijo,
+  espacio,
+  heroeDia,
+  margenPantalla,
+  oro,
+  Pantalla,
+  Texto,
+  useTema,
+} from '../../ui';
+import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { FormularioMovimiento, type MovimientoGuardado } from '../principal/FormularioMovimiento';
 import { ProveedorAvisos } from '../principal/ProveedorAvisos';
 import { ACCESIBILIDAD_CERRAR_R2, BTN_CERRAR_R2, PISTA_CERRAR_R2, textoEstoOiR2, TITULO_R2 } from './textos';
@@ -24,65 +36,73 @@ export function PantallaR2({
   alGuardado: (g: MovimientoGuardado) => void;
 }) {
   const { ctx } = useSesion();
-  const { c } = useTema();
+  const h = heroeDia[useTema().esquema];
   const [inicial] = useState(prellenado);
   const { oido, porInterpretarId, ...datos } = inicial ?? {};
   return (
     // Fuera de las pestañas: el aviso de errores del formulario vive aquí mismo.
     <ProveedorAvisos>
-      <Pantalla
-        testID="pantalla-registrar"
-        bordes={['top', 'left', 'right', 'bottom']}
-        contenidoStyle={{ gap: espacio.xl }}
-      >
+      <SafeAreaView edges={['top', 'left', 'right']} style={{ backgroundColor: h.fondo }}>
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: espacio.m,
-            marginBottom: espacio.xs,
+            paddingHorizontal: margenPantalla,
+            paddingVertical: espacio.xs,
           }}
         >
-          <Boton
-            etiqueta={BTN_CERRAR_R2}
-            variante="texto"
-            ancho="contenido"
-            alPresionar={alCerrar}
-            etiquetaAccesible={ACCESIBILIDAD_CERRAR_R2}
-            pista={PISTA_CERRAR_R2}
-            testID="boton-cerrar-registrar"
-          />
-          <Texto variante="subtitulo" testID="registrar-titulo" accessibilityRole="header">
+          <EsquemaFijo.Provider value="oscuro">
+            <Boton
+              etiqueta={BTN_CERRAR_R2}
+              variante="texto"
+              ancho="contenido"
+              alPresionar={alCerrar}
+              etiquetaAccesible={ACCESIBILIDAD_CERRAR_R2}
+              pista={PISTA_CERRAR_R2}
+              testID="boton-cerrar-registrar"
+            />
+          </EsquemaFijo.Provider>
+          <Texto
+            variante="subtitulo"
+            testID="registrar-titulo"
+            accessibilityRole="header"
+            style={{ color: h.texto }}
+          >
             {TITULO_R2}
           </Texto>
           <View style={{ width: 64 }} />
         </View>
-        {oido ? (
-          <View
-            testID="r2-esto-oi"
-            accessible
-            accessibilityRole="text"
-            accessibilityLabel={textoEstoOiR2(oido)}
-            style={{
-              padding: espacio.l,
-              borderRadius: radio.l,
-              backgroundColor: c.superficieAlterna,
-              gap: espacio.xs,
-            }}
-          >
-            <Texto variante="etiqueta" tono="acento" accessible={false}>
-              Esto oí
-            </Texto>
-            <Texto variante="cuerpo" accessible={false}>
-              «{oido}»
-            </Texto>
-            <Texto variante="pequeno" tono="secundario" accessible={false}>
-              Revisa y registra.
-            </Texto>
-          </View>
-        ) : null}
+      </SafeAreaView>
+      <Pantalla
+        testID="pantalla-registrar"
+        bordes={['left', 'right', 'bottom']}
+        contenidoStyle={CONTENIDO_CON_PLACA}
+      >
         <FormularioMovimiento
+          enPlaca
+          cabecera={
+            oido ? (
+              <View
+                testID="r2-esto-oi"
+                accessible
+                accessibilityRole="text"
+                accessibilityLabel={textoEstoOiR2(oido)}
+                style={{ gap: espacio.xs, paddingBottom: espacio.xs }}
+              >
+                <Texto variante="etiqueta" accessible={false} style={{ color: oro.medio }}>
+                  Esto oí
+                </Texto>
+                <Texto variante="subtitulo" accessible={false} style={{ color: h.texto }}>
+                  «{oido}»
+                </Texto>
+                <Texto variante="secundario" accessible={false} style={{ color: h.textoSecundario }}>
+                  Revisa y registra.
+                </Texto>
+              </View>
+            ) : null
+          }
           prellenado={datos}
           alRegistrado={(g) => {
             if (porInterpretarId) {

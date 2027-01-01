@@ -476,11 +476,12 @@ export const radio = {
 export const sombra = {
   tarjeta: {
     claro: {
-      shadowColor: marca.oscuro,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.08,
-      shadowRadius: 12,
-      elevation: 3,
+      // Neutra y difusa: la verde de antes, en Android, dejaba un filo de color bajo cada tarjeta.
+      shadowColor: '#0B1210',
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.06,
+      shadowRadius: 18,
+      elevation: 1,
     },
     oscuro: {
       shadowColor: '#000000',

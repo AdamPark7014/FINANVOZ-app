@@ -1,5 +1,5 @@
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { etiquetaHablada } from '../formato';
 import { golpe } from '../haptica';
 import { useTema } from '../tema';
@@ -12,6 +12,7 @@ import {
   type FamiliaCategoria,
 } from '../tokens';
 import { Icono, type NombreIcono } from './Iconos';
+import { Palanca } from './Palanca';
 import { Texto, type TonoTexto } from './Texto';
 
 /**
@@ -344,7 +345,7 @@ export function FilaInterruptor({
   deshabilitado = false,
   testID,
 }: FilaInterruptorProps) {
-  const { c, esquema } = useTema();
+  const { c } = useTema();
   const cambiar = (v: boolean) => {
     golpe('eleccion');
     alCambiar(v);
@@ -383,17 +384,7 @@ export function FilaInterruptor({
           </Texto>
         ) : null}
       </View>
-      <Switch
-        value={valor}
-        onValueChange={cambiar}
-        disabled={deshabilitado}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        trackColor={{ true: c.acento, false: c.bordeControl }}
-        // En oscuro la bolita va clara: con el color de la tarjeta no se veía.
-        thumbColor={esquema === 'oscuro' ? c.texto : c.superficie}
-        ios_backgroundColor={c.bordeControl}
-      />
+      <Palanca valor={valor} alCambiar={cambiar} deshabilitado={deshabilitado} />
     </Pressable>
   );
 }

@@ -1,14 +1,22 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { etiquetaHablada } from '../formato';
-import { useTema } from '../tema';
-import { espacio, hitSlopTactil, OBJETIVO_TACTIL_MIN, radio } from '../tokens';
-import { Texto } from './Texto';
+import { espacio, type FamiliaCategoria } from '../tokens';
+import { Boton } from './Boton';
+import type { NombreIcono } from './Iconos';
+import { CajaOpciones, Opcion, useFormaOpciones, usePrimeras, type FormaOpciones } from './Opciones';
+
+/** Abre el resto de una lista larga de opciones. */
+export const BTN_VER_TODAS = 'Ver todas';
 
 export interface OpcionChip<T extends string> {
   readonly valor: T;
   readonly etiqueta: string;
   /** TalkBack si el texto visible no basta (p. ej. montos o «Caro ×2»). */
   readonly etiquetaAccesible?: string;
+  readonly icono?: NombreIcono;
+  readonly familia?: FamiliaCategoria;
+  /** Categoría: en `mosaicos` pone su ícono y su color. */
+  readonly slug?: string;
 }
 
 function etiquetaChipHablada(etiqueta: string, etiquetaAccesible?: string): string {
@@ -39,6 +47,10 @@ export function Chip({
   deshabilitado = false,
   etiquetaAccesible,
   pista,
+  forma = 'pildoras',
+  icono,
+  familia,
+  slug,
   testID,
 }: {
   etiqueta: string;
@@ -51,60 +63,39 @@ export function Chip({
   etiquetaAccesible?: string;
   /** Qué pasa al tocarlo, leído por TalkBack después de la etiqueta. */
   pista?: string;
+  forma?: FormaOpciones;
+  icono?: NombreIcono | undefined;
+  familia?: FamiliaCategoria | undefined;
+  slug?: string | undefined;
   testID?: string;
 }) {
-  const { c } = useTema();
-  const pistaPorOmision = deshabilitado
-    ? 'No disponible'
-    : multiple
-      ? 'Marca o desmarca esta opción'
-      : 'Selecciona esta opción';
   return (
-    <Pressable
-      testID={testID}
-      onPress={alPresionar}
-      disabled={deshabilitado}
-      accessibilityRole={multiple ? 'checkbox' : 'radio'}
-      accessibilityLabel={etiquetaChipHablada(etiqueta, etiquetaAccesible)}
-      accessibilityHint={pista ?? pistaPorOmision}
-      accessibilityState={
+    <Opcion
+      forma={forma}
+      etiqueta={etiqueta}
+      activo={seleccionado}
+      alPresionar={alPresionar}
+      deshabilitado={deshabilitado}
+      rol={multiple ? 'checkbox' : 'radio'}
+      etiquetaAccesible={etiquetaChipHablada(etiqueta, etiquetaAccesible)}
+      pista={
+        pista ??
+        (deshabilitado
+          ? 'No disponible'
+          : multiple
+            ? 'Marca o desmarca esta opción'
+            : 'Selecciona esta opción')
+      }
+      estado={
         multiple
           ? { checked: seleccionado, disabled: deshabilitado }
           : { selected: seleccionado, disabled: deshabilitado }
       }
-      hitSlop={hitSlopTactil}
-      style={({ pressed }) => ({
-        minHeight: OBJETIVO_TACTIL_MIN,
-        minWidth: OBJETIVO_TACTIL_MIN,
-        paddingHorizontal: espacio.l,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderRadius: radio.pastilla,
-        // Dirección B (tablero B4): el elegido va lleno de pino y en negritas; los demás, en blanco con filo. Cambia el
-        // relleno y el peso de la letra, no solo el color (`02 §15`).
-        borderWidth: 1,
-        borderColor: deshabilitado ? c.bordeControl : seleccionado ? c.acento : c.borde,
-        opacity: deshabilitado ? 0.55 : pressed ? 0.9 : 1,
-        backgroundColor: seleccionado ? c.acento : pressed ? c.superficieAlterna : c.superficie,
-        transform: [{ scale: pressed && !deshabilitado ? 0.97 : 1 }],
-        paddingVertical: espacio.s,
-      })}
-    >
-      <Texto
-        variante="etiqueta"
-        tono={deshabilitado ? 'secundario' : 'normal'}
-        style={{
-          fontSize: 15,
-          textAlign: 'center',
-          fontWeight: seleccionado ? '700' : '600',
-          ...(seleccionado ? { color: c.sobreAcento } : null),
-        }}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        {etiqueta}
-      </Texto>
-    </Pressable>
+      icono={icono}
+      familia={familia}
+      slug={slug}
+      testID={testID}
+    />
   );
 }
 
@@ -115,6 +106,8 @@ export function GrupoChips<T extends string>({
   alCambiar,
   prefijoTestID,
   etiqueta,
+  forma,
+  primeras,
 }: {
   opciones: readonly OpcionChip<T>[];
   valor: T | null;
@@ -122,7 +115,13 @@ export function GrupoChips<T extends string>({
   prefijoTestID?: string;
   /** Pregunta del grupo (TalkBack en el radiogroup), p. ej. «¿Con qué pagaste?». */
   etiqueta?: string;
+  /** Sin esto, dos o tres respuestas cortas van en un control partido y lo demás en píldoras. */
+  forma?: FormaOpciones;
+  /** Las que se ven de entrada, en orden; el resto, con «Ver todas». */
+  primeras?: readonly T[];
 }) {
+  const cara = useFormaOpciones(opciones, forma);
+  const { visibles, faltan, verTodas } = usePrimeras(opciones, valor, primeras);
   const seleccionada = valor !== null ? opciones.find((o) => o.valor === valor) : undefined;
   const pistaGrupo =
     seleccionada !== undefined
@@ -135,18 +134,34 @@ export function GrupoChips<T extends string>({
       accessibilityRole="radiogroup"
       accessibilityLabel={etiqueta ? etiquetaHablada(etiqueta) : undefined}
       {...(pistaGrupo === undefined ? {} : { accessibilityHint: pistaGrupo })}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s, alignItems: 'center' }}
+      style={{ gap: espacio.s }}
     >
-      {opciones.map((o) => (
-        <Chip
-          key={o.valor}
-          etiqueta={o.etiqueta}
-          seleccionado={valor === o.valor}
-          alPresionar={() => alCambiar(o.valor)}
-          {...(o.etiquetaAccesible ? { etiquetaAccesible: o.etiquetaAccesible } : {})}
-          {...(prefijoTestID ? { testID: `${prefijoTestID}-${o.valor}` } : {})}
+      <CajaOpciones forma={cara}>
+        {visibles.map((o) => (
+          <Chip
+            key={o.valor}
+            forma={cara}
+            icono={o.icono}
+            familia={o.familia}
+            slug={o.slug}
+            etiqueta={o.etiqueta}
+            seleccionado={valor === o.valor}
+            alPresionar={() => alCambiar(o.valor)}
+            {...(o.etiquetaAccesible ? { etiquetaAccesible: o.etiquetaAccesible } : {})}
+            {...(prefijoTestID ? { testID: `${prefijoTestID}-${o.valor}` } : {})}
+          />
+        ))}
+      </CajaOpciones>
+      {faltan > 0 ? (
+        <Boton
+          etiqueta={BTN_VER_TODAS}
+          variante="texto"
+          ancho="contenido"
+          pista={`Muestra ${faltan} más`}
+          alPresionar={verTodas}
+          {...(prefijoTestID ? { testID: `${prefijoTestID}-ver-todas` } : {})}
         />
-      ))}
+      ) : null}
     </View>
   );
 }

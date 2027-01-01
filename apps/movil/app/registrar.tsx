@@ -46,7 +46,7 @@ export default function Registrar() {
     <>
       <Stack.Screen options={{ presentation: 'modal', headerShown: false }} />
       {/* En iPhone es una hoja que no llega a la hora; en Android ocupa toda la pantalla. */}
-      {Platform.OS === 'android' ? <BarraDeEstado /> : null}
+      {Platform.OS === 'android' ? <BarraDeEstado placa={destino === 'r2'} /> : null}
       {destino === 'largo' && esFlujoLargo(flujo) ? (
         <PantallaFormularioLargo
           flujo={flujo}

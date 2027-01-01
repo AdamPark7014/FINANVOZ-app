@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { crearApartado } from '../../servicios';
 import { useSesion } from '../../sesion/ProveedorSesion';
-import { Boton, espacio, Pantalla, Texto } from '../../ui';
+import { Boton, Pantalla } from '../../ui';
 import { conAnuncio, Encabezado, MensajeEnLinea } from '../cuentas/Encabezado';
+import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { errorDePlan, useFormularioMeta } from './FormularioMeta';
 import { BTN_GUARDAR_META, confirmacionMetaNueva, INTRO_NUEVA_META, TITULO_NUEVA_META } from './textos';
 
@@ -13,7 +14,7 @@ export function PantallaNuevaMeta({
   alGuardar: (apartadoId: string, confirmacion: string) => void;
 }) {
   const { ctx, refrescar } = useSesion();
-  const f = useFormularioMeta({ hoy: ctx.reloj.hoy(), testID: 'meta-nueva' });
+  const f = useFormularioMeta({ hoy: ctx.reloj.hoy(), testID: 'meta-nueva', cantidadAparte: true });
   const [error, setErrorBase] = useState<string | null>(null);
   const setError = conAnuncio(setErrorBase);
 
@@ -43,7 +44,7 @@ export function PantallaNuevaMeta({
     <Pantalla
       testID="meta-nueva"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
       pie={
         <>
           <MensajeEnLinea texto={error} error testID="meta-nueva-error" />
@@ -51,10 +52,9 @@ export function PantallaNuevaMeta({
         </>
       }
     >
-      <Encabezado titulo={TITULO_NUEVA_META} testID="meta-nueva" />
-      <Texto variante="secundario" tono="secundario">
-        {INTRO_NUEVA_META}
-      </Texto>
+      <Encabezado placa={{ bajada: INTRO_NUEVA_META }} titulo={TITULO_NUEVA_META} testID="meta-nueva">
+        {f.cantidad}
+      </Encabezado>
       {f.campos}
     </Pantalla>
   );

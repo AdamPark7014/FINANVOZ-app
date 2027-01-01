@@ -32,7 +32,7 @@ export const SIN_PERMISO =
 export const BTN_ABRIR_AJUSTES = 'Abrir los ajustes del teléfono';
 export const TITULO_HOY = 'Hoy te recuerdo';
 export const PISTA_HOY = 'Abre tus automatizaciones';
-export const APOYO_PLAN = 'Recordatorios y lo que aparto cuando te pagan';
+export const APOYO_PLAN = 'Recordatorios y apartados';
 
 export const OPCIONES_CADA = [
   { valor: 'una', etiqueta: 'Una vez' },

@@ -60,7 +60,16 @@ export type NombreIcono =
   | 'lapiz'
   | 'grafica'
   | 'tendencia'
-  | 'diana';
+  | 'diana'
+  | 'gota'
+  | 'wifi'
+  | 'tele'
+  | 'tijeras'
+  | 'gasolina'
+  | 'avion'
+  | 'huella'
+  | 'pesas'
+  | 'sillon';
 
 /** SF Symbols de cada ícono (iPhone). */
 const SIMBOLO_IOS: Record<NombreIcono, SFSymbol> = {
@@ -114,10 +123,63 @@ const SIMBOLO_IOS: Record<NombreIcono, SFSymbol> = {
   grafica: 'chart.bar',
   tendencia: 'chart.line.uptrend.xyaxis',
   diana: 'target',
+  gota: 'drop',
+  wifi: 'wifi',
+  tele: 'tv',
+  tijeras: 'scissors',
+  gasolina: 'fuelpump',
+  avion: 'airplane',
+  huella: 'pawprint',
+  pesas: 'dumbbell',
+  sillon: 'sofa',
 };
 
 function trazos(nombre: NombreIcono): ReactNode {
   switch (nombre) {
+    case 'gota':
+      return (
+        <Path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" />
+      );
+    case 'wifi':
+      return <Path d="M12 20h.01M2 8.8a15 15 0 0 1 20 0M5 12.9a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0" />;
+    case 'tele':
+      return (
+        <>
+          <Rect x={2} y={7} width={20} height={14} rx={2} />
+          <Path d="m17 2-5 5-5-5" />
+        </>
+      );
+    case 'tijeras':
+      return (
+        <>
+          <Circle cx={6} cy={6} r={3} />
+          <Circle cx={6} cy={18} r={3} />
+          <Path d="M8.1 8.1 12 12M20 4 8.1 15.9M14.8 14.8 20 20" />
+        </>
+      );
+    case 'gasolina':
+      return (
+        <Path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5" />
+      );
+    case 'avion':
+      return (
+        <Path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+      );
+    case 'huella':
+      return (
+        <>
+          <Circle cx={11} cy={4} r={2} />
+          <Circle cx={18} cy={8} r={2} />
+          <Circle cx={20} cy={16} r={2} />
+          <Path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.8 1c-.5-1.3-1.4-2.3-2.7-2.7A3.5 3.5 0 0 1 5.5 10z" />
+        </>
+      );
+    case 'pesas':
+      return <Path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />;
+    case 'sillon':
+      return (
+        <Path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0zM5 18v2M19 18v2" />
+      );
     case 'microfono':
       return (
         <>
@@ -513,15 +575,16 @@ const ICONO_CATEGORIA: Record<string, NombreIcono> = {
   antojos: 'vaso',
   super: 'carrito',
   transporte: 'coche',
-  gasolina: 'coche',
+  gasolina: 'gasolina',
   entretenimiento: 'boleto',
-  viajes: 'boleto',
+  viajes: 'avion',
   ropa: 'camisa',
-  hogar: 'casa',
+  hogar: 'sillon',
   vivienda: 'casa',
   salud: 'corazon',
-  cuidado_personal: 'corazon',
-  mascotas: 'corazon',
+  cuidado_personal: 'tijeras',
+  mascotas: 'huella',
+  deporte: 'pesas',
   regalos: 'regalo',
   regalo_recibido: 'regalo',
   apoyo_familiar: 'personas',

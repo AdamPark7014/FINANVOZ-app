@@ -9,7 +9,7 @@ export default function AjustesIngreso() {
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/hoy'));
   return (
     <>
-      <BarraNativa salida="/hoy" />
+      <BarraNativa salida="/hoy" placa />
       <EditarIngreso
         alGuardar={(confirmacion) => {
           dejarConfirmacion(confirmacion);

@@ -9,7 +9,7 @@ export default function NuevoBienRuta() {
   const { clase } = useLocalSearchParams<{ clase?: string }>();
   return (
     <>
-      <BarraNativa salida="/cuentas" />
+      <BarraNativa salida="/cuentas" placa />
       {/* La llave la rehace si llega otra clase con la pantalla ya abierta. */}
       <PantallaNuevoBien
         key={clase === 'deuda' ? 'deuda' : 'activo'}

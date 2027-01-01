@@ -7,7 +7,7 @@ export default function NuevaMetaRuta() {
   const router = useRouter();
   return (
     <>
-      <BarraNativa salida="/planear" />
+      <BarraNativa salida="/planear" placa />
       <PantallaNuevaMeta alGuardar={(id) => router.replace({ pathname: '/metas/[id]', params: { id } })} />
     </>
   );

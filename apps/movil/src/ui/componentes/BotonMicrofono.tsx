@@ -45,7 +45,7 @@ export function BotonMicrofono({
   const { c } = useTema();
   const enIcono = forma === 'icono';
   const claro = enIcono && !escuchando && !destacado;
-  const fondo = claro ? c.superficie : c.acento;
+  const fondo = claro ? c.iconoFondo : c.acento;
   const tinta = claro ? c.acentoTexto : c.sobreAcento;
   const lado = destacado ? OBJETIVO_TACTIL_MIN + espacio.s : OBJETIVO_TACTIL_MIN;
   return (
@@ -67,8 +67,6 @@ export function BotonMicrofono({
               width: lado,
               height: lado,
               borderRadius: radio.pastilla,
-              borderWidth: claro ? 1 : 0,
-              borderColor: c.bordeControl,
             }
           : {
               minHeight: OBJETIVO_TACTIL_MIN + espacio.s,

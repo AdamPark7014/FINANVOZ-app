@@ -14,21 +14,26 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useAnalitica } from '../../sesion/ProveedorAnalitica';
 import {
   Barra,
+  CajaOpciones,
   EsquemaFijo,
   FUENTE,
   heroeDia,
   Icono,
   margenPantalla,
+  Opcion,
   oro,
   Pantalla,
   Texto,
   espacio,
   etiquetaHablada,
   OBJETIVO_TACTIL_MIN,
-  radio,
   useReducirMovimiento,
+  useFormaOpciones,
   useTema,
   vibrar,
+  type FamiliaCategoria,
+  type FormaOpciones,
+  type NombreIcono,
 } from '../../ui';
 import {
   anuncioCambioPasoOnboarding,
@@ -58,11 +63,15 @@ export const pasoVisibleOnb = (o: 1 | 2 | 3 | 4 | 5 | 6 | 7) => numeroPasoOnboar
 export interface OpcionChip<T> {
   valor: T;
   etiqueta: string;
+  icono?: NombreIcono;
+  familia?: FamiliaCategoria;
+  /** Categoría: en `mosaicos` pone su ícono y su color. */
+  slug?: string;
 }
 
 /**
  * Chips de una sola opción (`02 §1`: opciones tocables, la más probable primero). Cada chip se anuncia como
- * opción con su estado. El elegido se ve igual que en `GrupoChips`: lleno de pino y en negritas.
+ * opción con su estado. Se dibujan igual que `GrupoChips` (`Opciones`).
  */
 export function Chips<T extends string | number>({
   etiqueta,
@@ -70,6 +79,7 @@ export function Chips<T extends string | number>({
   valor,
   alCambiar,
   enfocar = false,
+  forma,
   testID,
 }: {
   etiqueta?: string;
@@ -78,10 +88,11 @@ export function Chips<T extends string | number>({
   alCambiar: (valor: T) => void;
   /** Lleva el foco del lector a este grupo (el primer dato que falta después de «Dímelo»). */
   enfocar?: boolean;
+  forma?: FormaOpciones;
   /** Prefijo: cada chip queda como `<testID>-<valor>`. */
   testID: string;
 }) {
-  const { c } = useTema();
+  const cara = useFormaOpciones(opciones, forma);
   const ref = useRef<View>(null);
   useEffect(() => {
     if (!enfocar) return;
@@ -91,53 +102,36 @@ export function Chips<T extends string | number>({
   return (
     <View
       ref={ref}
-      style={{ gap: espacio.xs }}
+      style={{ gap: espacio.s }}
       accessibilityRole="radiogroup"
       accessibilityLabel={etiqueta}
       testID={`${testID}-grupo`}
     >
       {etiqueta ? <Texto variante="etiqueta">{etiqueta}</Texto> : null}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s }}>
+      <CajaOpciones forma={cara}>
         {opciones.map((o) => {
           const activo = o.valor === valor;
           return (
-            <Pressable
+            <Opcion
               key={String(o.valor)}
+              forma={cara}
               testID={`${testID}-${o.valor}`}
-              onPress={() => {
+              etiqueta={o.etiqueta}
+              activo={activo}
+              alPresionar={() => {
                 if (!activo) vibrar('seleccion');
                 alCambiar(o.valor);
               }}
-              accessibilityRole="radio"
-              accessibilityLabel={etiquetaHablada(o.etiqueta)}
-              accessibilityHint={activo ? PISTA_CHIP_ONB_SELECCIONADA : PISTA_CHIP_ONB_ELEGIR}
-              accessibilityState={{ selected: activo, checked: activo }}
-              style={{
-                minHeight: OBJETIVO_TACTIL_MIN,
-                justifyContent: 'center',
-                paddingHorizontal: espacio.l,
-                paddingVertical: espacio.s,
-                borderRadius: radio.pastilla,
-                borderWidth: 1,
-                borderColor: activo ? c.acento : c.borde,
-                backgroundColor: activo ? c.acento : c.superficie,
-              }}
-            >
-              <Texto
-                variante="etiqueta"
-                style={{
-                  fontSize: 15,
-                  textAlign: 'center',
-                  fontWeight: activo ? '700' : '600',
-                  ...(activo ? { color: c.sobreAcento } : null),
-                }}
-              >
-                {o.etiqueta}
-              </Texto>
-            </Pressable>
+              etiquetaAccesible={etiquetaHablada(o.etiqueta)}
+              pista={activo ? PISTA_CHIP_ONB_SELECCIONADA : PISTA_CHIP_ONB_ELEGIR}
+              estado={{ selected: activo, checked: activo }}
+              icono={o.icono}
+              familia={o.familia}
+              slug={o.slug}
+            />
           );
         })}
-      </View>
+      </CajaOpciones>
     </View>
   );
 }

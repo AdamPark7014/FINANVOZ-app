@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import grabado from '../../../assets/grabado/grabado-2.webp';
 import { etiquetaEstadoVacio } from '../formato';
 import { useTema } from '../tema';
-import { espacio, radio } from '../tokens';
+import { coloresCuenta, espacio, oro, radio } from '../tokens';
 import { Icono, type NombreIcono } from './Iconos';
 import { Texto } from './Texto';
 
@@ -24,8 +25,8 @@ export function EstadoVacio({
 }: {
   texto: string;
   /**
-   * Con ícono (pase de pulido, 22-11), el vacío se dibuja como invitación: el ícono en un círculo menta, un título
-   * corto y el texto debajo, sobre la tarjeta. Sin ícono, la caja gris de siempre.
+   * Con ícono, el vacío se dibuja como invitación: una medalla con el grabado de las tarjetas, un título corto y el
+   * texto debajo, sin caja. Sin ícono, un renglón discreto.
    */
   icono?: NombreIcono;
   /** Título corto arriba del texto (solo con `icono`). */
@@ -89,30 +90,12 @@ export function EstadoVacio({
       <View
         style={{
           paddingVertical: espacio.xxl,
-          paddingHorizontal: espacio.xl,
-          borderRadius: radio.xl,
-          backgroundColor: c.superficie,
-          borderWidth: StyleSheet.hairlineWidth,
-          borderColor: c.borde,
+          paddingHorizontal: espacio.l,
           alignItems: 'center',
           gap: espacio.s,
         }}
       >
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 32,
-            backgroundColor: c.iconoFondo,
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginBottom: espacio.s,
-          }}
-        >
-          <Icono nombre={icono} color={c.acentoTexto} tamano={28} grosor={1.8} />
-        </View>
+        <Medalla icono={icono} />
         {titulo ? (
           <Texto
             variante="subtitulo"
@@ -124,7 +107,7 @@ export function EstadoVacio({
           </Texto>
         ) : null}
         <Texto
-          variante="secundario"
+          variante="cuerpo"
           tono="secundario"
           alinear="center"
           testID={testID}
@@ -139,24 +122,23 @@ export function EstadoVacio({
         >
           {texto}
         </Texto>
-        {children ? <View style={{ alignSelf: 'stretch', marginTop: espacio.m }}>{children}</View> : null}
+        {children ? <View style={{ alignSelf: 'stretch', marginTop: espacio.l }}>{children}</View> : null}
       </View>
     );
   }
   return (
     <View
       style={{
-        paddingVertical: espacio.xxl,
-        paddingHorizontal: espacio.xl,
-        borderRadius: radio.xl,
-        backgroundColor: c.superficieAlterna,
-        gap: espacio.m,
+        padding: espacio.l,
+        borderRadius: radio.l,
+        backgroundColor: c.superficie,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: c.borde,
       }}
     >
       <Texto
-        variante="cuerpo"
+        variante="secundario"
         tono="secundario"
-        alinear="center"
         testID={testID}
         accessibilityRole="text"
         accessibilityLiveRegion="polite"
@@ -165,6 +147,43 @@ export function EstadoVacio({
       >
         {texto}
       </Texto>
+    </View>
+  );
+}
+
+/** El sello de un vacío: esmeralda con el grabado de las tarjetas, canto dorado y el ícono encima. Decorativo. */
+function Medalla({ icono }: { icono: NombreIcono }) {
+  const { esquema } = useTema();
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        width: 104,
+        height: 104,
+        borderRadius: 52,
+        borderWidth: 1.5,
+        borderColor: oro.linea,
+        padding: 5,
+        marginBottom: espacio.m,
+      }}
+    >
+      <View
+        style={{
+          flex: 1,
+          borderRadius: 46,
+          overflow: 'hidden',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: coloresCuenta[esquema].efectivo.fondo,
+        }}
+      >
+        <Image
+          source={grabado}
+          style={{ position: 'absolute', width: 150, height: 150, left: -29.5, top: -29.5, opacity: 0.5 }}
+        />
+        <Icono nombre={icono} color={oro.claro} tamano={32} grosor={1.8} />
+      </View>
     </View>
   );
 }

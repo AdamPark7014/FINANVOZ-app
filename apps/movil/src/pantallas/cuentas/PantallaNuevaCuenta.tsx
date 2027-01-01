@@ -1,4 +1,6 @@
-import { Boton, espacio, Pantalla, Tarjeta, Texto } from '../../ui';
+import { View } from 'react-native';
+import { Boton, espacio, Pantalla } from '../../ui';
+import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { Encabezado, MensajeEnLinea } from './Encabezado';
 import { useFormularioCuenta } from './FormularioCuenta';
 import {
@@ -25,13 +27,14 @@ export function PantallaNuevaCuenta({
 }) {
   const f = useFormularioCuenta({
     testID: 'cuenta-nueva',
+    saldoAparte: true,
     alGuardar: (_id, nombre) => alGuardar(confirmacionCuentaAgregada(nombre)),
   });
   return (
     <Pantalla
       testID="cuenta-nueva"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
       pie={
         <Boton
           testID="cuenta-nueva-guardar"
@@ -41,11 +44,17 @@ export function PantallaNuevaCuenta({
         />
       }
     >
-      <Encabezado titulo={TITULO_NUEVA_CUENTA} {...(alVolver ? { alVolver } : {})} testID="cuenta-nueva" />
-      <Texto variante="secundario" tono="secundario">
-        {INTRO_NUEVA_CUENTA}
-      </Texto>
-      <Tarjeta testID="cuenta-nueva-formulario">{f.campos}</Tarjeta>
+      <Encabezado
+        placa={{ bajada: INTRO_NUEVA_CUENTA }}
+        titulo={TITULO_NUEVA_CUENTA}
+        {...(alVolver ? { alVolver } : {})}
+        testID="cuenta-nueva"
+      >
+        {f.saldo}
+      </Encabezado>
+      <View testID="cuenta-nueva-formulario" style={{ gap: espacio.xl }}>
+        {f.campos}
+      </View>
       <MensajeEnLinea texto={f.error} error testID="cuenta-nueva-error" />
     </Pantalla>
   );

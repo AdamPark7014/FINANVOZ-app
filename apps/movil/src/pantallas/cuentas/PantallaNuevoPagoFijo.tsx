@@ -1,4 +1,6 @@
-import { Boton, espacio, Pantalla, Tarjeta } from '../../ui';
+import { View } from 'react-native';
+import { Boton, espacio, Pantalla } from '../../ui';
+import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { useFormularioPagoFijo } from '../pagos-fijos/FormularioPagoFijo';
 import { Encabezado, MensajeEnLinea } from './Encabezado';
 import { confirmacionPagoAgregado, PISTA_GUARDAR_PAGO, TITULO_NUEVO_PAGO } from './textos';
@@ -25,7 +27,7 @@ export function PantallaNuevoPagoFijo({
     <Pantalla
       testID="pago-nuevo"
       bordes={['top', 'left', 'right', 'bottom']}
-      contenidoStyle={{ gap: espacio.xl }}
+      contenidoStyle={CONTENIDO_CON_PLACA}
       {...(f.clave !== null
         ? {
             pie: (
@@ -39,12 +41,12 @@ export function PantallaNuevoPagoFijo({
           }
         : {})}
     >
-      <Encabezado titulo={TITULO_NUEVO_PAGO} {...(alVolver ? { alVolver } : {})} testID="pago-nuevo" />
+      <Encabezado placa titulo={TITULO_NUEVO_PAGO} {...(alVolver ? { alVolver } : {})} testID="pago-nuevo" />
       {f.encabezado}
       {f.clave !== null ? (
-        <Tarjeta key={f.llave} testID="pago-nuevo-formulario">
+        <View key={f.llave} testID="pago-nuevo-formulario" style={{ gap: espacio.xl }}>
           {f.campos}
-        </Tarjeta>
+        </View>
       ) : null}
       <MensajeEnLinea texto={f.error} error testID="pago-nuevo-error" />
     </Pantalla>

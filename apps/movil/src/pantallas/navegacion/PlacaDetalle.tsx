@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import placa from '../../../assets/grabado/placa.webp';
 import {
   coloresCategoria,
   espacio,
@@ -40,25 +41,10 @@ export function PlacaDetalle({
 }) {
   const h = heroeDia[useTema().esquema];
   return (
-    <View
-      testID={testID}
-      style={{
-        marginHorizontal: -margenPantalla,
-        paddingHorizontal: margenPantalla,
-        paddingTop: espacio.s,
-        paddingBottom: espacio.xl,
-        gap: espacio.l,
-        backgroundColor: h.fondo,
-      }}
-    >
-      {/* Al jalar la lista hacia abajo sigue la placa. */}
-      <View
-        pointerEvents="none"
-        style={{ position: 'absolute', top: -600, left: 0, right: 0, height: 601, backgroundColor: h.fondo }}
-      />
+    <MarcoPlaca testID={testID}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}>
         {marca}
-        <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flex: 1, gap: espacio.xs }}>
           <Text
             testID={testIDTitulo}
             accessibilityRole="header"
@@ -85,6 +71,50 @@ export function PlacaDetalle({
         </View>
       </View>
       {children}
+    </MarcoPlaca>
+  );
+}
+
+/** El fondo verde casi negro a sangre, con su grabado. `PlacaDetalle` y el formulario de Registrar van encima. */
+export function MarcoPlaca({ testID, children }: { testID?: string | undefined; children: ReactNode }) {
+  const h = heroeDia[useTema().esquema];
+  return (
+    <View
+      testID={testID}
+      style={{
+        marginHorizontal: -margenPantalla,
+        paddingHorizontal: margenPantalla,
+        paddingTop: espacio.s,
+        paddingBottom: espacio.xl,
+        gap: espacio.l,
+        backgroundColor: h.fondo,
+      }}
+    >
+      {/* Al jalar la lista hacia abajo sigue la placa. */}
+      <View
+        pointerEvents="none"
+        style={{ position: 'absolute', top: -600, left: 0, right: 0, height: 601, backgroundColor: h.fondo }}
+      />
+      <AdornoPlaca />
+      {children}
+    </View>
+  );
+}
+
+/** El grabado de las tarjetas, apenas marcado a la derecha: se funde arriba y a la izquierda, donde va el texto. */
+export function AdornoPlaca() {
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}
+    >
+      <Image
+        source={placa}
+        resizeMode="cover"
+        style={{ position: 'absolute', right: -40, top: 0, width: 386, height: 180, opacity: 0.34 }}
+      />
     </View>
   );
 }
