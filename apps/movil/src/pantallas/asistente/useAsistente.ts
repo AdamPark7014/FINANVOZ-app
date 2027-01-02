@@ -664,6 +664,17 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
         return;
       }
       const porVoz = origen === 'voz';
+      // Un error también se dice: quien dictó sin ver la pantalla se queda esperando.
+      const avisarError = (e: unknown) => {
+        const turno: Turno = {
+          id: nuevoId('texto'),
+          de: 'asistente',
+          clase: 'texto',
+          texto: mensajeError(e),
+        };
+        agregar(turno);
+        if (porVoz) void contestarEnVoz(turno);
+      };
       // Una pregunta abierta se contesta hablando o escribiendo (un chip o su campo); lo demás es frase nueva.
       const abierta = nueva ? null : preguntaAbierta(turnosRef.current);
       if (abierta) {
@@ -857,7 +868,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           declararPorVoz(ctx, limpio, origen) ??
           simularPorVoz(ctx, limpio);
       } catch (e) {
-        agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) });
+        avisarError(e);
         return;
       }
       // «Abre mis tarjetas», «muéstrame mis gastos de comida»: se abre desde el teléfono (06 §9.7).
@@ -983,9 +994,7 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
           olvidarSiEsperaConfirmacion(r);
           mostrar(r, origen, limpio);
         })
-        .catch((e: unknown) =>
-          agregar({ id: nuevoId('texto'), de: 'asistente', clase: 'texto', texto: mensajeError(e) }),
-        )
+        .catch(avisarError)
         .finally(() => setInterpretando(false));
     },
     [
@@ -1037,6 +1046,12 @@ export function useAsistente(o: OpcionesAsistente): Asistente {
     },
   });
   const { iniciar: iniciarMicrofono, cancelar: cancelarMicrofono } = microfonoBase;
+  // Mientras la persona habla se deja lista la sesión de la nube: la renovación de cada hora (una vuelta a internet)
+  // ya no se suma a la espera de la primera frase. Con la sesión vigente no sale nada del teléfono.
+  const escuchandoFrase = microfonoBase.escuchando;
+  useEffect(() => {
+    if (escuchandoFrase) nube?.usuarioId?.().catch(() => undefined);
+  }, [escuchandoFrase, nube]);
   const { seguir, automatico, soltar } = useSeguirPlatica({
     activa: voz.seguirPlatica,
     iniciar: iniciarMicrofono,

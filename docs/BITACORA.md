@@ -779,3 +779,14 @@ Web: no aplica · API: sin cambios · Android: prueba interna · iOS: TestFlight
 **Sin hacer:** verlo en un teléfono con voz real. Commit local; se sube cuando termine la corrida de Android del hilo de rediseño.
 
 Referencias: ninguna aplica (reglas propias del intérprete). Android e iOS: mismo código. Web y API: no aplica; servidor sin cambios.
+
+## 2027-01-02 04:40 UTC · El error también se dice, menos espera al dictar y el mensaje de Importar
+
+**Desde:** hilo «revisión con ojos nuevos», en la PC (claude-code). Mismo pedido de Adam («cada cosilla»), segunda tanda de funciones.
+
+- Voz: si algo falla al entender o guardar lo dictado, el mensaje ya se dice en voz y no solo aparece escrito (`useAsistente.ts`, `avisarError`). Sin prueba propia: lo cubren las del asistente, que siguen pasando.
+- Voz: mientras la persona habla se deja lista la sesión de la nube, para que su renovación de cada hora no se sume a la espera de la primera frase. Con la sesión vigente no sale nada del teléfono (`useAsistente.ts`).
+- Importar: cuando el archivo no agrega nada pero sí acomoda algo (pasa un movimiento a la cuenta o une un pago de tarjeta), ya no dice «no agregué ninguno» a secas: «No agregué ninguno nuevo; acomodé los que ya tenías» (`importar/textos.ts`, con prueba).
+- Pruebas: jest de asistente e importar 237 de 237 y 7 de 7; tipos y lint de `apps/movil`. Commit local, sin subir.
+
+Referencias: ninguna aplica. Android e iOS: mismo código, sin verlo en un teléfono. Web y API: no aplica.

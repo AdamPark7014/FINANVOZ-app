@@ -82,8 +82,13 @@ export const textoFaltan = (n: number) =>
 export const textoGuardar = (n: number) =>
   n === 0 ? 'Guardar' : varios(n, 'Agregar 1 movimiento', 'Agregar # movimientos');
 
-export const fraseHecho = (n: number) =>
-  n === 0 ? ['Listo, no agregué ninguno.'] : ['Agregué ', varios(n, '1 movimiento', '# movimientos'), '.'];
+/** `acomodo`: sin agregar nada, el archivo sí cambió algo (pasó un movimiento a esta cuenta o unió un pago de tarjeta). */
+export const fraseHecho = (n: number, acomodo = false) =>
+  n > 0
+    ? ['Agregué ', varios(n, '1 movimiento', '# movimientos'), '.']
+    : acomodo
+      ? ['Listo. No agregué ninguno nuevo; acomodé los que ya tenías.']
+      : ['Listo, no agregué ninguno.'];
 export const FRASE_DESHECHO = ['Los quité. Todo quedó como estaba.'];
 export const NOTA_REVISAR = 'Los que no supe de qué eran quedaron por revisar en Análisis.';
 export const BTN_VER = 'Ver movimientos';

@@ -209,7 +209,7 @@ export function PantallaImportar({
         titulo={TITULO}
         partes={
           paso.tipo === 'hecho'
-            ? fraseHecho(paso.agregados)
+            ? fraseHecho(paso.agregados, paso.deshacer !== null)
             : paso.tipo === 'deshecho'
               ? FRASE_DESHECHO
               : FRASE_INICIO
