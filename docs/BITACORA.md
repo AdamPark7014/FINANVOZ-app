@@ -790,3 +790,14 @@ Referencias: ninguna aplica (reglas propias del intérprete). Android e iOS: mis
 - Pruebas: jest de asistente e importar 237 de 237 y 7 de 7; tipos y lint de `apps/movil`. Commit local, sin subir.
 
 Referencias: ninguna aplica. Android e iOS: mismo código, sin verlo en un teléfono. Web y API: no aplica.
+
+## 2027-01-02 05:05 UTC · Otra vuelta de frases y una pregunta que se guardaba como deuda
+
+**Desde:** hilo «revisión con ojos nuevos», en la PC (claude-code). Mismo pedido de Adam («cada cosilla»).
+
+- **Defecto:** «a quién le debo», dictado (llega sin signos de pregunta), proponía guardar una deuda con una persona llamada «Quién». `leerDeclarar` ya descarta las preguntas que empiezan con «a», «de», «con» o «y» (`packages/nlu/src/declarar.ts`, con prueba).
+- Otras 60 frases de uso diario probadas. Entraron: «en la mañana desayuno 90», «hace rato tacos 80», «ahorita…» (hoy); «con mi tarjeta de débito»; y, solo después de un registro, «eran 85 no 80», «fue en efectivo no con tarjeta», «cámbiale la fecha a ayer», «deshacer» y «otra vez» (`parafrasis.ts`, `06 §9.12`).
+- «En la noche cena 350» se deja a la nube: dicho en la mañana es anoche y el teléfono no lo supone.
+- Pruebas: intérprete 1,477 de 1,477; servicios, asistente y voz 893 de 893; jest del asistente en verde; tipos y lint. Commit local, sin subir.
+
+Referencias: ninguna aplica. Android e iOS: mismo código. Web y API: no aplica.

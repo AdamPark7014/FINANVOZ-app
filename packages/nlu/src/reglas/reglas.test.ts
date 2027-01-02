@@ -1502,4 +1502,36 @@ describe('frases de todos los días que antes esperaban internet (06 §9.12, 01-
       'configurar',
     );
   });
+
+  it('más formas de corregir, deshacer y repetir lo recién registrado', () => {
+    const tras = (frase: string) => {
+      const interpretacion = reglas(frase);
+      if (!interpretacion) throw new Error(frase);
+      return { ...contexto, anterior: { frase, interpretacion } };
+    };
+    const t = tras('tacos 80');
+    expect(interpretarReglas('eran 85 no 80', t)).toMatchObject({
+      intencion: 'corregir',
+      cambios: { monto: 8_500 },
+    });
+    expect(interpretarReglas('fue en efectivo no con tarjeta', t)).toMatchObject({
+      intencion: 'corregir',
+      cambios: { origen: { tipo: 'efectivo' } },
+    });
+    expect(interpretarReglas('cámbiale la fecha a ayer', t)).toMatchObject({ intencion: 'corregir' });
+    expect(interpretarReglas('deshacer', t)).toEqual({ intencion: 'anular', objetivo: { ultimo: true } });
+    expect(interpretarReglas('otra vez', t)).toEqual(interpretarReglas('otra igual', t));
+    for (const frase of ['deshacer', 'otra vez', 'eran 85 no 80']) {
+      expect(interpretarReglas(frase, contexto), frase).toBeNull();
+      expect(interpretarReglas(frase, tras('cuánto gasté hoy')), frase).toBeNull();
+    }
+  });
+
+  it('«en la mañana», «hace rato», «con mi tarjeta»', () => {
+    expect(gasto('en la mañana desayuno 90')).toMatchObject({ monto: 9_000, fecha: HOY });
+    expect(gasto('hace rato tacos 80')).toMatchObject({ monto: 8_000, fecha: HOY });
+    expect(gasto('tacos 80 con mi tarjeta de débito')).toMatchObject({ origen: { tipo: 'debito' } });
+    // «En la noche» dicho en la mañana es anoche: no se supone.
+    expect(reglas('en la noche cena 350')).toBeNull();
+  });
 });

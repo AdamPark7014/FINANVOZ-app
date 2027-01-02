@@ -34,12 +34,18 @@ describe('lo que se declara (06 §9.18)', () => {
     expect(leerDeclarar(frase, ctx)).toMatchObject(esperado);
   });
 
-  it.each(['debo 500', 'la renta que me deben son 500', 'no fue ingreso', 'gasté 80 en tacos'])(
-    '«%s» no declara nada claro',
-    (frase) => {
-      expect(leerDeclarar(frase, ctx)).toBeNull();
-    },
-  );
+  it.each([
+    'debo 500',
+    'la renta que me deben son 500',
+    'no fue ingreso',
+    'gasté 80 en tacos',
+    // Una pregunta dictada llega sin signos: no es una deuda con «Quién».
+    'a quién le debo',
+    'y a quién le debo',
+    'con quién tengo deudas',
+  ])('«%s» no declara nada claro', (frase) => {
+    expect(leerDeclarar(frase, ctx)).toBeNull();
+  });
 });
 
 describe('lo que se repite (06 §9.18)', () => {

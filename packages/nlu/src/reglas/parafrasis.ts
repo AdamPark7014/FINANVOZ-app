@@ -38,6 +38,9 @@ const ANTES =
   /^(?:(?:me )?(?:puedes|podrias) decir(?:me)? |dime |quiero saber |quisiera saber |me dices )(?=\S)/;
 const FINAL = /[, ]+(?:por favor|porfa(?:vor)?|gracias)$/;
 /** «ayer en la noche» es ayer; la hora no se guarda. «Hoy» a secas ya es la fecha de siempre. */
+/** «en la mañana desayuno 90», «hace rato tacos 80»: es hoy, y hoy es la fecha de siempre. */
+const HOY_SIN_DECIRLO =
+  /^(?:(?:en|por) la (?:manana|tarde)|esta (?:manana|tarde)|hace (?:un )?(?:rato|ratito|momento)|ahorita|orita|hoy temprano|al mediodia)(?:[, ]+)(?=\S)/;
 const PARTE_DEL_DIA =
   /(^|\s)(ayer|hoy|antier|(?:el )?(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)) (?:en|por) la (?:manana|tarde|noche)(?=[, ]|$)/;
 
@@ -45,7 +48,7 @@ function recortar(texto: string): string {
   let s = texto.normalize('NFC').replace(/\s+/g, ' ').trim();
   for (let i = 0; i < 4; i++) {
     const p = plano(s);
-    const inicio = INICIO.exec(p) ?? ANTES.exec(p);
+    const inicio = INICIO.exec(p) ?? ANTES.exec(p) ?? HOY_SIN_DECIRLO.exec(p);
     if (inicio) {
       s = s.slice(inicio[0].length);
       continue;
@@ -280,6 +283,8 @@ const REGLAS: readonly Regla[] = [
   [`${F}(?:eche|cargue|puse) (gas|gasolina),? (?:fueron )?${C}( .+)?`, '$1$2, $3$4'],
   [`${F}(?:agarre|pedi) (.+?) (?:en|de|por) ${C}( (?:con|en) .+)?`, '$1compré $2 de $3$4'],
   [`${F}(?:tome|pedi|agarre) (?:un |una )?(uber|didi|taxi) (?:de|por) ${C}( .+)?`, '$1$2 $3$4'],
+  // «tacos 80 con mi tarjeta de débito»
+  [`(.+) con mi (tarjeta(?: de (?:debito|credito))?)`, '$1 con $2', es('registrar')],
   // «eché 500 de gasolina», «le puse 300 al coche», «llené el tanque con 900», «tanque lleno, 900»
   [
     `${F}(?:le )?(?:eche|puse|cargue|meti) ${C} de (?:gasolina|magna|premium|diesel)( (?:con|en) .+)?`,
@@ -545,6 +550,16 @@ const REGLAS: readonly Regla[] = [
     true,
   ],
   [`mejor ${C}`, 'no, fueron $1', es('corregir'), true],
+  [`(?:eran|fueron|era|fue|son) ${C},? (?:y )?no ${C}`, 'no, fueron $1', es('corregir'), true],
+  [`fue (en efectivo|con .+?),? (?:y )?no (?:con|en) .+`, 'no, fue $1', es('corregir'), true],
+  [
+    `(?:cambiale|cambia|ponle|corrige|corrigele) la fecha,? (?:a|al|para|por|fue) (.+)`,
+    'fue $1',
+    es('corregir'),
+    true,
+  ],
+  [`(?:deshaz|deshacer|deshaz eso|deshaz lo ultimo|deshaz el ultimo)`, 'deshazlo', es('anular'), true],
+  [`(?:otra vez|de nuevo|otra mas|una mas|repitelo|repite)`, 'otra igual', es('registrar'), true],
   // «pásalo a transporte»: la gramática decide si esa categoría se puede poner.
   [
     `(?:cambialo|cambiala|pasalo|pasala|muevelo|muevela) (?:a|en|como) (?!\\d)(.+)`,
@@ -570,6 +585,11 @@ const REGLAS: readonly Regla[] = [
   ],
   [`¿?como (?:voy|ando|estoy) (?:hoy|el dia de hoy|de dinero|de lana)(?: hoy)?`, 'cuánto puedo gastar hoy'],
   [`¿?como (?:voy|ando|vamos|andamos)`, 'cuánto puedo gastar hoy'],
+  [
+    `¿?(?:cuanto|que tanto) (?:llevo|llevo gastado|voy gastando|llevamos) (en .+)`,
+    'cuánto gasté $1',
+    es('consultar'),
+  ],
   [`¿?(?:cuanto|que tanto) (?:me queda|me sobra)(?: disponible| libre)?`, 'cuánto puedo gastar hoy'],
   [
     `¿?en que (?:se me fue|se me va|se me ha ido|se fue|gaste|he gastado|me gaste|gasto|me he gastado)(?: mas)?(?: el dinero| la lana| mi dinero| mi lana| todo)?( .+)?`,

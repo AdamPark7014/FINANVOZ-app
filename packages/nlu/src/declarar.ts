@@ -60,7 +60,7 @@ function deuda(texto: string, contexto: ContextoInterprete): LecturaDeclarar | n
   const t = tokenizar(texto);
   const v = t.t.join(' ');
   if (
-    /^(?:cuanto|cuanta|cuantos|quien|quienes|que|si|cuando)\b|\b(?:no|nunca|debia|debian) (?:me |le )?debe?/.test(
+    /^(?:(?:y|oye|entonces|pero) )*(?:(?:a|de|con|para) )?(?:cuanto|cuanta|cuantos|quien|quienes|que|cual|si|cuando)\b|\b(?:no|nunca|debia|debian) (?:me |le )?debe?/.test(
       v,
     )
   )

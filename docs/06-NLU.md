@@ -695,6 +695,10 @@ completa: si sobra una palabra, no hay lectura. La frase literal siempre gana.
   entendido fue un registro** (`trasRegistro`): tras una consulta o sin plática no corrigen nada. «Bórralo» sin turno anterior
   sigue sin leerse en el teléfono.
 - «Gasté 50» o «pagué 1,200» a secas: se pregunta «¿En qué lo gastaste?» y la respuesta se pega a la frase (`continuar.ts`).
+- Cuarta tanda, 02-01-2027: «en la mañana desayuno 90», «hace rato tacos 80» y «ahorita…» son de hoy («en la noche» no se
+  supone: dicho en la mañana es anoche); «con mi tarjeta de débito»; y, solo tras un registro, «eran 85 no 80», «fue en
+  efectivo no con tarjeta», «cámbiale la fecha a ayer», «deshacer» y «otra vez». `leerDeclarar` ya no toma «a quién le debo»
+  (dictado llega sin signos) como una deuda con «Quién».
 - Siguen yendo a la nube por ambiguas: «me pagaron 8000» y «cobré 500» (sueldo, trabajo o deuda), «recibí 300 de Ana»,
   «dos cafés de 45» (¿cada uno o los dos?), «transferí 1000 a mi ahorro» sin esa cuenta, «¿cuándo es mi corte?».
 
