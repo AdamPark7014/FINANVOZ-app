@@ -174,6 +174,7 @@ class GastoSimple {
     if (metodo) fin = metodo.desde;
     const inicioComercio = inicioComercioFinal(this.tokens, 0, fin, this.env);
     const comercio = inicioComercio < fin ? this.tokens.o.slice(inicioComercio, fin).join(' ') : undefined;
+    const finConComercio = fin;
     fin = inicioComercio;
     const formas = [
       () => this.descYMonto(fin),
@@ -189,6 +190,11 @@ class GastoSimple {
         parcial.desc.descripcion = `${parcial.desc.descripcion} ${comercio}`;
       if (comercio !== undefined && !parcial.desc) return null;
       return metodo ? { ...parcial, origen: metodo.origen } : parcial;
+    }
+    // «Gasté 37 en el Oxxo»: sin otra cosa dicha, la tienda es la descripción, igual que escrita en minúsculas.
+    if (comercio !== undefined) {
+      const parcial = this.montoYDesc(finConComercio);
+      if (parcial?.desc && parcial.conVerbo) return metodo ? { ...parcial, origen: metodo.origen } : parcial;
     }
     return null;
   }

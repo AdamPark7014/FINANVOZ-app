@@ -158,7 +158,7 @@ type Motivo = 'monto_faltante' | 'monto_ambiguo' | 'tipo_ambiguo' | 'fecha_ambig
 | `hogar` | muebles, sillón, sábanas, cobija, cortinas, focos, ferretería, lavadora, refri, refrigerador, estufa, licuadora, microondas |
 | `apoyo_familiar` | dinero que se le da o se le pasa a un familiar (mamá o jefa, papá o jefe, hermano, abuela, tío, hijo, primo…) |
 
-Ampliado el 26-10-2026 con palabras de un solo sentido. Los nombres de tiendas que venden de todo (Walmart, Oxxo, Soriana) no están: son COMERCIO y la categoría sale de lo que se compró.
+Ampliado el 26-10-2026 con palabras de un solo sentido. Los nombres de tiendas que venden de todo (Walmart, Oxxo, Soriana) no están: son COMERCIO y la categoría sale de lo que se compró. Desde el 01-01-2027, nueve de esas tiendas (Oxxo, Walmart, Soriana, Chedraui, Aurrerá, Costco, Sam's, Liverpool, Coppel) cuentan como cosa conocida sin categoría: «Oxxo 37» es un gasto sin categoría, igual que «gasté 37 en el Oxxo». Y la tienda dicha con mayúscula y sin otra cosa («Gasté 120 en Starbucks», como lo escribe el dictado) es la descripción, igual que en minúsculas.
 
 Palabras deliberadamente fuera del diccionario por ambiguas: gas (LP o gasolina), chelas, pastel, celular (equipo o plan), mantenimiento. Desde el 26-10-2026 las que sin duda son una compra (chela(s), cerveza(s), caguama(s), pastel, gas, celular, propina, enganche, pan, pollo, jugo) son **conocidas sin categoría**: "unas chelas, 340" es un gasto sin categoría y nunca sirven para una consulta por categoría. "agua" a secas y "mantenimiento" siguen fuera.
 
@@ -685,6 +685,18 @@ completa: si sobra una palabra, no hay lectura. La frase literal siempre gana.
 - Las 14 que quedaron fuera van a la nube porque les falta un dato o el teléfono tendría que suponer: «me cayó mi quincena»
   (sin monto), «Caro me debe 350 de la comida» (puede estar ya anotada), «¿cuánto tengo que pagar de la oro?» (no es lo mismo que
   lo que debes), «¿cuánto gasto al mes en gasolina?» (es un promedio), «me pagan cada 15 días 7 mil» (faltan las fechas).
+
+- Tercera tanda, 01-01-2027: 150 frases de todos los días probadas contra el teléfono. Entraron las que no cambian el sentido:
+  gasolina («eché 500 de gasolina», «le eché 300 al coche», «tanque lleno 900»), recarga («recargué 50 de saldo»), meses
+  («gasté 1,200 en ropa a 6 meses»), aguinaldo, devolución de una tienda («me devolvieron 200 de Amazon»; de una persona sigue
+  siendo un préstamo que regresa) y preguntas cortas («¿cómo voy?» y «¿cuánto me queda?» → lo de hoy; «¿en qué se me fue el
+  dinero?» → mayores gastos; «saldo de BBVA»; «¿cuánto traigo en efectivo?»).
+- «mejor 100», «ponle 100», «déjalo en 100», «que sean 100» y «pásalo a transporte» corrigen lo último **solo si lo último
+  entendido fue un registro** (`trasRegistro`): tras una consulta o sin plática no corrigen nada. «Bórralo» sin turno anterior
+  sigue sin leerse en el teléfono.
+- «Gasté 50» o «pagué 1,200» a secas: se pregunta «¿En qué lo gastaste?» y la respuesta se pega a la frase (`continuar.ts`).
+- Siguen yendo a la nube por ambiguas: «me pagaron 8000» y «cobré 500» (sueldo, trabajo o deuda), «recibí 300 de Ana»,
+  «dos cafés de 45» (¿cada uno o los dos?), «transferí 1000 a mi ahorro» sin esa cuenta, «¿cuándo es mi corte?».
 
 ### 9.13 Candado contra montos inventados (28-12-2026, `_shared/nlu/cifras.ts`)
 

@@ -60,6 +60,7 @@ const DICCIONARIO: Readonly<Partial<Record<Categoria, readonly string[]>>> = {
     'frappe',
     'malteada',
     'chicle',
+    'chicles',
     'botana',
     'papas',
     'palomitas',
@@ -280,6 +281,16 @@ export const CONOCIDAS_SIN_CATEGORIA: ReadonlySet<string> = new Set([
   'pan',
   'pollo',
   'jugo',
+  // Tiendas que venden de todo: «Oxxo 37» es una compra, de qué no se sabe (igual que «gasté 37 en el Oxxo»).
+  'oxxo',
+  'walmart',
+  'soriana',
+  'chedraui',
+  'aurrera',
+  'costco',
+  'sams',
+  'liverpool',
+  'coppel',
 ]);
 
 /** Destinatarios que vuelven la compra de la mascota: "comida para el perro", "consulta del gato" → mascotas. */

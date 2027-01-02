@@ -81,7 +81,9 @@ const cede = (i: Interpretacion | null) =>
 export function interpretarReglas(texto: string, contexto: ContextoInterprete): Interpretacion | null {
   const directa = interpretarFrase(texto, contexto);
   if (!cede(directa)) return directa;
+  const trasRegistro = contexto.anterior?.interpretacion.intencion === 'registrar';
   for (const otra of parafrasear(texto)) {
+    if (otra.trasRegistro && !trasRegistro) continue;
     const salida = interpretarFrase(otra.texto, contexto);
     if (!cede(salida) && salida !== null && (otra.solo?.(salida) ?? true)) return salida;
   }

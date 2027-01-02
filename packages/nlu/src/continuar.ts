@@ -158,6 +158,11 @@ function soloCuenta(texto: string, contexto: ContextoInterprete): string | null 
  */
 export function unirRespuesta(frase: string, respuesta: string, contexto: ContextoInterprete): string {
   const previa = frase.normalize('NFC');
+  // «Gasté 50 pesos» + «en tacos» → «gasté 50 pesos en tacos».
+  if (GASTO_SIN_COSA.test(compacto(previa)) && !SOLO_CIFRA(respuesta)) {
+    const cosa = respuesta.replace(/^(?:(?:fue|fueron|era|eran)\s+)?(?:(?:en|de|para|por)\s+)?/i, '');
+    return `${previa.replace(/[\s,.;:]+$/, '')} en ${cosa === '' ? respuesta : cosa}`;
+  }
   if (SOLO_CIFRA(previa) && !SOLO_CIFRA(respuesta)) {
     const cosa = respuesta.replace(/^(?:(?:fue|fueron|era|eran)\s+)?(?:(?:en|de|para|por)\s+)?/i, '');
     return `${cosa === '' ? respuesta : cosa} ${previa}`;
@@ -180,6 +185,10 @@ export function unirRespuesta(frase: string, respuesta: string, contexto: Contex
   }
   return unida;
 }
+
+/** «gasté 50», «pagué 50 pesos»: se sabe cuánto, falta en qué. */
+const GASTO_SIN_COSA =
+  /^(?:ya |hoy |ayer |antier )*(?:me )?(?:gaste|pague) \$?\d[\d ,.]*(?: mil)?(?: pesos| varos)?$/;
 
 /** «a meses» sin decir cuántos: nadie lo adivina, se pregunta. */
 const A_MESES_SIN_CUANTOS = /\ba meses\b/i;
@@ -220,6 +229,8 @@ export function preguntarPorFragmento(
   const cifra = interpretarMonto(texto, { admiteCero: false });
   if (cifra !== null && cifra.centavos > 0)
     return { intencion: 'aclarar', motivo: 'tipo_ambiguo', pregunta: '¿De qué fue esa cantidad?' };
+  if (GASTO_SIN_COSA.test(compacto(texto)))
+    return { intencion: 'aclarar', motivo: 'tipo_ambiguo', pregunta: '¿En qué lo gastaste?' };
   const cosa = t.filter((p) => !/^(?:un|una|unos|unas|el|la|los|las|de|en)$/.test(p));
   if (cosa.length > 0 && cosa.length <= PALABRAS_DE_UNA_COSA) {
     const { categorias, cubiertas } = buscarEnDiccionario(cosa);

@@ -15,6 +15,8 @@ export interface Parafrasis {
   readonly texto: string;
   /** Lo único que puede salir de esta reescritura («le aboné 500 a la tele» no es un pago de tarjeta). */
   readonly solo?: (i: Interpretacion) => boolean;
+  /** Solo vale si lo último entendido fue un registro: «mejor 100» tras una consulta no corrige nada. */
+  readonly trasRegistro?: true;
 }
 
 const MAX_CANDIDATAS = 12;
@@ -190,7 +192,12 @@ const gastoConocido = (i: Interpretacion) =>
 const AL_CONTADO = '(con .+?|en efectivo|por transferencia)';
 const TANDA = '(?:la|mi) tanda';
 
-type Regla = readonly [patron: string, forma: string, solo?: (i: Interpretacion) => boolean];
+type Regla = readonly [
+  patron: string,
+  forma: string,
+  solo?: (i: Interpretacion) => boolean,
+  trasRegistro?: true,
+];
 
 /** `$1`, `$2`… son lo dicho por la persona, con sus mayúsculas y acentos. */
 const REGLAS: readonly Regla[] = [
@@ -273,6 +280,25 @@ const REGLAS: readonly Regla[] = [
   [`${F}(?:eche|cargue|puse) (gas|gasolina),? (?:fueron )?${C}( .+)?`, '$1$2, $3$4'],
   [`${F}(?:agarre|pedi) (.+?) (?:en|de|por) ${C}( (?:con|en) .+)?`, '$1compré $2 de $3$4'],
   [`${F}(?:tome|pedi|agarre) (?:un |una )?(uber|didi|taxi) (?:de|por) ${C}( .+)?`, '$1$2 $3$4'],
+  // «eché 500 de gasolina», «le puse 300 al coche», «llené el tanque con 900», «tanque lleno, 900»
+  [
+    `${F}(?:le )?(?:eche|puse|cargue|meti) ${C} de (?:gasolina|magna|premium|diesel)( (?:con|en) .+)?`,
+    '$1gasté $2 en gasolina$3',
+  ],
+  [
+    `${F}le (?:eche|puse|cargue) ${C} (?:al|a mi|a la|a el) (?:coche|carro|auto|tanque|camioneta|moto)( (?:con|en) .+)?`,
+    '$1gasté $2 en gasolina$3',
+  ],
+  [
+    `${F}(?:llene|llenamos|le llene) el tanque,? (?:con |de |por |y )?(?:fueron |son )?${C}( (?:con|en) .+)?`,
+    '$1gasté $2 en gasolina$3',
+  ],
+  [`${F}tanque lleno,? (?:fueron |son |de |por )?${C}( (?:con|en) .+)?`, '$1gasté $2 en gasolina$3'],
+  // «recargué 50 de saldo», «le puse 100 de tiempo aire al cel»
+  [
+    `${F}(?:le )?(?:recargue|puse|meti|eche|compre) ${C} de (?:saldo|recarga|tiempo aire)(?: (?:a|al|a mi|para|para el|para mi) (?:cel|celular|telefono))?`,
+    '$1gasté $2 en recarga del celular',
+  ],
 
   // Entre personas --------------------------------------------------------------------------------------------------
   [
@@ -370,6 +396,12 @@ const REGLAS: readonly Regla[] = [
     '$1compré $2 de $3 a $4',
     tipo('compra_msi'),
   ],
+  // «gasté 1,200 en ropa a 6 meses con la Nu»
+  [
+    `${F}(?:me )?(?:gaste|pague) ${C} (?:en|de|por) (.+?) a ((?:\\d+|[a-z]+) meses(?: sin intereses)?)( con .+)?`,
+    '$1compré $3 de $2 a $4$5',
+    tipo('compra_msi'),
+  ],
 
   // Ingresos, retiros y tarjetas ------------------------------------------------------------------------------------
   [
@@ -388,6 +420,17 @@ const REGLAS: readonly Regla[] = [
     `${F}me (?:regresaron|devolvieron) ${C} (?:de|por) (?:una|la|mi) (?:compra|devolucion)(?: .+)?`,
     '$1me reembolsaron $2 de una compra',
   ],
+  // «me devolvieron 200 de Amazon»: de una tienda, no de un préstamo ni de una persona.
+  [
+    `${F}me (?:regresaron|devolvieron) ${C} (?:de|en|por) (?!mi |mis |lo |los |un prestamo|el prestamo|la tanda)(?:la |el |una |un )?(?:amazon|mercado libre|mercadolibre|liverpool|walmart|coppel|shein|temu|tienda|super|compra|pedido|paquete|devolucion|boleto|boletos|vuelo|hotel|uber|didi|rappi|seguro)(?: .+)?`,
+    '$1me reembolsaron $2 de una compra',
+  ],
+  [
+    `${F}(?:ya )?(?:me llego|me cayo|me depositaron|me pagaron|me dieron|cobre|recibi) (?:el|mi) aguinaldo(?: de|,| por)? (?:fueron |son )?${C}`,
+    '$1me cayó un aguinaldo de $2',
+    tipo('ingreso'),
+  ],
+  [`${F}aguinaldo,? (?:de |por )?${C}`, '$1me cayó un aguinaldo de $2', tipo('ingreso')],
   // De la familia cercana, sin decir préstamo: un regalo, como «mi papá me regaló 500».
   [
     `${F}(mi (?:papa|mama|tia|tio|abuela|abuelo|abuelita|abuelito|padrino|madrina)) me (?:dio|mando|paso|deposito) ${C}(?: (?:de|por) mi (?:cumple|cumpleanos|santo))?`,
@@ -494,6 +537,21 @@ const REGLAS: readonly Regla[] = [
     es('anular'),
   ],
 
+  // «déjalo en 100», «mejor 100», «ponle 100»: la cifra de lo último.
+  [
+    `(?:no,? )?(?:mejor )?(?:ponle|ponlo en|ponla en|dejalo en|dejala en|que sean|que sea|cambialo a|cambiala a|cambiale a) ${C}`,
+    'no, fueron $1',
+    es('corregir'),
+    true,
+  ],
+  [`mejor ${C}`, 'no, fueron $1', es('corregir'), true],
+  // «pásalo a transporte»: la gramática decide si esa categoría se puede poner.
+  [
+    `(?:cambialo|cambiala|pasalo|pasala|muevelo|muevela) (?:a|en|como) (?!\\d)(.+)`,
+    'ponlo en $1',
+    es('corregir'),
+    true,
+  ],
   [
     `(?:no,? |ese no,? |eso no,? |esa no,? |asi no,? |esta mal,? )+(?:borralo|borrala|quitalo|quitala|eliminalo|eliminala|cancelalo)`,
     'borra el último',
@@ -511,6 +569,19 @@ const REGLAS: readonly Regla[] = [
     'cuánto puedo gastar$1',
   ],
   [`¿?como (?:voy|ando|estoy) (?:hoy|el dia de hoy|de dinero|de lana)(?: hoy)?`, 'cuánto puedo gastar hoy'],
+  [`¿?como (?:voy|ando|vamos|andamos)`, 'cuánto puedo gastar hoy'],
+  [`¿?(?:cuanto|que tanto) (?:me queda|me sobra)(?: disponible| libre)?`, 'cuánto puedo gastar hoy'],
+  [
+    `¿?en que (?:se me fue|se me va|se me ha ido|se fue|gaste|he gastado|me gaste|gasto|me he gastado)(?: mas)?(?: el dinero| la lana| mi dinero| mi lana| todo)?( .+)?`,
+    'cuáles son mis mayores gastos$1',
+    es('consultar'),
+  ],
+  [
+    `¿?(?:cual es (?:el|mi) )?saldo (?:de|en|del) (?:la |mi |el )?(.+)`,
+    'cuánto tengo en $1',
+    es('consultar'),
+  ],
+  [`¿?(?:cuanto|que tanto) (?:traigo|cargo) (?:en|de) efectivo`, 'cuánto tengo en efectivo'],
   [`¿?(?:ya no|todavia|aun) puedo gastar(?: mas| algo)?(?: hoy)?`, 'cuánto puedo gastar hoy'],
   [`¿?que se me (vence|viene)( .+)?`, 'qué se $1$2', es('consultar')],
   [`¿?como (?:van|voy con) mis ahorros`, 'cómo van mis metas'],
@@ -756,7 +827,8 @@ const REGLAS: readonly Regla[] = [
 ];
 
 const COMPILADAS = REGLAS.map(
-  ([patron, forma, solo]) => [new RegExp(`^${patron}[?.!]*$`), forma, solo] as const,
+  ([patron, forma, solo, trasRegistro]) =>
+    [new RegExp(`^${patron}[?.!]*$`), forma, solo, trasRegistro] as const,
 );
 
 /** Los grupos de `m` recortados del texto original (la vista plana conserva las posiciones). */
@@ -792,7 +864,7 @@ export function parafrasear(texto: string): Parafrasis[] {
       const vista = plano(base.texto);
       const pasado = enPasado(base.texto, vista);
       if (pasado) siguiente.push({ ...base, texto: pasado });
-      for (const [patron, forma, solo] of COMPILADAS) {
+      for (const [patron, forma, solo, trasRegistro] of COMPILADAS) {
         const m = patron.exec(vista);
         if (!m) continue;
         const grupos = dichos(base.texto, vista, m);
@@ -801,7 +873,11 @@ export function parafrasear(texto: string): Parafrasis[] {
           .replace(/\s+/g, ' ')
           .trim();
         const limite = solo ?? base.solo;
-        siguiente.push(limite ? { texto: nuevo, solo: limite } : { texto: nuevo });
+        siguiente.push({
+          texto: nuevo,
+          ...(limite ? { solo: limite } : {}),
+          ...(trasRegistro || base.trasRegistro ? { trasRegistro: true as const } : {}),
+        });
       }
     }
     for (const p of siguiente) agregar(p);

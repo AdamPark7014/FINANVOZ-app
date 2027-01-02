@@ -27,7 +27,8 @@ describe('golden de reparación (Ola 7 §3, CA-O7 3)', () => {
     expect(golden.length).toBeGreaterThanOrEqual(40);
     // Desde el 23-10 el nivel 0 contesta 6 de estas frases sin la nube (fuera de alcance, sueldo bruto, «pagué la
     // tarjeta» sin monto, «la semana pasada»: `reglas/sin-nube.ts`) y desde el 26-10 otras 15 (darle dinero a alguien,
-    // honorarios, «cooperé con», chelas, gas, «X para el perro», «dos cincuenta», el enganche: 06 §9.3). La reparación
+    // honorarios, «cooperé con», chelas, gas, «X para el perro», «dos cincuenta», el enganche: 06 §9.3); desde el 01-01-2027,
+    // «300 del Oxxo» (las tiendas que venden de todo son una compra sin categoría). La reparación
     // se sigue probando con todas: sirve cuando la nube contesta `no_entendi`.
     const contestadas = golden.filter(
       (c) => c.texto.trim() !== '' && interpretarReglas(c.texto, contexto) !== null,
@@ -58,6 +59,7 @@ describe('golden de reparación (Ola 7 §3, CA-O7 3)', () => {
       'REP38',
       'REP39',
       'REP40',
+      'REP41',
       'REP43',
       'REP44',
       'REP47',

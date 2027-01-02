@@ -756,3 +756,26 @@ Web: no aplica · API: sin cambios · Android: prueba interna · iOS: TestFlight
 - Paridad: Web no aplica (solo app) · API no aplica (sin cambio de datos) · Android: hecho y visto hasta `c9a7050`, `d67e3ad` pendiente de ver · iOS: hecho en código, compila, pendiente de ver.
 - Referencias: ninguna aplica (pulida con las piezas del sistema de diseño propio).
 - Capataz: sin calificación final (falta iPhone y el recorrido de `bced5f8`); a ojo en Android `c9a7050` quedó en 9/10 por los cuatro defectos ya corregidos. No se despliega.
+
+## 2027-01-02 04:10 UTC · Frases de todos los días que el teléfono no entendía solo
+
+**Desde:** hilo «revisión con ojos nuevos», en la PC (claude-code). Pedido de Adam: «Continúa puliendo y mejorando funciones tanto como diseño. Cada cosilla, por favor.» A este hilo le tocan las funciones y la voz; el diseño lo lleva el hilo de rediseño.
+
+**Cómo se buscó:** 150 frases de uso diario (gastos, ingresos, preguntas, correcciones) pasadas por el intérprete del teléfono, sin gastar IA. Las que caían a la nube se revisaron una por una: se arreglaron las que no cambian el sentido y se dejaron en la nube las ambiguas.
+
+**Qué cambió** (`packages/nlu`, detalle en `06 §3.1` y `§9.12`)
+
+1. El dictado escribe las tiendas con mayúscula y «Gasté 120 en Starbucks» o «gasté 37 en el Oxxo» se iban a internet (en minúsculas sí se entendían). Ahora la tienda es la descripción (`reglas/gasto.ts`).
+2. «Oxxo 37», «Walmart 850 con la Nu»: nueve tiendas que venden de todo se entienden sin verbo, como gasto sin categoría (`diccionario.ts`).
+3. Gasolina y recarga como se dicen: «eché 500 de gasolina», «le eché 300 al coche», «tanque lleno 900», «recargué 50 de saldo». También «gasté 1,200 en ropa a 6 meses», el aguinaldo y «me devolvieron 200 de Amazon» (`parafrasis.ts`).
+4. Preguntas cortas: «¿cómo voy?», «¿cuánto me queda?», «¿en qué se me fue el dinero?», «saldo de BBVA», «¿cuánto traigo en efectivo?».
+5. Corregir lo recién guardado con «mejor 100», «ponle 100», «déjalo en 100», «que sean 100» o «pásalo a transporte». Solo valen si lo último entendido fue un registro.
+6. «Gasté 50» a secas ya no se va a internet: pregunta «¿En qué lo gastaste?» y con la respuesta lo guarda (`continuar.ts`).
+
+**Se dejó como estaba:** «bórralo» sin plática previa (la prueba del intérprete lo pide así), «me pagaron 8000», «cobré 500», «dos cafés de 45», «¿cuándo es mi corte?».
+
+**Pruebas:** intérprete 1,472 de 1,472; servicios, asistente y voz de la app en Vitest 893 de 893; pantallas del asistente en jest 232 de 232; tipos y lint de lo tocado. No se corrió la suite completa: la corre el CI. Cambió una respuesta esperada de `fixtures/nlu/golden-reparacion.jsonl` (`REP41`, la mayúscula de «Oxxo»), anotado en `docs/ESTADO.md`.
+
+**Sin hacer:** verlo en un teléfono con voz real. Commit local; se sube cuando termine la corrida de Android del hilo de rediseño.
+
+Referencias: ninguna aplica (reglas propias del intérprete). Android e iOS: mismo código. Web y API: no aplica; servidor sin cambios.

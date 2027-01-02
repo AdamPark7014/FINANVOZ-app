@@ -95,3 +95,22 @@ describe('continuar · qué se contestó a una pregunta (06 §15.5)', () => {
     expect(leerOtraPersona('fue ayer', contexto)).toBeNull();
   });
 });
+
+describe('«gasté 50» a secas: se sabe cuánto, falta en qué', () => {
+  it.each(['gasté 50', 'Gasté 50 pesos', 'ayer pagué 1,200'])('%s pregunta en qué', (dicho) => {
+    expect(preguntarPorFragmento(dicho, contexto)?.pregunta).toBe('¿En qué lo gastaste?');
+  });
+
+  it('la respuesta se pega a la frase y ya se entiende', () => {
+    expect(unirRespuesta('gasté 50 pesos', 'en tacos', contexto)).toBe('gasté 50 pesos en tacos');
+    expect(unirRespuesta('Gasté 50', 'fue de tacos', contexto)).toBe('Gasté 50 en tacos');
+    expect(leerRespuesta('tacos', { frase: 'gasté 50 pesos' }, contexto)).toEqual({
+      tipo: 'respuesta',
+      texto: 'tacos',
+    });
+  });
+
+  it('con la cosa dicha no pregunta', () => {
+    expect(preguntarPorFragmento('gasté 50 en tacos', contexto)?.pregunta).not.toBe('¿En qué lo gastaste?');
+  });
+});

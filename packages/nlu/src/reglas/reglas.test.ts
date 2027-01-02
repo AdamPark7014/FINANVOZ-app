@@ -396,7 +396,14 @@ describe('nivel 0 · gasto', () => {
     });
     expect(reglas('un café de 65 en el oxxo')).toBeNull();
     expect(reglas('tacos 80 en Juan')).toBeNull();
-    expect(reglas('Oxxo tacos 80')).toBeNull();
+    // Desde el 01-01-2027 las tiendas que venden de todo se entienden sin verbo, sin categoría (06 §3.1).
+    expect(gasto('Oxxo 37')).toEqual(gasto('gasté 37 en el Oxxo'));
+    expect(gasto('walmart 850 con la Nu')).toMatchObject({
+      monto: 85_000,
+      descripcion: 'walmart',
+      origen: { tipo: 'credito', alias: 'nu' },
+    });
+    expect(gasto('Oxxo 37')).not.toHaveProperty('categoria');
   });
 
   it('métodos: por transferencia, con la de ALIAS, en ALIAS de débito; "en la tienda" no es método', () => {
@@ -1419,5 +1426,80 @@ describe('nivel 0 · arqueo «traigo MONTO» a secas (Ola 7, CA-O7 5)', () => {
 
   it('con EFECTIVO sigue igual', () => {
     expect(reglas('traigo 340 en la cartera')).toEqual({ intencion: 'arqueo', efectivo_real: 34_000 });
+  });
+});
+
+describe('frases de todos los días que antes esperaban internet (06 §9.12, 01-01-2027)', () => {
+  it.each([
+    ['eché 500 de gasolina', 50_000],
+    ['le eché 300 al coche', 30_000],
+    ['tanque lleno 900', 90_000],
+    ['llené el tanque con 900', 90_000],
+  ])('%s es gasolina', (texto, monto) => {
+    expect(gasto(texto)).toMatchObject({ tipo: 'gasto', monto, categoria: 'gasolina' });
+  });
+
+  it('la recarga del celular, el aguinaldo y la devolución de una tienda', () => {
+    expect(gasto('recargué 50 de saldo')).toMatchObject({
+      tipo: 'gasto',
+      monto: 5_000,
+      categoria: 'servicios',
+    });
+    expect(gasto('aguinaldo 12000')).toMatchObject({
+      tipo: 'ingreso',
+      monto: 1_200_000,
+      categoria: 'sueldo',
+    });
+    expect(gasto('me dieron mi aguinaldo, 12000')).toMatchObject({ tipo: 'ingreso', monto: 1_200_000 });
+    expect(gasto('me devolvieron 200 de Amazon')).toMatchObject({
+      tipo: 'ingreso',
+      monto: 20_000,
+      categoria: 'reembolso',
+    });
+    // De una persona sigue siendo lo que era: un préstamo que regresa.
+    expect(gasto('me devolvieron 200 de mi hermano')).toMatchObject({ tipo: 'cobro_prestamo' });
+  });
+
+  it('«gasté 1,200 en ropa a 6 meses» es una compra a meses', () => {
+    expect(gasto('gasté 1,200 en ropa a 6 meses con la Nu')).toMatchObject({
+      tipo: 'compra_msi',
+      monto: 120_000,
+      msi: { meses: 6 },
+      origen: { tipo: 'credito', alias: 'nu' },
+    });
+  });
+
+  it('preguntas cortas', () => {
+    expect(consulta('¿cómo voy?')).toEqual({ tipo: 'hoy_puedes' });
+    expect(consulta('cuánto me queda')).toEqual({ tipo: 'hoy_puedes' });
+    expect(consulta('cuánto me queda hasta la quincena')).toEqual({ tipo: 'libre_hasta_ingreso' });
+    expect(consulta('cuánto me queda para comida')).toMatchObject({ tipo: 'presupuestos' });
+    expect(consulta('¿en qué se me fue el dinero?')).toMatchObject({ tipo: 'mayores_gastos' });
+    expect(consulta('saldo de BBVA')).toEqual({ tipo: 'saldo', alias: 'bbva' });
+    expect(consulta('cuánto traigo en efectivo')).toEqual({ tipo: 'saldo', alias: 'efectivo' });
+  });
+
+  it('«mejor 100», «ponle 100» y «pásalo a transporte» solo corrigen lo recién registrado', () => {
+    const tras = (frase: string) => {
+      const interpretacion = reglas(frase);
+      if (!interpretacion) throw new Error(frase);
+      return { ...contexto, anterior: { frase, interpretacion } };
+    };
+    for (const frase of ['mejor 100', 'ponle 100', 'déjalo en 100', 'que sean 100']) {
+      expect(interpretarReglas(frase, tras('tacos 80')), frase).toEqual({
+        intencion: 'corregir',
+        objetivo: { ultimo: true },
+        cambios: { monto: 10_000 },
+      });
+      expect(interpretarReglas(frase, contexto)?.intencion, frase).not.toBe('corregir');
+      expect(interpretarReglas(frase, tras('cuánto gasté hoy'))?.intencion, frase).not.toBe('corregir');
+    }
+    expect(interpretarReglas('pásalo a transporte', tras('tacos 80'))).toMatchObject({
+      intencion: 'corregir',
+      cambios: { categoria: 'transporte' },
+    });
+    expect(interpretarReglas('ponle 100 a la meta del viaje', tras('tacos 80'))?.intencion).toBe(
+      'configurar',
+    );
   });
 });

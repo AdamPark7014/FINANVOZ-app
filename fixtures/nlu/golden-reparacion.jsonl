@@ -38,7 +38,7 @@
 {"id":"REP38","texto":"el lunes cargué gas, 520","esperado":[{"tipo":"gasto","frase":"el lunes gasté 520 en gas"},{"tipo":"ingreso","frase":"el lunes me depositaron 520"},{"tipo":"otra"}]}
 {"id":"REP39","texto":"croquetas para el perro 300","esperado":[{"tipo":"gasto","frase":"registra 300"},{"tipo":"ingreso","frase":"me depositaron 300"},{"tipo":"otra"}],"nota":"Dos descripciones: no se adivina cuál"}
 {"id":"REP40","texto":"chelas 200","esperado":[{"tipo":"gasto","frase":"gasté 200 en chelas"},{"tipo":"ingreso","frase":"me depositaron 200"},{"tipo":"otra"}]}
-{"id":"REP41","texto":"300 del Oxxo","esperado":[{"tipo":"gasto","frase":"gasté 300 en oxxo"},{"tipo":"ingreso","frase":"me depositaron 300"},{"tipo":"otra"}],"nota":"Comercio con mayúscula: no es persona"}
+{"id":"REP41","texto":"300 del Oxxo","esperado":[{"tipo":"gasto","frase":"gasté 300 en Oxxo"},{"tipo":"ingreso","frase":"me depositaron 300"},{"tipo":"otra"}],"nota":"Comercio con mayúscula: no es persona"}
 {"id":"REP42","texto":"unos tacos y una coca 120","esperado":[{"tipo":"gasto","frase":"registra 120"},{"tipo":"ingreso","frase":"me depositaron 120"},{"tipo":"otra"}]}
 {"id":"REP43","texto":"me salió en dos cincuenta el estacionamiento","esperado":[{"tipo":"gasto"},{"tipo":"ingreso"},{"tipo":"otra"}],"nota":"Cifra ambigua: ni frase ni monto"}
 {"id":"REP44","texto":"gasté 500 la semana pasada en la farmacia","esperado":[{"tipo":"gasto"},{"tipo":"ingreso"},{"tipo":"otra"}],"nota":"Fecha que el nivel 0 no lee: sin frases"}
