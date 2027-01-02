@@ -12,6 +12,7 @@
       "bundleIdentifier": "com.finanvoz.app",
       "appleTeamId": "AHNW9K8745",
       "icon": "./assets/icono-ios.png",
+      "backgroundColor": "#14211D",
       "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
@@ -198,6 +199,7 @@
       ],
       "./plugins/con-firma-android.js",
       "./plugins/sin-gwp-asan.js",
+      "./plugins/arranque.js",
       "./plugins/push-a-pedido.js"
     ],
     "experiments": {
