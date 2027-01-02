@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   listarApartados,
   listarPresupuestos,
@@ -17,7 +18,9 @@ import {
   FUENTE,
   Icono,
   OBJETIVO_TACTIL_MIN,
+  radio,
   useTema,
+  type NombreIcono,
 } from '../../ui';
 import { BotonPildora } from '../../ui/componentes/BotonPildora';
 import { SeccionAbierta } from '../navegacion/TituloSeccion';
@@ -44,15 +47,19 @@ export function Metas({ alAbrir, alNueva }: { alAbrir: (id: string) => void; alN
       {...(total > 0 ? { cifra: formatearCentavos(total) } : {})}
     >
       {apartados.length === 0 ? (
-        <Invitacion texto={TEXTO_METAS_VACIO} testID="metas-vacio" />
+        <Invitacion texto={TEXTO_METAS_VACIO} icono="diana" testID="metas-vacio">
+          <BotonPildora etiqueta={BTN_NUEVA_META} alPresionar={alNueva} testID="boton-nueva-meta" />
+        </Invitacion>
       ) : (
-        <View accessibilityRole="list" style={{ gap: espacio.l }}>
-          {apartados.map((a) => (
-            <Meta key={a.id} a={a} apoyo={apoyoMeta(a, hoy)} alAbrir={() => alAbrir(a.id)} />
-          ))}
-        </View>
+        <>
+          <View accessibilityRole="list" style={{ gap: espacio.l }}>
+            {apartados.map((a) => (
+              <Meta key={a.id} a={a} apoyo={apoyoMeta(a, hoy)} alAbrir={() => alAbrir(a.id)} />
+            ))}
+          </View>
+          <BotonPildora etiqueta={BTN_NUEVA_META} alPresionar={alNueva} testID="boton-nueva-meta" />
+        </>
       )}
-      <BotonPildora etiqueta={BTN_NUEVA_META} alPresionar={alNueva} testID="boton-nueva-meta" />
     </SeccionAbierta>
   );
 }
@@ -63,28 +70,79 @@ export function Presupuestos({ alAbrir, alNuevo }: { alAbrir: (id: string) => vo
   return (
     <SeccionAbierta titulo={TITULO_PRESUPUESTOS} testID="planear-presupuestos">
       {lista.length === 0 ? (
-        <Invitacion texto={TEXTO_PRESUPUESTOS_VACIO} testID="presupuestos-vacio" />
+        <Invitacion texto={TEXTO_PRESUPUESTOS_VACIO} icono="grafica" testID="presupuestos-vacio">
+          <BotonPildora
+            etiqueta={BTN_NUEVO_PRESUPUESTO}
+            alPresionar={alNuevo}
+            testID="boton-nuevo-presupuesto"
+          />
+        </Invitacion>
       ) : (
-        <View accessibilityRole="list" style={{ gap: espacio.xl }}>
-          {lista.map((p) => (
-            <Presupuesto key={p.id} p={p} alAbrir={() => alAbrir(p.id)} />
-          ))}
-        </View>
+        <>
+          <View accessibilityRole="list" style={{ gap: espacio.xl }}>
+            {lista.map((p) => (
+              <Presupuesto key={p.id} p={p} alAbrir={() => alAbrir(p.id)} />
+            ))}
+          </View>
+          <BotonPildora
+            etiqueta={BTN_NUEVO_PRESUPUESTO}
+            alPresionar={alNuevo}
+            testID="boton-nuevo-presupuesto"
+          />
+        </>
       )}
-      <BotonPildora etiqueta={BTN_NUEVO_PRESUPUESTO} alPresionar={alNuevo} testID="boton-nuevo-presupuesto" />
     </SeccionAbierta>
   );
 }
 
-function Invitacion({ texto, testID }: { texto: string; testID: string }) {
+/** La sección sin nada todavía: para qué sirve, con su ícono, y el botón para empezar en la misma tarjeta. */
+function Invitacion({
+  texto,
+  icono,
+  testID,
+  children,
+}: {
+  texto: string;
+  icono: NombreIcono;
+  testID: string;
+  children: ReactNode;
+}) {
   const { c } = useTema();
   return (
-    <Text
-      testID={testID}
-      style={{ fontFamily: FUENTE, fontSize: 17, lineHeight: 24, color: c.textoSecundario }}
+    <View
+      style={{
+        padding: espacio.l,
+        gap: espacio.l,
+        borderRadius: radio.xl,
+        backgroundColor: c.superficie,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: c.borde,
+      }}
     >
-      {texto}
-    </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 24,
+            backgroundColor: c.iconoFondo,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icono nombre={icono} color={c.acentoTexto} tamano={24} grosor={1.9} />
+        </View>
+        <Text
+          testID={testID}
+          style={{ flex: 1, fontFamily: FUENTE, fontSize: 15, lineHeight: 21, color: c.textoSecundario }}
+        >
+          {texto}
+        </Text>
+      </View>
+      {children}
+    </View>
   );
 }
 

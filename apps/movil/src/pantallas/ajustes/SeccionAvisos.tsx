@@ -7,7 +7,7 @@ import {
   type PreferenciasAvisos,
 } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import { Boton, espacio, GrupoChips, OCULTAR_ETIQUETA_VISIBLE, Texto } from '../../ui';
+import { Boton, espacio, GrupoChips, Icono, OCULTAR_ETIQUETA_VISIBLE, Texto, useTema } from '../../ui';
 import { CeldaGrupo, FilaInterruptor, Grupo } from '../../ui/componentes/Lista';
 import { anunciar } from '../../ui/anunciar';
 import { useNotificaciones, type PermisoAvisos } from '../avisos/notificaciones';
@@ -57,10 +57,12 @@ import { MENSAJE_NO_GUARDAR } from './textos';
  */
 export function SeccionAvisos() {
   const { ctx, refrescar } = useSesion();
+  const { c } = useTema();
   const notificaciones = useNotificaciones();
   const pref = useVista(obtenerPreferenciasAvisos);
   // Solo le sirve a quien comparte gastos con alguien, y si esta build recibe avisos del servidor.
-  const comparte = useVista((c) => gruposAbiertos(c).length > 0) && notificaciones?.push !== undefined;
+  const comparte =
+    useVista((contexto) => gruposAbiertos(contexto).length > 0) && notificaciones?.push !== undefined;
   const [permiso, setPermiso] = useState<PermisoAvisos | null>(null);
   const [mensaje, setMensajeBase] = useState<string | null>(null);
   // VoiceOver no lee la región viva del mensaje: en iPhone se anuncia aparte.
@@ -96,15 +98,32 @@ export function SeccionAvisos() {
       <Grupo titulo={SECCION_AVISOS} testIDTitulo="ajustes-avisos-titulo">
         {permiso !== null && permiso !== 'concedido' && notificaciones ? (
           <CeldaGrupo>
-            <Texto
-              variante="secundario"
-              tono="secundario"
-              testID="ajustes-avisos-sin-permiso"
-              accessibilityRole="alert"
-              accessibilityLabel={ETIQUETA_AVISOS_APAGADOS_TELEFONO}
-            >
-              {AVISOS_APAGADOS_EN_TELEFONO}
-            </Texto>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}>
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: c.superficieAlterna,
+                }}
+              >
+                <Icono nombre="campana" color={c.textoSecundario} tamano={20} grosor={1.9} />
+              </View>
+              <Texto
+                variante="secundario"
+                tono="secundario"
+                testID="ajustes-avisos-sin-permiso"
+                accessibilityRole="alert"
+                accessibilityLabel={ETIQUETA_AVISOS_APAGADOS_TELEFONO}
+                style={{ flex: 1 }}
+              >
+                {AVISOS_APAGADOS_EN_TELEFONO}
+              </Texto>
+            </View>
             <Boton
               testID="ajustes-avisos-permitir"
               variante="secundario"

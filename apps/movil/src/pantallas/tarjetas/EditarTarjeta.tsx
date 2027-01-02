@@ -135,6 +135,7 @@ export function EditarTarjeta({ d, alTerminar }: { d: DetalleTarjeta; alTerminar
       <Chips
         testID="editar-modo-limite"
         etiqueta={PREGUNTA_MODO_LIMITE}
+        forma="lista"
         opciones={OPCIONES_LIMITE}
         valor={modoLimite}
         alCambiar={setModoLimite}

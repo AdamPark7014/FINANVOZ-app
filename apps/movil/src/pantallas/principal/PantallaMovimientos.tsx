@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, SectionList, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, SectionList, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import {
   anularMovimiento,
   descartarPorInterpretar,
@@ -770,13 +770,15 @@ function FilaMovimiento({
           style={{ gap: espacio.m, marginTop: espacio.xs, paddingBottom: espacio.s }}
           testID={`detalle-${m.id}`}
         >
-          {/* Los datos en un panel hundido, en dos columnas, como la hoja de un recibo. */}
+          {/* Los datos en su hoja, en dos columnas, como un recibo: la lista va sobre el fondo de la página. */}
           <View
             style={{
-              gap: espacio.xs,
-              padding: espacio.m,
-              borderRadius: radio.m,
-              backgroundColor: c.fondo,
+              gap: espacio.s,
+              padding: espacio.l,
+              borderRadius: radio.l,
+              borderWidth: StyleSheet.hairlineWidth,
+              borderColor: c.borde,
+              backgroundColor: c.superficie,
             }}
           >
             {m.saleDe.length > 0 ? <DatoFila etiqueta="Salió de" valor={m.saleDe.join(', ')} /> : null}

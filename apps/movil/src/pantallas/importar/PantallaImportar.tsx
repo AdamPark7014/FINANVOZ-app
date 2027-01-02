@@ -1,6 +1,6 @@
 import type { ColumnasCsv } from '@cartera/core';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import {
   analizarCsv,
   deshacer,
@@ -28,6 +28,7 @@ import {
   Tarjeta,
   Texto,
   useTema,
+  type NombreIcono,
 } from '../../ui';
 import { Fila, Grupo } from '../../ui/componentes/Lista';
 import { conAnuncio, MensajeEnLinea } from '../cuentas/Encabezado';
@@ -401,6 +402,12 @@ function ListaImportar({
   const [fuera, setFuera] = useState<ReadonlySet<number>>(new Set());
   const [respuestas, setRespuestas] = useState<Readonly<Record<number, Respuesta>>>({});
   const notas = useMemo(() => notasDe(a), [a]);
+  // Un ícono por nota, en el orden de `notasDe`: lo que ya tenías, lo anterior a la cuenta y lo que no se entendió.
+  const iconosNotas: NombreIcono[] = [
+    ...(a.yaLosTenias > 0 ? (['palomita'] as const) : []),
+    ...(a.anteriores > 0 ? (['reloj'] as const) : []),
+    ...(a.sinLeer > 0 ? (['alerta'] as const) : []),
+  ];
   const nada = a.nuevos.length === 0 && a.dudosos.length === 0;
   const faltan = a.dudosos.filter((d) => respuestas[d.indice] === undefined).length;
   const cuantos =
@@ -451,11 +458,29 @@ function ListaImportar({
               testIDTitulo="importar-titulo"
             />
             {notas.length > 0 ? (
-              <View testID="importar-notas" style={{ gap: espacio.xs }}>
-                {notas.map((n) => (
-                  <Texto key={n} variante="secundario" tono="secundario">
-                    {n}
-                  </Texto>
+              <View
+                testID="importar-notas"
+                style={{
+                  gap: espacio.m,
+                  padding: espacio.l,
+                  borderRadius: radio.l,
+                  borderWidth: StyleSheet.hairlineWidth,
+                  borderColor: c.borde,
+                  backgroundColor: c.superficie,
+                }}
+              >
+                {notas.map((n, i) => (
+                  <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}>
+                    <Icono
+                      nombre={iconosNotas[i] ?? 'palomita'}
+                      color={c.textoSecundario}
+                      tamano={18}
+                      grosor={2}
+                    />
+                    <Texto variante="secundario" tono="secundario" style={{ flex: 1 }}>
+                      {n}
+                    </Texto>
+                  </View>
                 ))}
               </View>
             ) : null}

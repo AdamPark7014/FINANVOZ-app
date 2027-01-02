@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTema } from '../tema';
 import {
   espacio,
@@ -20,8 +20,9 @@ import { Texto } from './Texto';
  * - `pildoras`: cualquier otra lista corta; puede llevar ícono.
  * - `mosaicos`: categorías y cosas con dibujo propio, en rejilla de tres.
  * - `carril`: una sola fila que se desliza, sobre la placa oscura.
+ * - `lista`: respuestas largas, una por renglón dentro de una sola caja, con su marca a la izquierda.
  */
-export type FormaOpciones = 'segmentos' | 'pildoras' | 'mosaicos' | 'carril';
+export type FormaOpciones = 'segmentos' | 'pildoras' | 'mosaicos' | 'carril' | 'lista';
 
 /** Con la letra del sistema más grande que esto, el control partido pasa a píldoras para no apretar el texto. */
 const ESCALA_MAX_SEGMENTOS = 1.15;
@@ -76,6 +77,22 @@ export function CajaOpciones({ forma, children }: { forma: FormaOpciones; childr
         }}
       >
         {children}
+      </View>
+    );
+  }
+  if (forma === 'lista') {
+    return (
+      <View
+        style={{
+          borderRadius: radio.l,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: c.borde,
+          backgroundColor: c.superficie,
+          overflow: 'hidden',
+        }}
+      >
+        {/* Cada renglón trae su línea abajo; la del último queda fuera de la caja. */}
+        <View style={{ marginBottom: -StyleSheet.hairlineWidth }}>{children}</View>
       </View>
     );
   }
@@ -200,6 +217,45 @@ export function Opcion({
           </Texto>
         </Pressable>
       </View>
+    );
+  }
+
+  if (forma === 'lista') {
+    return (
+      <Pressable
+        {...comunes}
+        style={({ pressed }) => ({
+          minHeight: 56,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: espacio.m,
+          paddingHorizontal: espacio.l,
+          paddingVertical: espacio.m,
+          borderBottomWidth: StyleSheet.hairlineWidth,
+          borderBottomColor: c.borde,
+          backgroundColor: pressed ? c.superficieAlterna : c.superficie,
+          opacity: deshabilitado ? 0.55 : 1,
+        })}
+      >
+        <View
+          {...mudo}
+          style={{
+            width: 24,
+            height: 24,
+            borderRadius: rol === 'checkbox' ? 7 : 12,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: activo ? 0 : 2,
+            borderColor: c.bordeControl,
+            backgroundColor: activo ? c.acento : 'transparent',
+          }}
+        >
+          {activo ? <Icono nombre="palomita" color={c.sobreAcento} tamano={14} grosor={2.8} /> : null}
+        </View>
+        <Texto variante="cuerpo" style={{ flex: 1, fontWeight: activo ? '600' : '400' }} {...mudo}>
+          {etiqueta}
+        </Texto>
+      </Pressable>
     );
   }
 

@@ -9,7 +9,7 @@ import {
   registrarSenalesCaptura,
 } from '../../servicios';
 import { useSesion } from '../../sesion/ProveedorSesion';
-import { Boton, espacio, EstadoVacio, Tarjeta, Texto } from '../../ui';
+import { Boton, espacio, EstadoVacio, Icono, Tarjeta, Texto, useTema, type NombreIcono } from '../../ui';
 import { Casilla } from '../onboarding/componentes';
 import { PISTA_ACTIVAR_CAPTURA } from '../ajustes/captura-textos';
 import {
@@ -38,6 +38,9 @@ import {
 
 export { DIVULGACION_CAPTURA };
 
+/** Un ícono por garantía de la divulgación (del segundo párrafo en adelante), en su mismo orden. */
+const ICONOS_DIVULGACION: readonly NombreIcono[] = ['candado', 'escudo', 'celular', 'palomita'];
+
 type Paso =
   | { tipo: 'no_disponible' }
   | { tipo: 'divulgacion' }
@@ -65,6 +68,7 @@ export function ActivarCaptura({
   sinTitulo?: boolean;
 }) {
   const { ctx, refrescar } = useSesion();
+  const { c } = useTema();
   const { puente } = useCaptura();
   const [paso, setPaso] = useState<Paso>(() => {
     if (!puente) return { tipo: 'no_disponible' };
@@ -185,11 +189,33 @@ export function ActivarCaptura({
               {DIVULGACION_CAPTURA.titulo}
             </Texto>
           )}
-          <Tarjeta testID={`${testID}-divulgacion`}>
-            {DIVULGACION_CAPTURA.parrafos.map((p) => (
-              <Texto key={p} variante="cuerpo">
-                {p}
-              </Texto>
+          <Tarjeta testID={`${testID}-divulgacion`} style={{ gap: espacio.l }}>
+            <Texto variante="cuerpo">{DIVULGACION_CAPTURA.parrafos[0]}</Texto>
+            {DIVULGACION_CAPTURA.parrafos.slice(1).map((p, i) => (
+              <View key={p} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: espacio.m }}>
+                <View
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 16,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: c.iconoFondo,
+                  }}
+                >
+                  <Icono
+                    nombre={ICONOS_DIVULGACION[i] ?? 'palomita'}
+                    color={c.acentoTexto}
+                    tamano={17}
+                    grosor={2}
+                  />
+                </View>
+                <Texto variante="cuerpo" style={{ flex: 1, paddingTop: espacio.xxs }}>
+                  {p}
+                </Texto>
+              </View>
             ))}
           </Tarjeta>
           <View style={{ gap: espacio.s }}>

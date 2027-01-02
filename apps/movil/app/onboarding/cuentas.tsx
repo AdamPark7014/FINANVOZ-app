@@ -2,7 +2,6 @@ import type { Centavos } from '@cartera/core';
 import type { LecturaPaso } from '@cartera/nlu';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
 import {
   ERROR_GUARDAR,
   MensajeError,
@@ -55,7 +54,8 @@ import {
   primerHuecoCuenta,
   type CuentaPrellenada,
 } from '../../src/pantallas/cuentas/FormularioCuenta';
-import { Boton, CampoMonto, Cifra, espacio, Tarjeta, Texto } from '../../src/ui';
+import { Boton, CampoMonto, Cifra, cifraEnPalabras } from '../../src/ui';
+import { Fila, Grupo } from '../../src/ui/componentes/Lista';
 
 /**
  * O4 · Cuentas (`02 §3`): el efectivo es el mínimo; débito, billeteras y tarjetas de crédito (§3.1) son
@@ -199,30 +199,33 @@ export default function Cuentas() {
       )}
 
       {vista.tienes.length + tarjetas.length > 0 ? (
-        <View style={{ gap: espacio.m }} testID="onb-cuentas-lista">
-          {vista.tienes.map((c) => (
-            <Tarjeta key={c.id}>
-              <Texto variante="cuerpoFuerte">{c.nombre}</Texto>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Texto variante="secundario" tono="secundario">
-                  {`${ETIQUETAS_SUBTIPO_CUENTA[c.subtipo] ?? ETIQUETA_CUENTA_GENERICA}${SUFIJO_TIENES}`}
-                </Texto>
-                <Cifra centavos={c.saldo} contexto={`En ${c.nombre} tienes`} />
-              </View>
-            </Tarjeta>
-          ))}
+        <Grupo testID="onb-cuentas-lista">
+          {vista.tienes.map((c) => {
+            const tipo = `${ETIQUETAS_SUBTIPO_CUENTA[c.subtipo] ?? ETIQUETA_CUENTA_GENERICA}${SUFIJO_TIENES}`;
+            return (
+              <Fila
+                key={c.id}
+                icono={c.subtipo === 'efectivo' ? 'billete' : 'banco'}
+                familia={c.subtipo === 'efectivo' ? 'super' : 'transporte'}
+                titulo={c.nombre}
+                apoyo={tipo}
+                etiquetaAccesible={`${c.nombre}. ${tipo} ${cifraEnPalabras(c.saldo)}`}
+                derecha={<Cifra centavos={c.saldo} contexto={`En ${c.nombre} tienes`} />}
+              />
+            );
+          })}
           {tarjetas.map((t) => (
-            <Tarjeta key={t.id}>
-              <Texto variante="cuerpoFuerte">{t.nombre}</Texto>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Texto variante="secundario" tono="secundario">
-                  {ETIQUETA_TARJETA_DEBES}
-                </Texto>
-                <Cifra centavos={t.saldo + t.meses} contexto={`En ${t.nombre} debes`} />
-              </View>
-            </Tarjeta>
+            <Fila
+              key={t.id}
+              icono="tarjeta"
+              familia="salidas"
+              titulo={t.nombre}
+              apoyo={ETIQUETA_TARJETA_DEBES}
+              etiquetaAccesible={`${t.nombre}. ${ETIQUETA_TARJETA_DEBES} ${cifraEnPalabras(t.saldo + t.meses)}`}
+              derecha={<Cifra centavos={t.saldo + t.meses} contexto={`En ${t.nombre} debes`} />}
+            />
           ))}
-        </View>
+        </Grupo>
       ) : null}
 
       {formulario ? (

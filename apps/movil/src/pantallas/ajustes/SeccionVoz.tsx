@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { fijarVozRespuesta, obtenerVozRespuesta } from '../../servicios';
 import {
   fijarAjustesVoz,
@@ -22,7 +22,7 @@ import {
   useTema,
 } from '../../ui';
 import { cargarVoces, hayInternet } from '../../voz/catalogo';
-import { FilaInterruptor, Grupo } from '../../ui/componentes/Lista';
+import { AccionPildora, FilaInterruptor, Grupo } from '../../ui/componentes/Lista';
 import { IndicadorVoz } from '../../voz/IndicadorVoz';
 import { configurarVoz, hablar, type FinHabla, type OpcionesHabla } from '../../voz/respuesta';
 import { useHablando } from '../../voz/useVozAsistente';
@@ -274,7 +274,7 @@ function ComoSuena({
           {SIN_VOCES}
         </Texto>
       ) : (
-        <View accessibilityRole="radiogroup" accessibilityLabel={ETIQUETA_VOZ} style={{ gap: espacio.s }}>
+        <View accessibilityRole="radiogroup" accessibilityLabel={ETIQUETA_VOZ}>
           {opciones.map((o, i) => (
             <FilaVoz
               key={o.id}
@@ -329,7 +329,15 @@ function FilaVoz({
 }) {
   const { c } = useTema();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: espacio.s,
+        borderTopWidth: indice > 0 ? StyleSheet.hairlineWidth : 0,
+        borderTopColor: c.borde,
+      }}
+    >
       <Pressable
         testID={`ajustes-voz-opcion-${indice}`}
         onPress={alElegir}
@@ -340,40 +348,56 @@ function FilaVoz({
         style={({ pressed }) => ({
           flex: 1,
           minHeight: OBJETIVO_TACTIL_MIN,
-          justifyContent: 'center',
-          // El borde grueso se descuenta del relleno: elegir una voz no cambia el ancho del texto ni sus renglones.
-          paddingHorizontal: espacio.m - (elegida ? 2 : 1),
-          paddingVertical: espacio.s - (elegida ? 2 : 1),
-          borderRadius: radio.l,
-          borderWidth: elegida ? 2 : 1,
-          borderColor: elegida ? c.acentoTexto : c.borde,
-          backgroundColor: elegida ? c.iconoFondo : pressed ? c.superficieAlterna : c.superficie,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: espacio.m,
+          paddingVertical: espacio.m,
+          opacity: pressed ? 0.7 : 1,
         })}
       >
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.xs + 2 }}>
-            {elegida ? <Icono nombre="palomita" color={c.acentoTexto} tamano={18} grosor={2.4} /> : null}
-            <Texto variante="cuerpo" tono={elegida ? 'acento' : 'normal'} style={{ flexShrink: 1 }}>
-              {opcion.etiqueta}
-            </Texto>
-          </View>
+        {/* La marca de elegida no cambia de tamaño: elegir una voz no mueve el texto ni sus renglones. */}
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            width: 24,
+            height: 24,
+            borderRadius: 12,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderWidth: elegida ? 0 : 2,
+            borderColor: c.bordeControl,
+            backgroundColor: elegida ? c.acento : 'transparent',
+          }}
+        >
+          {elegida ? <Icono nombre="palomita" color={c.sobreAcento} tamano={14} grosor={2.8} /> : null}
+        </View>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ flex: 1, gap: espacio.xxs }}
+        >
+          <Texto
+            variante="cuerpo"
+            tono={elegida ? 'acento' : 'normal'}
+            style={{ fontWeight: elegida ? '600' : '500' }}
+          >
+            {opcion.etiqueta}
+          </Texto>
           <Texto variante="secundario" tono="secundario">
             {opcion.descripcion.replace(' · ', '\n')}
           </Texto>
         </View>
       </Pressable>
       {sonando ? <IndicadorVoz activo alto={24} testID={`ajustes-voz-sonando-${indice}`} /> : null}
-      <View>
-        <Boton
-          testID={`ajustes-voz-escuchar-${indice}`}
-          etiqueta={ETIQUETA_ESCUCHAR}
-          etiquetaAccesible={etiquetaEscucharVoz(opcion.etiqueta)}
-          pista={PISTA_ESCUCHAR}
-          variante="secundario"
-          ancho="contenido"
-          alPresionar={alEscuchar}
-        />
-      </View>
+      <AccionPildora
+        testID={`ajustes-voz-escuchar-${indice}`}
+        etiqueta={ETIQUETA_ESCUCHAR}
+        icono="bocina"
+        etiquetaAccesible={etiquetaEscucharVoz(opcion.etiqueta)}
+        pista={PISTA_ESCUCHAR}
+        alPresionar={alEscuchar}
+      />
     </View>
   );
 }

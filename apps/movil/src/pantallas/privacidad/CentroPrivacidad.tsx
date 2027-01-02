@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Linking, View } from 'react-native';
 import { exportarCsv, exportarJson, fijarEstadisticas, obtenerCentroPrivacidad } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import { Boton, CampoTexto, espacio, Texto, useTema } from '../../ui';
+import { Boton, CampoTexto, espacio, Icono, Texto, useTema, type NombreIcono } from '../../ui';
 import { CeldaGrupo, Fila as FilaLista, FilaInterruptor, Grupo, IconoFila } from '../../ui/componentes/Lista';
 import { anunciar } from '../../ui/anunciar';
 import { compartirArchivo } from '../ajustes/compartir';
@@ -64,6 +64,16 @@ import {
   textoConsentimiento,
   textoDerechosArco,
 } from './textos';
+
+/** Un ícono por renglón de `lineasGuardado`, en su mismo orden. */
+const ICONOS_GUARDADO: readonly NombreIcono[] = [
+  'banco',
+  'tarjeta',
+  'repetir',
+  'personas',
+  'campana',
+  'microfono',
+];
 
 /**
  * Centro de privacidad (RF-PRI-03, `02 §12`, `08 §2`): qué se guarda, qué sale del teléfono y a quién,
@@ -175,27 +185,35 @@ export function CentroPrivacidad({
           </CeldaGrupo>
         ) : (
           <CeldaGrupo>
-            {lineasGuardado(g).map((linea) => (
+            {lineasGuardado(g).map((linea, i) => (
               <View
                 key={linea}
                 accessible
                 accessibilityLabel={etiquetaLineaGuardado(linea)}
                 style={{
                   flexDirection: 'row',
-                  alignItems: 'flex-start',
+                  alignItems: 'center',
                   gap: espacio.m,
-                  paddingVertical: espacio.xxs,
+                  paddingVertical: espacio.xs,
                 }}
               >
                 <View
                   style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    marginTop: 9,
-                    backgroundColor: c.acentoTexto,
+                    width: 32,
+                    height: 32,
+                    borderRadius: 16,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: c.iconoFondo,
                   }}
-                />
+                >
+                  <Icono
+                    nombre={ICONOS_GUARDADO[i] ?? 'documento'}
+                    color={c.acentoTexto}
+                    tamano={17}
+                    grosor={2}
+                  />
+                </View>
                 <Texto variante="cuerpo" style={{ flex: 1 }} importantForAccessibility="no">
                   {linea}
                 </Texto>

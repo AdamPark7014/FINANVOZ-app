@@ -69,7 +69,8 @@ export type NombreIcono =
   | 'avion'
   | 'huella'
   | 'pesas'
-  | 'sillon';
+  | 'sillon'
+  | 'bocina';
 
 /** SF Symbols de cada ícono (iPhone). */
 const SIMBOLO_IOS: Record<NombreIcono, SFSymbol> = {
@@ -132,6 +133,7 @@ const SIMBOLO_IOS: Record<NombreIcono, SFSymbol> = {
   huella: 'pawprint',
   pesas: 'dumbbell',
   sillon: 'sofa',
+  bocina: 'speaker.wave.2',
 };
 
 function trazos(nombre: NombreIcono): ReactNode {
@@ -180,6 +182,8 @@ function trazos(nombre: NombreIcono): ReactNode {
       return (
         <Path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0zM5 18v2M19 18v2" />
       );
+    case 'bocina':
+      return <Path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.8 5.2a9.6 9.6 0 0 1 0 13.6" />;
     case 'microfono':
       return (
         <>

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useCaptura } from '../../captura/ProveedorCaptura';
 import { desactivarCaptura, fijarModoAvisoCaptura, obtenerEstadoCaptura } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import { Boton, espacio, Texto } from '../../ui';
+import { Boton, espacio, Icono, Texto, useTema } from '../../ui';
 import { ActivarCaptura } from '../captura/ActivarCaptura';
 import { GrupoChips, OCULTAR_ETIQUETA_VISIBLE } from '../principal/Chip';
 import {
@@ -39,6 +39,7 @@ export function SeccionCaptura() {
 
 function SeccionCapturaAndroid() {
   const { ctx, refrescar } = useSesion();
+  const { c } = useTema();
   const { puente } = useCaptura();
   const estado = useVista(obtenerEstadoCaptura);
   const [activando, setActivando] = useState(false);
@@ -106,18 +107,34 @@ function SeccionCapturaAndroid() {
           </>
         ) : (
           <>
-            <Texto
-              variante="cuerpo"
-              tono="secundario"
-              testID="ajustes-captura-estado"
-              accessibilityLabel={puente ? ETIQUETA_CAPTURA_APAGADA : ETIQUETA_CAPTURA_NO_DISPONIBLE}
-            >
-              {puente ? ESTADO_APAGADA : ESTADO_NO_DISPONIBLE}
-            </Texto>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}>
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: c.superficieAlterna,
+                }}
+              >
+                <Icono nombre="campana" color={c.textoSecundario} tamano={20} grosor={1.9} />
+              </View>
+              <Texto
+                variante="cuerpo"
+                tono="secundario"
+                testID="ajustes-captura-estado"
+                accessibilityLabel={puente ? ETIQUETA_CAPTURA_APAGADA : ETIQUETA_CAPTURA_NO_DISPONIBLE}
+                style={{ flex: 1 }}
+              >
+                {puente ? ESTADO_APAGADA : ESTADO_NO_DISPONIBLE}
+              </Texto>
+            </View>
             {puente ? (
               <Boton
                 etiqueta={BTN_ACTIVAR_CAPTURA}
-                variante="secundario"
                 alPresionar={() => setActivando(true)}
                 testID="ajustes-captura-activar"
                 pista={PISTA_ACTIVAR_CAPTURA}

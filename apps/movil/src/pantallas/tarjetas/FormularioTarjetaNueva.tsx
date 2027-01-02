@@ -233,6 +233,7 @@ export function useFormularioTarjeta({
       <Chips
         testID="tarjeta-modo-limite"
         etiqueta="¿Cómo sabes cuándo pagar?"
+        forma="lista"
         opciones={OPCIONES_LIMITE}
         valor={modoLimite}
         alCambiar={setModoLimite}
