@@ -582,8 +582,34 @@ def despues():
     paso('me-alcanza-oscuro', lambda: me_alcanza_contesta('-oscuro'))
     paso('tema-claro', tema_claro)
     paso('me-alcanza', me_alcanza_contesta)
+    try:
+        meta_y_presupuesto()
+    except Exception as e:  # noqa: BLE001
+        # Solo sirve para las fotos de Plan con datos: si no se pudo, el resto del lote sigue.
+        avisos.append(f'Plan se fotografía sin meta ni presupuesto: {e}')
     for r in DESPUES:
         pantalla(*r)
+
+
+def meta_y_presupuesto():
+    """Una meta y un presupuesto, para ver Plan con datos y no solo con las invitaciones."""
+    abre('metas/nueva')
+    toca('meta-nueva-cantidad', bajar=2)
+    escribe('12000')
+    toca('meta-nueva-nombre', bajar=2)
+    escribe('Viaje')
+    cierra_teclado()
+    toca('meta-nueva-guardar', bajar=6)
+    time.sleep(2)
+    abre('presupuestos/nuevo')
+    toca('presupuesto-nuevo-limite', bajar=2)
+    escribe('3000')
+    cierra_teclado()
+    toca('presupuesto-nuevo-guardar', bajar=6)
+    time.sleep(2)
+    abre('planear')
+    if not espera('presupuesto-[0-9a-f-]{36}', 8) and not busca('meta-[0-9a-f-]{36}'):
+        raise RuntimeError('no quedaron guardados')
 
 
 def tema_claro():
@@ -637,7 +663,7 @@ def icono():
 
 DESPUES = [
     ('inicio', 'hoy', 'pantalla-hoy', 1), ('analisis', 'movimientos', 'pantalla-movimientos', 1),
-    ('cuentas', 'cuentas', 'pantalla-cuentas', 1), ('plan', 'planear', 'pantalla-planear', 1),
+    ('cuentas', 'cuentas', 'pantalla-cuentas', 1), ('plan', 'planear', 'pantalla-planear', 2),
     ('calendario', 'calendario', 'pantalla-calendario', 1), ('reporte', 'reporte', 'pantalla-reporte|puerta-plus', 1),
     ('deudas', 'deudas', 'pantalla-deudas', 1),
 ]
