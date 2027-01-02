@@ -17,6 +17,7 @@ import {
   formatearCentavos,
   FUENTE,
   Icono,
+  Mosaico,
   OBJETIVO_TACTIL_MIN,
   radio,
   useTema,
@@ -52,7 +53,7 @@ export function Metas({ alAbrir, alNueva }: { alAbrir: (id: string) => void; alN
         </Invitacion>
       ) : (
         <>
-          <View accessibilityRole="list" style={{ gap: espacio.l }}>
+          <View accessibilityRole="list" style={{ gap: espacio.m }}>
             {apartados.map((a) => (
               <Meta key={a.id} a={a} apoyo={apoyoMeta(a, hoy)} alAbrir={() => alAbrir(a.id)} />
             ))}
@@ -79,7 +80,7 @@ export function Presupuestos({ alAbrir, alNuevo }: { alAbrir: (id: string) => vo
         </Invitacion>
       ) : (
         <>
-          <View accessibilityRole="list" style={{ gap: espacio.xl }}>
+          <View accessibilityRole="list" style={{ gap: espacio.m }}>
             {lista.map((p) => (
               <Presupuesto key={p.id} p={p} alAbrir={() => alAbrir(p.id)} />
             ))}
@@ -146,9 +147,22 @@ function Invitacion({
   );
 }
 
+/** Cada meta y cada presupuesto va en su tarjeta, igual que las de Análisis: superficie, borde fino y aire. */
+function useTarjeta() {
+  const { c } = useTema();
+  return {
+    padding: espacio.l,
+    borderRadius: radio.l,
+    backgroundColor: c.superficie,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: c.borde,
+  } as const;
+}
+
 function Meta({ a, apoyo, alAbrir }: { a: ApartadoVista; apoyo: string; alAbrir: () => void }) {
   const { c, esquema } = useTema();
   const verde = coloresCategoria[esquema].super;
+  const tarjeta = useTarjeta();
   return (
     <View role="listitem">
       <Pressable
@@ -160,6 +174,7 @@ function Meta({ a, apoyo, alAbrir }: { a: ApartadoVista; apoyo: string; alAbrir:
         )}
         accessibilityHint="Abre para apartar más, sacar o cambiarla"
         style={({ pressed }) => ({
+          ...tarjeta,
           minHeight: OBJETIVO_TACTIL_MIN,
           flexDirection: 'row',
           alignItems: 'center',
@@ -174,14 +189,14 @@ function Meta({ a, apoyo, alAbrir }: { a: ApartadoVista; apoyo: string; alAbrir:
             color={verde.barra}
             riel={verde.mosaico}
             tinta={c.texto}
-            tamano={56}
+            tamano={64}
           />
         ) : (
           <View
             style={{
-              width: 56,
-              height: 56,
-              borderRadius: 28,
+              width: 64,
+              height: 64,
+              borderRadius: 32,
               backgroundColor: verde.mosaico,
               alignItems: 'center',
               justifyContent: 'center',
@@ -196,10 +211,21 @@ function Meta({ a, apoyo, alAbrir }: { a: ApartadoVista; apoyo: string; alAbrir:
           >
             {a.nombre}
           </Text>
-          <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 21, color: c.texto }}>
+          <Text
+            style={{
+              fontFamily: FUENTE,
+              fontSize: 22,
+              lineHeight: 28,
+              fontWeight: '600',
+              color: c.texto,
+              fontVariant: ['tabular-nums'],
+            }}
+          >
             {formatearCentavos(a.saldo)}
             {a.meta !== null ? (
-              <Text style={{ color: c.textoSecundario }}>{` de ${formatearCentavos(a.meta)}`}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '400', color: c.textoSecundario }}>
+                {` de ${formatearCentavos(a.meta)}`}
+              </Text>
             ) : null}
           </Text>
           <Text style={{ fontFamily: FUENTE, fontSize: 15, lineHeight: 20, color: c.textoSecundario }}>
@@ -220,6 +246,7 @@ function Presupuesto({ p, alAbrir }: { p: PresupuestoVista; alAbrir: () => void 
   const apoyo = apoyoPresupuesto(p);
   const lleno = Math.min(1, p.tope > 0 ? p.gastado / p.tope : 1);
   const transcurrido = Math.min(1, Math.max(0, 1 - p.diasRestantes / diasPeriodo(p)));
+  const tarjeta = useTarjeta();
   return (
     <View role="listitem">
       <Pressable
@@ -228,13 +255,23 @@ function Presupuesto({ p, alAbrir }: { p: PresupuestoVista; alAbrir: () => void 
         accessibilityRole="button"
         accessibilityLabel={`${etiquetaHablada(tituloPresupuesto(p))}: llevas ${cifraEnPalabras(p.gastado)} de ${cifraEnPalabras(p.tope)}. ${etiquetaHablada(apoyo)}`}
         accessibilityHint="Abre para cambiarlo o quitarlo"
-        style={({ pressed }) => ({ minHeight: OBJETIVO_TACTIL_MIN, gap: 6, opacity: pressed ? 0.7 : 1 })}
+        style={({ pressed }) => ({
+          ...tarjeta,
+          minHeight: OBJETIVO_TACTIL_MIN,
+          gap: espacio.s,
+          opacity: pressed ? 0.7 : 1,
+        })}
       >
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: espacio.m }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m }}>
+          {p.categoria === 'todo' ? (
+            <Mosaico familia="casa" icono="grafica" />
+          ) : (
+            <Mosaico slug={p.categorias?.[0] ?? null} />
+          )}
           <Text
             style={{
               fontFamily: FUENTE,
-              flexShrink: 1,
+              flex: 1,
               fontSize: 17,
               lineHeight: 24,
               fontWeight: '600',
@@ -243,18 +280,23 @@ function Presupuesto({ p, alAbrir }: { p: PresupuestoVista; alAbrir: () => void 
           >
             {tituloPresupuesto(p)}
           </Text>
-          <Text
-            style={{
-              fontFamily: FUENTE,
-              fontSize: 15,
-              lineHeight: 24,
-              color: c.textoSecundario,
-              fontVariant: ['tabular-nums'],
-            }}
-          >
-            {`${formatearCentavos(p.gastado, 'pesos')} de ${formatearCentavos(p.tope, 'pesos')}`}
-          </Text>
+          <Icono nombre="chevronDerecha" color={c.textoSecundario} tamano={16} />
         </View>
+        <Text
+          style={{
+            fontFamily: FUENTE,
+            fontSize: 22,
+            lineHeight: 28,
+            fontWeight: '600',
+            color: c.texto,
+            fontVariant: ['tabular-nums'],
+          }}
+        >
+          {formatearCentavos(p.gastado, 'pesos')}
+          <Text style={{ fontSize: 15, fontWeight: '400', color: c.textoSecundario }}>
+            {` de ${formatearCentavos(p.tope, 'pesos')}`}
+          </Text>
+        </Text>
         {/* La marca vertical es el día en que vamos: si la barra la rebasa, el gasto va más rápido que el tiempo. */}
         <View style={{ height: 16, justifyContent: 'center' }}>
           <View

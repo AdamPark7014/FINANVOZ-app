@@ -664,6 +664,7 @@ def icono():
 DESPUES = [
     ('inicio', 'hoy', 'pantalla-hoy', 1), ('analisis', 'movimientos', 'pantalla-movimientos', 1),
     ('cuentas', 'cuentas', 'pantalla-cuentas', 1), ('plan', 'planear', 'pantalla-planear', 2),
+    ('plan-medio', 'planear', 'pantalla-planear', 1),
     ('calendario', 'calendario', 'pantalla-calendario', 1), ('reporte', 'reporte', 'pantalla-reporte|puerta-plus', 1),
     ('deudas', 'deudas', 'pantalla-deudas', 1),
 ]
