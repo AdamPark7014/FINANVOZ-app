@@ -33,8 +33,11 @@ import {
 export function TarjetaRespaldo({
   alRestaurar,
   alCambiarContrasena,
+  principal = false,
 }: {
   alRestaurar: () => void;
+  /** Sin respaldo en la nube, el archivo es la acción de la pantalla: su botón va lleno. */
+  principal?: boolean;
   /** Ajustes → Respaldo: avisa a la tarjeta de la nube que ya hay contraseña. */
   alCambiarContrasena?: () => void;
 }) {
@@ -100,7 +103,7 @@ export function TarjetaRespaldo({
         <>
           <Boton
             testID="privacidad-respaldo-exportar"
-            variante="secundario"
+            variante={principal ? 'primario' : 'secundario'}
             etiqueta={BTN_EXPORTAR_ARCHIVO}
             cargando={exportando}
             deshabilitado={exportando}
@@ -122,7 +125,7 @@ export function TarjetaRespaldo({
       ) : (
         <Boton
           testID="privacidad-respaldo-crear"
-          variante="secundario"
+          variante={principal ? 'primario' : 'secundario'}
           etiqueta={BTN_CREAR_CONTRASENA}
           pista={PISTA_CREAR_CONTRASENA}
           alPresionar={() => {

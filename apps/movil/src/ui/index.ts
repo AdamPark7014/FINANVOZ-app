@@ -43,7 +43,7 @@ export {
   type LectorMontoDictado,
   type PropsBotonDictarCampo,
 } from './componentes/dictado-campo';
-export { EstadoVacio } from './componentes/EstadoVacio';
+export { EstadoVacio, Medalla } from './componentes/EstadoVacio';
 export { Barra, type BarraProps } from './componentes/Barra';
 export { Aviso, useAviso, type AccionAviso, type AvisoProps, type DatosAviso } from './componentes/Aviso';
 export { TarjetaEntendi } from './componentes/TarjetaEntendi';

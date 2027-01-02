@@ -23,6 +23,7 @@ import {
   FUENTE,
   heroeDia,
   Icono,
+  Medalla,
   oro,
   Pantalla,
   radio,
@@ -405,16 +406,18 @@ export function PantallaMeAlcanza({
       ) : null}
 
       {estado.tipo === 'listo' && estado.vista.estado === 'datos_insuficientes' ? (
-        <View style={{ gap: espacio.m }} testID="me-alcanza-datos-insuficientes">
+        <View style={{ gap: espacio.l, paddingTop: espacio.l }} testID="me-alcanza-datos-insuficientes">
           <View
             accessible
             accessibilityLiveRegion="polite"
             accessibilityLabel={anuncioDatosInsuficientes(estado.vista.titulo, estado.vista.mensaje)}
             testID="me-alcanza-anuncio-vacio"
-            style={{ gap: espacio.xs }}
+            style={{ gap: espacio.s, alignItems: 'center' }}
           >
+            <Medalla icono="calendario" />
             <Texto
               variante="subtitulo"
+              alinear="center"
               accessibilityRole="header"
               importantForAccessibility="no"
               testID="me-alcanza-titulo-vacio"
@@ -423,6 +426,7 @@ export function PantallaMeAlcanza({
             </Texto>
             <Texto
               variante="cuerpo"
+              alinear="center"
               testID="me-alcanza-mensaje"
               accessibilityRole="alert"
               importantForAccessibility="no"
@@ -433,6 +437,7 @@ export function PantallaMeAlcanza({
           <Texto
             variante="secundario"
             tono="secundario"
+            alinear="center"
             testID="me-alcanza-datos-ayuda"
             accessibilityLabel={etiquetaVacioDatosInsuficientes()}
           >

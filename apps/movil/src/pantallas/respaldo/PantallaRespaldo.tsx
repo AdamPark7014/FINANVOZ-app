@@ -92,6 +92,7 @@ export function PantallaRespaldo({
       )}
       <TarjetaRespaldo
         key={desdeNube}
+        principal={!nube}
         alRestaurar={alRestaurar}
         alCambiarContrasena={() => setDesdeArchivo((n) => n + 1)}
       />

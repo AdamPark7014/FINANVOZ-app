@@ -40,6 +40,8 @@ export interface CampoMontoProps {
   dictable?: boolean;
   /** La cifra principal del formulario, en grande sobre la placa (`CampoTexto.enPlaca`). */
   enPlaca?: boolean;
+  /** La ayuda solo se lee (pista del lector): no se pinta cuando repetiría la etiqueta. Lo dictado sí se ve. */
+  ayudaSoloLector?: boolean;
   /** $0 es una respuesta válida al dictar ("no debo nada"). */
   admiteCero?: boolean;
   testID?: string;
@@ -83,6 +85,7 @@ export function CampoMonto({
   autoFocus,
   dictable = true,
   enPlaca = false,
+  ayudaSoloLector = false,
   admiteCero = false,
   testID,
 }: CampoMontoProps) {
@@ -128,6 +131,7 @@ export function CampoMonto({
   const mensajeError = error ?? (invalido ? ERROR_FORMATO_MONTO : null);
   const ayudaMostrada = voz.tipo === 'nada' ? ayuda : voz.texto;
   const pista = mensajeError ?? (voz.tipo === 'oyendo' ? PISTA_CAMPO_ESCUCHANDO : ayudaMostrada);
+  const ayudaVisible = voz.tipo === 'nada' && ayudaSoloLector ? undefined : ayudaMostrada;
   const BotonDictar = conMicrofono ? dictado.BotonDictar : null;
   return (
     <CampoTexto
@@ -148,7 +152,7 @@ export function CampoMonto({
       etiquetaAccesible={etiquetaCampoMonto(etiqueta, texto)}
       error={mensajeError}
       {...(pista === undefined ? {} : { nativo: { accessibilityHint: pistaCampoMonto(pista) } })}
-      {...(ayudaMostrada === undefined ? {} : { ayuda: ayudaMostrada })}
+      {...(ayudaVisible === undefined ? {} : { ayuda: ayudaVisible })}
       ayudaViva={voz.tipo === 'mensaje'}
       {...(voz.tipo === 'mensaje' && voz.ajustes === true
         ? {

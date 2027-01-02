@@ -340,6 +340,7 @@ function Arqueo({
                 enPlaca
                 etiqueta={ETIQUETA_MONTO_TRAES}
                 ayuda={PISTA_MONTO_TRAES}
+                ayudaSoloLector
                 valorInicial={real}
                 alCambiar={setReal}
                 autoFocus={efectivoInicial === undefined}
@@ -496,7 +497,8 @@ function Esperado({ pregunta, monto, chico }: { pregunta: string; monto: Centavo
         <Text style={frase}>
           {antes}
           <Text style={numero}>{cifra}</Text>
-          {despues}
+          {/* La pregunta ya la hace el campo de abajo: aquí no se repite. */}
+          {despues?.replace(ETIQUETA_MONTO_TRAES, '').trimEnd()}
         </Text>
       ) : (
         <>

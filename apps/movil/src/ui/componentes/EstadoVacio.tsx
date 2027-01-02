@@ -152,7 +152,7 @@ export function EstadoVacio({
 }
 
 /** El sello de un vacío: esmeralda con el grabado de las tarjetas, canto dorado y el ícono encima. Decorativo. */
-function Medalla({ icono }: { icono: NombreIcono }) {
+export function Medalla({ icono }: { icono: NombreIcono }) {
   const { esquema } = useTema();
   return (
     <View

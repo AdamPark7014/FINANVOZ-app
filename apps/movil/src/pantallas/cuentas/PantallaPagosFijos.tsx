@@ -33,19 +33,21 @@ export function PantallaPagosFijos({
   alAbrir: (programadoId: string) => void;
 }) {
   const pagos = useVista(listarPagosFijos);
+  const agregar = (
+    <Boton
+      testID="pagos-fijos-agregar"
+      etiqueta={BTN_AGREGAR_PAGO_FIJO}
+      pista={PISTA_AGREGAR_PAGO_FIJO}
+      alPresionar={alAgregar}
+    />
+  );
   return (
     <Pantalla
       testID="pagos-fijos"
       bordes={['top', 'left', 'right', 'bottom']}
       contenidoStyle={CONTENIDO_CON_PLACA}
-      pie={
-        <Boton
-          testID="pagos-fijos-agregar"
-          etiqueta={BTN_AGREGAR_PAGO_FIJO}
-          pista={PISTA_AGREGAR_PAGO_FIJO}
-          alPresionar={alAgregar}
-        />
-      }
+      // Sin pagos, el botón va junto a la invitación (como en Tandas y Personas); con la lista, fijo abajo.
+      {...(pagos.length > 0 ? { pie: agregar } : {})}
     >
       <Encabezado
         placa={{ bajada: INTRO_PAGOS_FIJOS }}
@@ -54,7 +56,9 @@ export function PantallaPagosFijos({
         testID="pagos-fijos"
       />
       {pagos.length === 0 ? (
-        <EstadoVacio icono="calendario" texto={TEXTO_PAGOS_FIJOS_VACIO} testID="pagos-fijos-vacio" />
+        <EstadoVacio icono="calendario" texto={TEXTO_PAGOS_FIJOS_VACIO} testID="pagos-fijos-vacio">
+          {agregar}
+        </EstadoVacio>
       ) : (
         <View accessibilityRole="list" testID="pagos-fijos-lista">
           <Grupo sangria={pagos.some((p) => p.proxima) ? LADO_CUADRO_FECHA : true}>
