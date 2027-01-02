@@ -692,3 +692,18 @@ Web: no aplica · API: no aplica · Android e iOS: en `main`, falta recorrido y 
 - **Corregido al verlas:** en la bienvenida, «Listo, lo anoté.» tocaba el aro de la Esfera, más chica desde `031f485`. Con menos de 270 de diámetro ya no va el micrófono, y con letra mayor a 1.1 la muestra baja a su renglón. Jest 1,077 de 1,077, tipos y lint limpios.
 - **Pendiente:** ver esa pantalla en el recorrido de Android que sigue; teléfono físico; el sí de Adam para mandar versión a TestFlight y a la prueba de Android. Nada enviado.
 - Capataz: 9/10 a ojo (tercera vuelta; falta teléfono físico y esa última pantalla).
+
+## 2027-01-02 00:55 UTC · Pulida de diseño, cuarta vuelta: arranque con imagen y pantallas que quedaban simples
+
+**Desde:** hilo de diseño, en la PC (claude-code). **Pedido de Adam (02-01, 00:29 UTC):** «Perfecciónalo más aún».
+
+- **Recorridos del commit del envío (`f44373b`, mismo código en `edfe088`):** Android 53178479305 en verde, 0 fallas y los 5 flujos pasan. La anterior (53172137176) falló 4 flujos por el guion, no por la app: el botón de escribir quedaba asomado bajo la franja de la hora; arreglado en `edfe088` (`abre_inicio_arriba` exige verlo completo). iPhone 53180089985: 8 de 9; falló el final de `03 Ajustes` porque iOS cerró Finanvoz en segundo plano (código 0x2182BAD2) y abrir de cero tarda de 10 a 18 s en ese simulador, más que la espera de 15 s. Causa probable el simulador, **no probada**. Corrección a lo dicho antes: en `a69c506` y `4123bf0` la app cerrada con ese código fue Ajustes de Apple, no Finanvoz; en Finanvoz es la primera vez. El hilo de envío repite el recorrido (53223516275).
+- **`fa143a8` · Arranque:** la app ya no abre en blanco. Plugin local `apps/movil/plugins/arranque.js` (sin paquetes nuevos): la F sobre el verde de las placas en Android (tema de arranque, también el de Android 12) y en iPhone (storyboard), puesta hasta que aparece la primera pantalla. `ios.backgroundColor` en `app.json`. El flujo `03 Ajustes` de iPhone espera 60 s la pantalla de privacidad.
+- **`ff36efa` · Pantallas:** Contar mi efectivo y ¿Me alcanza? llevan la cantidad en grande sobre la placa; en ¿Me alcanza? el sello y el color cambian según alcance, vaya justo o no alcance (antes «No te alcanza» salía en verde con palomita). Reporte: periodos en la placa y categorías con su ícono y su color. Lo que recuerdo de ti, Automatizaciones, Importar y Restaurar: renglones con ícono, vacíos dibujados y pasos numerados. Cuentas: cada tarjeta de crédito en su tarjeta. Análisis no dibuja la gráfica con un solo día de gasto.
+- **Verificado:** jest 1,077 de 1,077, vitest 1,531 de 1,531, tipos y lint limpios; `expo prebuild` de Android genera el tema y la imagen. Ninguna prueba se debilitó. **No verificado:** nada de esto se ha visto en pantalla; el iPhone del arranque (Swift) solo se comprobó sobre la plantilla, sin compilar.
+- **Sin subir:** los dos commits están solo en la PC. El hilo de envío pidió no empujar ni lanzar corridas hasta que termine su prueba; el envío sigue con `f44373b`. Lo nuevo va en una versión posterior y necesita otro sí de Adam.
+- **Pendiente:** push, recorridos de Android e iPhone, revisar capturas en claro, oscuro y letra grande, y antes y después para Adam.
+- Notado, no tocado: «Finanvoz 0.1.0» en Tú; «Beta y contacto» en Términos; la edición del colchón dentro de la lista de Tú; opciones de «Tarjeta nueva».
+- Paridad: Web no aplica (solo app) · API no aplica (sin cambio de datos) · Android e iOS: hecho en código, pendiente verlo en los recorridos.
+- Referencias: ninguna aplica (pulida sobre el sistema de diseño propio; el arranque siguió la plantilla de Expo ya instalada).
+- Capataz: sin calificar esta vuelta (nada visto en pantalla todavía; no se despliega).

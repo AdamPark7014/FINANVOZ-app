@@ -28,6 +28,7 @@
 - Detalle en las últimas entradas de `docs/BITACORA.md`; datos por pantalla en `docs/12-CONTRATO-PANTALLAS.md`.
 
 - **Pulida de diseño (01-01, hilo de diseño):** tres vueltas en `main` hasta `a69c506`; detalle al final de `docs/BITACORA.md`. Recorridos de Android (53156506768) e iPhone (53162631648) en verde; falta ver el último arreglo de la bienvenida. Cambia lo que ve la persona.
+- **Pulida de diseño, cuarta vuelta (02-01, hilo de diseño):** `fa143a8` (arranque con imagen, plugin `plugins/arranque.js`) y `ff36efa` (Contar mi efectivo, ¿Me alcanza?, Reporte, Memoria, Automatizaciones, Importar, Restaurar, Cuentas). **Solo en la PC, sin push**, hasta que el hilo de envío termine su prueba de `f44373b`. Pruebas en verde; nada visto en pantalla todavía. Sigue: push, recorridos y capturas. No entra en el envío 23 / 12.
 
 - Logo e ícono nuevos (la F, aprobada por Adam el 28-12): archivos y reglas en `assets/marca/README.md`. Falta verlo en un teléfono y rehacer las capturas de tienda.
 
