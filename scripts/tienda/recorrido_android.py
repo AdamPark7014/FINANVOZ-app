@@ -318,7 +318,14 @@ def tarjeta():
     abre('cuentas')
     desliza()
     foto('cuentas-con-tarjeta')
-    toca('cuenta-[0-9a-f-]{36}', bajar=4)
+    # El carrusel de arriba usa el mismo identificador: el renglón de la tarjeta es el que se puede tocar.
+    fila = next((n for n in nodos() if re.fullmatch(r'cuenta-[0-9a-f-]{36}', n['id']) and n['clic']), None)
+    if not fila:
+        raise RuntimeError('Cuentas no muestra el renglón de la tarjeta de crédito')
+    sh(f"input tap {(fila['b'][0] + fila['b'][2]) // 2} {(fila['b'][1] + fila['b'][3]) // 2}")
+    time.sleep(1.5)
+    if busca('pantalla-arqueo'):
+        raise RuntimeError('el toque abrió Contar mi efectivo y no la tarjeta')
     revisa('tarjeta-detalle')
     foto('tarjeta-detalle')
     desliza(tramo=1100)
@@ -504,7 +511,11 @@ def respuestas():
     foto('arqueo-otra')
     sh('input keyevent 4')
     time.sleep(1)
-    for nombre, precio in (('chico', '150'), ('grande', '90000')):
+    me_alcanza_contesta('-sin-historial', (('chico', '150'),))
+
+
+def me_alcanza_contesta(sufijo='', precios=(('chico', '150'), ('grande', '90000'))):
+    for nombre, precio in precios:
         abre('me-alcanza')
         if not espera('me-alcanza-precio', 8):
             avisos.append('¿Me alcanza? no mostró su formulario: sin captura de la respuesta')
@@ -514,14 +525,62 @@ def respuestas():
         escribe(precio)
         cierra_teclado()
         toca('boton-calcular-me-alcanza', bajar=6)
-        if not espera('me-alcanza-resultado|me-alcanza-datos-insuficientes|me-alcanza-fallo', 45):
+        if not espera('me-alcanza-resultado|me-alcanza-datos-insuficientes|me-alcanza-fallo', 60):
             raise RuntimeError('¿Me alcanza? no contestó')
         time.sleep(1)
-        foto(f'me-alcanza-{nombre}')
+        foto(f'me-alcanza-{nombre}{sufijo}')
         desliza(tramo=900)
-        foto(f'me-alcanza-{nombre}-abajo')
+        foto(f'me-alcanza-{nombre}{sufijo}-abajo')
         sh('input keyevent 4')
         time.sleep(1)
+
+
+def adelanta_reloj():
+    """Dieciséis días después: ¿Me alcanza? solo contesta con dos semanas de uso y Análisis compara entre días."""
+    adb('root')
+    time.sleep(3)
+    adb('wait-for-device')
+    sh('settings put global auto_time 0')
+    ahora = int(sh('date +%s').strip())
+    sh(f'date @{ahora + 16 * 86400}')
+    time.sleep(1)
+    if int(sh('date +%s').strip()) < ahora + 15 * 86400:
+        # No es falla de la app: sin reloj adelantado este lote no enseña nada nuevo.
+        avisos.append('el emulador no dejó adelantar el reloj: sin capturas de la app con dos semanas de uso')
+        return False
+    sh(f'am force-stop {PAQUETE}')
+    sh(f'monkey -p {PAQUETE} -c android.intent.category.LAUNCHER 1')
+    if not espera('pantalla-hoy', 90):
+        raise RuntimeError('no volvió a Inicio tras adelantar el reloj')
+    time.sleep(3)
+    foto('inicio-al-volver')
+    # Un ingreso grande pasa por «Entendí»; se confirma para que haya con qué comparar.
+    abre_inicio_arriba()
+    di('me pagaron 30000 en efectivo')
+    if espera('entendi', 6):
+        di('si')
+    for f in ('tacos 90 en efectivo', 'gasolina 400 en efectivo'):
+        di(f)
+    cierra_teclado()
+    return True
+
+
+def despues():
+    """La app con dos semanas de uso: ¿Me alcanza? ya contesta y las pestañas traen más de un día."""
+    if not adelanta_reloj():
+        return
+    paso('me-alcanza-oscuro', lambda: me_alcanza_contesta('-oscuro'))
+    paso('tema-claro', tema_claro)
+    paso('me-alcanza', me_alcanza_contesta)
+    for r in DESPUES:
+        pantalla(*r)
+
+
+def tema_claro():
+    abre('tu')
+    toca('ajustes-cambiar-apariencia', bajar=8)
+    toca('ajustes-apariencia-claro', bajar=3)
+    time.sleep(1)
 
 
 def paga_tarjeta():
@@ -564,6 +623,14 @@ def icono():
     sh('input swipe 540 1900 540 500 300')
     time.sleep(2)
     foto('icono')
+
+
+DESPUES = [
+    ('inicio', 'hoy', 'pantalla-hoy', 1), ('analisis', 'movimientos', 'pantalla-movimientos', 1),
+    ('cuentas', 'cuentas', 'pantalla-cuentas', 1), ('plan', 'planear', 'pantalla-planear', 1),
+    ('calendario', 'calendario', 'pantalla-calendario', 1), ('reporte', 'reporte', 'pantalla-reporte|puerta-plus', 1),
+    ('deudas', 'deudas', 'pantalla-deudas', 1),
+]
 
 
 def tema_oscuro():
@@ -618,6 +685,9 @@ def main():
     paso('corrige-tarjeta-abierta', corrige_tarjeta_abierta)
     paso('cambia-en-formulario', cambia_en_formulario)
     paso('pregunta-por-que', pregunta_por_que)
+    # Hasta el final, porque mueve el reloj del emulador: la app dieciséis días después.
+    lote = 'despues'
+    paso('dos-semanas-despues', despues)
     log = adb('logcat', '-d')
     with open(os.path.join(SALIDA, 'logcat.txt'), 'w', encoding='utf8') as f:
         f.write(log)
