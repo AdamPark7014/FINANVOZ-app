@@ -481,6 +481,8 @@ function Esperado({ pregunta, monto, chico }: { pregunta: string; monto: Centavo
   const h = heroeDia[useTema().esquema];
   const cifra = formatearCentavos(monto);
   const [antes, despues] = pregunta.split(cifra);
+  // Una cantidad larga baja de tamaño para caber en un renglón también con la letra grande.
+  const grande = cifra.length <= 7 ? 56 : cifra.length <= 9 ? 46 : 38;
   const frase: TextStyle = { fontFamily: FUENTE, fontSize: 17, lineHeight: 24, color: h.textoSecundario };
   const numero: TextStyle = {
     fontFamily: FUENTE,
@@ -499,7 +501,16 @@ function Esperado({ pregunta, monto, chico }: { pregunta: string; monto: Centavo
       ) : (
         <>
           <Text style={frase}>{antes}</Text>
-          <Text style={{ ...numero, fontSize: 56, lineHeight: 66, letterSpacing: -1.6 }}>{`${cifra} `}</Text>
+          <Text
+            style={{
+              ...numero,
+              fontSize: grande,
+              lineHeight: Math.round(grande * 1.18),
+              letterSpacing: -1.6,
+            }}
+          >
+            {`${cifra} `}
+          </Text>
           <Text style={frase}>{despues?.trimStart()}</Text>
         </>
       )}
