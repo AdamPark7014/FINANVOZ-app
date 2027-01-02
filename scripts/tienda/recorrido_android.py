@@ -630,6 +630,7 @@ def meta_y_presupuesto():
     toca('presupuesto-nuevo-limite', bajar=2)
     escribe('3000')
     cierra_teclado()
+    toca('presupuesto-nuevo-categoria-comida', bajar=4)
     toca('presupuesto-nuevo-guardar', bajar=6)
     time.sleep(2)
     abre('planear')
