@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { FUENTE } from '../tokens';
 
@@ -12,7 +12,7 @@ export function AnilloUso({
   color,
   riel,
   tinta,
-  tamano = 52,
+  tamano: base = 52,
   testID,
 }: {
   /** De 0 a 1 (se recorta a ese rango). */
@@ -26,6 +26,9 @@ export function AnilloUso({
   tamano?: number;
   testID?: string;
 }) {
+  // Con la letra grande el porcentaje crece: el anillo crece con él para que el número no se salga.
+  const { fontScale } = useWindowDimensions();
+  const tamano = Math.round(base * Math.min(Math.max(fontScale, 1), 1.6));
   const grosor = 5;
   const r = (tamano - grosor) / 2;
   const vuelta = 2 * Math.PI * r;
