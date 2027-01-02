@@ -706,6 +706,14 @@ export function etiquetaIngresoQueViene(concepto: string, fecha: string, centavo
 
 /** «En qué se fue» (B+, D5): lo que salió en el mes por categoría. */
 export const TITULO_EN_QUE_SE_FUE = 'En qué se fue';
+/** Centro de la rueda de «En qué se fue», bajo la cifra. */
+export const LEYENDA_RUEDA_SALIO = 'salieron';
+export const TITULO_PARTE_MAYOR = 'Lo más fuerte';
+/** «87 % de lo que salió»: cuánto pesa la categoría mayor. Menos de 1 % se dice así, sin cero. */
+export function textoParteMayor(monto: number, total: number): string {
+  const pct = total > 0 ? Math.round((monto / total) * 100) : 0;
+  return `${pct < 1 ? 'Menos de 1' : pct} % de lo que salió`;
+}
 
 /** Lo que viene en los próximos 30 días (antes «Compromisos»). */
 export const TITULO_TARJETAS_CREDITO = 'Tarjetas de crédito';
