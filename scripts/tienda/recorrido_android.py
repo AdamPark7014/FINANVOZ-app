@@ -589,6 +589,31 @@ def despues():
         avisos.append(f'Plan se fotografía sin meta ni presupuesto: {e}')
     for r in DESPUES:
         pantalla(*r)
+    paso('plan-con-datos', plan_con_datos)
+
+
+def plan_con_datos():
+    """La meta y el presupuesto de cerca, y cada uno abierto: las tarjetas de Plan con datos de verdad."""
+    abre('planear')
+    espera('pantalla-planear', 8)
+    for _ in range(2):
+        desliza(arriba=True, tramo=1100)
+    for q, nombre in (('meta-[0-9a-f-]{36}', 'meta'), ('presupuesto-[0-9a-f-]{36}', 'presupuesto')):
+        n = busca(q)
+        for _ in range(8):
+            if n and n['b'][3] < 1900:
+                break
+            desliza(tramo=400)
+            n = busca(q)
+        if not n:
+            raise RuntimeError(f'no aparece «{q}»')
+        foto('plan-' + nombre)
+        toca(q)
+        time.sleep(1.5)
+        revisa(nombre + '-abierto')
+        foto(nombre + '-abierto')
+        sh('input keyevent 4')
+        time.sleep(1)
 
 
 def meta_y_presupuesto():
@@ -664,7 +689,6 @@ def icono():
 DESPUES = [
     ('inicio', 'hoy', 'pantalla-hoy', 1), ('analisis', 'movimientos', 'pantalla-movimientos', 1),
     ('cuentas', 'cuentas', 'pantalla-cuentas', 1), ('plan', 'planear', 'pantalla-planear', 2),
-    ('plan-medio', 'planear', 'pantalla-planear', 1),
     ('calendario', 'calendario', 'pantalla-calendario', 1), ('reporte', 'reporte', 'pantalla-reporte|puerta-plus', 1),
     ('deudas', 'deudas', 'pantalla-deudas', 1),
 ]
