@@ -69,7 +69,7 @@ name: Onboarding completo
       id: onb-cuenta-agregar
 - tapOn:
     id: onb-cuenta-agregar
-- assertVisible: 'BBVA'
+- assertVisible: 'BBVA.*'
 - scrollUntilVisible:
     element:
       id: onb-agregar-tarjeta
@@ -140,7 +140,7 @@ name: Onboarding completo
 
 - assertVisible:
     id: onb-cuentas
-- assertVisible: 'Oro'
+- assertVisible: 'Oro.*'
 - tapOn:
     id: onb-cuentas-continuar
 

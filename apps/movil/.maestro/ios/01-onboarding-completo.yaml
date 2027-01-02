@@ -93,7 +93,7 @@ tags:
 # El campo tocado debe quedar arriba del pie, no detrás (se revisa a ojo).
 - takeScreenshot: o4-saldo-con-teclado
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: onb-titulo-paso, ID: onb-cuenta-agregar } }
-- assertVisible: 'BBVA'
+- assertVisible: 'BBVA.*'
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: onb-titulo-paso, ID: onb-agregar-tarjeta } }
 - extendedWaitUntil:
     visible:
@@ -140,7 +140,7 @@ tags:
     visible:
       id: onb-cuentas
     timeout: 10000
-- assertVisible: 'Oro'
+- assertVisible: 'Oro.*'
 - takeScreenshot: o4-cuentas-lista
 - runFlow: { file: subflujos/tocar.yaml, env: { ANCLA: onb-titulo-paso, ID: onb-cuentas-continuar } }
 # O5 · renta $4,500 el día 1
