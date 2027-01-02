@@ -536,32 +536,42 @@ def me_alcanza_contesta(sufijo='', precios=(('chico', '150'), ('grande', '90000'
 
 
 def adelanta_reloj():
-    """Dieciséis días después: ¿Me alcanza? solo contesta con dos semanas de uso y Análisis compara entre días."""
+    """Dieciséis días después, de cuatro en cuatro: ¿Me alcanza? solo contesta con dos semanas de uso y Análisis compara entre días."""
     adb('root')
     time.sleep(3)
     adb('wait-for-device')
     sh('settings put global auto_time 0')
-    ahora = int(sh('date +%s').strip())
-    sh(f'date @{ahora + 16 * 86400}')
-    time.sleep(1)
-    if int(sh('date +%s').strip()) < ahora + 15 * 86400:
-        # No es falla de la app: sin reloj adelantado este lote no enseña nada nuevo.
-        avisos.append('el emulador no dejó adelantar el reloj: sin capturas de la app con dos semanas de uso')
-        return False
-    sh(f'am force-stop {PAQUETE}')
-    sh(f'monkey -p {PAQUETE} -c android.intent.category.LAUNCHER 1')
-    if not espera('pantalla-hoy', 90):
-        raise RuntimeError('no volvió a Inicio tras adelantar el reloj')
-    time.sleep(3)
-    foto('inicio-al-volver')
-    # Un ingreso grande pasa por «Entendí»; se confirma para que haya con qué comparar.
-    abre_inicio_arriba()
-    di('me pagaron 30000 en efectivo')
-    if espera('entendi', 6):
-        di('si')
-    for f in ('tacos 90 en efectivo', 'gasolina 400 en efectivo'):
-        di(f)
-    cierra_teclado()
+    # Cuatro saltos de cuatro días, con gastos en cada uno: así las gráficas traen días distintos y no un escalón.
+    tramos = [
+        ('super 520 en efectivo', 'cafe 65 en efectivo'),
+        ('gasolina 450 en efectivo', 'tacos 140 en efectivo', 'cine 180 en efectivo'),
+        ('farmacia 230 en efectivo', 'super 380 en efectivo'),
+        ('tacos 90 en efectivo', 'uber 120 en efectivo'),
+    ]
+    for n, frases in enumerate(tramos):
+        ahora = int(sh('date +%s').strip())
+        sh(f'date @{ahora + 4 * 86400}')
+        time.sleep(1)
+        if int(sh('date +%s').strip()) < ahora + 3 * 86400:
+            # No es falla de la app: sin reloj adelantado este lote no enseña nada nuevo.
+            avisos.append('el emulador no dejó adelantar el reloj: sin capturas de la app con dos semanas de uso')
+            return False
+        sh(f'am force-stop {PAQUETE}')
+        sh(f'monkey -p {PAQUETE} -c android.intent.category.LAUNCHER 1')
+        if not espera('pantalla-hoy', 90):
+            raise RuntimeError('no volvió a Inicio tras adelantar el reloj')
+        time.sleep(3)
+        if n == len(tramos) - 1:
+            foto('inicio-al-volver')
+        abre_inicio_arriba()
+        if n == 2:
+            # Un ingreso grande pasa por «Entendí»; se confirma para que haya con qué comparar.
+            di('me pagaron 13000 en efectivo')
+            if espera('entendi', 6):
+                di('si')
+        for f in frases:
+            di(f)
+        cierra_teclado()
     return True
 
 
