@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { CuentaDebes, TarjetaVista } from '../../servicios';
 import {
   AnilloUso,
@@ -10,6 +10,7 @@ import {
   FUENTE,
   Mosaico,
   OBJETIVO_TACTIL_MIN,
+  Tarjeta,
   Texto,
   useTema,
 } from '../../ui';
@@ -77,12 +78,7 @@ export function TarjetaCreditoLista({
     </View>
   );
   return (
-    <View
-      testID={`tarjeta-credito-${d.id}`}
-      style={{
-        gap: espacio.s,
-      }}
-    >
+    <Tarjeta testID={`tarjeta-credito-${d.id}`}>
       {alAbrir ? (
         <Pressable
           testID={`cuenta-${d.id}`}
@@ -119,13 +115,9 @@ export function TarjetaCreditoLista({
             flexDirection: 'row',
             alignItems: 'center',
             gap: espacio.m,
-            backgroundColor: c.superficie,
-            borderWidth: 1,
-            borderColor: c.borde,
-            borderRadius: 18,
-            paddingVertical: espacio.m,
-            paddingLeft: espacio.l,
-            paddingRight: espacio.m,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: c.borde,
+            paddingTop: espacio.m,
           }}
         >
           <View
@@ -179,6 +171,6 @@ export function TarjetaCreditoLista({
           {`Límite: ${formatearCentavos(d.limiteCredito)}`}
         </Texto>
       ) : null}
-    </View>
+    </Tarjeta>
   );
 }

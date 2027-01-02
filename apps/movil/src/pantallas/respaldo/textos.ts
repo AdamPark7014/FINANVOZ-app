@@ -123,6 +123,13 @@ export const INTRO_RESTAURAR_NUBE =
   'Recupera tus cuentas, movimientos y ajustes desde tu respaldo en la nube o desde un archivo .cartera.';
 export const INTRO_RESTAURAR_ARCHIVO =
   'Recupera tus cuentas, movimientos y ajustes desde un archivo .cartera que exportaste antes.';
+/** Lo que sigue después de elegir de dónde viene el respaldo. */
+export const TITULO_PASOS_RESTAURAR = 'Qué sigue';
+export const PASOS_RESTAURAR = [
+  { icono: 'candado', titulo: 'Escribes tu contraseña', apoyo: 'La que pusiste al crear el respaldo.' },
+  { icono: 'documento', titulo: 'Ves qué trae', apoyo: 'De qué fecha es y cuántos movimientos tiene.' },
+  { icono: 'palomita', titulo: 'Tú decides', apoyo: 'Nada se reemplaza hasta que toques Restaurar.' },
+] as const;
 export const RESTAURAR_NO_DISPONIBLE = 'Restaurar no está disponible en esta versión de la app.';
 export const BTN_DESDE_NUBE = 'Desde la nube';
 export const PISTA_RESTAURAR_DESDE_NUBE = 'Entra con tu correo y baja tu respaldo más reciente de la nube';

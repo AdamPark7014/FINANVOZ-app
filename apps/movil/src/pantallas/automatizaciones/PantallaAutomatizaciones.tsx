@@ -10,12 +10,23 @@ import {
   type EstadoAutomatizacion,
 } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import { Boton, CampoTexto, espacio, etiquetaHablada, Pantalla, Tarjeta, Texto } from '../../ui';
+import {
+  Boton,
+  CampoTexto,
+  espacio,
+  EstadoVacio,
+  etiquetaHablada,
+  Pantalla,
+  Tarjeta,
+  Texto,
+  type NombreIcono,
+} from '../../ui';
 import { AccionPildora, Grupo, IconoFila } from '../../ui/componentes/Lista';
 import { useNotificaciones } from '../avisos/notificaciones';
 import { CuadroFecha } from '../cuentas/CuadroFecha';
 import { conAnuncio, MensajeEnLinea } from '../cuentas/Encabezado';
 import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
+import { SeccionAbierta } from '../navegacion/TituloSeccion';
 import { GrupoChips } from '../principal/Chip';
 import { useAvisoRegistro } from '../principal/useAvisoRegistro';
 import {
@@ -98,15 +109,16 @@ export function PantallaAutomatizaciones() {
     }
   };
 
-  const seccion = (titulo: string, items: readonly AutomatizacionVista[], vacio: string, testID: string) => (
-    <View testID={testID} style={{ gap: espacio.m }}>
-      <Texto variante="subtitulo" accessibilityRole="header">
-        {titulo}
-      </Texto>
+  const seccion = (
+    titulo: string,
+    items: readonly AutomatizacionVista[],
+    vacio: string,
+    testID: string,
+    icono: NombreIcono,
+  ) => (
+    <SeccionAbierta titulo={titulo} testID={testID}>
       {items.length === 0 ? (
-        <Texto tono="secundario" testID={`${testID}-vacio`}>
-          {vacio}
-        </Texto>
+        <EstadoVacio compacto icono={icono} texto={vacio} testID={`${testID}-vacio`} />
       ) : (
         <Grupo>
           {items.map((a) => (
@@ -114,7 +126,7 @@ export function PantallaAutomatizaciones() {
           ))}
         </Grupo>
       )}
-    </View>
+    </SeccionAbierta>
   );
 
   return (
@@ -154,8 +166,14 @@ export function PantallaAutomatizaciones() {
           />
         </Tarjeta>
       ) : null}
-      {seccion(TITULO_RECORDATORIOS, recordatorios, VACIO_RECORDATORIOS, 'automatizaciones-recordatorios')}
-      {seccion(TITULO_REGLAS, reglas, VACIO_REGLAS, 'automatizaciones-reglas')}
+      {seccion(
+        TITULO_RECORDATORIOS,
+        recordatorios,
+        VACIO_RECORDATORIOS,
+        'automatizaciones-recordatorios',
+        'campana',
+      )}
+      {seccion(TITULO_REGLAS, reglas, VACIO_REGLAS, 'automatizaciones-reglas', 'moneda')}
     </Pantalla>
   );
 }

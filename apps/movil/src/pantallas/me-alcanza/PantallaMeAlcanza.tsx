@@ -277,6 +277,15 @@ export function PantallaMeAlcanza({
         bajada={estado.tipo === 'listo' ? null : BAJADA}
       >
         {estado.tipo === 'listo' && estado.vista.estado === 'ok' ? <Respuesta vista={estado.vista} /> : null}
+        {estado.tipo === 'formulario' ? (
+          <CampoMonto
+            enPlaca
+            etiqueta={ETIQUETA_PRECIO}
+            valorInicial={precio}
+            alCambiar={setPrecio}
+            testID="me-alcanza-precio"
+          />
+        ) : null}
       </PlacaDetalle>
       {mostrarCerrar ? (
         <Boton
@@ -302,12 +311,6 @@ export function PantallaMeAlcanza({
               {estado.aviso}
             </Texto>
           ) : null}
-          <CampoMonto
-            etiqueta={ETIQUETA_PRECIO}
-            valorInicial={precio}
-            alCambiar={setPrecio}
-            testID="me-alcanza-precio"
-          />
           <CampoTexto
             etiqueta={ETIQUETA_DESCRIPCION}
             valor={descripcion}
@@ -458,6 +461,34 @@ export function PantallaMeAlcanza({
   );
 }
 
+/** El sello de la respuesta: palomita si alcanza, alerta si va justo o no. La frase ya lo dice; el color solo acompaña. */
+function SelloRespuesta({ nivel }: { nivel: Extract<VistaMeAlcanza, { estado: 'ok' }>['nivel'] }) {
+  const h = heroeDia[useTema().esquema];
+  const color = nivel === 'puedes' ? h.entra : nivel === 'ajustado' ? oro.sobreOscuro : h.faltante;
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        width: 52,
+        height: 52,
+        borderRadius: 26,
+        marginBottom: espacio.xs,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: color,
+      }}
+    >
+      <Icono
+        nombre={nivel === 'puedes' ? 'palomita' : nivel === 'ajustado' ? 'alerta' : 'cerrar'}
+        color={h.fondo}
+        tamano={26}
+        grosor={2.4}
+      />
+    </View>
+  );
+}
+
 /** La respuesta, en la placa: qué quieres comprar y qué conviene. */
 function Respuesta({ vista }: { vista: Extract<VistaMeAlcanza, { estado: 'ok' }> }) {
   const h = heroeDia[useTema().esquema];
@@ -469,6 +500,7 @@ function Respuesta({ vista }: { vista: Extract<VistaMeAlcanza, { estado: 'ok' }>
       testID="me-alcanza-anuncio"
       style={{ gap: espacio.s }}
     >
+      <SelloRespuesta nivel={vista.nivel} />
       <Text
         testID="me-alcanza-titulo"
         importantForAccessibility="no"
@@ -577,6 +609,7 @@ function Resultado({
               e={e}
               separada={i > 0 && !e.recomendado && vista.escenarios[i - 1]?.recomendado !== true}
               comprado={comprado}
+              alcanza={vista.nivel !== 'no_alcanza'}
               alComprar={() => comprar(e)}
             />
           ))}
@@ -667,12 +700,15 @@ function FilaEscenario({
   e,
   separada,
   comprado,
+  alcanza,
   alComprar,
 }: {
   e: VistaEscenarioMeAlcanza;
   /** Con línea arriba; la recomendada ya se separa sola. */
   separada: boolean;
   comprado: string | null;
+  /** Si ninguna opción alcanza, la menos riesgosa no se pinta de verde ni lleva palomita. */
+  alcanza: boolean;
   alComprar: () => void;
 }) {
   const { c } = useTema();
@@ -682,7 +718,11 @@ function FilaEscenario({
       style={[
         { gap: espacio.s },
         e.recomendado
-          ? { backgroundColor: c.iconoFondo, borderRadius: radio.l, padding: espacio.l }
+          ? {
+              backgroundColor: alcanza ? c.iconoFondo : c.superficieAlterna,
+              borderRadius: radio.l,
+              padding: espacio.l,
+            }
           : separada
             ? {
                 borderTopWidth: StyleSheet.hairlineWidth,
@@ -694,10 +734,15 @@ function FilaEscenario({
     >
       {e.recomendado ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.xs }}>
-          <Icono nombre="palomita" color={c.acentoTexto} tamano={16} grosor={2.2} />
+          <Icono
+            nombre={alcanza ? 'palomita' : 'escudo'}
+            color={alcanza ? c.acentoTexto : c.textoSecundario}
+            tamano={16}
+            grosor={2.2}
+          />
           <Texto
             variante="etiqueta"
-            tono="acento"
+            tono={alcanza ? 'acento' : 'secundario'}
             testID={`recomendado-${e.tipo}`}
             importantForAccessibility="no"
           >
@@ -746,7 +791,7 @@ function FilaEscenario({
           etiquetaAccesible={e.porcentaje}
           colores={{
             riel: e.recomendado ? c.superficie : c.superficieAlterna,
-            lleno: e.recomendado ? c.acento : c.bordeControl,
+            lleno: e.recomendado && alcanza ? c.acento : c.bordeControl,
             marca: c.borde,
           }}
         />

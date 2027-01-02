@@ -11,8 +11,8 @@ import {
   type Recuerdo,
 } from '../../servicios';
 import { useSesion, useVista } from '../../sesion/ProveedorSesion';
-import { Boton, espacio, Pantalla, Tarjeta, Texto } from '../../ui';
-import { AccionPildora, Grupo } from '../../ui/componentes/Lista';
+import { Boton, espacio, EstadoVacio, Mosaico, Pantalla, Tarjeta, Texto, type NombreIcono } from '../../ui';
+import { AccionPildora, Fila, Grupo } from '../../ui/componentes/Lista';
 import { conAnuncio, MensajeEnLinea } from '../cuentas/Encabezado';
 import { CONTENIDO_CON_PLACA, PlacaDetalle } from '../navegacion/PlacaDetalle';
 import { SeccionAbierta } from '../navegacion/TituloSeccion';
@@ -38,6 +38,26 @@ import {
   VACIO_MEMORIA,
 } from './textos';
 
+/** Lo que más se repite, con su dibujo; el resto lleva la palomita de «hecho». */
+const ICONO_ACCION: Partial<Record<keyof typeof FRASE_ACCION, NombreIcono>> = {
+  consultar: 'buscar',
+  simular: 'grafica',
+  aclarar: 'pregunta',
+  fuera_de_alcance: 'cerrar',
+  registrar: 'mas',
+  corregir: 'lapiz',
+  anular: 'basura',
+  recordar: 'campana',
+  arqueo: 'billete',
+  gasto_compartido: 'personas',
+  tarjeta_ciclo: 'tarjeta',
+  colchon: 'escudo',
+  ingreso_recurrente: 'moneda',
+  saldo_cuenta: 'banco',
+  compromiso: 'calendario',
+  tanda: 'personas',
+};
+
 /** Lo último que hizo el asistente, con su día y hora del teléfono. */
 function loQueHizo(ctx: Contexto) {
   return listarAccionesAsistente(ctx, 20).map((a) => {
@@ -49,6 +69,7 @@ function loQueHizo(ctx: Contexto) {
     return {
       id: a.id,
       frase: FRASE_ACCION[a.accion],
+      icono: ICONO_ACCION[a.accion] ?? 'palomita',
       detalle: `${cuando}, ${f.getHours()}:${dos(f.getMinutes())} · ${a.origen === 'voz' ? 'me lo dijiste' : 'lo escribiste'}`,
     };
   });
@@ -95,7 +116,12 @@ export function PantallaMemoria() {
                   padding: espacio.l,
                 }}
               >
-                <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 180, gap: 2 }}>
+                {r.tipo === 'alias' ? (
+                  <Mosaico familia="casa" icono="banco" />
+                ) : (
+                  <Mosaico familia="super" icono="cuadricula" />
+                )}
+                <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 150, gap: 2 }}>
                   <Texto>{fraseRecuerdo(r)}</Texto>
                   {r.tipo === 'categoria' && r.usos > 0 ? (
                     <Texto variante="secundario" tono="secundario">
@@ -130,9 +156,7 @@ export function PantallaMemoria() {
         testID="memoria-mensaje"
       />
       {recuerdos.length === 0 ? (
-        <Texto tono="secundario" testID="memoria-vacia">
-          {VACIO_MEMORIA}
-        </Texto>
+        <EstadoVacio icono="destello" texto={VACIO_MEMORIA} testID="memoria-vacia" />
       ) : null}
       {lista(SECCION_NOMBRES, alias, 'memoria-nombres')}
       {lista(SECCION_CATEGORIAS, categorias, 'memoria-categorias')}
@@ -169,17 +193,12 @@ export function PantallaMemoria() {
 
       <SeccionAbierta titulo={SECCION_HICE} testID="memoria-hice">
         {hechas.length === 0 ? (
-          <Texto tono="secundario">{VACIO_HICE}</Texto>
+          <EstadoVacio compacto icono="reloj" texto={VACIO_HICE} testID="memoria-hice-vacio" />
         ) : (
           <>
             <Grupo>
               {hechas.map((a) => (
-                <View key={a.id} accessible style={{ padding: espacio.l, gap: 2 }}>
-                  <Texto>{a.frase}</Texto>
-                  <Texto variante="secundario" tono="secundario">
-                    {a.detalle}
-                  </Texto>
-                </View>
+                <Fila key={a.id} icono={a.icono} familia="otros" titulo={a.frase} apoyo={a.detalle} />
               ))}
             </Grupo>
             <Texto variante="secundario" tono="secundario">

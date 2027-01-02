@@ -9,6 +9,8 @@ import { listarMovimientos, type MovimientoVista } from '../servicios/movimiento
 const { asiento, cuenta, transaccionVigente: tv } = esquema;
 
 export interface RenglonReporte {
+  /** Slug de la categoría: su ícono y su color. */
+  readonly slug?: string | null;
   readonly nombre: string;
   readonly monto: Centavos;
   /** Contra el periodo anterior del mismo largo; positivo = gastaste más. */
@@ -80,6 +82,7 @@ export function obtenerReporte(ctx: Contexto, periodo: { desde: PlainDate; hasta
     resultado: ingresos - g.total,
     anterior: { ...antes, gastos: previo.total },
     categorias: g.porCategoria.map((c) => ({
+      slug: c.slug,
       nombre: c.nombre,
       monto: c.monto,
       cambio: c.monto - (montoPrevio.get(c.slug) ?? 0),

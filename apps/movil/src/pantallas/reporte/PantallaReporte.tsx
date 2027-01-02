@@ -6,7 +6,10 @@ import { obtenerReporte, tituloPeriodo } from '../../reportes/datos';
 import { useSesion } from '../../sesion/ProveedorSesion';
 import {
   Boton,
+  coloresCategoria,
   espacio,
+  familiaDeCategoria,
+  Mosaico,
   etiquetaHablada,
   formatearCentavos,
   FUENTE,
@@ -15,6 +18,7 @@ import {
   Texto,
   useTema,
 } from '../../ui';
+import { Grupo } from '../../ui/componentes/Lista';
 import { conAnuncio, MensajeEnLinea } from '../cuentas/Encabezado';
 import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { PlacaSeccion } from '../navegacion/PlacaSeccion';
@@ -88,62 +92,69 @@ export function PantallaReporte({
             {notaAntes(r)}
           </Text>
         ) : null}
+        <GrupoChips
+          forma="carril"
+          opciones={PERIODOS}
+          valor={periodo}
+          alCambiar={setPeriodo}
+          prefijoTestID="reporte-periodo"
+          etiqueta={ETIQUETA_PERIODO}
+        />
       </PlacaSeccion>
-
-      <GrupoChips
-        opciones={PERIODOS}
-        valor={periodo}
-        alCambiar={setPeriodo}
-        prefijoTestID="reporte-periodo"
-        etiqueta={ETIQUETA_PERIODO}
-      />
 
       {hay ? (
         <SeccionAbierta titulo={SECCION_CATEGORIAS} testID="reporte-categorias">
           {r.categorias.length === 0 ? <Texto tono="secundario">{SIN_GASTOS}</Texto> : null}
-          <View style={{ gap: espacio.l }}>
-            {r.categorias.map((cat) => {
-              const monto = formatearCentavos(cat.monto);
-              const cambio = r.anterior.gastos > 0 ? textoCambio(cat) : null;
-              return (
-                <View
-                  key={cat.nombre}
-                  accessible
-                  accessibilityLabel={etiquetaHablada(
-                    [`${cat.nombre}, ${monto}`, cambio].filter(Boolean).join('. '),
-                  )}
-                  style={{ gap: espacio.xs }}
-                >
+          {r.categorias.length > 0 ? (
+            <Grupo sangria={40}>
+              {r.categorias.map((cat) => {
+                const monto = formatearCentavos(cat.monto);
+                const cambio = r.anterior.gastos > 0 ? textoCambio(cat) : null;
+                return (
                   <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      justifyContent: 'space-between',
-                      gap: espacio.s,
-                    }}
+                    key={cat.nombre}
+                    accessible
+                    accessibilityLabel={etiquetaHablada(
+                      [`${cat.nombre}, ${monto}`, cambio].filter(Boolean).join('. '),
+                    )}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.m, padding: espacio.l }}
                   >
-                    <Texto variante="cuerpoFuerte">{cat.nombre}</Texto>
-                    <Texto variante="cuerpoFuerte">{monto}</Texto>
+                    <Mosaico slug={cat.slug ?? null} />
+                    <View style={{ flex: 1, gap: espacio.xs + 2 }}>
+                      <View
+                        style={{
+                          flexDirection: 'row',
+                          flexWrap: 'wrap',
+                          justifyContent: 'space-between',
+                          columnGap: espacio.s,
+                        }}
+                      >
+                        <Texto variante="cuerpoFuerte">{cat.nombre}</Texto>
+                        <Texto variante="cuerpoFuerte" style={{ fontVariant: ['tabular-nums'] }}>
+                          {monto}
+                        </Texto>
+                      </View>
+                      <View style={{ height: 6, borderRadius: 3, backgroundColor: c.superficieAlterna }}>
+                        <View
+                          style={{
+                            height: 6,
+                            borderRadius: 3,
+                            backgroundColor: coloresCategoria[esquema][familiaDeCategoria(cat.slug)].barra,
+                            width: `${mayor > 0 ? Math.max(2, Math.round((cat.monto / mayor) * 100)) : 0}%`,
+                          }}
+                        />
+                      </View>
+                      {cambio ? (
+                        <Texto variante="secundario" tono="secundario">
+                          {cambio}
+                        </Texto>
+                      ) : null}
+                    </View>
                   </View>
-                  <View style={{ height: 6, borderRadius: 3, backgroundColor: c.superficieAlterna }}>
-                    <View
-                      style={{
-                        height: 6,
-                        borderRadius: 3,
-                        backgroundColor: c.acento,
-                        width: `${mayor > 0 ? Math.max(2, Math.round((cat.monto / mayor) * 100)) : 0}%`,
-                      }}
-                    />
-                  </View>
-                  {cambio ? (
-                    <Texto variante="secundario" tono="secundario">
-                      {cambio}
-                    </Texto>
-                  ) : null}
-                </View>
-              );
-            })}
-          </View>
+                );
+              })}
+            </Grupo>
+          ) : null}
         </SeccionAbierta>
       ) : null}
 

@@ -11,6 +11,7 @@ import { useVista } from '../../sesion/ProveedorSesion';
 import { usePlanTienda } from '../../suscripciones/ProveedorPlan';
 import { Boton, CampoTexto, espacio, Tarjeta, Texto } from '../../ui';
 import { anunciar } from '../../ui/anunciar';
+import { Fila, Grupo } from '../../ui/componentes/Lista';
 import { FlujoCorreo, type CuentaConfirmada } from './FlujoCorreo';
 import {
   ACCESIBILIDAD_VOLVER_RESTAURAR,
@@ -38,11 +39,13 @@ import {
   PISTA_VOLVER_RESTAURAR,
   mensajeErrorNube,
   mensajeErrorRespaldo,
+  PASOS_RESTAURAR,
   RESTAURAR_NO_DISPONIBLE,
   resumenRespaldo,
   TEXTO_BAJANDO,
   TEXTO_CORREO_RESTAURAR,
   TEXTO_RESPALDO_RECIENTE,
+  TITULO_PASOS_RESTAURAR,
   TITULO_RESTAURAR,
 } from './textos';
 import { PlacaDetalle } from '../navegacion/PlacaDetalle';
@@ -177,6 +180,11 @@ export function Restaurar({ alVolver }: { alVolver?: () => void }) {
                 pista={nube ? PISTA_RESTAURAR_DESDE_ARCHIVO : PISTA_RESTAURAR_ELEGIR_ARCHIVO}
                 alPresionar={() => void elegir()}
               />
+              <Grupo titulo={TITULO_PASOS_RESTAURAR} style={{ marginTop: espacio.l }}>
+                {PASOS_RESTAURAR.map((p) => (
+                  <Fila key={p.titulo} icono={p.icono} familia="super" titulo={p.titulo} apoyo={p.apoyo} />
+                ))}
+              </Grupo>
             </>
           ) : paso.tipo === 'nube' ? (
             <>

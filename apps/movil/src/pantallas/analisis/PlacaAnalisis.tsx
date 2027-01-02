@@ -15,7 +15,9 @@ export function PlacaAnalisis() {
   const ritmo = useVista(ritmoDelMes);
   const [elegido, setElegido] = useState<number | null>(null);
   const lectura = lecturaRitmo(ritmo, elegido);
-  const hayGasto = (ritmo.actual.at(-1) ?? 0) > 0 || ritmo.anterior !== null;
+  // Con un solo día de gasto y sin mes pasado, la gráfica sería un punto: la frase de arriba ya lo dice todo.
+  const diasConGasto = ritmo.actual.filter((v, i) => v !== (ritmo.actual[i - 1] ?? 0)).length;
+  const hayGasto = diasConGasto > 1 || ritmo.anterior !== null;
   const series: SerieGrafica[] = [
     ...(ritmo.anterior
       ? [{ clave: 'anterior', desde: 0, puntos: ritmo.anterior, tipo: 'referencia' as const }]

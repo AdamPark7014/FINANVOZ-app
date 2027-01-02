@@ -79,6 +79,9 @@ export const AYUDA_POR_ASIGNAR = 'Antes revisemos unos gastos que no sé con qu�
 /** Chips del paso «Deberías traer…» (`02 §7`). */
 export const ETIQUETA_OTRA_CANTIDAD = 'Otra cantidad';
 
+/** Botón «traigo justo lo esperado». */
+export const etiquetaExacto = (esperado: Centavos): string => `Traigo ${formatearCentavos(esperado)}`;
+
 /** TalkBack: chip «traigo justo lo esperado». */
 export const etiquetaChipExacto = (esperado: Centavos): string => `Llevo ${cifraEnPalabras(esperado)}`;
 

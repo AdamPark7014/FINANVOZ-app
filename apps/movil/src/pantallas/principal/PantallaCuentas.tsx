@@ -98,6 +98,8 @@ export function PantallaCuentas({
           testID={carrusel.length > 0 ? 'seccion-tienes-vacia' : 'seccion-tienes'}
         >
           <EstadoVacio
+            compacto
+            icono="banco"
             texto={TEXTO_CUENTAS_TIENES_VACIO}
             testID="cuentas-tienes-vacio"
             etiquetaAccesible={etiquetaVacioCuentasTienes()}
@@ -109,16 +111,14 @@ export function PantallaCuentas({
       {/* Cada tarjeta de crédito con su anillo de uso y, si toca, el pago para no generar intereses. */}
       {tarjetasDebes.length > 0 ? (
         <SeccionAbierta titulo={TITULO_TARJETAS_CREDITO} testID="seccion-tarjetas">
-          {tarjetasDebes.map((d, i) => (
-            <View key={d.id} style={{ gap: espacio.m }}>
-              {i > 0 ? <Separador sangria={0} /> : null}
-              <TarjetaCreditoLista
-                d={d}
-                t={tarjetas.find((t) => t.id === d.id) ?? null}
-                {...(alAbrirTarjeta ? { alAbrir: () => alAbrirTarjeta(d.id) } : {})}
-                {...(alPagarTarjeta ? { alPagar: () => alPagarTarjeta(d.id) } : {})}
-              />
-            </View>
+          {tarjetasDebes.map((d) => (
+            <TarjetaCreditoLista
+              key={d.id}
+              d={d}
+              t={tarjetas.find((t) => t.id === d.id) ?? null}
+              {...(alAbrirTarjeta ? { alAbrir: () => alAbrirTarjeta(d.id) } : {})}
+              {...(alPagarTarjeta ? { alPagar: () => alPagarTarjeta(d.id) } : {})}
+            />
           ))}
         </SeccionAbierta>
       ) : null}
@@ -127,6 +127,8 @@ export function PantallaCuentas({
         <SeccionAbierta titulo="Debes" testID="seccion-debes">
           {v.debes.length === 0 ? (
             <EstadoVacio
+              compacto
+              icono="palomita"
               texto={TEXTO_CUENTAS_DEBES_VACIO}
               testID="cuentas-debes-vacio"
               etiquetaAccesible={etiquetaVacioCuentasDebes()}
@@ -297,7 +299,7 @@ function PersonaDebes({
 }
 
 /** Línea entre renglones de una tarjeta de Cuentas (B5), con sangría bajo el ícono. */
-function Separador({ sangria = 52 }: { sangria?: number }) {
+function Separador() {
   const { c } = useTema();
-  return <View style={{ height: 1, backgroundColor: c.borde, opacity: 0.6, marginLeft: sangria }} />;
+  return <View style={{ height: 1, backgroundColor: c.borde, opacity: 0.6, marginLeft: 52 }} />;
 }

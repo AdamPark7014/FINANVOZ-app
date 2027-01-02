@@ -8,8 +8,13 @@ export const APOYO_FILA = 'Con el archivo CSV o Excel que descargas de tu banco'
 export const FRASE_INICIO = ['Trae los movimientos de tu banco en un archivo.'];
 export const FRASE_COLUMNAS = ['No reconocí las columnas. Dime qué trae cada una.'];
 export const FRASE_NADA = ['No hay nada nuevo que agregar.'];
-export const NOTA_PRIVADA =
-  'Descarga tus movimientos en CSV o Excel (.xlsx) desde la página de tu banco. El archivo se lee en tu teléfono, no se guarda y no sale de aquí.';
+export const SECCION_PASOS = 'Así funciona';
+export const PASOS = [
+  'Descarga tus movimientos en CSV o Excel (.xlsx) desde la página de tu banco.',
+  'Elige aquí ese archivo.',
+  'Revisa la lista. Nada se agrega hasta que tú lo digas.',
+] as const;
+export const NOTA_PRIVADA = 'El archivo se lee en tu teléfono, no se guarda y no sale de aquí.';
 export const ETIQUETA_CUENTA = '¿De qué cuenta es?';
 export const SIN_CUENTAS = 'Primero agrega la cuenta de banco o la tarjeta de ese archivo.';
 export const BTN_AGREGAR_CUENTA = 'Agregar una cuenta';

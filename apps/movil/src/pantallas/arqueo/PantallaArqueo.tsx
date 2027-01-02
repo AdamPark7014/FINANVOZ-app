@@ -1,6 +1,6 @@
 import type { Centavos } from '@cartera/core';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Text, View, type TextStyle } from 'react-native';
 import {
   calcularArqueo,
   confirmarArqueo,
@@ -20,6 +20,8 @@ import {
   espacio,
   etiquetaHablada,
   formatearCentavos,
+  FUENTE,
+  heroeDia,
   OBJETIVO_TACTIL_MIN,
   Pantalla,
   radio,
@@ -29,6 +31,7 @@ import {
 } from '../../ui';
 import { useAnunciarEnIos } from '../avisos/anunciar';
 import { GrupoChips, OCULTAR_ETIQUETA_VISIBLE } from '../principal/Chip';
+import { Grupo } from '../../ui/componentes/Lista';
 import { EstadoVacio } from '../principal/EstadoVacio';
 import { mensajeError } from '../principal/textos';
 import {
@@ -59,6 +62,7 @@ import {
   etiquetaAccesibleCasillaGasto,
   etiquetaCasillaGasto,
   etiquetaChipExacto,
+  etiquetaExacto,
   mensajeCuadra,
   mensajeEfectivoQuedo,
   mensajeSumaPropuesta,
@@ -102,7 +106,15 @@ function CasillaGastoArqueo({
       accessibilityLabel={etiquetaHablada(etiquetaAccesible)}
       accessibilityHint={PISTA_CASILLA_GASTO}
       accessibilityState={{ checked: valor }}
-      style={{ minHeight: OBJETIVO_TACTIL_MIN, flexDirection: 'row', alignItems: 'center', gap: espacio.m }}
+      style={({ pressed }) => ({
+        minHeight: Math.max(56, OBJETIVO_TACTIL_MIN),
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: espacio.m,
+        paddingHorizontal: espacio.l,
+        paddingVertical: espacio.m,
+        backgroundColor: pressed ? c.superficieAlterna : 'transparent',
+      })}
     >
       <View
         style={{
@@ -116,11 +128,7 @@ function CasillaGastoArqueo({
           justifyContent: 'center',
         }}
       >
-        {valor ? (
-          <Texto variante="etiqueta" style={{ color: c.sobreAcento }}>
-            ✓
-          </Texto>
-        ) : null}
+        {valor ? <Icono nombre="palomita" color={c.sobreAcento} tamano={15} grosor={3} /> : null}
       </View>
       <Texto
         variante="cuerpo"
@@ -177,7 +185,6 @@ export function PantallaArqueo({
           testID="boton-cerrar-arqueo"
         />
       ) : null}
-      <PlacaDetalle titulo={TITULO} testIDTitulo="arqueo-titulo" />
       {vista ? (
         <Arqueo
           vista={vista}
@@ -185,11 +192,15 @@ export function PantallaArqueo({
           alCerrar={alCerrar}
         />
       ) : (
-        <EstadoVacio
-          texto={TEXTO_SIN_CUENTA_EFECTIVO}
-          testID="arqueo-sin-efectivo"
-          etiquetaAccesible={etiquetaVacioSinEfectivo()}
-        />
+        <>
+          <PlacaDetalle titulo={TITULO} testIDTitulo="arqueo-titulo" />
+          <EstadoVacio
+            icono="billete"
+            texto={TEXTO_SIN_CUENTA_EFECTIVO}
+            testID="arqueo-sin-efectivo"
+            etiquetaAccesible={etiquetaVacioSinEfectivo()}
+          />
+        </>
       )}
     </Pantalla>
   );
@@ -269,108 +280,125 @@ function Arqueo({
 
   if (hecho) {
     return (
-      <View
-        testID="arqueo-hecho"
-        accessibilityLabel={ETIQUETA_TARJETA_CONTEO_LISTO}
-        accessibilityHint={PISTA_TARJETA_CONTEO_LISTO}
-        accessibilityRole="summary"
-      >
-        <Tarjeta
-          accionesAnidadas
-          style={{ alignItems: 'center', paddingVertical: espacio.xxl, gap: espacio.l }}
+      <>
+        <PlacaDetalle titulo={TITULO} testIDTitulo="arqueo-titulo" />
+        <View
+          testID="arqueo-hecho"
+          accessibilityLabel={ETIQUETA_TARJETA_CONTEO_LISTO}
+          accessibilityHint={PISTA_TARJETA_CONTEO_LISTO}
+          accessibilityRole="summary"
         >
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 36,
-              backgroundColor: c.acento,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+          <Tarjeta
+            accionesAnidadas
+            style={{ alignItems: 'center', paddingVertical: espacio.xxl, gap: espacio.l }}
           >
-            <Icono nombre="palomita" color={c.sobreAcento} tamano={36} grosor={2.6} />
-          </View>
-          <Texto
-            variante="subtitulo"
-            alinear="center"
-            testID="arqueo-mensaje-hecho"
-            importantForAccessibility="yes"
-            accessibilityLiveRegion="polite"
-            accessibilityRole="alert"
-          >
-            {hecho}
-          </Texto>
-          <Boton
-            etiqueta={LISTO}
-            etiquetaAccesible={ACCESIBILIDAD_LISTO}
-            pista={PISTA_LISTO}
-            alPresionar={alCerrar}
-            testID="arqueo-listo"
-          />
-        </Tarjeta>
-      </View>
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: 36,
+                backgroundColor: c.acento,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icono nombre="palomita" color={c.sobreAcento} tamano={36} grosor={2.6} />
+            </View>
+            <Texto
+              variante="subtitulo"
+              alinear="center"
+              testID="arqueo-mensaje-hecho"
+              importantForAccessibility="yes"
+              accessibilityLiveRegion="polite"
+              accessibilityRole="alert"
+            >
+              {hecho}
+            </Texto>
+            <Boton
+              etiqueta={LISTO}
+              etiquetaAccesible={ACCESIBILIDAD_LISTO}
+              pista={PISTA_LISTO}
+              alPresionar={alCerrar}
+              testID="arqueo-listo"
+            />
+          </Tarjeta>
+        </View>
+      </>
     );
   }
 
   return (
-    <View style={{ gap: espacio.l }}>
-      {paso === 'marcar' ? (
-        <View style={{ gap: espacio.s }} testID="arqueo-paso-marcar">
-          <Texto variante="subtitulo">{PASO_MARCAR_TITULO}</Texto>
-          <Texto variante="secundario" tono="secundario" accessibilityHint={PISTA_PASO_MARCAR}>
-            {PASO_MARCAR_AYUDA}
-          </Texto>
-          {inicial.porAsignar.map((g) => (
-            <CasillaGastoArqueo
-              key={g.transaccionId}
-              etiqueta={etiquetaCasillaGasto(g.descripcion, g.monto, g.etiqueta)}
-              etiquetaAccesible={etiquetaAccesibleCasillaGasto(g.descripcion, g.monto, g.etiqueta)}
-              valor={marcados.includes(g.transaccionId)}
-              alCambiar={(v) =>
-                setMarcados((m) => (v ? [...m, g.transaccionId] : m.filter((id) => id !== g.transaccionId)))
-              }
-              testID={`arqueo-marcar-${g.transaccionId}`}
-            />
-          ))}
-          <Boton
-            etiqueta={CONTINUAR}
-            pista={PISTA_CONTINUAR}
-            alPresionar={() => setPaso('cantidad')}
-            testID="arqueo-continuar"
-          />
-        </View>
-      ) : null}
-
-      {paso === 'cantidad' ? (
-        <View style={{ gap: espacio.s }} testID="arqueo-paso-cantidad">
-          {inicial.porAsignar.length > 0 ? (
-            <ResumenPaso
-              texto={textoResumenMarcados(marcados.length)}
-              pista={PISTA_CAMBIAR_MARCADOS}
-              alCambiar={() => {
-                setError(null);
-                setPaso('marcar');
-              }}
-              testID="arqueo-cambiar-marcar"
-            />
-          ) : null}
-          <View style={{ gap: espacio.l }}>
-            <Texto
-              variante="subtitulo"
-              testID="arqueo-esperado"
-              {...OCULTAR_ETIQUETA_VISIBLE}
-              style={{ fontSize: 22, lineHeight: 30 }}
-            >
-              {preguntaCantidad}
+    <>
+      <PlacaDetalle titulo={TITULO} testIDTitulo="arqueo-titulo">
+        {paso === 'cantidad' ? (
+          <>
+            <Esperado pregunta={preguntaCantidad} monto={esperado} chico={eleccion === 'otra'} />
+            {eleccion === 'otra' ? (
+              <CampoMonto
+                enPlaca
+                etiqueta={ETIQUETA_MONTO_TRAES}
+                ayuda={PISTA_MONTO_TRAES}
+                valorInicial={real}
+                alCambiar={setReal}
+                autoFocus={efectivoInicial === undefined}
+                testID="arqueo-monto"
+              />
+            ) : null}
+          </>
+        ) : null}
+      </PlacaDetalle>
+      <View style={{ gap: espacio.l }}>
+        {paso === 'marcar' ? (
+          <View style={{ gap: espacio.s }} testID="arqueo-paso-marcar">
+            <Texto variante="subtitulo">{PASO_MARCAR_TITULO}</Texto>
+            <Texto variante="secundario" tono="secundario" accessibilityHint={PISTA_PASO_MARCAR}>
+              {PASO_MARCAR_AYUDA}
             </Texto>
+            <Grupo sangria={26} style={{ marginVertical: espacio.s }}>
+              {inicial.porAsignar.map((g) => (
+                <CasillaGastoArqueo
+                  key={g.transaccionId}
+                  etiqueta={etiquetaCasillaGasto(g.descripcion, g.monto, g.etiqueta)}
+                  etiquetaAccesible={etiquetaAccesibleCasillaGasto(g.descripcion, g.monto, g.etiqueta)}
+                  valor={marcados.includes(g.transaccionId)}
+                  alCambiar={(v) =>
+                    setMarcados((m) =>
+                      v ? [...m, g.transaccionId] : m.filter((id) => id !== g.transaccionId),
+                    )
+                  }
+                  testID={`arqueo-marcar-${g.transaccionId}`}
+                />
+              ))}
+            </Grupo>
+            <Boton
+              etiqueta={CONTINUAR}
+              pista={PISTA_CONTINUAR}
+              alPresionar={() => setPaso('cantidad')}
+              testID="arqueo-continuar"
+            />
+          </View>
+        ) : null}
+
+        {paso === 'cantidad' ? (
+          <View style={{ gap: espacio.l }} testID="arqueo-paso-cantidad">
+            {inicial.porAsignar.length > 0 ? (
+              <ResumenPaso
+                texto={textoResumenMarcados(marcados.length)}
+                pista={PISTA_CAMBIAR_MARCADOS}
+                alCambiar={() => {
+                  setError(null);
+                  setPaso('marcar');
+                }}
+                testID="arqueo-cambiar-marcar"
+              />
+            ) : null}
             <GrupoChips
               opciones={[
                 {
                   valor: 'exacto',
-                  etiqueta: formatearCentavos(esperado),
+                  etiqueta: etiquetaExacto(esperado),
                   etiquetaAccesible: etiquetaChipExacto(esperado),
                 },
                 { valor: 'otra', etiqueta: ETIQUETA_OTRA_CANTIDAD },
@@ -383,77 +411,98 @@ function Arqueo({
               prefijoTestID="arqueo"
               etiqueta={preguntaCantidad}
             />
+            {eleccion !== null ? (
+              <Boton
+                etiqueta={cuadra ? CONFIRMAR : CONTINUAR}
+                pista={cuadra ? PISTA_CONFIRMAR : PISTA_CALCULAR}
+                deshabilitado={montoElegido === null}
+                alPresionar={() => montoElegido !== null && calcular(montoElegido)}
+                testID="arqueo-calcular"
+              />
+            ) : null}
           </View>
-          {eleccion === 'otra' ? (
-            <CampoMonto
-              etiqueta={ETIQUETA_MONTO_TRAES}
-              ayuda={PISTA_MONTO_TRAES}
-              valorInicial={real}
-              alCambiar={setReal}
-              autoFocus={efectivoInicial === undefined}
-              testID="arqueo-monto"
-            />
-          ) : null}
-          {eleccion !== null ? (
-            <Boton
-              etiqueta={cuadra ? CONFIRMAR : CONTINUAR}
-              pista={cuadra ? PISTA_CONFIRMAR : PISTA_CALCULAR}
-              deshabilitado={montoElegido === null}
-              alPresionar={() => montoElegido !== null && calcular(montoElegido)}
-              testID="arqueo-calcular"
-            />
-          ) : null}
-        </View>
-      ) : null}
+        ) : null}
 
-      {paso === 'resultado' && calculo ? (
-        <ResumenPaso
-          texto={textoResumenTraes(calculo.efectivoReal)}
-          pista={PISTA_CAMBIAR_CANTIDAD}
-          alCambiar={() => {
-            setError(null);
-            setCalculo(null);
-            setPaso('cantidad');
-          }}
-          testID="arqueo-cambiar-cantidad"
-        />
-      ) : null}
-
-      {paso === 'resultado' && calculo ? (
-        calculo.hueco > 0 ? (
-          <Faltante
-            calculo={calculo}
-            alConfirmar={(propuesta) =>
-              confirmar(
-                { ...entrada(calculo.efectivoReal), propuesta },
-                mensajeEfectivoQuedo(calculo.efectivoReal),
-              )
-            }
+        {paso === 'resultado' && calculo ? (
+          <ResumenPaso
+            texto={textoResumenTraes(calculo.efectivoReal)}
+            pista={PISTA_CAMBIAR_CANTIDAD}
+            alCambiar={() => {
+              setError(null);
+              setCalculo(null);
+              setPaso('cantidad');
+            }}
+            testID="arqueo-cambiar-cantidad"
           />
-        ) : (
-          <Sobrante
-            calculo={calculo}
-            alResponder={(sobrante) =>
-              confirmar(
-                { ...entrada(calculo.efectivoReal), sobrante },
-                mensajeEfectivoQuedo(calculo.efectivoReal),
-              )
-            }
-          />
-        )
-      ) : null}
+        ) : null}
 
-      {error ? (
-        <Texto
-          variante="secundario"
-          tono="faltante"
-          testID="arqueo-error"
-          accessibilityLiveRegion="polite"
-          accessibilityRole="alert"
-        >
-          {error}
-        </Texto>
-      ) : null}
+        {paso === 'resultado' && calculo ? (
+          calculo.hueco > 0 ? (
+            <Faltante
+              calculo={calculo}
+              alConfirmar={(propuesta) =>
+                confirmar(
+                  { ...entrada(calculo.efectivoReal), propuesta },
+                  mensajeEfectivoQuedo(calculo.efectivoReal),
+                )
+              }
+            />
+          ) : (
+            <Sobrante
+              calculo={calculo}
+              alResponder={(sobrante) =>
+                confirmar(
+                  { ...entrada(calculo.efectivoReal), sobrante },
+                  mensajeEfectivoQuedo(calculo.efectivoReal),
+                )
+              }
+            />
+          )
+        ) : null}
+
+        {error ? (
+          <Texto
+            variante="secundario"
+            tono="faltante"
+            testID="arqueo-error"
+            accessibilityLiveRegion="polite"
+            accessibilityRole="alert"
+          >
+            {error}
+          </Texto>
+        ) : null}
+      </View>
+    </>
+  );
+}
+
+/** «Deberías traer $640 en efectivo. ¿Cuánto traes?», con la cantidad en grande mientras no se escribe otra. */
+function Esperado({ pregunta, monto, chico }: { pregunta: string; monto: Centavos; chico: boolean }) {
+  const h = heroeDia[useTema().esquema];
+  const cifra = formatearCentavos(monto);
+  const [antes, despues] = pregunta.split(cifra);
+  const frase: TextStyle = { fontFamily: FUENTE, fontSize: 17, lineHeight: 24, color: h.textoSecundario };
+  const numero: TextStyle = {
+    fontFamily: FUENTE,
+    fontWeight: '600',
+    color: h.texto,
+    fontVariant: ['tabular-nums'],
+  };
+  return (
+    <View testID="arqueo-esperado" collapsable={false} {...OCULTAR_ETIQUETA_VISIBLE}>
+      {chico ? (
+        <Text style={frase}>
+          {antes}
+          <Text style={numero}>{cifra}</Text>
+          {despues}
+        </Text>
+      ) : (
+        <>
+          <Text style={frase}>{antes}</Text>
+          <Text style={{ ...numero, fontSize: 56, lineHeight: 66, letterSpacing: -1.6 }}>{`${cifra} `}</Text>
+          <Text style={frase}>{despues?.trimStart()}</Text>
+        </>
+      )}
     </View>
   );
 }

@@ -18,19 +18,22 @@ import {
   Boton,
   cifraEnPalabras,
   espacio,
+  EstadoVacio,
   etiquetaHablada,
   formatearCentavos,
   Icono,
   margenPantalla,
   Pantalla,
   radio,
+  Tarjeta,
   Texto,
   useTema,
 } from '../../ui';
+import { Fila, Grupo } from '../../ui/componentes/Lista';
 import { conAnuncio, MensajeEnLinea } from '../cuentas/Encabezado';
 import { CONTENIDO_CON_PLACA } from '../navegacion/PlacaDetalle';
 import { PlacaSeccion } from '../navegacion/PlacaSeccion';
-import { TituloSeccion } from '../navegacion/TituloSeccion';
+import { SeccionAbierta, TituloSeccion } from '../navegacion/TituloSeccion';
 import { GrupoChips } from '../principal/Chip';
 import { columnasDe } from './columnas';
 import {
@@ -58,9 +61,11 @@ import {
   NOTA_REVISAR,
   notasDe,
   PAPELES,
+  PASOS,
   RESPUESTAS,
   SECCION_DUDOSOS,
   SECCION_NUEVOS,
+  SECCION_PASOS,
   SIN_CUENTAS,
   textoFaltan,
   textoGuardar,
@@ -105,7 +110,11 @@ export function PantallaImportar({
     return [
       ...v.tienes.filter((c) => c.subtipo !== 'efectivo'),
       ...v.debes.filter((d) => d.tipo === 'tarjeta'),
-    ].map((c) => ({ valor: c.id, etiqueta: c.nombre }));
+    ].map((c) => ({
+      valor: c.id,
+      etiqueta: c.nombre,
+      icono: 'limiteCredito' in c ? ('tarjeta' as const) : ('banco' as const),
+    }));
   });
   const [elegida, setElegida] = useState(cuentaInicial ?? null);
   // Con una sola cuenta no hay nada que preguntar.
@@ -247,12 +256,13 @@ export function PantallaImportar({
         </>
       ) : cuentas.length === 0 ? (
         <>
-          <Texto testID="importar-sin-cuentas">{SIN_CUENTAS}</Texto>
-          <Boton
-            testID="importar-agregar-cuenta"
-            etiqueta={BTN_AGREGAR_CUENTA}
-            alPresionar={alAgregarCuenta}
-          />
+          <EstadoVacio icono="banco" texto={SIN_CUENTAS} testID="importar-sin-cuentas">
+            <Boton
+              testID="importar-agregar-cuenta"
+              etiqueta={BTN_AGREGAR_CUENTA}
+              alPresionar={alAgregarCuenta}
+            />
+          </EstadoVacio>
         </>
       ) : (
         <>
@@ -268,9 +278,13 @@ export function PantallaImportar({
               etiqueta={ETIQUETA_CUENTA}
             />
           </View>
-          <Texto variante="secundario" tono="secundario">
-            {NOTA_PRIVADA}
-          </Texto>
+          <SeccionAbierta titulo={SECCION_PASOS} testID="importar-pasos">
+            <Grupo sangria={32} nota={NOTA_PRIVADA}>
+              {PASOS.map((p, i) => (
+                <Fila key={p} inicio={<Numero n={i + 1} />} titulo={p} />
+              ))}
+            </Grupo>
+          </SeccionAbierta>
           <MensajeEnLinea texto={error} error testID="importar-error" />
           <Boton
             testID="importar-elegir"
@@ -281,6 +295,27 @@ export function PantallaImportar({
         </>
       )}
     </Pantalla>
+  );
+}
+
+/** El número de un paso, en su círculo. */
+function Numero({ n }: { n: number }) {
+  const { c } = useTema();
+  return (
+    <View
+      style={{
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: c.iconoFondo,
+      }}
+    >
+      <Texto variante="etiqueta" tono="acento" style={{ fontWeight: '700' }}>
+        {n}
+      </Texto>
+    </View>
   );
 }
 
@@ -323,7 +358,7 @@ function ElegirColumnas({
         const ejemplos = muestra.map((f) => f[i] ?? '').filter((t) => t !== '');
         if (ejemplos.length === 0) return null;
         return (
-          <View key={i} style={{ gap: espacio.s }}>
+          <Tarjeta key={i}>
             <Texto variante="cuerpoFuerte" accessibilityRole="header">
               {tituloColumna(i + 1)}
             </Texto>
@@ -343,7 +378,7 @@ function ElegirColumnas({
               prefijoTestID={`columna-${i}`}
               etiqueta={`Qué trae la ${tituloColumna(i + 1).toLowerCase()}`}
             />
-          </View>
+          </Tarjeta>
         );
       })}
       <Boton testID="importar-otro" etiqueta={BTN_OTRO_ARCHIVO} variante="texto" alPresionar={alOtro} />
