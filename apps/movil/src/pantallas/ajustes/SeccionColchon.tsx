@@ -118,7 +118,6 @@ export function SeccionColchon() {
       <Boton
         testID="ajustes-colchon-cancelar"
         variante="texto"
-        ancho="contenido"
         etiqueta={BTN_CANCELAR}
         alPresionar={() => setEditando(false)}
       />

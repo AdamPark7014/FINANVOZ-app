@@ -5,6 +5,7 @@ import { aceptarConsentimiento, rechazarReconsentimiento, VERSION_CONSENTIMIENTO
 import { useSesion } from '../../sesion/ProveedorSesion';
 import { AVISO_SIMPLIFICADO, etiquetaAvisoSimplificadoOnboarding } from '../onboarding/aviso';
 import { Casilla, ERROR_GUARDAR, MensajeError } from '../onboarding/componentes';
+import { PuntosAviso } from '../onboarding/PuntosAviso';
 import { Boton, CampoTexto, espacio, Pantalla, Tarjeta, Texto } from '../../ui';
 import { anunciar } from '../../ui/anunciar';
 import {
@@ -122,18 +123,12 @@ export function Reconsentimiento({ alBorrarTodo }: { alBorrarTodo: () => Promise
             TITULO_AVISO_PRIVACIDAD,
             AVISO_SIMPLIFICADO,
           )}
-          style={{ gap: espacio.s }}
+          style={{ gap: espacio.m }}
         >
           <Texto variante="subtitulo" accessibilityElementsHidden>
             {TITULO_AVISO_PRIVACIDAD}
           </Texto>
-          <View style={{ gap: espacio.s }} importantForAccessibility="no-hide-descendants">
-            {AVISO_SIMPLIFICADO.map((punto) => (
-              <Texto key={punto} variante="secundario" accessibilityElementsHidden>
-                {`• ${punto}`}
-              </Texto>
-            ))}
-          </View>
+          <PuntosAviso />
         </View>
         <Boton
           testID="reconsent-aviso-completo"

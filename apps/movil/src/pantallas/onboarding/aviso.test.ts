@@ -5,7 +5,12 @@ import {
   versionAvisoDesactualizada,
 } from '../../privacidad/consentimiento';
 import { VERSION_TERMINOS } from '../privacidad/legales';
-import { AVISO_COMPLETO, AVISO_SIMPLIFICADO, etiquetaAvisoSimplificadoOnboarding } from './aviso';
+import {
+  AVISO_COMPLETO,
+  AVISO_SIMPLIFICADO,
+  etiquetaAvisoSimplificadoOnboarding,
+  ICONOS_AVISO_SIMPLIFICADO,
+} from './aviso';
 import { TITULO_AVISO_SIMPLIFICADO } from './textos';
 
 describe('aviso de privacidad (pendiente 84 · modo explicar)', () => {
@@ -22,6 +27,10 @@ describe('aviso de privacidad (pendiente 84 · modo explicar)', () => {
     for (const punto of AVISO_SIMPLIFICADO) {
       expect(hablado).toContain(punto);
     }
+  });
+
+  it('cada punto del aviso simplificado tiene su ícono', () => {
+    expect(ICONOS_AVISO_SIMPLIFICADO).toHaveLength(AVISO_SIMPLIFICADO.length);
   });
 
   it('el aviso simplificado menciona preguntas abiertas, datos agregados y el proveedor de IA', () => {

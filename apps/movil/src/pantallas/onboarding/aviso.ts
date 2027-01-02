@@ -1,3 +1,5 @@
+import type { NombreIcono } from '../../ui/componentes/Iconos';
+
 /**
  * Aviso de privacidad de la app (`08 §2`): el simplificado se muestra en O2 y el completo en la pantalla
  * `/aviso-privacidad` (también desde Ajustes). El texto corresponde a `VERSION_CONSENTIMIENTO`: si cambia,
@@ -27,6 +29,20 @@ export const AVISO_SIMPLIFICADO: readonly string[] = [
   'Si la app falla, enviamos un reporte del error sin montos, nombres ni comercios.',
   'Las estadísticas de uso son opcionales y están apagadas si no las aceptas.',
   'Puedes descargar tus datos o borrarlos todos cuando quieras desde Ajustes › Privacidad.',
+];
+
+/** Un ícono por punto de `AVISO_SIMPLIFICADO`, en su mismo orden (la prueba cuida que no se desfasen). */
+export const ICONOS_AVISO_SIMPLIFICADO: readonly NombreIcono[] = [
+  'persona',
+  'candado',
+  'nube',
+  'personas',
+  'campana',
+  'microfono',
+  'destello',
+  'alerta',
+  'grafica',
+  'descargar',
 ];
 
 export interface SeccionAviso {
