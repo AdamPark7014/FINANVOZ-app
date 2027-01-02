@@ -801,3 +801,20 @@ Referencias: ninguna aplica. Android e iOS: mismo código, sin verlo en un telé
 - Pruebas: intérprete 1,477 de 1,477; servicios, asistente y voz 893 de 893; jest del asistente en verde; tipos y lint. Commit local, sin subir.
 
 Referencias: ninguna aplica. Android e iOS: mismo código. Web y API: no aplica.
+
+## 2027-01-02 04:50 UTC · Diseño: correcciones vistas en pantalla y Análisis con rueda
+
+**Desde:** hilo de diseño, en la PC (claude-code). **Pedidos de Adam (02-01):** «pero hazlo muchísimo más pro.» y «Continúa puliendo y mejorando funciones tanto como diseño. Cada cosilla, por favor.» El coordinador repartió: diseño aquí, funciones y voz en el hilo «Buscar mejoras para Finanvoz».
+
+- **Visto en pantalla (Android · Capturas 53236015697, `bced5f8`, 0 fallas):** las cuatro correcciones de `d67e3ad` salen bien (Contar mi efectivo sin pregunta repetida, ¿Me alcanza? sin historial con medalla, Respaldo con botón lleno, Pagos fijos con el botón junto a la invitación). El detalle de la tarjeta ya se fotografía bien. El lote `despues` funciona: por primera vez se vio ¿Me alcanza? contestado. Capturas en `C:\dev\datos\proyectos-claude\finanvoz\emulador-bced5f8`.
+- **`cb5a3dd`:** visto ahí mismo: una compra de 90,000 salía con menos de 1 % y la etiqueta «Lo más seguro»; cuando ninguna opción alcanza ahora dice «Lo menos riesgoso».
+- **iPhone (Maestro 53233635971, `c9a7050`):** 6 de 7. Falló «01 Onboarding» en `assertVisible: 'BBVA'`: la fila nueva de «¿Con qué pagas?» es un solo elemento accesible y la prueba buscaba el texto exacto. En la captura la pantalla se ve bien. `e9a2eb9` cambia las aserciones a `'BBVA.*'` y `'Oro.*'` (iPhone y Android). Se canceló el Maestro 53242346912 que salió por tocar `.maestro/` (binario viejo; era de este hilo). Falta verlo pasar.
+- **`f55ba31` · Análisis:** «En qué se fue» abre con una rueda (`ui/componentes/RuedaPartes.tsx`: aro repartido por categoría, total al centro) y la categoría más fuerte con su porcentaje; abajo sigue cada categoría con su cifra y su barra (testIDs intactos).
+- **`2d50483` · Guion:** las dos semanas pasan en cuatro saltos de cuatro días con gastos en cada uno, para que las gráficas traigan días distintos.
+- **Verificado:** jest 1,077 de 1,077, vitest 1,532 de 1,532, tipos y lint. Android · Capturas 53242973638 (`2d50483`) en verde, 0 fallas; la rueda vista en claro y oscuro (`emulador-2d50483`). Muestra enviada a Adam (`salto-analisis.png`) preguntando si ese es el rumbo; sin respuesta todavía.
+- **Enviado a Adam:** antes y después de la cuarta vuelta (`pulida4-antes-despues-*.png`, `pulida4-nuevo.png`), calificación 9 de 10.
+- **Coordinación:** este hilo toca solo lo visual de `apps/movil` y `scripts/tienda/recorrido_android.py`; el otro hilo subió sus commits (`origin/main` en `e31ca2d`). Las corridas de Android se avisan antes de lanzarse (una nueva cancela la anterior).
+- **Pendiente:** respuesta de Adam sobre el rumbo; mismo nivel en Plan, Cuentas, la plática e Inicio; ver pasar Maestro con `e9a2eb9`. Nada de esto está en tiendas (siguen iPhone 23 y Android 12 de `f44373b`).
+- Paridad: Web y API no aplican · Android: hecho y visto · iOS: hecho, compila, pendiente de ver en Maestro.
+- Referencias: ninguna aplica (piezas del sistema de diseño propio).
+- Capataz: 9/10 a ojo en Android; falta iPhone. No se despliega.
