@@ -707,3 +707,19 @@ Web: no aplica · API: no aplica · Android e iOS: en `main`, falta recorrido y 
 - Paridad: Web no aplica (solo app) · API no aplica (sin cambio de datos) · Android e iOS: hecho en código, pendiente verlo en los recorridos.
 - Referencias: ninguna aplica (pulida sobre el sistema de diseño propio; el arranque siguió la plantilla de Expo ya instalada).
 - Capataz: sin calificar esta vuelta (nada visto en pantalla todavía; no se despliega).
+
+## 2027-01-02 01:20 UTC · Pulida de diseño, segunda pasada de la cuarta vuelta
+
+**Desde:** hilo de diseño, en la PC (claude-code). **Pedido de Adam (02-01, en el hilo):** «Asegúrate de verdad llevar la aplicación a un nivel ultra profesional. y Premium, ¿vale?».
+
+- **Cómo se revisó:** otra vez las 111 capturas de `f44373b`, en claro, oscuro y letra grande, buscando lo que aún se veía a medio hacer.
+- **`19c7370` · Pantallas (13 archivos):** Plan sin metas ni presupuestos, como tarjeta con su ícono y su botón adentro. Tu privacidad y el aviso de captura del banco, con un ícono por renglón en vez de viñetas (texto intacto: es la divulgación de Play). Elegir voz: renglones con marca de radio y la píldora «Escuchar» (ícono nuevo `bocina`). Avisos y captura apagados, con su ícono; «Activar» pasa a botón principal. Tarjeta nueva y editar: el modo de límite en la forma nueva `lista` de `Opciones`. Detalle de un movimiento: el panel era del color de la página y no se veía; ahora es una hoja. Importar: notas con ícono. Bienvenida: la lista de cuentas en `Grupo` y `Fila`.
+- **`a4f8a8b` y `a842005` · Letra grande:** en Contar mi efectivo la cantidad grande baja de tamaño si es larga (56, 46 o 38). El anillo de uso de la tarjeta crece con la letra: a 1.5 el «27 %» se salía del aro (visto en la captura de Cuentas).
+- **`421b88d` y `617ad96` · Guion del recorrido de Android:** las pestañas se fotografían desde arriba (Cuentas salía corrida y parecía que la balanza se tapaba); fotos nuevas del arranque, de cada paso de la bienvenida, de Contar mi efectivo con otra cantidad y de ¿Me alcanza? ya contestado con un precio chico y uno grande.
+- **Verificado:** jest 1,077 de 1,077, vitest 1,531 de 1,531, tipos y lint limpios. Ninguna prueba se tocó ni se debilitó. **No verificado:** nada de esto se ha visto en pantalla.
+- **Sin subir:** 8 commits solo en la PC (`fa143a8` a `a842005`, más este de bitácora). El hilo de envío avisó a las 01:07 UTC que TestFlight compila la punta de `main` al lanzarse: hay que esperar a que lance iPhone 23 (depende de su repetición de Maestro 53223516275). Android 12 ya está compilado desde `f44373b`.
+- **Pendiente:** al aviso del hilo de envío, `git fetch`, push, recorrido de Android, iPhone simulador y Maestro, revisar capturas y mandar antes y después a Adam. Otra versión a tiendas con esto necesita un sí nuevo.
+- Notado, no tocado: Términos en texto corrido (lectura legal); Deducciones; «Finanvoz 0.1.0» en Tú; la edición del colchón dentro de la lista de Tú.
+- Paridad: Web no aplica (solo app) · API no aplica (sin cambio de datos) · Android e iOS: hecho en código, pendiente verlo en los recorridos.
+- Referencias: ninguna aplica (pulida con las piezas del sistema de diseño propio).
+- Capataz: sin calificar (nada visto en pantalla todavía; no se despliega).
