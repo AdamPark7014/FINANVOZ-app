@@ -49,11 +49,11 @@
 
 ## Espera a Adam
 
-- Probar en su teléfono la versión 22 / 11: «Le presté 500 pesos a mi hermana».
+- Probar en su teléfono la versión 23 / 12: «compré unos tacos», luego «50», y corregir con «perdón, 60»; también «Le presté 500 pesos a mi hermana».
 - En qué plan van las preguntas nuevas.
 - Notificaciones: probarlas con dos teléfonos cuando salga la versión de prueba.
 - De antes: PR #33, precios/comisión, dominio, migración del admin, Edge `prospecto`, publicar la web.
-- Tiendas (2026-12-30 12:20 UTC): iPhone 1.0.0 (22) en TestFlight y Android 11 en la prueba interna, con el código de `4123bf0`. Libres: iOS 23, Play 12. Play Console: 11 de 11 declaraciones guardadas, nada enviado. Falta su sí para la prueba cerrada y la revisión pública.
+- Tiendas (2027-01-02 02:27 UTC): iPhone 1.0.0 (23) en TestFlight y Android 12 en la prueba interna, con la app de `f44373b`. Libres: iOS 24, Play 13. Play Console: 11 de 11 declaraciones guardadas, nada enviado. Falta su sí para la prueba cerrada y la revisión pública.
 
 ## No tocar
 

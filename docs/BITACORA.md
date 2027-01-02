@@ -723,3 +723,18 @@ Web: no aplica · API: no aplica · Android e iOS: en `main`, falta recorrido y 
 - Paridad: Web no aplica (solo app) · API no aplica (sin cambio de datos) · Android e iOS: hecho en código, pendiente verlo en los recorridos.
 - Referencias: ninguna aplica (pulida con las piezas del sistema de diseño propio).
 - Capataz: sin calificar (nada visto en pantalla todavía; no se despliega).
+
+## 2027-01-02 02:27 UTC · iPhone 23 y Android 12 a pruebas, con la plática que sigue el hilo y el diseño nuevo
+
+**Desde:** hilo de envío a tiendas, en la PC (claude-code).
+
+- **Autorizado por Adam** el 01-01 a las 17:38 UTC: contestó «Six» (leído como «sí») a mandar una sola versión con todo a TestFlight (23) y a la prueba interna de Google Play (12), cuando pasaran los recorridos y la revisión de diseño. Solo pruebas; nada a revisión pública.
+- **Código:** la app de `f44373b`. iPhone se compiló en `edfe088`, que solo cambia el guion del recorrido de Android. La cuarta vuelta de diseño (`fa143a8` en adelante) no va aquí.
+- **Recorridos:** Android 53178479305, sin fallas ni cierres. iPhone 53180089985, 8 de 9: falló «03 Ajustes»; la repetición 53223516275 (02, 03, 04 y 09) pasó 4 de 4.
+- **Por vigilar:** en esa falla iOS cerró Finanvoz en segundo plano con el código 0x2182BAD2 (no soltó a tiempo un permiso de segundo plano) y al volver la app abrió de cero. La única tarea abierta a la vista era de iOS (`CABackingStoreCollect`), y el mismo código cerró a la app Ajustes de Apple en corridas anteriores. Causa probable, sin confirmar: el simulador.
+- **Google Play:** código 12 en la prueba interna, confirmado por API (compilación 53174603588). **TestFlight:** 1.0.0 (23) VALID (53227856672), con novedades en español.
+- **Diseño:** 9/10 a ojo según el hilo de diseño; falta verlo en un teléfono físico.
+- **Sin probar:** voz real en un teléfono y que llegue una notificación de gastos compartidos.
+- **Pendiente:** que Adam la pruebe hablando. Prueba cerrada y revisión pública, solo con su sí. Libres: iOS 24, Play 13.
+
+Web: no aplica · API: sin cambios · Android: prueba interna · iOS: TestFlight. Referencias: ninguna aplica (envío).
