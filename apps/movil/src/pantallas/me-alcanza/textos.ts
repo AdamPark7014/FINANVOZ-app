@@ -32,6 +32,8 @@ export const ETIQUETA_CALCULANDO = TEXTO_CALCULANDO;
 export const ETIQUETA_PROGRESO = 'Avance del cálculo';
 
 export const ETIQUETA_OPCION_RECOMENDADA = 'Lo más seguro';
+/** Cuando ninguna opción alcanza: la misma palabra que usa la frase de arriba («La opción menos riesgosa»). */
+export const ETIQUETA_OPCION_MENOS_RIESGOSA = 'Lo menos riesgoso';
 export const SUFIJO_ACCESIBILIDAD_RECOMENDADA = ', lo más seguro';
 export const TEXTO_PARCIAL_HORIZONTE = 'Algunos pagos caen después de 2 años: no los revisé.';
 

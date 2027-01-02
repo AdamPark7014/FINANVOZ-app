@@ -73,6 +73,7 @@ import {
   ETIQUETA_MESES_MANUAL,
   ETIQUETA_MSI_OTRO,
   ETIQUETA_MSI_TU_DIME,
+  ETIQUETA_OPCION_MENOS_RIESGOSA,
   ETIQUETA_OPCION_RECOMENDADA,
   ETIQUETA_PRECIO,
   ETIQUETA_CALCULANDO,
@@ -751,7 +752,7 @@ function FilaEscenario({
             testID={`recomendado-${e.tipo}`}
             importantForAccessibility="no"
           >
-            {ETIQUETA_OPCION_RECOMENDADA}
+            {alcanza ? ETIQUETA_OPCION_RECOMENDADA : ETIQUETA_OPCION_MENOS_RIESGOSA}
           </Texto>
         </View>
       ) : null}
