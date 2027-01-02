@@ -818,3 +818,16 @@ Referencias: ninguna aplica. Android e iOS: mismo código. Web y API: no aplica.
 - Paridad: Web y API no aplican · Android: hecho y visto · iOS: hecho, compila, pendiente de ver en Maestro.
 - Referencias: ninguna aplica (piezas del sistema de diseño propio).
 - Capataz: 9/10 a ojo en Android; falta iPhone. No se despliega.
+
+## 2027-01-02 09:45 UTC · Diseño: Plan con tarjetas y recorrido con meta y presupuesto
+
+- **Pedido de Adam (04:49 UTC):** «Continúa mejorando cada punto posible, por favor.»
+- `33ab4bf`: el aviso de «Una voz más natural» (Ajustes de voz) pasa de caja gris a nota con ícono. CI, APK e iOS simulador verdes; **iPhone · Maestro 53255357895: 9 de 9**; Android · Capturas 53255790845: 0 fallas.
+- `6984616` (guion): el lote «después» crea una meta («Viaje», $12,000) y un presupuesto ($3,000) para ver Plan con datos. Android 53263519143: 0 fallas.
+- `de9b4d1`: en Plan, cada meta y cada presupuesto va en su tarjeta (superficie, borde fino), con anillo de 64, cifra de 22 con el tope en gris, mosaico de la categoría y flecha. Solo `planear/Metas.tsx`; testIDs y etiquetas habladas iguales. tsc y eslint limpios; jest de planear y principal 132 de 132. Android 53271874253: 0 fallas, 16 avisos (toques chicos ya conocidos); la tarjeta de la meta se vio bien en claro. La del presupuesto no salió en foto (quedaba entre dos capturas).
+- `64618e3` (guion): fotos `plan-meta`, `meta-abierto`, `plan-presupuesto`, `presupuesto-abierto`. Corre Android 53278876057.
+- Capturas en `C:\dev\datos\proyectos-claude\finanvoz\emulador-6984616` y `emulador-de9b4d1`.
+- **Paridad:** Web no aplica (no hay web de la app) · API no aplica (solo pantalla) · Android hecho y visto en el emulador · iOS mismo código; compilado, falta ver la tarjeta en su recorrido.
+- **Referencias:** ninguna aplica (ajuste visual con las piezas propias).
+- **Capataz:** sin 10; revisión a ojo de capturas del CI. Nada se manda a tiendas sin el sí de Adam.
+- **Pendiente:** ver presupuesto y las pantallas abiertas de meta y presupuesto; seguir con Cuentas, la plática e Inicio; muestra para Adam.
