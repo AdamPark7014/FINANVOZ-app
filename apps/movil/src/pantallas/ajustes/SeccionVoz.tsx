@@ -407,18 +407,14 @@ function GuiaVozMejorada({ alCerrar }: { alCerrar: () => void }) {
   return (
     <View
       testID="ajustes-voz-guia"
-      style={{
-        gap: espacio.s,
-        padding: espacio.m,
-        borderRadius: radio.m,
-        borderWidth: 1,
-        borderColor: c.borde,
-        backgroundColor: c.superficieAlterna,
-      }}
+      style={{ gap: espacio.s, padding: espacio.l, borderRadius: radio.l, backgroundColor: c.iconoFondo }}
     >
-      <Texto variante="cuerpo" accessibilityRole="header">
-        {TITULO_GUIA_MEJORADA}
-      </Texto>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio.s }}>
+        <Icono nombre="destello" color={c.acentoTexto} tamano={18} grosor={1.9} />
+        <Texto variante="cuerpo" accessibilityRole="header" style={{ flex: 1, fontWeight: '600' }}>
+          {TITULO_GUIA_MEJORADA}
+        </Texto>
+      </View>
       <Texto variante="secundario" accessibilityLabel={GUIA_VOZ_MEJORADA_IOS_HABLADA}>
         {GUIA_VOZ_MEJORADA_IOS}
       </Texto>
