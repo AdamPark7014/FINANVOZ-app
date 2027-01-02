@@ -147,6 +147,9 @@ def abre(ruta):
     time.sleep(2)
 
 
+PESTANAS = ('analisis', 'cuentas', 'plan', 'tu')
+
+
 def pantalla(nombre, ruta, id_, abajo=2):
     def f():
         abre(ruta)
@@ -155,6 +158,11 @@ def pantalla(nombre, ruta, id_, abajo=2):
         else:
             time.sleep(3)
         time.sleep(0.8)
+        if nombre in PESTANAS:
+            # Las pestañas conservan su desplazamiento: la primera foto va desde arriba (en `f44373b` Cuentas salió
+            # corrida y la regla de lo que tienes quedaba tapada por la cabecera).
+            for _ in range(2):
+                desliza(arriba=True, tramo=1100)
         revisa(nombre, id_)
         foto(nombre)
         for i in range(abajo):
