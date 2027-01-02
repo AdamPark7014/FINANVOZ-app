@@ -177,11 +177,16 @@ def pantalla(nombre, ruta, id_, abajo=2):
 def bienvenida():
     sh(f'pm clear {PAQUETE}')
     sh(f'monkey -p {PAQUETE} -c android.intent.category.LAUNCHER 1')
+    # Lo que se ve mientras carga: la imagen de arranque, no una pantalla en blanco.
+    for i in (1, 2):
+        foto(f'arranque-{i}')
+        time.sleep(1.2)
     if not espera('onb-bienvenida', 90):
         raise RuntimeError('no abrió la bienvenida')
     foto('o1')
     toca('onb-empezar')
     espera('onb-consentimiento')
+    foto('o2')
     toca('onb-casilla-datos', bajar=6)
     toca('onb-aceptar')
     espera('onb-ingreso', 30)
@@ -195,6 +200,7 @@ def bienvenida():
     toca('onb-efectivo')
     escribe('5600')
     cierra_teclado()
+    foto('o4')
     toca('onb-cuentas-continuar')
     espera('onb-pagos-fijos')
     toca('onb-pago-renta')
@@ -206,6 +212,7 @@ def bienvenida():
     if n and n['id'] != 'onb-colchon':
         toca('onb-captura-continuar|onb-captura-ahora-no', bajar=6)
     espera('onb-colchon')
+    foto('o7')
     toca('onb-ver-mi-dia')
     if not espera('pantalla-hoy', 25):
         raise RuntimeError('no llegó a Inicio')
@@ -482,6 +489,41 @@ def corrige_tarjeta_abierta():
     raise RuntimeError(f'en Movimientos faltan {sorted(faltan)}: se corrigió el gasto que no era')
 
 
+def respuestas():
+    """Lo que solo se ve al contestar: Contar mi efectivo con otra cantidad y ¿Me alcanza? ya calculado."""
+    abre('arqueo')
+    if not espera('pantalla-arqueo', 8):
+        raise RuntimeError('no abrió Contar mi efectivo')
+    if busca('arqueo-continuar'):
+        toca('arqueo-continuar', bajar=6)
+    if not espera('arqueo-paso-cantidad', 6):
+        raise RuntimeError('Contar mi efectivo no llegó a la cantidad')
+    foto('arqueo-cantidad')
+    toca('arqueo-otra', bajar=3)
+    cierra_teclado()
+    foto('arqueo-otra')
+    sh('input keyevent 4')
+    time.sleep(1)
+    for nombre, precio in (('chico', '150'), ('grande', '90000')):
+        abre('me-alcanza')
+        if not espera('me-alcanza-precio', 8):
+            avisos.append('¿Me alcanza? no mostró su formulario: sin captura de la respuesta')
+            return
+        toca('me-alcanza-precio')
+        sh('input keyevent 123' + ' 67' * 12)
+        escribe(precio)
+        cierra_teclado()
+        toca('boton-calcular-me-alcanza', bajar=6)
+        if not espera('me-alcanza-resultado|me-alcanza-datos-insuficientes|me-alcanza-fallo', 45):
+            raise RuntimeError('¿Me alcanza? no contestó')
+        time.sleep(1)
+        foto(f'me-alcanza-{nombre}')
+        desliza(tramo=900)
+        foto(f'me-alcanza-{nombre}-abajo')
+        sh('input keyevent 4')
+        time.sleep(1)
+
+
 def paga_tarjeta():
     """Paga 500 de la tarjeta de crédito desde el efectivo y mira que la deuda baje de 8,000 a 7,500."""
     abre('cuentas')
@@ -570,6 +612,7 @@ def main():
     for r in RUTAS:
         pantalla(*r)
     lote = 'flujos'  # al final: mueven dinero y cambiarían las capturas de los otros lotes
+    paso('respuestas', respuestas)
     paso('paga-tarjeta', paga_tarjeta)
     paso('descarta-tarjeta', descarta_tarjeta)
     paso('corrige-tarjeta-abierta', corrige_tarjeta_abierta)
